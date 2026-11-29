@@ -5281,3 +5281,46 @@
     Desar. Canviar el codi d'una línia a mà li treu el `codiAuto`.
   - `src/theme-v878671.css`. Prova nova `v671test` (amb un PDF fet com el de TRIVIÑO); `pdfpressupostunit` (apartat 9) i `v611test` posades al
     dia. `tools/proves/miraindtest.mjs` (`OBRA_JSON=`): obre el comparatiu amb les dades d'una obra d'una còpia del núvol, per mirar-lo.
+
+- **V87.672 · Repàs del Pressupost de l'obra, primera tanda** (l'Héctor, 29/11/2026, punts 61–71 de `docs/repas-constructora-2026-11-25.md`;
+  el 69, la carpeta de cada obra al servidor, a la Llista d'espera del full de ruta). Norma nova: el que tenen diversos perfils, a tots alhora.
+  - **61** El bloc triat de l'obra, sempre blau nit amb el text blanc també mentre el desplegable d'un altre és obert (una regla de la V87.528 el
+    posava clar i el Blau nit hi deixava el text blanc). No es va poder reproduir amb la constructora de proves: CSS amb més pes, a provar amb el
+    compte de l'Héctor.
+  - **62** Pressupost (ordinador): fora el «⋯»; **«Descarregar»** (Excel · BC3) i, si n'hi ha, **«Aquest pressupost»** (canviar el nom, eliminar,
+    un pressupost nou al costat).
+  - **63–64** Fitxa de la partida: si el preu no quadra amb el descompost, el motiu («El preu de l'Excel és 3.800,00 €; el descompost dona
+    3.641,40 €», «Al descompost hi falten la DGE i el BI.») i **«Posar la DGE i el BI d'Ajustos»** (treu els % del descompost i hi posa el CI que
+    tenia i la DGE i el BI de l'obra, `ambDgeBi878672`) o **«Posar el preu del descompost»**; fora d'edició, el botó entra a editar i ho fa. Un
+    cèntim de diferència (arrodoniment) ja no surt; l'import de «Preu per…» no parteix el «€».
+  - **65** **El preu que ja es va fer a aquest client** en una altra obra (`preusClient878672`: el mateix client —`o.client` o el nom—, la mateixa
+    partida per concepte i unitat —m² = m2—, la de l'obra més nova): primer que la llibreria, el banc i les obres anteriors en llegir els
+    amidaments (font «client»), a «Passar-ho a pressupost» («{n} amb el preu que ja vas fer a aquest client») i en afegir de la llibreria (amb
+    el seu descompost). Origen de la partida: «Preu d'aquest client · Obra X».
+  - **66** Amidaments: la fase sempre amb el seu nom (també quan n'hi ha una) i el seu menú es diu **«Aquesta fase»**; a la barra
+    «Passar-ho a pressupost» · «Llegir un altre arxiu» · «Llegir un plànol amb IA» · «Descarregar», sense «Opcions»; «Buidar els amidaments»
+    a baix de la targeta, en vermell.
+  - **67** Fora el nom vell «Preus»: «De la meva llibreria», «Del banc o de la meva llibreria», «{n} amb el preu de la teva llibreria», la font
+    «Llibreria» a la finestra d'afegir i a l'origen dels amidaments (i el castellà).
+  - **68** **La Llibreria de preus al menú**, dins de «Pressupostos» (desplegable com Comptabilitat: «Pressupostos» i «Llibreria de preus»;
+    `MenuPres878672`), a la constructora i al tècnic amb pressupost; a Ajustos › Preus i marges només els percentatges. (L'«Obrir la meva
+    llibreria» de dins del pressupost no s'ha posat: editant, sortir del pressupost podria perdre els canvis.)
+  - **70** Avisos del pressupost en **una línia** («⚠ 7 partides sense preu · 1 codi repetit») amb **«Veure-les»** (deixa al pressupost només
+    les partides que falten; «Mostrar-ho tot») i «Buscar preus»; a la capçalera del capítol «3 sense preu» i a la partida «Sense preu» en lloc de
+    0,00 €; fora «capítols a 0 €». Al mòbil, la línia de tota l'amplada i els dos botons en una fila (la graella del mòbil la posava en una
+    columna estreta, i l'etiqueta «fora de pressupost» quedava en una ratlla taronja a l'esquerra: ara també surt sencera).
+  - **71** **«Resum del pressupost»** (abans «Mà d'obra i materials»; càlcul a `src/resumPressupost.js`): total i files Industrials (per empresa:
+    «Oferta ENERMAT · ref.» → ENERMAT) · Pendent d'oferta («Preu pendent d'oferta / validació», amb «anar al comparatiu») · Mà d'obra (per
+    categoria: Oficial 1a, Peó… sense l'activitat) · Materials per comprar · Maquinària i mitjans auxiliars · CI, DGE i BI · sense descompost ·
+    diferències; plegats, el detall (els materials un per nom i unitat, de més a menys import, la partida alçada «a tant alçat»); «Llista per
+    comprar (Excel)». Amb Llafranc (2026-024): 88.715 € de pendent d'oferta que abans eren «Maquinària», i la mà d'obra en 2 files en lloc de 30.
+  - Al compte de l'Héctor, el banc de preus i «Compartir amb tots els comptes» eren a Ajustos: ara, a la Llibreria de preus (amb «La meva
+    base»). Als Amidaments › Preus, les xifres «Aquest client» i «Llibreria» (deia «Preus»).
+  - `src/theme-v878672.css`. Prova nova `v672test` (23, amb el mòbil: avisos de l'amplada dels botons); posades al dia v435, amidaments328,
+    v480, v545, v534, v562, v648, v653, menustest i les que obrien la Llibreria o el banc des d'Ajustos (v460, v533, v535, v537, v550, v465,
+    neteja353). Proves que ja fallaven per versions d'abans, arreglades: v459/v476/v478/v479/v480 (obra nova sense el client, V87.590),
+    preus378 (text dels marges, V87.650), desc398 (la constructora ja no té «Tornar a llegir els descompostos», V87.502: ara amb el compte de
+    gestió total), v534 (el nom «G3C», V87.660), simple354 (certificacions buides), pressupost320 (avisos de la V87.545–549, «Opcions» del
+    capítol, la fila del mòbil per centres), pressupost361 (quantitat «1,00» de la V87.584 i el pressupost tancat amb les fases en rajoles,
+    V87.552), v428 (no compta el que és dins d'un menú tancat; mira el menú obert), v664 (files per posició, no arrodonides).
+    `tools/proves/miraresum.mjs` (`OBRA_JSON=`): el resum amb les partides d'una obra d'una còpia.

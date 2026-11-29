@@ -1,0 +1,79 @@
+/* V87.672 · Repàs del Pressupost de l'obra (l'Héctor, 29/11/2026): bloc triat, barra del pressupost, descompost, Amidaments, avisos i
+   «Resum del pressupost». */
+
+/* 61 · el bloc triat de l'obra, sempre blau nit amb el text blanc, també mentre el desplegable d'un altre és obert (una regla de la V87.528 el
+   posava clar i el Blau nit hi va deixar el text blanc: no es llegia) */
+html:root:root body .obra-blocs-v878299.obra-blocs-v878299:has(>button.open)>button.on:not(.open),
+html:root:root body .obra-rajoles-v878485 .rajoles-v878485.rajoles-v878485:has(>button.open)>button.on:not(.open){background:var(--co-nit,#16263D)!important;border-color:var(--co-nit,#16263D)!important;box-shadow:inset 0 -4px 0 var(--co-accent,#2563EB)!important;opacity:1!important;filter:none!important}
+html:root:root body .obra-blocs-v878299.obra-blocs-v878299:has(>button.open)>button.on:not(.open) *,
+html:root:root body .obra-rajoles-v878485 .rajoles-v878485.rajoles-v878485:has(>button.open)>button.on:not(.open) *{color:#FFFFFF!important;stroke:currentColor}
+
+/* 62 · la barra del pressupost: «Descarregar» i «Aquest pressupost» amb el seu nom, com els altres botons */
+html:root:root body :is(.descarrega-v878672,.aquest-v878672)>summary{display:inline-flex;align-items:center;gap:6px}
+
+/* 63 i 64 · el preu de la partida que no quadra amb el descompost; l'import de «Preu per…» sense partir el «€» */
+html:root:root body .fitxa-partida-v878361 .difer-v878672{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+html:root:root body .fitxa-partida-v878361 .difer-v878672>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+html:root:root body .fitxa-partida-v878361 .difer-v878672 small{font-size:12.5px;opacity:.9}
+html:root:root body .fitxa-partida-v878361 .difer-v878672 .bts{display:flex;flex-wrap:wrap;gap:8px}
+html:root:root body .dt-v878449 .peu .i,html:root:root body .dt-v878449 .grup .i,html:root:root body .dt-v878449 .l .i{white-space:nowrap}
+
+/* 66 · Amidaments: la fase amb el seu nom (també quan n'hi ha una sola) i els botons iguals, al mateix marge */
+html:root:root body .fases-v878342:not(.rajoles-v878551)>.llista{display:flex}
+html:root:root body .fases-v878342 .opcions-v878624>summary,
+html:root:root body .amid-barra-v878435>label.altre-v878672,
+html:root:root body .amid-barra-v878435>.planol-btn-v878513,
+html:root:root body .amid-barra-v878435>.descarrega-v878672>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--co-line-strong,#AEB8C4);border-radius:8px;background:#FFFFFF;color:var(--co-ink,#0F172A);font:600 14px/1.2 var(--co-sans,Inter,system-ui,sans-serif);cursor:pointer;box-shadow:none;white-space:nowrap}
+html:root:root body .amid-barra-v878435{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:0;margin-right:0}
+html:root:root body .amid-barra-v878435>.amid-passar-v878328{display:contents}
+html:root:root body .amid-v878328 .amid-cos-v878328>details.amid-bloc-v878435{margin-left:0;margin-right:0}
+html:root:root body .peu-amid-v878672{display:flex;justify-content:flex-end;padding:12px 4px 4px;border-top:1px solid var(--co-line,#D5DCE4);margin-top:8px}
+html:root:root body .peu-amid-v878672 .buida-v878672{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid #FECACA;border-radius:8px;background:#FFFFFF;color:#B91C1C;font-weight:600}
+
+/* 70 · els avisos del pressupost en una línia; a cada capítol «3 sense preu» i a la partida «Sense preu» */
+html:root:root body .avisos-linia-v878672{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:8px 12px;border-radius:8px;background:#FEF3C7;color:#78350F;border:0;box-shadow:none}
+html:root:root body .avisos-linia-v878672.info{background:#EEF2F7;color:var(--co-ink-2,#334155)}
+html:root:root body .avisos-linia-v878672.bad{background:#FEE2E2;color:#7F1D1D}
+html:root:root body .avisos-linia-v878672>svg{flex:none}
+html:root:root body .avisos-linia-v878672>.t{flex:1 1 220px;min-width:0;font-weight:600;font-size:14px;line-height:1.35}
+html:root:root body .avisos-linia-v878672>.t>span+span::before{content:" · ";font-weight:400}
+html:root:root body .avisos-linia-v878672>.bts{display:flex;flex-wrap:wrap;gap:8px}
+html:root:root body .avisos-linia-v878672>.bts>button{min-height:36px;display:inline-flex;align-items:center;gap:6px;background:#FFFFFF}
+html:root:root body .avisos-linia-v878672 .veure-v878672[aria-pressed="true"]{border-color:#B45309;color:#78350F}
+html:root:root body .budget-chapter-title-v87230 .sp-cap-v878672{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;font:600 12px/1.6 var(--co-sans,Inter,system-ui,sans-serif);font-style:normal;vertical-align:middle;white-space:nowrap}
+html:root:root body .tot-v878560.sp-v878672{color:#B45309!important;font-weight:700;white-space:nowrap}
+
+/* 71 · «Resum del pressupost»: llistes senzilles (concepte, quantitat, preu, import), les empreses i el pendent d'oferta */
+html:root:root body .resum-v878672 .taula td small{display:inline;margin-left:8px;color:var(--co-ink-3,#64748B);font-weight:500}
+html:root:root body .resum-v878672 .taula td .anar-comp-v878672{margin-left:8px;padding:0;min-height:0;border:0;background:none;color:var(--co-accent,#2563EB);font-weight:600;text-decoration:underline;cursor:pointer}
+html:root:root body .resum-v878672 .ll-v878672 .l{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(90px,auto);gap:4px 14px;align-items:baseline;padding:8px 12px;border-bottom:1px solid #E2E8F0;font-size:13.5px}
+html:root:root body .resum-v878672 .ll-v878672 .l:last-child{border-bottom:0}
+html:root:root body .resum-v878672 .ll-v878672 .l .c{min-width:0;overflow-wrap:anywhere}
+html:root:root body .resum-v878672 .ll-v878672 .l .c small{display:block;color:#64748B;font-size:12px}
+html:root:root body .resum-v878672 .ll-v878672 .l .c small.cod{display:inline;margin-right:6px}
+html:root:root body .resum-v878672 .ll-v878672 .l .q,html:root:root body .resum-v878672 .ll-v878672 .l .p{color:#475569;white-space:nowrap;text-align:right}
+html:root:root body .resum-v878672 .ll-v878672 .l .i{white-space:nowrap;text-align:right}
+html:root:root body .resum-v878672 .emp-v878672 .ll-v878672 .l,html:root:root body .resum-v878672 .pend-v878672 .ll-v878672 .l{grid-template-columns:minmax(0,1fr) minmax(90px,auto)}
+html:root:root body .resum-v878672 .emp-v878672{display:flex;flex-direction:column;gap:6px;padding:8px}
+html:root:root body .resum-v878672 .pend-v878672 .bt{padding:10px 12px}
+@media (max-width:767px){
+  html:root:root body .resum-v878672 .ll-v878672 .l{grid-template-columns:minmax(0,1fr) auto;font-size:13px}
+  html:root:root body .resum-v878672 .ll-v878672 .l .p{display:none}
+  html:root:root body .resum-v878672 .ll-v878672 .l .q{grid-column:1;text-align:left}
+}
+/* la línia dels avisos dins de la capçalera del pressupost (la V87.666 hi posava una graella de targetes) */
+html:root:root body details.pres-bloc-v878427>.card-head>.budget-eines-v878320>.avisos-dins-v878549>section.avisos-linia-v878672{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 12px}
+html:root:root body .avisos-linia-v878672>.t{text-align:left}
+html:root:root body .avisos-linia-v878672>.bts{margin-left:auto}
+/* 65 · la xifra del preu que ja es va fer a aquest client (Amidaments › Preus) */
+html body .x-client{background:#FEF3C7!important;color:#92400E!important}
+/* 70 · al mòbil, la línia dels avisos (i l'etiqueta «fora de pressupost») de tota l'amplada, i «Veure-les» i «Buscar preus» un al costat
+   de l'altre (la graella del mòbil els posava en una columna estreta, i l'etiqueta es quedava en una ratlla taronja a l'esquerra) */
+@media (max-width:767px){
+  html:root:root body details.pres-bloc-v878427>.card-head>.budget-eines-v878320>.avisos-dins-v878549{grid-column:1/-1!important;width:100%;max-width:none!important;margin:0!important}
+  html:root:root body details.pres-bloc-v878427>.card-head>.budget-eines-v878320>.budget-grand-total:has(.fora-tot-v878410,.noexec-tot-v878423){grid-column:1/-1!important;justify-self:start;align-items:flex-start!important}
+  html:root:root body details.pres-bloc-v878427>.card-head>.budget-eines-v878320>.avisos-dins-v878549>section.avisos-linia-v878672{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px 10px;width:100%}
+  html:root:root body .avisos-linia-v878672>svg{margin-top:2px}
+  html:root:root body .avisos-linia-v878672>.bts{grid-column:1/-1;margin-left:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+  html:root:root body .avisos-linia-v878672>.bts>button{width:100%;justify-content:center;margin:0}
+}

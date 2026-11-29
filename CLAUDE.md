@@ -169,17 +169,17 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.671 a Render):**
+**Estat (publicada la V87.672 a Render):**
+- **Repàs del Pressupost de l’obra** (V87.672, 29/11/2026, punts 61–71 del repàs): Llibreria de preus al menú dins de «Pressupostos» (fora d’Ajustos),
+  avisos en una línia amb «Veure-les», «Resum del pressupost» (`src/resumPressupost.js`), preu que ja es va fer al mateix client, barra dels
+  Amidaments sense «Opcions», «Descarregar» al pressupost, preu que no quadra amb el descompost. **Norma:** el que tenen diversos perfils, a tots
+  alhora (o a «Per fer també als altres perfils» del repàs). Carpeta de cada obra al servidor: Llista d’espera del full de ruta. Següent: la resta del
+  Pressupost (editar, PDF, Enviar, Signar) i Certificacions.
 - **Comparatiu d'industrials** (V87.669 per capítols; V87.671): resum a dalt, «Partida per partida» (pressupost), «Peça per peça entre les ofertes»
   (mateix codi: P1 = P01) i les pròpies de cada oferta plegades. El lector de PDF entén les peces amb la referència al davant (TRIVIÑO). **A
   Verbania, l'Héctor ha de tornar a llegir la de TRIVIÑO** (Editar › Afegir el PDF › «Tornar a llegir les partides»): està desada amb els preus desplaçats.
-- **Repàs de la constructora** (V87.663–664, 25–26/11/2026): llista a `docs/repas-constructora-2026-11-25.md` (51 punts). V87.663: 30 minuts al
-  fons → contrasenya i Inici, entrada més ràpida, contactes nous de les despeses sols, Contactes, Inici, Obres sense Importar ni Filtres, colors
-  d'estat, menú amb desplegables. V87.664 (propostes acceptades): barra blau nit a l'ordinador, Obres (Promotor una vegada, mòbil plegable),
-  bloc de l'obra «Control d'obra» (amb el Planning), Control horari en una taula (setmana o mes) i calendari amb hores i obra, Dades sense «Més
-  dades», tècnics des de Contactes, partes, nota (enviar per signar), actes rebudes, Agenda (el mes i les targetes), capçaleres grises.
-  **Pendent:** els paquets (punt 28) per a més endavant; seguir el
-  repàs per Pressupostos. **Recordar a l'Héctor a Pressupost:** el preu que ja es va fer al mateix client, sol.
+- **Repàs de la constructora** (des del 25/11/2026): llista a `docs/repas-constructora-2026-11-25.md` (V87.663–664 i 666–672; el detall, a
+  `docs/decisions-i-versions.md`). Pendent: els paquets (punt 28) per a més endavant.
 - **Entrar sempre** (V87.661, 25/11/2026; **V87.665: al mòbil, «Entrar amb Face ID / l’empremta»**, clau de l’aparell, Ajustos › Usuaris i contrasenyes): cada vegada que s’obre l’app (no en recarregar) demana usuari i contrasenya, amb l’usuari posat i la
   contrasenya del navegador; sense connexió, amb una empremta de la contrasenya a l’aparell. No surt amb el Supabase de proves (localhost) llevat
   de `aco-proves-bloqueig-v878661`. iPhone/iPad: `maximum-scale=1` (no s’engrandeix en tocar un camp: tots són de 13,5 px per una regla vella).

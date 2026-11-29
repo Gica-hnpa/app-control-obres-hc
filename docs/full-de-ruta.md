@@ -172,3 +172,13 @@ L’Héctor (29/10/2026): llesta en una setmana com a molt; de finals de novembr
   quines carpetes de l'app (Plànols, Documents…), mida dels arxius (DWG).
 - **CI (costos indirectes) al preu de les partides** (l'Héctor, 12/11/2026): esperant les respostes (Front de Mar amb DG i BI dues vegades a
   8 partides, BC3 de sortida, com es trien les partides del 35 % de mitjans auxiliars, comparar descompostos semblants).
+- **Carpeta de cada obra al servidor de l'usuari** (l'Héctor, 29/11/2026, punt 69 del repàs; «deixa-ho per més endavant»). Ara duplica carpetes i
+  arxius a l'app i al seu disc. Les seves carpetes: `D:\00_CUBERO\00_FEINA` › una per client (00_HÉCTOR, 01_BRAVA…) › per temes (02_CERTIFICATS,
+  03_PROJECTES D'OBRA…) › l'obra › 00_DOCUMENTACIÓ, 01_FOTOS, 02_PLÀNOLS, 03_PRESSUPOSTOS, 04_S+S, 05_FACTURACIO, 06_CONTROL DE QUALITAT (s'adapta a
+  les de l'app). Proposta: (1) Ajustos › Còpies i arxius: triar un cop la carpeta de la feina (configuració); (2) en crear l'obra i a Documents:
+  «Crear-ne una de nova al meu servidor» (dins la carpeta del client, que es posa a la seva fitxa) o «Enllaçar amb una que ja tinc»; a dalt de
+  Documents, l'estat («sincronitzada a les 10:42») i «Sincronitzar ara»; (3) obres velles: les seves subcarpetes per equivalència, sense moure
+  res; (4) en tots dos sentits, sense esborrar mai. **Què va al núvol de l'app:** el que l'app fa i el que cal al mòbil o per compartir (actes,
+  partes, PDF de pressupostos i certificacions, fotos reduïdes, factures i albarans, PDF i imatges fins a una mida); els originals grossos
+  (DWG, projectes, fotos senceres) només a la carpeta de l'usuari. Funciona igual si la carpeta és un servidor, Dropbox, Google Drive o OneDrive
+  amb el seu programa d'escriptori (la carpeta es puja sola al seu núvol). Només ordinador amb Chrome o Edge. Substitueix la «Carpeta del despatx».
