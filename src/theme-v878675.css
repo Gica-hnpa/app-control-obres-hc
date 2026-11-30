@@ -1,0 +1,41 @@
+/* V87.675 · Resta del Pressupost (repàs 76–82, l'Héctor, 30/11/2026: «Sí, totes»). */
+
+/* 77 · editant: el menú de cada capítol és el de l'app («Opcions», com el de dalt), no un desplegable gris del navegador */
+html:root:root body .budget-v25-cap-head>details.cap-menu-v878675{position:relative;z-index:30;min-width:0!important;width:max-content!important;max-width:max-content!important;justify-self:end!important;align-self:center;background:transparent!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;border-radius:0!important}
+html:root:root body .budget-v25-cap-head>details.cap-menu-v878675>summary{display:inline-flex!important;align-items:center;gap:6px;min-height:34px!important;padding:0 12px!important;font:600 13.5px "CO Sans",Inter,system-ui,sans-serif!important;color:var(--co-ink,#16263D)!important;background:#FFFFFF!important;border:1px solid var(--co-line-strong,#AEB8C4)!important;border-radius:6px!important;white-space:nowrap;cursor:pointer}
+html:root:root body .budget-v25-cap-head>details.cap-menu-v878675>.action-menu-panel-v87213{right:0;left:auto;min-width:270px}
+html:root:root body .budget-v25-cap-head>details.cap-menu-v878675 button.perill{color:#B91C1C!important}
+@media (max-width:767px){
+  html:root:root body .budget-v25 .budget-v25-cap-head>details.cap-menu-v878675{grid-column:3!important;justify-self:end!important}
+}
+/* 77 · «Nou capítol», un botó normal sota l'últim capítol (abans una barra blava de tota l'amplada) */
+html:root:root body button.add-chapter-bottom-v8779.nou-cap-v878675{width:auto!important;align-self:flex-start;justify-self:start;display:inline-flex!important;align-items:center;gap:6px;min-height:38px;padding:0 14px!important;margin:6px 0 0!important;background:#FFFFFF!important;color:var(--co-ink,#16263D)!important;border:1px solid var(--co-line-strong,#AEB8C4)!important;border-radius:8px!important;box-shadow:none!important;font-weight:600}
+html:root:root body button.add-chapter-bottom-v8779.nou-cap-v878675 svg{color:currentColor!important;stroke:currentColor!important}
+/* 80 · finestra del PDF a l'ordinador: els botons a dalt, sota el títol, sempre a la vista (abans, a baix, mig tallats en una pantalla de 900 px) */
+html:root:root body .doc-botons-v878412.dalt-v878675{position:sticky!important;top:0!important;bottom:auto!important;z-index:20;margin:0 0 10px!important;padding:8px 0!important;justify-content:flex-end!important;box-shadow:0 8px 16px -12px rgba(15,23,42,.25)!important;background:rgba(255,255,255,.97)!important}
+html:root:root body .doc-botons-v878412.dalt-v878675 button{flex:0 0 auto!important;min-height:38px}
+/* 80 · amb una finestra oberta, «Núvol · al dia» i «Desat a l'ordinador» queden per sota (abans, per sobre de la finestra) */
+html:root:root body:has(.modal-backdrop) .cloud-badge-v878257,
+html:root:root body:has(.modal-backdrop) .local-save-badge-v878252{z-index:90!important}
+/* 81 · mòbil i tauleta: una sola manera de tancar les finestres, la barra «← Tancar / tornar» de dalt (fora la ✕ del costat del títol).
+   On la barra no surt (l'editor del descompost), la ✕ es queda. */
+@media (max-width:1280px), (hover:none) and (pointer:coarse){
+  html:root:root body .modal:not(:has(.desc-nou-v878450))>.modal-back-mobile-v87146~.modal-head>button:last-child{display:none!important}
+}
+/* 82 · partida oberta: «Editar» a dalt, a la dreta (abans a baix de tot); la descripció sencera */
+html:root:root body .fitxa-v878449>.dalt-v878675{display:flex;justify-content:flex-end;margin:0 0 6px}
+html:root:root body .fitxa-v878449>.dalt-v878675>button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+html:root:root body .fitxa-v878449 .desc-sencera-v878524{white-space:pre-line}
+/* Textos tallats de dalt de l'obra (l'Héctor, 30/11/2026: «revisa les pantalles de certificacions al mòbil… textos tallats») */
+/* al mòbil, la rajola triada ja no porta la segona línia («Certificaci…»): l'apartat és el títol de la targeta de just a sota */
+@media (max-width:767px){
+  html:root:root body .obra-rajoles-v878485 .rajoles-v878485>button.on .t>small,html:root:root body .obra-rajoles-v878485 .rajoles-v878485>button .t>small{display:none!important}
+}
+/* la barra fixa en baixar: a la rajola triada, només l'apartat sencer («Certificacions»; abans «Control d'… › Certifica…»); la icona ja diu el bloc */
+html:root:root body .barra-fixa-v878530.obra>.in>button[aria-pressed="true"]:has(>small)>.l{display:none!important}
+html:root:root body .barra-fixa-v878530.obra>.in>button[aria-pressed="true"]>small{overflow:visible!important;text-overflow:clip!important;white-space:nowrap;font-size:13.5px}
+html:root:root body .barra-fixa-v878530.obra>.in>button[aria-pressed="true"]>small::before{content:none!important}
+/* iPad i pantalles fins a 1.280 px: les dades de la capçalera de l'obra, en dues línies si cal (abans tallades amb «…») */
+@media (min-width:768px) and (max-width:1280px){
+  html:root:root body .obra-bar-txt-v878269>small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important}
+}

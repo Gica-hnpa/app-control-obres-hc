@@ -169,10 +169,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.674 a Render):**
+**Estat (publicada la V87.675 a Render):**
 - **Repàs del Pressupost de l’obra** (V87.672, 29/11/2026, punts 61–71 del repàs): Llibreria de preus al menú dins de «Pressupostos» (fora d’Ajustos),
   avisos en una línia amb «Veure-les», «Resum del pressupost» (V87.673: només els totals de cada grup); **V87.673–674: Pressupost i Certificacions oberts
-  en entrar amb els capítols** (V87.674: ajustos del pressupost i llista de certificacions a dalt; la certificació facturada, amb les partides de lectura), preu que ja es va fer al mateix client, barra dels
+  en entrar amb els capítols** (V87.674: ajustos del pressupost i llista de certificacions a dalt; la certificació facturada, amb les partides de lectura); **V87.675: resta del Pressupost** (punts 76–82: un sol «fora de pressupost», menú de l'app als capítols, Enviar directe i «Signar», botons del PDF a dalt, una sola ✕ al mòbil, partida amb «Editar» a dalt) i textos tallats de dalt de l'obra, preu que ja es va fer al mateix client, barra dels
   Amidaments sense «Opcions», «Descarregar» al pressupost, preu que no quadra amb el descompost. **Norma:** el que tenen diversos perfils, a tots
   alhora (o a «Per fer també als altres perfils» del repàs). Carpeta de cada obra al servidor: Llista d’espera del full de ruta. Següent: la resta del
   Pressupost (editar, PDF, Enviar, Signar) i Certificacions.

@@ -5364,3 +5364,38 @@
     `v617`: cap suggeriment a Compartir.
   - Proves: v672 (ordre del pressupost), v426 (llista a dalt), cert364 (la facturada amb les partides de lectura); `mirapress.mjs` amb `FASE=` per
     triar el pressupost abans de la captura.
+- **V87.675 · Resta del Pressupost (repàs 76–82) i textos tallats de dalt de l'obra** (l'Héctor, 30/11/2026: «Sí, totes»; «revisa les pantalles de
+  certificacions al mòbil també… textos tallats»). Captures amb les eines noves `tools/proves/miraaccions.mjs` (Editar, Imprimir, PDF, Enviar,
+  Signar, Afegir, Descarregar, Tancar, una partida i un capítol; ordinador i mòbil) i `tools/proves/miracert.mjs` (Certificacions al mòbil i a
+  l'iPad, amb la llista dels textos que no caben).
+  - **76 · «Fora de pressupost» una sola vegada:** fora el «+ … fora de pressupost» de la barra (només hi comptava les partides noves, i la
+    targeta de sota també hi suma el que s'ha amidat de més: dos imports diferents amb el mateix nom). El total és a la targeta de sota.
+  - **77 · Editant:** el menú de cada capítol és el de l'app («Opcions»: afegir del banc, afegir partida, canviar el número i el nom, eliminar),
+    abans un desplegable gris del navegador; «Nou capítol», un botó normal (abans una barra blava de tota l'amplada).
+  - **78 · Enviar i Signar:** «Enviar» del pressupost va directe al correu (sense la finestra «Enviar el pressupost / Enviar-lo perquè el tornin
+    signat»); el «per signar» és a «Signar» › «Enviar per signar». Igual a la certificació: la finestra d'enviar només surt si cal triar les
+    descripcions llargues, i sense «Enviar-la perquè la tornin signada». «Signar» (o «Signatures» si ja n'hi ha) a l'ordinador i al mòbil (abans
+    «Signar amb certificat…» al mòbil). La nota i la factura (que no tenen «Signar») mantenen la seva finestra.
+  - **79 · «Guardar a Documents»** és a la finestra del PDF del pressupost, al costat de «Descarregar el PDF» (abans a «Imprimir › Altres formats»).
+  - **80 · Finestra del PDF a l'ordinador:** els botons a dalt, sota el títol, sempre a la vista (abans a baix, mig tallats en una pantalla de
+    900 px); al mòbil, a baix com abans. Amb una finestra oberta, «Núvol · al dia» i «Desat a l'ordinador» queden per sota.
+  - **81 · Finestres al mòbil i a la tauleta:** només la barra «← Tancar / tornar» (fora la ✕ del costat del títol; on la barra no surt, com a
+    l'editor del descompost, la ✕ es queda).
+  - **82 · Partida oberta:** «Editar» a dalt, a la dreta (abans a baix de tot); la descripció sempre sencera (fora «Veure descripció»).
+  - **Textos tallats de dalt de l'obra:** al mòbil la rajola triada ja no porta la segona línia («Certificaci…»: l'apartat és el títol de la
+    targeta de sota); a la barra fixa en baixar, a la rajola triada només l'apartat sencer («Certificacions», abans «Control d'… › Certifica…»);
+    a l'iPad (fins a 1.280 px), les dades de la capçalera de l'obra en dues línies si cal. Dins de les Certificacions (llista, partides,
+    quadre resum, editant, Opcions, Imprimir) no en va trobar cap.
+  - `src/theme-v878675.css`. Proves adaptades: v666, pressupost320, v440 i v456 (Enviar directe; el «per signar» des de «Signar»), v426
+    (Imprimir sense «Guardar a Documents»), v428 i v526 («Signar»), v489 (descripció sencera i «Editar» a dalt).
+  - **PDF de les ofertes en blanc al visor** (l'Héctor, 30/11/2026: «he posat un arxiu de preu d'un industrial i l'obro i no es veu res… si el
+    descarrego sí que surt bé»): pdf.js 6.5 descodifica les imatges escanejades (JBIG2, JPX) amb wasm i les lletres que no van dins del PDF amb
+    `standard_fonts`, i l'app no li deia on eren. Ara `vite.config.js` (`pdfjsRecursosPlugin`) els serveix a `pdfjs/` (al servidor de l'ordinador,
+    de `node_modules`; a la compilació es copien a `dist/pdfjs`) i tots els `getDocument` porten `opcPdf878675()` (`wasmUrl`,
+    `standardFontDataUrl`, `cMapUrl`, `iccUrl`): el visor i la lectura de PDF (ofertes, pressupostos, albarans, amidaments).
+  - **El PDF de cada oferta, també a Documents › 04 · Pressupostos industrials** («he de poder descarregar-ho des d'una carpeta de documents de
+    l'app»), amb el nom de l'industrial davant; les ofertes d'abans s'hi copien en obrir el comparatiu, una sola vegada (`ofertaDoc878675`).
+  - Proves velles que fallaven (també amb la V87.671): v456 (els PDF de la previsió ja no són al resum de la certificació, V87.582; la barra
+    fixa en baixar és `barra-fixa-v878530`), v530 (el bloc es diu «Control d'obra», V87.668), v481 (el botó «Importar» d'Obres es va treure a la
+    V87.663: la finestra d'importar obres i factures ja no s'obre des d'enlloc; la prova l'obre amb l'esdeveniment `aco-importar-obres`;
+    **preguntar a l'Héctor si la vol a Ajustos**). Prova nova `v675test` (fitxers de pdf.js, el visor dibuixa el PDF, l'oferta a Documents).

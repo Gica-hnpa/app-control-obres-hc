@@ -245,4 +245,30 @@ function precarregaPlugin() {
 
 // ACO_SENSE_DISC=1 només per a proves: simula l'app publicada (sense desat a l'ordinador).
 // ACO_VITE_CACHE: memòria cau pròpia (proves des d'una còpia de treball amb node_modules enllaçat, perquè no es trepitgin)
-export default defineConfig({ base: "./", ...(process.env.ACO_VITE_CACHE ? { cacheDir: process.env.ACO_VITE_CACHE } : {}), plugins: [react(), precarregaPlugin(), offlinePlugin(), cspPlugin(), ...(process.env.ACO_SENSE_DISC === "1" ? [] : [dadesLocalsPlugin()])] });
+
+// V87.675 · els fitxers de pdf.js (wasm, standard_fonts, cmaps, iccs), a «pdfjs/»: al servidor de l'ordinador es llegeixen de node_modules
+// i a la compilació (Render) es copien a dist/pdfjs. Sense, els PDF escanejats (JBIG2, JPX) sortien en blanc al visor de l'app.
+function pdfjsRecursosPlugin() {
+  const SRC = path.join(ROOT, "node_modules", "pdfjs-dist");
+  const DIRS = ["wasm", "standard_fonts", "cmaps", "iccs"];
+  let outDir = null;
+  const tipus = f => f.endsWith(".wasm") ? "application/wasm" : f.endsWith(".js") ? "text/javascript" : f.endsWith(".icc") ? "application/vnd.iccprofile" : "application/octet-stream";
+  return {
+    name: "aco-pdfjs-recursos",
+    configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
+    configureServer(server) {
+      server.middlewares.use("/pdfjs", (req, res, next) => {
+        const rel = decodeURIComponent(String(req.url || "").split("?")[0]).replace(/^\/+/, "");
+        const d = rel.split("/")[0];
+        if (!DIRS.includes(d) || rel.includes("..")) return next();
+        const f = path.join(SRC, rel);
+        try { if (!fs.statSync(f).isFile()) return next(); } catch { return next(); }
+        res.setHeader("Content-Type", tipus(f)); res.setHeader("Cache-Control", "public, max-age=86400");
+        fs.createReadStream(f).pipe(res);
+      });
+    },
+    closeBundle() { if (!outDir || !fs.existsSync(outDir)) return; for (const d of DIRS) fs.cpSync(path.join(SRC, d), path.join(outDir, "pdfjs", d), { recursive: true }); }
+  };
+}
+
+export default defineConfig({ base: "./", ...(process.env.ACO_VITE_CACHE ? { cacheDir: process.env.ACO_VITE_CACHE } : {}), plugins: [react(), precarregaPlugin(), offlinePlugin(), cspPlugin(), pdfjsRecursosPlugin(), ...(process.env.ACO_SENSE_DISC === "1" ? [] : [dadesLocalsPlugin()])] });

@@ -381,7 +381,9 @@ export function llegirAmidamentsPdf(files) {
 const copiaPdf = d => d instanceof ArrayBuffer ? new Uint8Array(d.slice(0)) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)) : d;
 // Text del PDF per línies (pdf.js): els trossos d'una mateixa altura fan una línia, d'esquerra a dreta
 export async function liniesPdf(pdfjsLib, data, maxPagines = 60) {
-  const pdf = await pdfjsLib.getDocument({isEvalSupported:false, data: copiaPdf(data) }).promise;
+  // V87.675 · els fitxers de pdf.js (imatges escanejades, lletres): al navegador, a «pdfjs/» de l'app; a les proves amb Node, res
+  let opc = {}; try { if (typeof document !== "undefined") { const b = new URL("pdfjs/", document.baseURI).href; opc = { wasmUrl: b + "wasm/", standardFontDataUrl: b + "standard_fonts/", cMapUrl: b + "cmaps/", cMapPacked: true, iccUrl: b + "iccs/" }; } } catch {}
+  const pdf = await pdfjsLib.getDocument({...opc, isEvalSupported:false, data: copiaPdf(data) }).promise;
   const out = [];
   for (let i = 1; i <= Math.min(pdf.numPages, maxPagines); i++) {
     const p = await pdf.getPage(i); const tc = await p.getTextContent();
