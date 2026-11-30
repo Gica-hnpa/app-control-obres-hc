@@ -182,3 +182,13 @@ L’Héctor (29/10/2026): llesta en una setmana com a molt; de finals de novembr
   partes, PDF de pressupostos i certificacions, fotos reduïdes, factures i albarans, PDF i imatges fins a una mida); els originals grossos
   (DWG, projectes, fotos senceres) només a la carpeta de l'usuari. Funciona igual si la carpeta és un servidor, Dropbox, Google Drive o OneDrive
   amb el seu programa d'escriptori (la carpeta es puja sola al seu núvol). Només ordinador amb Chrome o Edge. Substitueix la «Carpeta del despatx».
+- **Convidat i compartir amb els Contactes** (l'Héctor, 30/11/2026: «apunta-ho»; «si ja és un contacte que ja tinc, m'ha de llegir l'email del
+  contacte o ha de ser el nom d'usuari de l'app? I si és un convidat, igual… a veure com ho resolem»). Ara, a Compartir s'escriu l'usuari de l'app
+  (`pol`) o el correu amb què entra (sense suggeriments des de la V87.674). Proposta: (1) **convidat** = compte gratuït que només veu les obres que li
+  comparteixen (sense obres pròpies ni menú de gestió), amb el «Què veuen» de qui comparteix; (2) a Compartir, **«Triar de Contactes»**: el
+  desplegable per grups amb el cercador de Dades de l'obra (l'Héctor: «no m'hauria de sortir el desplegable dels grups i els contactes de cada
+  grup?»), només amb els contactes del mateix compte; cada un diu si té compte a l'app («Usuari de l'app» a la fitxa: es comparteix directament),
+  si només té correu (**«Convidar»**: li arriba un correu, es posa la contrasenya i el compte nou queda lligat al contacte) o si no en té (cal
+  posar-n'hi un); i, a més, escriure l'usuari a mà com ara; (3) per a les
+  administradores de finques i els clients (veure l'obra i validar). Cal una funció del servidor (la de «Comptes del núvol», `aco-comptes`, encara
+  sense instal·lar) per crear el compte i enviar el correu.

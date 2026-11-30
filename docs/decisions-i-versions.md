@@ -5344,3 +5344,23 @@
     V87.663, «Editar»); v417, v635 i `revisio1test` buscaven «Nou contacte» dins de Contactes (a l'ordinador, des de la V87.664, a la barra de dalt,
     `#cap-accions-v878664`); a les proves amb el mòbil tàctil (v587, v589, v590…) la pregunta «Entrar amb l'empremta» de la V87.665 tapava l'app: la funció
     d'entrar de la v486 (la fan servir 13 proves) hi respon «Ara no».
+- **V87.674 · Ajustos del pressupost a dalt, i la llista de certificacions a dalt amb la certificació sempre oberta** (l'Héctor, 30/11/2026, després
+  de la V87.673: «ajustos del pressupost hauria d'estar a dalt… primer ajustes i després el fas, o un cop fet per si has d'ajustar algun camp»; «les
+  certificacions: no surt la primera per obrir… en una altra que sí que n'hi ha també surt així»; «la llista, de totes maneres, millor tenir-la a dalt»).
+  - **Pressupost:** «Ajustos del pressupost» torna a sobre del pressupost; a sota, «Fora de pressupost», el resum (només amb descompostos) i «Fases».
+  - **Certificacions:** a dalt, la llista (plegada si se'n mira una; oberta sense cap certificació, amb «Fer la certificació 1»); a sota, la certificació
+    oberta amb les partides, el quadre resum, «Comparar» i els avisos. Una certificació **facturada** ara també ensenya les partides (abans, des de la
+    V87.456, la targeta s'amagava i només quedaven la capçalera i el quadre resum): la targeta es diu «Partides», sense «Editar», «Afegir feina» ni
+    l'Excel, i les quantitats no es poden tocar.
+  - **Mòbil, amb diversos pressupostos** (`src/theme-v878674.css`): la tria en dos botons petits en una fila, només amb el nom, com volia la V87.673
+    (les regles de les rajoles de la V87.551, amb `!important`, hi guanyaven i sortien dues rajoles grans amb el total; ho van trobar les captures
+    de Verbania al mòbil).
+  - **Menú ⋯ de la capçalera de l'obra** («Modificar fitxa», «Eliminar expedient»…): des del «Blau nit» (V87.659) el text era blanc sobre el fons
+    blanc i semblava buit (el Pol, 30/11/2026, no podia eliminar una cèdula de prova al seu compte nou): text fosc i «Eliminar» en vermell.
+  - **Compartir:** cap compte suggerit, tampoc al compte de l'Héctor (fora «+ Brava Construccions · + socoterm · + oriol · + marti»; l'Héctor:
+    «no han de sortir per ningú… s'hauria de poder entrar amb l'adreça d'usuari i prou»); la casella diu «Usuari o nom» (abans «ex. socoterm»).
+  - Proves que agafaven el primer «Enviar», «Signar», «Proforma» o «Fer factura» de la pantalla (facturacio337, enviar407, signatura408, v440):
+    ara el de la certificació oberta (la llista de dalt porta els mateixos botons al ⋯ de cada fila). `obratest`: el text del menú ⋯ es llegeix.
+    `v617`: cap suggeriment a Compartir.
+  - Proves: v672 (ordre del pressupost), v426 (llista a dalt), cert364 (la facturada amb les partides de lectura); `mirapress.mjs` amb `FASE=` per
+    triar el pressupost abans de la captura.

@@ -1,0 +1,17 @@
+/* V87.674 · al mòbil, amb diversos pressupostos, la tria en botons petits: dues per fila i només el nom (el total del triat ja és a la capçalera
+   del pressupost). La V87.673 ho volia, però les regles de les rajoles (V87.551, amb !important) guanyaven: sortien dues rajoles grans amb el total. */
+@media (max-width:767px){
+  html:root:root body .fases-v878342.part-tria-v878673>.tit{display:none!important}
+  html:root:root body .fases-v878342.part-tria-v878673>.llista{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:8px!important;overflow:visible!important}
+  html:root:root body .fases-v878342.part-tria-v878673>.llista>button{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:44px!important;padding:8px 10px!important}
+  html:root:root body .fases-v878342.part-tria-v878673>.llista>button>span,
+  html:root:root body .fases-v878342.part-tria-v878673>.llista>button>em{display:none!important}
+  html:root:root body .fases-v878342.part-tria-v878673>.llista>button>b{-webkit-line-clamp:2;font-size:14px}
+}
+/* el menú ⋯ de la capçalera de l'obra («Modificar fitxa», «Eliminar expedient»…): la regla del «Blau nit» (V87.659) posava en blanc tots els botons
+   de la barra de dalt, també els del menú, que té el fons blanc: el menú semblava buit (el Pol, 30/11/2026, no podia eliminar una cèdula de prova) */
+html:root:root body .obra-bar-info-v878269 .obra-bar-right-v878269 .obra-menu-v878269 button{background:transparent!important;border:0!important;color:var(--co-ink,#0f172a)!important}
+html:root:root body .obra-bar-info-v878269 .obra-bar-right-v878269 .obra-menu-v878269 button:hover,
+html:root:root body .obra-bar-info-v878269 .obra-bar-right-v878269 .obra-menu-v878269 button:focus-visible{background:#f1f5f9!important}
+html:root:root body .obra-bar-info-v878269 .obra-bar-right-v878269 .obra-menu-v878269 button.danger{color:#b91c1c!important}
+html:root:root body .obra-bar-info-v878269 .obra-bar-right-v878269 .obra-menu-v878269 button svg{color:currentColor!important}
