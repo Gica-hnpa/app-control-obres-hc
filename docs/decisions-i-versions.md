@@ -5324,3 +5324,23 @@
     capítol, la fila del mòbil per centres), pressupost361 (quantitat «1,00» de la V87.584 i el pressupost tancat amb les fases en rajoles,
     V87.552), v428 (no compta el que és dins d'un menú tancat; mira el menú obert), v664 (files per posició, no arrodonides).
     `tools/proves/miraresum.mjs` (`OBRA_JSON=`): el resum amb les partides d'una obra d'una còpia.
+- **V87.673 · Pressupost i Certificacions oberts en entrar, amb les opcions a sota** (l'Héctor, 30/11/2026, Llafranc al mòbil: «no m'agrada gens la
+  pantalla de pressupostos… el pressupost el veus igual en dues targetes»; «la de pressupostos i certificacions s'hauria de veure la pantalla completa amb
+  els capítols i després les opcions que hi ha… si no, no és pràctica»; del resum, «la primera part de totals de cadascun dels grups com a molt i prou»).
+  - **Pressupost** (`PresCard878427` amb `fix`): sempre obert amb els capítols a la vista, a tots els aparells; la capçalera ja no plega (sense fletxa ni
+    «Recollir»); a l'ordinador, a la mateixa pàgina (fora la pantalla sencera de les V87.549 i V87.600). A sota, per ordre: «Fora de pressupost», «Resum
+    del pressupost», «Ajustos del pressupost» (abans, a sobre) i «Fases» («Nova fase · Aquesta fase», `FasesObra878342` amb `part="opcions"`). A dalt, només
+    la tria si hi ha més d'un pressupost (`part="tria"`): a l'ordinador les rajoles; al mòbil, botons petits dos per fila, només amb el nom. Amb un sol
+    pressupost no hi ha rajola (abans, al mòbil, sortia si tenia avisos i repetia la targeta).
+  - **Resum del pressupost** (`nomesTotals`): només la taula dels totals de cada grup (industrials, pendent d'oferta, mà d'obra, materials, maquinària,
+    percentatges…), sense el total a la capçalera ni a baix, sense l'enllaç, el detall ni l'Excel (la V87.672 en feia massa i repetia el total).
+  - **Certificacions** (`Cert`): en entrar, l'última certificació oberta amb les partides i els capítols (`detall426` i `certMode8711="emplenar"` de sèrie);
+    a sota, el quadre resum, «Comparar», la llista de certificacions plegada (amb «Nova», «100 %» i «Llistat»; tocar-ne una l'obre a dalt) i els avisos
+    (abans, a sobre). Fora «‹ Certificacions». Eliminant la que es mirava, s'obre la nova última. Al ⋯ de cada fila, «Editar» ja no surt si la
+    certificació és de lectura (qui valida, el portal): abans no es veia perquè la llista s'amagava en mirar-ne una (ho va trobar la v627).
+  - `src/theme-v878673.css`. Proves: v672test (pantalla nova del pressupost i del mòbil), v426 i v547 (sense «‹ Certificacions»), resum362, v449, v456 i
+    v457 (el resum ja no té detall), v410, v526, v527, v550, v551, v600, facturacio337 i pressuposttest.
+  - **Proves que fallaven d'abans** (també amb la V87.671; l'app anava bé): `factclienttest`, v415, v417 i v418 buscaven «Editar client» (des de la
+    V87.663, «Editar»); v417, v635 i `revisio1test` buscaven «Nou contacte» dins de Contactes (a l'ordinador, des de la V87.664, a la barra de dalt,
+    `#cap-accions-v878664`); a les proves amb el mòbil tàctil (v587, v589, v590…) la pregunta «Entrar amb l'empremta» de la V87.665 tapava l'app: la funció
+    d'entrar de la v486 (la fan servir 13 proves) hi respon «Ara no».

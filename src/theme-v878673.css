@@ -1,0 +1,25 @@
+/* V87.673 · Pressupost: sempre obert, amb els capítols a la vista, i les opcions a sota (l'Héctor, 30/11/2026: «s'hauria de veure la pantalla completa
+   amb els capítols i després les opcions que hi ha… si no, no és pràctica»). */
+/* la capçalera del pressupost ja no plega: sense fletxa ni la mà */
+html:root:root body details.pres-bloc-v878427.fix-v878673>summary{cursor:default}
+html:root:root body details.pres-bloc-v878427.fix-v878673>summary>.chev{display:none!important}
+html:root:root body details.pres-bloc-v878427.fix-v878673 .torna-v878549{display:none!important}
+/* a l'ordinador, a la mateixa pàgina de l'obra (abans, a pantalla sencera en tocar la rajola: V87.549 i V87.600) */
+@media (min-width:1281px){
+  html:root:root body .main details.card.bloc-v878426.pres-bloc-v878427.fix-v878673[open],
+  html:root:root body .main details.card.bloc-v878426.pres-bloc-v878427.fix-v878673[open]:has(details[open]){position:relative!important;inset:auto!important;z-index:auto!important;overflow:visible!important;margin:0 0 12px!important;border-radius:8px!important;background:var(--co-surface,#FFFFFF)!important;padding:0!important}
+  html:root:root body .main details.pres-bloc-v878427.fix-v878673[open]>summary{position:static!important;top:auto!important;border:0!important;border-radius:0!important;margin:0!important}
+}
+/* les opcions de les fases («Nova fase · Aquesta fase»), a baix de tot, després dels ajustos */
+html:root:root body .fases-v878342.part-opcions-v878673{margin-top:4px}
+html:root:root body .fases-v878342.part-opcions-v878673>.tit{font-size:15px}
+/* el resum només amb els totals de cada grup */
+html:root:root body .resum-v878672.totals-v878673 .taula tbody tr:last-child td{border-bottom:0}
+/* al mòbil, amb diversos pressupostos, la tria en botons petits (dues per fila, només el nom): el total del triat ja és a la capçalera del pressupost */
+@media (max-width:767px){
+  html:root:root body .fases-v878342.part-tria-v878673>.tit{display:none}
+  html:root:root body .fases-v878342.part-tria-v878673>.llista{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
+  html:root:root body .fases-v878342.part-tria-v878673>.llista>button{min-height:44px;padding:8px 10px;justify-content:center;text-align:center}
+  html:root:root body .fases-v878342.part-tria-v878673>.llista>button>span,
+  html:root:root body .fases-v878342.part-tria-v878673>.llista>button>em{display:none}
+}
