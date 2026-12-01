@@ -167,7 +167,9 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.676.3 a Render):**
+**Estat (publicada la V87.677 a Render):**
+- **Pressupost clar, 2a tanda** (V87.677): barra «＋ Afegir · PDF · Enviar · ⋯», «Afegir» en una finestra, «D’on ve el preu»; ofertes trobades per la partida. Marca `barra-prova-v878677`
+  a les proves d’abans; el repàs mira l’app sense marques. Pendent el sí de l’Héctor: pressupost més net (4 punts) i revisió a fons de pantalles.
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, 1/12/2026, Gualta de Brava): menú del capítol, fases a Ajustos, capítol des
   d’una oferta, empresa dels PDF escanejats, «Adjudicar i passar-ho al pressupost», canviar de fase editant (guarda abans); partides del banc
   amb el cost per hora dels treballadors (`ma-emp-prova-v8786763` a les proves d’abans) i «Mà d’obra de l’empresa» a Ajustos. Proves v6762, v6763.

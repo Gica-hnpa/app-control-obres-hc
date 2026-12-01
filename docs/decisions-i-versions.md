@@ -5520,3 +5520,24 @@
     L'adreça surt amb el codi postal i la població a sota (anaven enganxats: «130, 2n 3a17200 Palafrugell», «—17251 Calonge»).
   - Les proves d'abans porten la marca `ma-emp-prova-v8786763` (de l'`alhoratest`): sense la mà d'obra de l'empresa, perquè els seus preus
     esperats són els del banc (pressupost368, 372 i preus378). La v6763 la posa a «0».
+
+- **V87.677 · Pressupost clar (2a tanda)** (1/12/2026, nit; maqueta validada https://claude.ai/artifact/U2GFo5VtKLd559EgqNHbBt; l'Héctor: «continua»).
+  - **La barra del pressupost:** «＋ Afegir · PDF · Enviar · ⋯». Al mòbil, les quatre en una fila i a «⋯» «Editar el pressupost», «Signar»,
+    «Tancar el pressupost», «Descarregar» i, si n'hi ha, les opcions d'aquest pressupost; per sota de 400 px, «PDF» i «Enviar» sense icona.
+    A l'ordinador, «＋ Afegir» primer i la resta a la vista com fins ara (Editar, PDF, Enviar, Signar, Tancar, Descarregar): l'Héctor, 29/11, no
+    volia coses a fora i d'altres a «⋯». «Imprimir» es diu «PDF». Amb el pressupost buit, sense «Afegir» (les rajoles ja hi són). Editant:
+    «Guardar canvis · Cancel·lar · ＋ Afegir · Opcions» (a «Opcions» ja no hi ha la part d'«Afegir»).
+  - **«Afegir» en una finestra**, amb les rajoles del pressupost buit: una partida (llibreria, banc o en blanc), un capítol, l'oferta d'un
+    industrial («Capítols des de les ofertes»), un altre pressupost (BC3, Excel o PDF; el PDF ara s'afegeix a aquest pressupost, abans en feia un
+    de nou al costat), les partides dels Amidaments (si n'hi ha per portar) i, fora de la constructora, «Dictar partides». El que no és una partida
+    o un capítol, si el pressupost és en edició, primer el desa.
+  - **«D'on ve el preu»** a la fitxa de la partida: d'una oferta, «Oferta de X · data · pressupost» i «Preu de l'industrial: 380,00 € + 10 % de
+    marge = 418,00 €» amb «Veure les ofertes» (les del capítol); si no, l'origen del preu de sempre en una caixa.
+  - Les proves d'abans porten la marca `barra-prova-v878677` (la barra d'abans). El repàs (`repas411.mjs`) posa a «0» totes les marques
+    «-prova-» per mirar l'app com la veu l'usuari. Prova nova `v677test` (14). «Demanar preu» (Excel per a l'industrial): V87.678.
+  - **«Ofertes» del capítol troba l'oferta per les partides** (l'Héctor, Gualta: «sí que hi ha l'oferta d'un industrial lligada a aquesta partida i
+    aquí surt això»): abans només pel nom del capítol de l'oferta. El comptador «Ofertes (n)» del capítol, igual. Sense cap oferta, el text és clar:
+    «Aquestes partides no venen de l'oferta de cap industrial. Si són el preu d'un industrial, desa-les com la seva oferta…» i el botó «Són de
+    l'oferta d'un industrial» (abans «encara no està lligat a cap oferta» / «Desar-lo com a oferta»).
+  - L'Héctor (1/12/2026, nit): massa conceptes i avisos («partides sense descompost, a 0, repetides, amb IA…»). Proposta en 4 punts (un sol avís a
+    la vista, fora «per posar al dia», partida curta, ofertes sense explicacions) i una revisió a fons amb l'eina de revisió de pantalles: esperant.
