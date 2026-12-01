@@ -167,7 +167,11 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.676.1 a Render):**
+**Estat (publicada la V87.676.2 a Render):**
+- **Ofertes que arriben al pressupost** (V87.676.2, 1/12/2026, Gualta de Brava amb l’oferta de DEU; l’Héctor: «la part més important del
+  programa no funciona gens bé i anem perdent dies»): menú «Opcions» del capítol llegible, fases dins d’«Ajustos del pressupost», capítol des de
+  l’oferta d’un industrial amb el pressupost començat, l’empresa dels PDF escanejats amb la IA i la primera oferta d’un capítol nou obre «Adjudicar i
+  passar-ho al pressupost». El repàs obre els menús i el pressupost en edició. Prova `v6762test` (amb el PDF de DEU a `D:/aco-tmp/pdf6762`).
 - **Al mòbil, res trepitjat** (V87.676.1, 1/12/2026; l’Héctor: «no acabarem mai si anem repetint errors ja parlats»): `repas411.mjs` mira els
   textos trepitjats i el text que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
   (mòbil de 360 px en castellà, un compte cada vegada) i arreglar tot el que surti a la mateixa versió.
@@ -177,12 +181,8 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
   Fet: aparellar les línies de l’oferta (segures, per mirar, noves; `aparellaOferta` a `src/industrials.js`), ofertes dins del capítol, pressupost buit
   Importar · Des de les ofertes · A mà, «quadra / no quadra» en llegir un PDF. **Següent (V87.677):** barra de 4 botons, «Afegir» en una finestra,
   d’on ve el preu, «Demanar preu» (Excel per a l’industrial i tornar-lo pel codi). Mirar l’oferta de DEU a Gualta (Brava) a la còpia del núvol de l’1/12.
-- **Repàs del Pressupost de l’obra** (V87.672, 29/11/2026, punts 61–71 del repàs): Llibreria de preus al menú dins de «Pressupostos» (fora d’Ajustos),
-  avisos en una línia amb «Veure-les», «Resum del pressupost» (V87.673: només els totals de cada grup); **V87.673–674: Pressupost i Certificacions oberts
-  en entrar amb els capítols** (V87.674: ajustos del pressupost i llista de certificacions a dalt; la certificació facturada, amb les partides de lectura); **V87.675: resta del Pressupost** (punts 76–82: un sol «fora de pressupost», menú de l'app als capítols, Enviar directe i «Signar», botons del PDF a dalt, una sola ✕ al mòbil, partida amb «Editar» a dalt) i textos tallats de dalt de l'obra, preu que ja es va fer al mateix client, barra dels
-  Amidaments sense «Opcions», «Descarregar» al pressupost, preu que no quadra amb el descompost. **Norma:** el que tenen diversos perfils, a tots
-  alhora (o a «Per fer també als altres perfils» del repàs). Carpeta de cada obra al servidor: Llista d’espera del full de ruta. Següent: la resta del
-  Pressupost (editar, PDF, Enviar, Signar) i Certificacions.
+- **Repàs del Pressupost de l’obra** (V87.672–675, 29–30/11/2026; detall a `docs/decisions-i-versions.md`). **Norma:** el que tenen diversos
+  perfils, a tots alhora (o a «Per fer també als altres perfils» del repàs). Següent: Certificacions.
 - **Comparatiu d'industrials** (V87.669 per capítols; V87.671): resum a dalt, «Partida per partida» (pressupost), «Peça per peça entre les ofertes»
   (mateix codi: P1 = P01) i les pròpies de cada oferta plegades. El lector de PDF entén les peces amb la referència al davant (TRIVIÑO). **A
   Verbania, l'Héctor ha de tornar a llegir la de TRIVIÑO** (Editar › Afegir el PDF › «Tornar a llegir les partides»): està desada amb els preus desplaçats.
@@ -194,13 +194,9 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
 - **G3C** (V87.660, 24/11/2026, `src/theme-v878660.css`): el nom de l’app és «G3C · Gestió i control d’obres», amb el logo F3 (menú, barra de dalt
   del mòbil, pantalla d’entrar, pestanya i icones). Amb logo d’empresa: el seu a dalt del menú i a la salutació de l’Inici; G3C a la barra i al peu.
   Botó ☰ al mòbil; «Comptabilitat» del menú només s’obre; l’avís de partes obre «Validar de cop» amb tots triats; «Validar» si no hi ha partides.
-- **Blau nit** (V87.659, 24/11/2026, `src/theme-v878659.css`): direcció A «Cartell d’obra» amb els colors «Blau nit» a tota l’app: menú, barres,
-  capçalera de l’obra i targetes obertes en blau nit; Inter per al text i Barlow Condensed (dins de l’app) per a títols, xifres i botons; cantonades
-  de 8 px sense ombres; sense majúscules fetes amb estils. Etiqueta git `abans-blau-nit` = V87.656, per tornar-hi.
-- **Revisió de disseny** (V87.655–658, 23–24/11/2026): «Cal arreglar» 1–5 (`theme-v878655.css`), «Convindria» A i B (`theme-v878656.css`), C
-  (mòbil) i D (ordinador) i la G1 (900–1280 px amb ratolí: menú a l'esquerra) a `theme-v878657.css`. La G2 (Inici amb les obres petites), no.
-  Queden: dos «Opcions» al pressupost de l'obra, «Tornar» de dalt al mòbil a les pantalles del menú, «Afegir foto» / «Compartir» del Resum abans
-  de les xifres. Captures abans/després: `docs/Canvis V87.658 2026-11-24.pdf`.
+- **Blau nit** (V87.659, `src/theme-v878659.css`): blau nit, Inter i Barlow Condensed, 8 px sense ombres; etiqueta git `abans-blau-nit` = V87.656.
+- **Revisió de disseny** (V87.655–658, 23–24/11/2026, `theme-v878655`–`658.css`). Queden: «Tornar» de dalt al mòbil a les pantalles del menú,
+  «Afegir foto» / «Compartir» del Resum abans de les xifres.
 - **Comptabilitat** (V87.658, `theme-v878658.css`): Facturació, Despeses, Caixa i bancs i Rendiment en un sol apartat del menú, amb pestanyes;
   rajoles del mòbil Pendent · Expedients/Obres · Agenda · Contactes · Hores · Pressupostos · Comptabilitat · El temps (fora «Encàrrecs»: els
   tràmits per presentar, a Pendent); despeses del tècnic amb «Col·laboradors», «Despatx» i «Material i aparells»; «Vencen més tard».

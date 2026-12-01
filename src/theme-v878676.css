@@ -111,3 +111,30 @@ html:root body :is(details.card.bloc-v878426,details.card.plega-v878369)>summary
   html:root body .compta-tabs-v878658{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto}
   html:root body .compta-tabs-v878658>button{padding-left:4px;padding-right:4px}
 }
+
+/* ── V87.676.2 · Menú «Opcions» del capítol (Pressupost, editant): els botons feien 24 px d'ample i el text es trepitjava (regla vella de
+   styles.css per al ▸ de la capçalera del capítol, «.budget-v25-cap-head button») ── */
+html:root:root body .budget-v25-cap-head .action-menu-panel-v87213{width:max-content!important;min-width:250px!important;max-width:min(340px,calc(100vw - 24px))!important}
+html:root:root body .budget-v25-cap-head .action-menu-panel-v87213>button{width:100%!important;height:auto!important;min-height:40px!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;white-space:normal!important;text-align:left!important;line-height:1.3!important;font-size:13.5px!important}
+/* «Fases» dins d'«Ajustos del pressupost», com les altres files */
+html:root:root body .bloc-v878426 .fases-v878342.dins-ajustos-v8786762{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 10px!important;margin:0!important;padding:8px 12px!important;min-height:50px;box-shadow:none!important;background:var(--co-surface,#fff)!important;cursor:default}
+html:root:root body .bloc-v878426 .fases-v878342.dins-ajustos-v8786762>.tit{flex:1 1 auto;min-width:0;margin:0!important;font:700 14px var(--app-font,inherit)!important;color:var(--co-ink,#0f172a)!important;text-transform:none!important;letter-spacing:0!important}
+html:root:root body .bloc-v878426 .fases-v878342.dins-ajustos-v8786762>.accions-v878624{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+/* «Nou capítol» amb l'oferta d'un industrial · «Ofertes» d'un capítol que no en té cap */
+.nou-cap-v878535 .del-oferta-v8786762{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-top:12px;border-top:1px solid var(--co-line,#E2E8F0)}
+.nou-cap-v878535 .del-oferta-v8786762>small{font-weight:700;font-size:14px;color:var(--co-ink-1,#0F172A)}
+.nou-cap-v878535 .del-oferta-v8786762>button{min-height:44px;display:inline-flex;align-items:center;gap:8px}
+html body .industrials-v878608 .del-pres-v8786762{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}
+html body .industrials-v878608 .del-pres-v8786762>p{margin:0;flex:1 1 220px;color:var(--co-ink-2,#334155)}
+html body .industrials-v878608 .del-pres-v8786762>button{display:inline-flex;align-items:center;gap:8px}
+html body .industrials-v878608 .llegint-v8786762{margin:0;padding:10px 12px;border-radius:8px;background:#EFF6FF;color:#1E3A8A;font-weight:600}
+html body .ind-adj-v878608 .imp .on-va-v8786762{display:block;flex-basis:100%;font-size:13px;color:var(--co-ink-2,#334155)}
+html body .mg-edit-v8786762{margin:0 0 8px;padding:10px 12px;border-radius:8px;background:#FFF7ED;color:#9A3412;font-weight:600;font-size:13.5px}
+/* «Opcions» de les despeses de l'obra al mòbil: el menú prou ample i les opcions iguals (feien 106 px i «Fer foto» i «Entrar a mà» es partien) */
+html:root:root body .accions-v878367>.action-menu-panel-v87213{width:max-content!important;min-width:220px!important;max-width:calc(100vw - 24px)!important}
+html:root:root body .accions-v878367>.action-menu-panel-v87213>:is(button,label){width:100%!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;white-space:nowrap!important;padding:8px 12px!important;background:transparent!important;color:var(--co-ink,#16263D)!important;border:0!important;box-shadow:none!important;border-radius:6px!important;font:500 14px var(--app-font,inherit)!important;text-align:left!important}
+html:root:root body .accions-v878367>.action-menu-panel-v87213>:is(button,label):hover{background:var(--co-surface-2,#F1F5F9)!important}
+/* feines de l'Agenda de l'obra a l'ordinador: la prioritat i l'estat no es tallen («Urgent», «Pendent») */
+@media (min-width:1101px){
+  html:root body .task-row-v8769.tasca-v878321{grid-template-columns:120px minmax(0,1.6fr) minmax(96px,.7fr) minmax(0,.9fr) minmax(0,.6fr) minmax(108px,.8fr) auto}
+}

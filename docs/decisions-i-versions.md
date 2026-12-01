@@ -5460,3 +5460,46 @@
     i el compte de l'Héctor (amb una còpia de les dades). **Norma: passar-lo al mòbil abans de publicar un canvi de pantalla.**
   - `src/theme-v878676.css`. Prova nova `v6761test` (42: tècnic i constructora, català i castellà, 430 i 360 px, factura cobrada, textos
     llargs, ordinador). Les proves de les factures i dels filtres, en verd (vegeu el commit).
+
+- **V87.676.2 · Pressupost i ofertes dels industrials, el que no anava** (1/12/2026, vespre; l'Héctor, a l'obra de Gualta de Brava amb l'oferta de
+  DEU: «la part més important del programa no funciona gens bé i anem perdent dies»).
+  - **Menú «Opcions» del capítol** (editant el pressupost): els botons feien 24 px d'ample i el text («Canviar el número i el nom»…) es
+    trepitjava. Era una regla vella de `styles.css` per al ▸ de la capçalera del capítol (`.budget-v25-cap-head button{width:24px}`), que també
+    agafava els botons del menú. Ara el menú fa 250–340 px i cada opció, l'amplada del menú.
+  - **«Nova fase» i les opcions de la fase, dins d'«Ajustos del pressupost»** (a sota de «Nom i número del pressupost»), no a baix de tot. El
+    menú es diu «Opcions de la fase» (amb més d'una) o «Opcions del pressupost» (abans «Aquesta fase») i ja no repeteix «Canviar el nom i el
+    número» (és la fila de sobre); si no té res a dins, no surt. Als Amidaments, igual que abans (la barra de fases a dalt), amb el nom nou.
+  - **Un capítol amb l'oferta d'un industrial amb el pressupost ja començat** («com puc crear un altre capítol i tornar a entrar les partides de
+    l'oferta d'un altre industrial?»): abans «Des de les ofertes» només sortia amb el pressupost buit, i llegir un altre PDF amb «Importar» en
+    feia un pressupost a part. Ara: «Nou capítol» › «Llegir l'oferta d'un PDF» (amb el nom que s'hi ha escrit) i, editant, «Afegir» ›
+    «Capítol des de l'oferta d'un industrial» obren «Capítols des de les ofertes»: cada oferta, un capítol nou darrere dels que hi ha
+    («Afegir al pressupost»). Si el nom és el d'un capítol que ja hi és, ho diu i no deixa afegir-la (en canviaria els preus: per comparar-la,
+    a les «Ofertes» d'aquell capítol). Si el pressupost era en edició, es desa abans (si no, en guardar es perdrien les partides noves).
+  - **«Ofertes» d'un capítol sense cap oferta** («com és que diu que no n'hi ha si ja tinc un PDF entrat i hi ha l'import?»: el PDF s'havia
+    llegit com a pressupost, no com a oferta): ho diu i ofereix «Desar-lo com a oferta d'un industrial» (la fitxa amb les partides del capítol;
+    en desar-la queda adjudicada amb aquelles partides i els preus no canvien). Les partides velles sense identificador en reben un.
+  - **L'empresa d'un PDF escanejat** («el nom de l'empresa l'he hagut de posar jo»): el PDF de DEU és una imatge (sense text); les partides les
+    llegia la IA, però la capçalera es buscava al text. Ara, si no hi ha empresa, la IA la llegeix (lectura «despesa», la petita): empresa,
+    NIF, data i número. «Llegint l'oferta…» mentre ho fa.
+  - **Els preus de l'industrial, al pressupost** («vam dir que havien d'anar a pressupost i no hi van»): passen en adjudicar, però no es veia.
+    Ara la primera oferta d'un capítol que encara no és al pressupost obre sola «Adjudicar i passar-ho al pressupost» (es pot cancel·lar); en
+    acabar, l'app diu quantes partides hi ha posat i a quin capítol (i a quin pressupost, si l'obra en té més d'un, que també surt a la finestra).
+  - El capítol del comparatiu surt amb el nom que s'hi ha escrit («02_FUSTERIA INTERIOR»): provat, i continua igual després d'adjudicar.
+  - **Canviar de fase mentre s'edita el pressupost** («escullo la fase 2 de pressupost assegurança i surt a baix el pressupost de fase 1»): la llista
+    de capítols en edició es quedava la de la fase 1 i, en guardar, s'hauria copiat a la fase 2 (no ho va guardar: no es va perdre res). Ara, triar una
+    altra fase o «Nova fase» mentre s'edita pregunta, guarda la que s'editava i després canvia; si el pressupost actiu canvia per un altre camí,
+    se surt de l'edició sense desar res a l'altra fase.
+  - **«Posar-hi els d'ara» (marges) «no fa res»**: era desactivat perquè el pressupost era en edició, sense dir-ho. Ara ho diu a sobre.
+  - **«CI 2 %» dues vegades al descompost** (i el preu el comptava dos cops): en posar els marges no es mirava si ja hi eren. Ara el CI, el DGE i el BI
+    es posen al dia si ja hi són (el CI del banc passa a ser el de l'empresa) i les partides que ja el tenen repetit surten a «partides per posar al dia».
+  - Mà d'obra: el descompost de les partides del banc porta els preus del banc (mo020 Oficial 1a 24,83 €/h…) i l'editor, els dels treballadors de
+    l'empresa (mitjana del cost per hora de cada ofici). L'Héctor vol els de l'empresa i, si no n'hi ha, els del banc: V87.676.3.
+  - Repàs (els menús, que abans no es miraven): el menú «Opcions» de les despeses de l'obra al mòbil feia 106 px («Fer foto», «Entrar a mà» partits)
+    i a les feines de l'Agenda de l'obra, a l'ordinador, la prioritat i l'estat es tallaven («Urgent», «Pendent»). El repàs no compta les capes que obre
+    ell mateix (partida a pantalla sencera, menú lateral) ni els textos llargs dels camps on s'escriu (es llegeixen fent-los córrer).
+  - **Que no torni a passar:** `repas411.mjs` obre ara els menús un per un (Opcions, Accions, ⋯) i mira que cada opció es llegeixi (prou ampla,
+    el text a dins, res tapat, dins de la pantalla), i el Pressupost de l'obra també en edició. `tools/proves/llegeixoferta.mjs` llegeix un PDF
+    d'oferta com l'app (sense navegador) per estudiar-ne un de real.
+  - `src/theme-v878676.css`. Prova nova `v6762test` (35: el recorregut de Gualta amb el PDF de DEU —capítol «02_FUSTERIA INTERIOR», empresa,
+    adjudicar i al pressupost—, el menú del capítol a l'ordinador, l'iPad i el mòbil de 360 i 390 px, les fases a Ajustos, capítol des d'una
+    oferta i «Desar-lo com a oferta»). El PDF de DEU no es copia al projecte (`PDF=` o `D:/aco-tmp/pdf6762/deu.pdf`).
