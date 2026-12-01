@@ -161,15 +161,16 @@ Les que cal tenir sempre presents:
 > **Tot en català**: la conversa (també les notes curtes entre eina i eina) i els textos de l’app. El 25/10 se’n van escapar en anglès i
 > l’Héctor s’hi va enfadar molt. Abans d’enviar qualsevol línia, comprovar que és en català.
 
-**Supabase (27/10/2026, resolt):** pel correu de la transferència (11,56 GB de 5,5 GB), l’Héctor ha passat l’organització «Héctor» a **Pro**
-(25 $ al mes, 250 GB, límit de despesa activat) i el projecte de l’app (**«app control de obras»**, bdjendguvbevyowghzfh) a **Micro** (inclòs).
-El projecte vell **«app gestion de obras»** (de les primeres versions) és en una organització gratuïta, **pausat** (es pot reprendre fins a
-l’1/12/2027 i se’n poden baixar les dades). La V87.408.1 treu la causa del consum (vegeu-la).
+**Supabase:** organització «Héctor» a **Pro** i el projecte de l’app a **Micro** des del 27/10/2026 (V87.408.1); el projecte vell «app gestion de
+obras», **pausat** en una organització gratuïta (es pot reprendre fins a l’1/12/2027).
 L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la nit l’enllaç funcionava). **Gmail API:** el 28/10 a l’Héctor li
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.676 a Render):**
+**Estat (publicada la V87.676.1 a Render):**
+- **Al mòbil, res trepitjat** (V87.676.1, 1/12/2026; l’Héctor: «no acabarem mai si anem repetint errors ja parlats»): `repas411.mjs` mira els
+  textos trepitjats i el text que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
+  (mòbil de 360 px en castellà, un compte cada vegada) i arreglar tot el que surti a la mateixa versió.
 - **Pressupost clar** (V87.676, 1/12/2026; maqueta validada https://claude.ai/artifact/U2GFo5VtKLd559EgqNHbBt): l’Héctor, «gelat» amb el Pressupost
   («caòtic… si a mi com a tècnic se’m fa difícil, una petita empresa…»). **Res de fer pressupostos amb IA al constructor** (el tècnic el fa fora de l’app);
   el que ha de ser «molt i molt clar»: **passar les dades, modificar-les i adjudicar**, i fer-lo **a mà o des de les ofertes** (amb marge o sense).
@@ -238,7 +239,8 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
 - **Dades de l’obra amb Contactes** (V87.414): els camps buits o de farciment s’omplen amb la fitxa de Contactes i es tria amb un cercador
   per blocs (sense repetits). **Següent (l’Héctor, 28/10/2026):** repàs usuari per usuari, pestanya per pestanya i subpestanya per
   subpestanya, fent servir l’app de debò (crear, triar, desar, recarregar, comprovar), i publicar una versió a cada tanda.
-- **Repàs exhaustiu** (`tools/proves/repas411.mjs`, `WEBROOT=` per passar-lo sobre una còpia): 336 pantalles, PDF, Enviar i Signar.
+- **Repàs exhaustiu** (`tools/proves/repas411.mjs`, `WEBROOT=` per passar-lo sobre una còpia): pantalles, PDF, Enviar i Signar; des de la
+  V87.676.1, textos trepitjats, `AMPLE=360`, `IDIOMA=es` i els apartats dels grups del menú. `mirasolapa.mjs`: estils i captura d’una pantalla.
 - **IA instal·lada (2/11/2026):** albarans, factures, PDF, pressupost i preus amb la funció `aco-ia`; de debò només s’ha provat la lectura de despeses.
 - **Privadesa (V87.640):** Ajustos › Usuaris i accés › Privadesa (descarregar les dades, serveis, interruptor de la IA). Els textos legals són esborranys que
   només veu l’Héctor: falten les seves dades (`TITULAR878640` a `src/legal878640.js`, i el correu de privadesa) i la revisió de la gestoria; després,
@@ -262,15 +264,10 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
      3 passos · revisor del pressupost · parte per veu · previsió de caixa. Estudi del mercat: https://claude.ai/artifact/67earcqHnbhfC3RQyj4nv6.
    - **Esperen (cost o servidor):** VeriFactu, bot de WhatsApp, banc, cobrament en línia, fitxatge fase 2.
 2. **Comodoro:** fet a les V87.398–399 («Tornar a llegir els descompostos d’un Excel…»: 63 partides, 62 al cèntim); falta que l’Héctor hi triï l’Excel v07.
-3. **Repàs complet de les proves: fet a la V87.399** (26/10/2026, `D:\aco-tmp\totes-wt.sh` a `D:\aco-tmp\wt379`, resultat a
-   `D:\aco-tmp\totes-399.txt`): **111 proves, totes en verd**. A la tanda en van fallar 5 (honoraris332, pdfpressupost, seguiment321,
-   perfils326 —penjada 3 hores— i primerobrir) i, passades soles, totes bé; `primerobrirtest` adaptada (accepta les descripcions netes de la
-   V87.396). `contrasenyestest` (18 de 34) es va arreglar esborrant `D:/aco-tmp/vitecache-main`. Per tornar-lo a fer: posar `wt379` al
-   commit d’ara (`git -C D:/aco-tmp/wt379 checkout --detach <commit>`) i **copiar-hi `tools/proves`** (no és al Git).
-4. ~~Descompostos: el BI sobre el CD i la importació d’un sol descompost~~: fet a la V87.399.
-5. Les guies PDF de benvinguda (`GUIES_USUARIS`, amb contrasenyes: **només quan ho digui l’Héctor**; els textos de `guies.js` ja són al dia
+3. Repàs complet de les proves (V87.399: 111 en verd): `D:\aco-tmp\totes-wt.sh` sobre una còpia (`git worktree`) amb `tools/proves` copiat.
+4. Les guies PDF de benvinguda (`GUIES_USUARIS`, amb contrasenyes: **només quan ho digui l’Héctor**; els textos de `guies.js` ja són al dia
    fins a la V87.394; falta posar-hi Ajustos › Documents).
-6. La resta de sota (VeriFactu ATURAT, fitxatge fase 2, Google Drive, perfils autònom/promotor…), sempre amb el sí de l’Héctor.
+5. La resta de sota (VeriFactu ATURAT, fitxatge fase 2, Google Drive, perfils autònom/promotor…), sempre amb el sí de l’Héctor.
 
 **Problemes coneguts:**
 - Les proves s’han de passar d’una en una o amb la màquina tranquil·la: amb dues alhora en fallen d’aleatòries (fitxatge, horesunic,

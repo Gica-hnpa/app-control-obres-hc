@@ -74,3 +74,40 @@ html:root:root body .pres-buit-v878435~.pres-bloc-v878427{border:0!important;bac
 html:root:root body .pres-buit-v878435~.pres-bloc-v878427>summary,html:root:root body .pres-buit-v878435~.pres-bloc-v878427>.card-head,html:root:root body .pres-buit-v878435~.pres-bloc-v878427 .pres-cos-v878427 .empty{display:none!important}
 /* (la targeta buida no ha de deixar ni el marc: sense caixa, només hi són les finestres que s'hi obren) */
 html:root:root body .pres-buit-v878435~details.pres-bloc-v878427,html:root:root body .pres-buit-v878435~details.pres-bloc-v878427>.pres-cos-v878427{display:contents!important}
+
+/* ── V87.676.1 · Factures al mòbil i a l'iPad: la factura oberta ja no es trepitja ─────────────────────────────────────────────────────────
+   Amb «Cobrada 28/11/2026» (un botó ample a la dreta del client), la columna de la dreta s'eixamplava i deixava el número partit en dues
+   línies, el client i el concepte en una columna estreta (paraules partides) i la Base i l'IVA trepitjant-se. Ara, oberta: número i total a
+   dalt, el client i el concepte a tota l'amplada, la Base a l'esquerra i l'IVA a sota del total, el cobrament i els botons a sota. */
+@media (max-width:1100px){
+  html:root body .facturacio-v878337 .fe-row.plegable-v878390.obert{grid-template-areas:"num num tot chev" "qui qui qui chev" "base base iva ." "cob cob cob cob" "acc acc acc acc"}
+  html:root body .facturacio-v878337 .fe-row.plegable-v878390.obert>.imp.iva{align-items:flex-end;text-align:right}
+  html:root body .facturacio-v878337 .fe-row.plegable-v878390.obert>.cobra,html:root body .fact-tec-v878373 .fe-row.plegable-v878390.obert>.anul{justify-self:start;max-width:100%}
+  html:root body .facturacio-v878337 .fe-row.plegable-v878390 .num b{white-space:nowrap}
+}
+
+/* V87.676.1 · El títol de les targetes plegables (Certificacions, Facturació…) i la seva xifra: a 360 px «Certificaciones» i «5.893,20 €»
+   es trepitjaven (una paraula sola no es pot partir i la xifra no s'encongeix). Ara, al mòbil, menys espai entre les peces i la icona més
+   petita; als mòbils estrets (fins a 380 px) la icona del davant, que només decora, no hi és; i si encara no hi cap, el títol acaba amb «…»
+   abans de tocar el número (el número no es talla mai). */
+html:root body :is(details.card.bloc-v878426,details.card.plega-v878369)>summary .t b{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){
+  html:root body :is(details.card.bloc-v878426,details.card.plega-v878369)>summary{gap:8px!important}
+  html:root body :is(details.card.bloc-v878426,details.card.plega-v878369)>summary>svg:first-child{padding:4px!important}
+}
+@media (max-width:380px){
+  html:root body :is(details.card.bloc-v878426,details.card.plega-v878369)>summary>svg:first-child{display:none!important}
+}
+
+/* V87.676.1 · Al mòbil, els filtres oberts de Despeses i Facturació, un sota l'altre: en dues columnes, a 360 px i en castellà, es tallaven
+   («Todos los expedie…», «Todos los provee…»). */
+@media (max-width:420px){
+  html:root body .albarans-v878259.despeses-v878311 .alb-filters{grid-template-columns:minmax(0,1fr)}
+  html:root body .facturacio-v878337 .fe-filtres select{flex:1 1 100%;width:100%}
+}
+/* V87.676.1 · Pestanyes de Comptabilitat al mòbil: cada pestanya, com a mínim de l'amplada del seu nom (a 360 px «Rendimiento» sortia del
+   requadre blau); l'espai que sobra es reparteix. Si un dia no hi caben, es poden lliscar. */
+@media (max-width:1100px){
+  html:root body .compta-tabs-v878658{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto}
+  html:root body .compta-tabs-v878658>button{padding-left:4px;padding-right:4px}
+}

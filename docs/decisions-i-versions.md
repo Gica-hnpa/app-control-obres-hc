@@ -5438,3 +5438,25 @@
     sola finestra (partida, capítol, oferta d'un industrial, un altre pressupost, amidaments), d'on ve el preu a cada capítol i partida, i
     **«Demanar preu»**: un Excel amb les partides del capítol (codi, unitat, descripció, quantitat i preu buit) perquè l'industrial hi posi els
     preus; en tornar-lo, s'aparella pel codi sense dubtes (com la petició d'oferta d'Arquímedes).
+
+- **V87.676.1 · Al mòbil, res trepitjat** (1/12/2026; captura d'un usuari de la prova, «se solapa»: la factura oberta de Comptabilitat ›
+  Facturació amb el número partit, el client en una columna estreta i la Base i l'IVA un damunt de l'altre; l'Héctor: «continua solapant-se
+  les pantalles al mòbil havent-hi espai… no es veuen ni els textos ni els números bé» i «no acabarem mai si anem repetint errors ja parlats»).
+  - **Factura oberta al mòbil i a l'iPad** (tècnic i constructora): «Cobrada 28/11/2026», un botó ample, ja no comparteix columna amb el
+    client. Ara: número i total a dalt, el client i el concepte a tota l'amplada, la Base a l'esquerra i l'IVA a sota del total, el cobrament
+    en una línia i PDF · Enviar · ⋯ a sota. El número de la factura no es parteix mai.
+  - **Títol de les targetes plegables** (Certificacions, Facturació…): a 360 px «Certificaciones» trepitjava «5.893,20 €». Al mòbil, menys
+    espai entre les peces i la icona més petita; fins a 380 px, sense la icona del davant (només decora); si encara no hi cap, el títol acaba
+    amb «…» abans de tocar el número (el número no es talla mai).
+  - **Filtres oberts de Despeses i Facturació**, un sota l'altre fins a 420 px («Todos los expedie…» es tallava).
+  - **Pestanyes de Comptabilitat al mòbil**: cada una com a mínim de l'amplada del seu nom («Rendimiento» sortia del requadre blau).
+  - **Que no torni a passar:** `tools/proves/repas411.mjs` mira ara a cada pantalla els **textos trepitjats** (cada tros de text contra els
+    altres de la mateixa capa, retallat pel que amaguen les capses; sense comptar el que és dins d'un bloc plegat, les capçaleres que es queden a
+    dalt en baixar ni els desplegables) i **el text que surt del seu botó**; `AMPLE=360` i `IDIOMA=es` (el castellà té paraules més llargues), i
+    obre els grups del menú (Pressupostos, Control horari, Comptabilitat, Empresa: abans les seves pantalles no es miraven).
+    `D:/aco-tmp/repas6761.sh <ample> <idioma> <comptes…>` el passa un compte cada vegada. `tools/proves/mirasolapa.mjs` dona la captura i els
+    estils d'una pantalla per estudiar-ne un cas. A 360 px en castellà, la primera passada va trobar 76 textos trepitjats a la constructora
+    (molts falsos, que ara ja no compten) i els de debò eren els de sobre; després de l'arranjament, 0 a la constructora, el tècnic, la gestió
+    i el compte de l'Héctor (amb una còpia de les dades). **Norma: passar-lo al mòbil abans de publicar un canvi de pantalla.**
+  - `src/theme-v878676.css`. Prova nova `v6761test` (42: tècnic i constructora, català i castellà, 430 i 360 px, factura cobrada, textos
+    llargs, ordinador). Les proves de les factures i dels filtres, en verd (vegeu el commit).
