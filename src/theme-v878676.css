@@ -138,3 +138,23 @@ html:root:root body .accions-v878367>.action-menu-panel-v87213>:is(button,label)
 @media (min-width:1101px){
   html:root body .task-row-v8769.tasca-v878321{grid-template-columns:120px minmax(0,1.6fr) minmax(96px,.7fr) minmax(0,.9fr) minmax(0,.6fr) minmax(108px,.8fr) auto}
 }
+
+/* ── V87.676.3 · «Mà d'obra de l'empresa» a Ajustos del pressupost ── */
+html:root body .bloc-v878426 div.sub-v878426.ma-emp-v8786763{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 12px!important;padding:10px 12px!important;cursor:default}
+html:root body .bloc-v878426 div.sub-v878426.ma-emp-v8786763>.t{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:2px}
+html:root body .bloc-v878426 div.sub-v878426.ma-emp-v8786763>.t small{font-size:12.5px;color:var(--co-ink-2,#334155);white-space:normal}
+html:root body .bloc-v878426 div.sub-v878426.ma-emp-v8786763>.mg-edit-v8786762{flex-basis:100%;margin:0}
+/* ── V87.676.3 · Expedients a l'ordinador (l'Héctor, 1/12/2026: «no es veu pantalla completa en el pc»): el desplegable de l'estat feia 172 px
+   (V87.412) en una columna de 156 px i sortia de la taula; ara ocupa la columna (200 px, «Pendent de resposta» sencer). L'adreça, amb el codi postal i la població a sota
+   (sortien enganxats: «130, 2n 3a17200 Palafrugell») ── */
+@media (min-width:1101px){
+  html:root:root body .expedients-page-v8741 table.exp-table-v8742.exp-table-v878289.exp-table-v878664 .exp-status-cell-v878247 select{min-width:0!important;width:100%!important;max-width:100%!important}
+  html:root:root body .expedients-page-v8741 table.exp-table-v878664.amb-ref-v878664 th:nth-child(7),
+  html:root:root body .expedients-page-v8741 table.exp-table-v878664.sense-ref-v878664 th:nth-child(6){width:200px!important}
+  /* el nom del treball no perd el lloc que guanya l'estat: el client, el promotor i l'adreça, una mica més estrets */
+  html:root:root body .expedients-page-v8741 table.exp-table-v878664.amb-ref-v878664 th:nth-child(3),html:root:root body .expedients-page-v8741 table.exp-table-v878664.amb-ref-v878664 th:nth-child(4){width:12%!important}
+  html:root:root body .expedients-page-v8741 table.exp-table-v878664.amb-ref-v878664 th:nth-child(6){width:14%!important}
+  html:root:root body .expedients-page-v8741 table.exp-table-v878664.sense-ref-v878664 th:nth-child(2),html:root:root body .expedients-page-v8741 table.exp-table-v878664.sense-ref-v878664 th:nth-child(3){width:14%!important}
+  html:root:root body .expedients-page-v8741 table.exp-table-v878664.sense-ref-v878664 th:nth-child(5){width:17%!important}
+}
+html:root:root body .expedients-page-v8741 table.exp-table-v878664 td>span+small{display:block}

@@ -19,7 +19,7 @@ import {CP_CATALUNYA878304} from "./poblacions-cat.js";
 import {llegirPressupostPdf,liniesPdf,llegirAmidamentsPdf,numero as numeroPdf878305} from "./pressupostPdf.js";
 import {textBc3,llegirBc3,llegirExcelAmidaments,llegeixLlibre,fullsLlibre} from "./amidaments.js";
 import {escriuBc3} from "./bc3Escriu.js";
-import {llegirBancBc3,taulaDescomp,fesIndex,buscaPreu,partidesLogistica,pctAcces,promptPreusIa,respostaIa,resumCondicions,COND_DEFECTE,escalaDescomp,preuObres} from "./preusAuto.js";
+import {llegirBancBc3,taulaDescomp,fesIndex,buscaPreu,partidesLogistica,pctAcces,promptPreusIa,respostaIa,resumCondicions,COND_DEFECTE,escalaDescomp,preuObres,ambMaEmpresa,filesAmbMaEmpresa} from "./preusAuto.js";
 import {ipcPct} from "./ipc.js";
 import {llegirDictat} from "./dictatPartides.js";
 import {cercaOk as cercaOk878470,dataIso as dataIso878470} from "./cercaLlistes.js";
@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.676.2";
+const APP_VERSION878264="87.676.3";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -14097,6 +14097,7 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
     if(!mg&&!rapidMerged878277&&!fs6762)return null;return {fases:fs6762,
     resum:mg?resumMarges878378(margesObra878378(data)):"",nMg,
     cos:<>
+      {!readOnly&&<MaEmpresa6763 data={data} setData={setData}/>}
       {mg&&<details className="sub-v878426 marges-pres-v878378"><summary><SlidersHorizontal size={16} aria-hidden="true"/><span className="t"><b>{i18nT("Ajustos de l’obra")}</b></span>{nMg?<em className="mg-n-v878380">{nMg===1?i18nT("1 partida per posar al dia"):i18nT("{n} partides per posar al dia",{n:nMg})}</em>:null}<ChevronRight size={16} className="chev" aria-hidden="true"/></summary><div className="cos"><AjustosObra878511 data={data} setData={setData}/><PosarMarges878380 data={data} setData={setData}/></div></details>}
       {mg&&<details className="sub-v878426 logis-v878426"><summary><Truck size={16} aria-hidden="true"/><span className="t"><b>{i18nT("Obra i logística")}</b></span><ChevronRight size={16} className="chev" aria-hidden="true"/></summary><div className="cos"><Logistica878368 obra={obra} cond={data.condicions878368||{}} setCond={c=>setData(d=>({...d,condicions878368:c}))}/></div></details>}
       {rapidMerged878277&&<details className="sub-v878426 rapid-in-budget-v878277" onToggle={e=>setRapidOpen878277(e.currentTarget.open)}><summary><FileText size={16} aria-hidden="true"/><span className="t"><b>{i18nT("Número i condicions per al client")}</b></span><ChevronRight size={16} className="chev" aria-hidden="true"/></summary>{rapidOpen878277&&<PressupostRapid878150 headerOnly data={data} setData={setEconomicData878242} importExcel={importExcel} deletePressupostVersion={deletePressupostVersion} duplicatePressupostVersion={duplicatePressupostVersion} openPartida={openPartida} openEmail={openEmail} openDoc={openDoc} client={client} obra={obra} clientBudgetNumbers878194={clientBudgetNumbers878194} clientHistoricalPartides={clientHistoricalPartides} partidaLibrary={partidaLibrary} setPartidaLibrary={setPartidaLibrary} clientMode={false} clientLibraryEnabled={clientLibraryEnabled} clientLibraryMaxPerChapter={clientLibraryMaxPerChapter}/>}</details>}
@@ -16693,14 +16694,57 @@ function idxBanc878534(b){const caps=b?.caps||{},fills={},parts={},n={};
   Object.keys(caps).forEach(compta);return {caps,fills,parts,n}}
 // V87.534 · una partida del banc com a partida del pressupost: el preu posat al dia (IPC) amb els marges de l'obra (com els amidaments i el
 // dictat: dificultat, mínim de mà d'obra si se'n sap la quantitat, CI, DGE i BI), el descompost i d'on surt el preu
-function partidaBanc878534(p,banc,mg,q=0){
+// V87.676.3 · la mà d’obra de l’empresa (l’Héctor, 1/12/2026: «posa els preus de mà d’obra de l’empresa i si no estan els del banc de preus»):
+// per a cada ofici, el cost mitjà per hora dels treballadors actius (el mateix que l’editor del descompost); el banc es posa al dia amb l’IPC
+// abans, i la mà d’obra de l’empresa ja és d’avui (no s’hi aplica)
+// les proves d’abans porten la marca ma-emp-prova-v8786763 (sense la mà d’obra de l’empresa: els seus preus esperats són els del banc)
+function tarifesMa6763(){try{if(lsVisual878400()?.getItem("ma-emp-prova-v8786763")==="1")return {}}catch{}const o={};for(const c of ["Encarregat","Oficial 1a","Oficial 2a","Peó","Aprenent"]){const v=costCat878352(c);if(v>0)o[c]=Math.round(v*100)/100}return o}
+function bancAmbMa6763(x,fB,tf){const d0=fB!==1?escalaDescomp(x.descomp,fB):x.descomp,pu0=Math.round((Number(x.pu)||0)*fB*100)/100;const me=ambMaEmpresa(d0||[],pu0,tf||{});return {pu:me.pu,descomp:me.n?me.descomp:d0,maEmp:me.n>0}}
+const MA_EMP6763="mà d’obra de l’empresa";
+function partidaBanc878534(p,banc,mg,q=0,tf=null){
   const fB=1+pctBanc878533(banc)/100;
-  const l={codi:p.codi,concepte:p.concepte,ut:p.ut,q:parseNum8770(q)||0,pu:Math.round((Number(p.pu)||0)*fB*100)/100,descomp878368:fB!==1?escalaDescomp(p.descomp,fB):p.descomp,font878368:"banc"};
+  const xb=bancAmbMa6763(p,fB,tf||tarifesMa6763());
+  const l={codi:p.codi,concepte:p.concepte,ut:p.ut,q:parseNum8770(q)||0,pu:xb.pu,descomp878368:xb.descomp,font878368:"banc"};
   const m=mg?margesLinia878378(l,{mg,ambMg:true}):{tb:taulaLinia878368(l,0),pu:l.pu,notes:[],minim:null,mgRec:null};
   const tb=m.tb;
   return {id:"banc:"+p.codi,bancCodi878534:p.codi,codiIntern:p.codi,concepte:p.concepte||"",desc:p.desc||"",ut:p.ut||"u",pu:m.pu,
     descompost:tb?descompostTableToText878174(tb):"",...(tb?{descompostTable:tb}:{}),...(m.mgRec?{mg878378:m.mgRec}:{}),...(m.minim?{minim878378:m.minim}:{}),
-    tipus:"Banc",origenPreu878368:[etBanc878533(banc),p.codi,p.concepte,...(m.notes||[])].filter(Boolean).join(" · ").slice(0,260)};
+    tipus:"Banc",origenPreu878368:[etBanc878533(banc),p.codi,p.concepte,xb.maEmp?MA_EMP6763:"",...(m.notes||[])].filter(Boolean).join(" · ").slice(0,260)};
+}
+// V87.676.3 · les partides del pressupost actiu amb la mà d'obra a uns altres preus que els de l'empresa (les del banc d'abans, sobretot). No es
+// toquen les certificades ni les que tenen el preu retocat a mà (el descompost no quadra amb el preu).
+function partidesMa6763(d,tf){
+  const bid=String(d?.activeBudgetIdObra||"principal"),out=[];if(!tf||!Object.keys(tf).length)return out;
+  for(const p of d?.partides||[]){
+    if(String(p.budgetId||"principal")!==bid||certificada878380(p))continue;
+    const tb=p.descompostTable;if(!tb?.rows?.length)continue;
+    const base=parseNum8770(p.puOrig878346!=null?p.puOrig878346:p.pu)||0;
+    if(!(base>0)||Math.abs((recalculateBreakdownTableV87232(tb).total||0)-base)>0.015)continue;
+    const f=filesAmbMaEmpresa(tb.rows,tf);if(!f.n)continue;
+    const tb2=recalculateBreakdownTableV87232({...tb,rows:f.rows}).table;
+    out.push({p,tb:tb2,nou:Math.round((recalculateBreakdownTableV87232(tb2).total||0)*100)/100,abans:base,canvis:f.canvis});
+  }
+  return out;
+}
+function MaEmpresa6763({data={},setData}){
+  const[editant,setEditant]=useState(()=>!!window.__acoEditPres878380);
+  useEffect(()=>{const f=()=>setEditant(!!window.__acoEditPres878380);window.addEventListener("aco-edit-pres-878380",f);return ()=>window.removeEventListener("aco-edit-pres-878380",f)},[]);
+  const tf=useMemo(()=>tarifesMa6763(),[data.updatedAt]);// eslint-disable-line react-hooks/exhaustive-deps
+  const ll=useMemo(()=>partidesMa6763(data,tf),[data.partides,data.activeBudgetIdObra,tf]);// eslint-disable-line react-hooks/exhaustive-deps
+  if(!ll.length||!setData)return null;
+  const qq=x=>parseNum8770(x.p.q)||0;
+  const tA=ll.reduce((s,x)=>s+qq(x)*x.abans,0),tN=ll.reduce((s,x)=>s+qq(x)*x.nou,0),ex=ll[0].canvis[0];
+  const posa=()=>{
+    if(!confirm(ll.length===1?t("Posar la mà d’obra de l’empresa a 1 partida? Passa de {a} a {b}. Les certificades no es toquen.",{a:money(tA),b:money(tN)}):t("Posar la mà d’obra de l’empresa a {n} partides? Aquestes partides passen de {a} a {b}. Les certificades no es toquen.",{n:ll.length,a:money(tA),b:money(tN)})))return;
+    setData(d=>{const m=new Map(partidesMa6763(d,tarifesMa6763()).map(x=>[x.p,x]));const ara=new Date().toISOString();
+      return {...d,partides:(d.partides||[]).map(p=>{const x=m.get(p);if(!x)return p;const com=p.puOrig878346!=null?(+p.com878346||0):null;const o=String(p.origenPreu878368||"");
+        return {...p,descompostTable:x.tb,descompost:descompostTableToText878174(x.tb),pu:com!=null?Math.round(x.nou*(1+com/100)*100)/100:x.nou,...(com!=null?{puOrig878346:x.nou}:{}),origenPreu878368:o.includes(MA_EMP6763)?o:[o,MA_EMP6763].filter(Boolean).join(" · ").slice(0,260),updatedAt:ara}}),updatedAt:ara}});
+  };
+  return <div className="sub-v878426 ma-emp-v8786763">
+    <span className="t"><b>{t("Mà d’obra de l’empresa")}</b><small>{ll.length===1?t("1 partida té la mà d’obra a uns altres preus (p. ex. {c}: {a} → {b} l’hora).",{c:t(ex.cat),a:money(ex.abans),b:money(ex.ara)}):t("{n} partides tenen la mà d’obra a uns altres preus (p. ex. {c}: {a} → {b} l’hora).",{n:ll.length,c:t(ex.cat),a:money(ex.abans),b:money(ex.ara)})}</small></span>
+    <button type="button" className="primary" disabled={editant} onClick={posa}>{t("Posar-hi els de l’empresa")}</button>
+    {editant&&<p className="mg-edit-v8786762" role="note">{t("El pressupost és en edició: guarda’l o cancel·la’l i després podràs posar-hi la mà d’obra de l’empresa.")}</p>}
+  </div>;
 }
 // V87.361 · Afegir partides de Preus al pressupost (l'Héctor: «no funcionava i és difícil de seguir»). Abans s'obria als habituals del
 // client (sovint 0, amb un text que deia d'anar a l'altra pestanya), les partides anaven al primer capítol i el pressupost quedava en
@@ -16767,13 +16811,14 @@ function AfegirLlibreria878361({items=[],caps={},clientId="",clientNom="",usage,
   const descM=useMemo(()=>{if(!capM)return null;const st=new Set();const va=k=>{if(st.has(k))return;st.add(k);(idxM.fills[k]||[]).forEach(va)};va(capM);return st},[capM,idxM]);
   const llistaM=font==="meva"?meva.partides.filter(p=>(!descM||descM.has(p.cap))&&(!wb.length||wb.every(w=>nrm878533(p.codi+" "+p.concepte+" "+(p.desc||"")).includes(w)))):[];
   const preuB=useRef(new Map());
-  const puB=p=>{const c=preuB.current;if(!c.has(p.codi))c.set(p.codi,partidaBanc878534(p,banc,marges,0).pu);return c.get(p.codi)};
+  const tf6763=useMemo(()=>tarifesMa6763(),[]);
+  const puB=p=>{const c=preuB.current;if(!c.has(p.codi))c.set(p.codi,partidaBanc878534(p,banc,marges,0,tf6763).pu);return c.get(p.codi)};
   const desti0B=p=>{const nc=idxB?.caps[p.cap]?.nom||"";const s=capStd878280({concepte:p.concepte,cap:nc});
     const ja=s!=="25"&&capsPres.find(k=>capStd878280({concepte:"",cap:k})===s);if(ja)return ja;
     const m=nc&&capsPres.find(c=>nomSenseNum878361(c)===nomSenseNum878361(nc));if(m)return m;
     return "nou:"+(s!=="25"?t((CAPS_STD878280.find(x=>x[0]===s)||[])[1]||"Altres"):nc||t("Partides noves")).toUpperCase()};
   const nSel=Object.keys(sel).length;
-  const ambQ=x=>partidaBanc878534(x.p,banc,marges,x.q);
+  const ambQ=x=>partidaBanc878534(x.p,banc,marges,x.q,tf6763);
   const total=Object.entries(sel).reduce((s,[id,x])=>s+(parseNum8770(x.q)||0)*(x.p?ambQ(x).pu:x.m?(Number(x.m.pu)||0):(parseNum8770(items.find(it=>String(it.id)===id)?.pu)||0)),0);
   const toca=it=>setSel(o=>{const n=una?{}:{...o};if(o[it.id])delete n[it.id];else n[it.id]={q:qU,dest:desti||desti0(it)};return n});
   const desti0M=p=>{const nc=idxM.caps[p.cap]?.nom||"";const st=capStd878280({concepte:p.concepte,cap:nc});
@@ -16784,7 +16829,7 @@ function AfegirLlibreria878361({items=[],caps={},clientId="",clientNom="",usage,
   const tocaB=p=>setSel(o=>{const k="banc:"+p.codi,n=una?{}:{...o};if(o[k])delete n[k];else n[k]={q:qU,dest:desti||desti0B(p),p};return n});
   const posa=(id,k,v)=>setSel(o=>({...o,[id]:{...o[id],[k]:v}}));
   const nHab=items.filter(habitual).length;
-  const triats=()=>Object.entries(sel).map(([id,s])=>s.p?{item:partidaBanc878534(s.p,banc,marges,s.q),q:s.q,dest:s.dest}:s.m?{item:itemMeva878537(s.m),q:s.q,dest:s.dest}:{item:items.find(it=>String(it.id)===id),q:s.q,dest:s.dest}).filter(x=>x.item);
+  const triats=()=>Object.entries(sel).map(([id,s])=>s.p?{item:partidaBanc878534(s.p,banc,marges,s.q,tf6763),q:s.q,dest:s.dest}:s.m?{item:itemMeva878537(s.m),q:s.q,dest:s.dest}:{item:items.find(it=>String(it.id)===id),q:s.q,dest:s.dest}).filter(x=>x.item);
   const afegeix=()=>{if(una){const x=triats()[0];if(x)una.onTria?.(x.item);return}onAfegir?.(triats())};
   const opcCap=(id,s,d0)=><label className="cc"><span>{t("Capítol")}</span><select value={s.dest} onChange={e=>posa(id,"dest",e.target.value)}>{String(s.dest).startsWith("nou:")&&<option value={s.dest}>{t("Capítol nou: {c}",{c:s.dest.slice(4)})}</option>}{!String(d0).startsWith("nou:")||String(s.dest).startsWith("nou:")?null:<option value={d0}>{t("Capítol nou: {c}",{c:d0.slice(4)})}</option>}{capsPres.map(c=><option key={c} value={c}>{i18nT(c)}</option>)}</select></label>;
   const opc=(id,s,d0)=>una?null:<div className={"opc"+(desti?" sols-q-v878535":"")}><label className="qq"><span>{t("Quantitat")}</span><NumIn878584 inputMode="decimal" value={s.q} onChange={e=>posa(id,"q",e.target.value)} onFocus={e=>e.target.select()}/></label>{desti?null:opcCap(id,s,d0)}</div>;
@@ -17323,7 +17368,7 @@ function preusAmidaments878368(linies=[],partidaLibrary=[],banc=null,obraId=""){
   const fB=1+pctBanc878533(banc)/100,etB=etBanc878533(banc);
   // V87.537 · la meva base passa per davant de Preus i del banc
   const mevaL=mevaBase878537().partides.map(x=>({codi:x.codi,ut:x.ut,concepte:x.concepte,desc:x.desc||"",pu:Number(x.pu)||0,descompostTable:x.descompostTable||null,font:"meva"}));
-  const iL=fesIndex([...mevaL,...lib]),iB=fesIndex((banc?.partides||[]).map(x=>({...x,pu:Math.round(x.pu*fB*100)/100,descomp:fB!==1?escalaDescomp(x.descomp,fB):x.descomp,font:"banc"})));
+  const iL=fesIndex([...mevaL,...lib]),tf6763=tarifesMa6763(),iB=fesIndex((banc?.partides||[]).map(x=>{const xb=bancAmbMa6763(x,fB,tf6763);return {...x,pu:xb.pu,descomp:xb.descomp,font:"banc",maEmp6763:xb.maEmp}}));
   const iO=fesIndex(partidesObres878372(obraId));
   // V87.672 · primer el preu que ja es va fer a aquest client en una altra obra (l’Héctor, 25/11/2026, punt 10 del repàs)
   const cli672=(()=>{try{const os=[...(lsJson8779("aco_obres",[])||[]),...(window.__acoTotes878564?.().obres||[])];const ob=os.find(o=>String(o.id)===String(obraId));const r=preusClient878672(ob);return r}catch{return null}})();
@@ -17337,7 +17382,7 @@ function preusAmidaments878368(linies=[],partidaLibrary=[],banc=null,obraId=""){
     const o=r?null:obres(l);if(o)return o;
     const r2=r||buscaPreu(l,iL,{minim:.6})||buscaPreu(l,iB,{minim:.5});
     if(!r2)return {...l,pu:null,font878368:"",semblant878368:false,nota878368:"",descomp878368:null,taula878368:null};
-    return {...l,pu:r2.item.pu,font878368:r2.item.font,semblant878368:r2.com==="semblant",nota878368:`${r2.item.font==="banc"?etB+" · ":""}${r2.item.codi||""} · ${r2.item.concepte||""}`.slice(0,160),descomp878368:r2.item.descomp||null,taula878368:r2.item.descompostTable||null};
+    return {...l,pu:r2.item.pu,font878368:r2.item.font,semblant878368:r2.com==="semblant",nota878368:`${r2.item.font==="banc"?etB+" · ":""}${r2.item.codi||""} · ${r2.item.concepte||""}${r2.item.maEmp6763?" · "+MA_EMP6763:""}`.slice(0,160),descomp878368:r2.item.descomp||null,taula878368:r2.item.descompostTable||null};
   });
 }
 // el descompost d'una línia en el format de l'app; amb accés difícil, la mà d'obra rendeix menys (+pct % de temps)
@@ -24753,7 +24798,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.676.2",
+    app_version:"87.676.3",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

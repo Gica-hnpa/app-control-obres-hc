@@ -5503,3 +5503,20 @@
   - `src/theme-v878676.css`. Prova nova `v6762test` (35: el recorregut de Gualta amb el PDF de DEU —capítol «02_FUSTERIA INTERIOR», empresa,
     adjudicar i al pressupost—, el menú del capítol a l'ordinador, l'iPad i el mòbil de 360 i 390 px, les fases a Ajustos, capítol des d'una
     oferta i «Desar-lo com a oferta»). El PDF de DEU no es copia al projecte (`PDF=` o `D:/aco-tmp/pdf6762/deu.pdf`).
+
+- **V87.676.3 · La mà d'obra de l'empresa a les partides del banc** (1/12/2026, nit; l'Héctor: «posa els preus de mà d'obra de l'empresa i si no
+  estan els del banc de preus»). El descompost de les partides del banc portava els preus del banc (mo020 Oficial 1a construcció 24,83 €/h…) i
+  l'editor del descompost, els de l'empresa (cost mitjà per hora dels treballadors actius de cada ofici: Empresa › Treballadors).
+  - En afegir una partida del banc (De la meva llibreria › Banc, els amidaments i el pressupost automàtic): l'Encarregat, l'Oficial 1a i 2a, el Peó
+    i l'Aprenent agafen el cost per hora de l'empresa; si l'empresa no en té, el del banc. Els oficis que no són d'obra general (electricista,
+    lampista, pintor, fuster…) es queden amb el del banc. El preu es refà amb la mateixa proporció sobre el cost directe (els % del banc) i l'IPC
+    del banc ja no s'aplica a aquesta mà d'obra (és d'avui). A l'origen del preu: «mà d'obra de l'empresa».
+  - Pressupostos que ja hi ha: «Ajustos del pressupost» › «Mà d'obra de l'empresa» diu quantes partides tenen la mà d'obra a uns altres preus
+    (amb un exemple) i «Posar-hi els de l'empresa» pregunta amb l'import d'abans i el de després. No es toquen les certificades ni les que tenen
+    el preu retocat a mà (el descompost no quadra amb el preu); amb el marge d'intermediari, es manté.
+  - Funcions a `src/preusAuto.js` (`catMa`, `ambMaEmpresa`, `filesAmbMaEmpresa`). Prova nova `v6763test` (15).
+  - **Expedients a l'ordinador** (l'Héctor: «no es veu pantalla completa en el pc»): el desplegable de l'estat feia 172 px (V87.412) en una
+    columna de 156 px i sortia de la taula per la dreta. Ara la columna fa 200 px i el desplegable l'omple («Pendent de resposta» sencer).
+    L'adreça surt amb el codi postal i la població a sota (anaven enganxats: «130, 2n 3a17200 Palafrugell», «—17251 Calonge»).
+  - Les proves d'abans porten la marca `ma-emp-prova-v8786763` (de l'`alhoratest`): sense la mà d'obra de l'empresa, perquè els seus preus
+    esperats són els del banc (pressupost368, 372 i preus378). La v6763 la posa a «0».

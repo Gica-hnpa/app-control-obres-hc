@@ -283,3 +283,51 @@ export function respostaIa(text = "", codis = []) {
   const avisos = falten.length ? [`La IA no ha tornat el preu de: ${falten.join(", ")}`] : [];
   return { preus, avisos };
 }
+
+// ───────────── V87.676.3 · La mà d'obra de l'empresa a les partides del banc ─────────────
+// L'Héctor, 1/12/2026: «posa els preus de mà d'obra de l'empresa i si no estan els del banc de preus». El descompost de les partides del banc
+// portava els preus del banc (mo020 Oficial 1a 24,83 €/h…) i l'editor del descompost, els de l'empresa (cost mitjà dels treballadors de cada
+// ofici). Les categories de l'app (Encarregat, Oficial 1a, Oficial 2a, Peó, Aprenent) es troben per la descripció del recurs; els oficis que no
+// són d'obra general (electricista, lampista, pintor, fuster…) es queden amb el preu del banc.
+const nrmMa = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ªº]+/g, " ").trim();
+const OFICIS_A_PART = /\b(electric|lampist|fontaner|pintor|fuster|carpinter|serraller|cerrajer|vidrier|cristaler|jardiner|instal|montador|muntador|calefac|climatit|soldador|gruista|maquinista|conductor|camioner|xofer|chofer|topograf|tecnic|enginyer|ingenier|parquet|moqueter|impermeabil|marbrist|marmolist|terrazz|guixaire|yeser|escaiol|ferrallist|encofrador|alicatador|solador|aplacador|calorifug|aislador|aillador|antenist|ascensor|telecomunic)/;
+export function catMa(concepte = "") {
+  const c = nrmMa(concepte);
+  if (!c || OFICIS_A_PART.test(c)) return "";
+  if (/\b(encarregat|encargado|capata[cz]|cap d obra|jefe de (obra|equipo))\b/.test(c)) return "Encarregat";
+  if (/\boficial\b.*\b(1|1a|1ª|1º|primera|primer|1er)\b/.test(c)) return "Oficial 1a";
+  if (/\boficial\b.*\b(2|2a|2ª|2º|segona|segunda|segon)\b/.test(c)) return "Oficial 2a";
+  if (/\b(peo|peon|peons|peones|manobre|bracer)\b/.test(c)) return "Peó";
+  if (/\b(aprenent|aprendiz)\b/.test(c)) return "Aprenent";
+  return "";
+}
+const esHora = ut => /^(h|hr|hora|hores|horas)\.?$/i.test(String(ut || "").trim());
+// descomp del banc [{tipus:"MO"|…, concepte, ut, rend, pu}] i el preu de la partida → amb els preus de l'empresa (tarifes {categoria: €/h}).
+// El preu es refà amb la mateixa proporció que tenia sobre el cost directe (els % del banc: mitjans auxiliars, CI…).
+export function ambMaEmpresa(descomp = [], pu = 0, tarifes = {}) {
+  if (!Array.isArray(descomp) || !descomp.length) return { descomp, pu, n: 0 };
+  let n = 0;
+  const directe = ds => ds.filter(x => x.tipus !== "%").reduce((s, x) => s + (Number(x.rend) || 0) * (Number(x.pu) || 0), 0);
+  const nou = descomp.map(x => {
+    if (x.tipus !== "MO" || (x.ut && !esHora(x.ut))) return x;
+    const t = Number(tarifes[catMa(x.concepte)]) || 0;
+    if (!(t > 0) || Math.abs(t - (Number(x.pu) || 0)) < 0.005) return x;
+    n++; return { ...x, pu: Math.round(t * 10000) / 10000, puBanc: x.pu };
+  });
+  if (!n) return { descomp, pu, n: 0 };
+  const d0 = directe(descomp), d1 = directe(nou), k = d0 > 0 && pu > 0 ? pu / d0 : 1;
+  return { descomp: nou, pu: r2(d1 * k), n };
+}
+// les files d'un descompost de l'app (seccions i recursos amb q i pu en text): la mà d'obra per hores, amb els preus de l'empresa
+export function filesAmbMaEmpresa(rows = [], tarifes = {}) {
+  let sec = "", n = 0; const canvis = [];
+  const out = (rows || []).map(r => {
+    if (r.isSection) { sec = String(r.concepte || ""); return r; }
+    if (!/M[ÀA] D.OBRA|MANO DE OBRA/i.test(sec) || !esHora(r.ut)) return r;
+    const cat = catMa(r.concepte), t = Number(tarifes[cat]) || 0, pu = num(r.pu);
+    if (!(t > 0) || Math.abs(t - pu) < 0.005) return r;
+    n++; canvis.push({ concepte: r.concepte, cat, abans: pu, ara: t });
+    return { ...r, pu: fmt(t, 2), ...(r.puBanc == null ? { puBanc: r.pu } : {}) };
+  });
+  return { rows: out, n, canvis };
+}

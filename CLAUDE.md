@@ -167,11 +167,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.676.2 a Render):**
-- **Ofertes que arriben al pressupost** (V87.676.2, 1/12/2026, Gualta de Brava amb l’oferta de DEU; l’Héctor: «la part més important del
-  programa no funciona gens bé i anem perdent dies»): menú «Opcions» del capítol llegible, fases dins d’«Ajustos del pressupost», capítol des de
-  l’oferta d’un industrial amb el pressupost començat, l’empresa dels PDF escanejats amb la IA i la primera oferta d’un capítol nou obre «Adjudicar i
-  passar-ho al pressupost». El repàs obre els menús i el pressupost en edició. Prova `v6762test` (amb el PDF de DEU a `D:/aco-tmp/pdf6762`).
+**Estat (publicada la V87.676.3 a Render):**
+- **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, 1/12/2026, Gualta de Brava): menú del capítol, fases a Ajustos, capítol des
+  d’una oferta, empresa dels PDF escanejats, «Adjudicar i passar-ho al pressupost», canviar de fase editant (guarda abans); partides del banc
+  amb el cost per hora dels treballadors (`ma-emp-prova-v8786763` a les proves d’abans) i «Mà d’obra de l’empresa» a Ajustos. Proves v6762, v6763.
 - **Al mòbil, res trepitjat** (V87.676.1, 1/12/2026; l’Héctor: «no acabarem mai si anem repetint errors ja parlats»): `repas411.mjs` mira els
   textos trepitjats i el text que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
   (mòbil de 360 px en castellà, un compte cada vegada) i arreglar tot el que surti a la mateixa versió.

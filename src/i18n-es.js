@@ -6645,4 +6645,11 @@ export default {
   "Estàs editant aquest pressupost. Es guardaran els canvis abans de continuar.": "Estás editando este presupuesto. Se guardarán los cambios antes de continuar.",
   "Has canviat de pressupost mentre l’editaves: els canvis que no havies guardat no s’han desat enlloc.": "Has cambiado de presupuesto mientras lo editabas: los cambios que no habías guardado no se han guardado en ningún sitio.",
   "El pressupost és en edició: guarda’l o cancel·la’l i després podràs posar-hi els marges.": "El presupuesto está en edición: guárdalo o cancélalo y después podrás ponerle los márgenes.",
+  "Posar la mà d’obra de l’empresa a {n} partides? Aquestes partides passen de {a} a {b}. Les certificades no es toquen.": "¿Poner la mano de obra de la empresa en {n} partidas? Estas partidas pasan de {a} a {b}. Las certificadas no se tocan.",
+  "Mà d’obra de l’empresa": "Mano de obra de la empresa",
+  "1 partida té la mà d’obra a uns altres preus (p. ex. {c}: {a} → {b} l’hora).": "1 partida tiene la mano de obra a otros precios (p. ej. {c}: {a} → {b} la hora).",
+  "{n} partides tenen la mà d’obra a uns altres preus (p. ex. {c}: {a} → {b} l’hora).": "{n} partidas tienen la mano de obra a otros precios (p. ej. {c}: {a} → {b} la hora).",
+  "Posar-hi els de l’empresa": "Poner los de la empresa",
+  "El pressupost és en edició: guarda’l o cancel·la’l i després podràs posar-hi la mà d’obra de l’empresa.": "El presupuesto está en edición: guárdalo o cancélalo y después podrás poner la mano de obra de la empresa.",
+  "Posar la mà d’obra de l’empresa a 1 partida? Passa de {a} a {b}. Les certificades no es toquen.": "¿Poner la mano de obra de la empresa en 1 partida? Pasa de {a} a {b}. Las certificadas no se tocan.",
 };
