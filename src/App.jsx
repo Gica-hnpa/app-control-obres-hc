@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.675";
+const APP_VERSION878264="87.676";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -8897,7 +8897,7 @@ function excelAmid878648(linies,titol){if(ambXlsx878649(()=>excelAmid878648(lini
 function bc3Pres878435(file){if(!file)return;window.__acoAmid878435={file,passar:true};window.__acoObraTab878435?.("Amidaments obra")}
 // V87.486 · el pressupost buit en rajoles iguals (l'Héctor, 3/11/2026: «una rajola com a tots i després, quan entres, altres rajoles amb els diferents tipus
 // d'entrada: importar arxius, ja sigui PDF, Excel o BC3; amb IA; i manual»). Un sol «Importar un arxiu»: l'app mira quin és pel nom.
-function PresBuit878435({obra,onExcel,onPdf,onBuit,onPreus,onIa,onArxiu}){
+function PresBuit878435({obra,onExcel,onPdf,onBuit,onPreus,onIa,onArxiu,onOfertes=null}){
   const d=obra?.id?window.__acoDadesObra878412?.(obra.id):null;
   const fase=String(d?.activeBudgetIdObra||"principal");
   const n=d&&!obra?.compartida?(amidDe878342(d,fase).linies||[]).length:0;
@@ -8905,12 +8905,14 @@ function PresBuit878435({obra,onExcel,onPdf,onBuit,onPreus,onIa,onArxiu}){
   // es crida com a funció (no com a component): així el selector d'arxius no es perd si la pantalla es torna a dibuixar
   const R486=({ic:Ic,tit,sub,on,children,cls=""})=>children?<label className={"r486 "+cls}><span className="ico" aria-hidden="true"><Ic size={24}/></span><span className="tt"><b>{tit}</b><small>{sub}</small></span><ChevronRight size={18} className="chev" aria-hidden="true"/>{children}</label>
     :<button type="button" className={"r486 "+cls} onClick={on}><span className="ico" aria-hidden="true"><Ic size={24}/></span><span className="tt"><b>{tit}</b><small>{sub}</small></span><ChevronRight size={18} className="chev" aria-hidden="true"/></button>;
+  // V87.676 · tres maneres i prou (maqueta «Pressupost clar», l'Héctor 1/12/2026): importar el que s'ha fet fora (el tècnic, el Presto…), des de les
+  // ofertes dels industrials o a mà. Sense «Amb IA» («no ho vull per a un contractista… el tècnic ja ho farà fora de l'app»).
   return <div className="pres-buit-v878435 raj-v878486">
+    <h3 className="pres-buit-tit-v878676">{t("Com vols fer el pressupost?")}</h3>
+    {R486({ic:Upload,tit:t("Importar un pressupost"),sub:t("BC3, Excel o PDF fet fora de l’app"),children:<input type="file" hidden accept=".pdf,.xlsx,.xls,.csv,.bc3,application/pdf" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)onArxiu?.(f)}}/>})}
+    {onOfertes&&R486({ic:HardHat,cls:"ofertes",tit:t("Des de les ofertes"),sub:t("Dels industrials, amb el teu marge o sense"),on:onOfertes})}
+    {R486({ic:PenLine,tit:t("A mà"),sub:t("Amb la teva llibreria de preus"),on:onBuit})}
     {n>0&&pot&&R486({ic:Ruler,cls:"amid",tit:t("Des dels amidaments"),sub:n===1?t("Portar la partida dels amidaments"):t("Portar les {n} partides dels amidaments",{n}),on:()=>{window.__acoAmid878435={passar:true};window.__acoObraTab878435("Amidaments obra")}})}
-    {R486({ic:Upload,tit:t("Importar un arxiu"),sub:t("PDF, Excel o BC3: l’app el reconeix"),children:<input type="file" hidden accept=".pdf,.xlsx,.xls,.csv,.bc3,application/pdf" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)onArxiu?.(f)}}/>})}
-    {onIa&&R486({ic:WandSparkles,tit:t("Amb IA"),sub:t("Digues o escriu què s’ha de fer, o adjunta plànols i fotos"),on:onIa})}
-    {R486({ic:PenLine,tit:t("A mà"),sub:t("Busca a la base de preus o escriu-les tu mateix"),on:onBuit})}
-    <button type="button" className="link llib-v878486" onClick={onPreus}><BookOpen size={15} aria-hidden="true"/> {t("O tria-les de la Llibreria de preus")}</button>
   </div>;
 }
 // V87.528 · nom, número i versió del pressupost
@@ -14099,7 +14101,9 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
     {activeTab==="Renders / Presentació"&&<ExpedientSection8769 label="Renders / Presentació" data={data} setData={setData}/>} 
     {activeTab==="Amidaments"&&<ExpedientSection8769 label="Amidaments" data={data} setData={setData}/>} 
     {activeTab==="Industrials / Comparatius"&&<ExpedientSection8769 label="Industrials / Comparatius" data={data} setData={setData}/>}
-    {activeTab==="Industrials"&&<Industrials878608 obra={obra} data={data} setData={setData} readOnly={readOnly||strictClientReadOnly878242||esTreballador878326()} industrials={industrialsObra878341(agentsLib878301||[],clients||[])}/>} 
+    {activeTab==="Industrials"&&<Industrials878608 obra={obra} data={data} setData={setData} readOnly={readOnly||strictClientReadOnly878242||esTreballador878326()} industrials={industrialsObra878341(agentsLib878301||[],clients||[])}/>}
+    {!readOnly&&!obra?.compartida&&<DesDeOfertes878676 obra={obra} data={data} setData={setData} industrials={industrialsObra878341(agentsLib878301||[],clients||[])}/>}
+    <OfertesCap878676 obra={obra} data={data} setData={setData} readOnly={readOnly||strictClientReadOnly878242||esTreballador878326()} industrials={industrialsObra878341(agentsLib878301||[],clients||[])}/> 
     {activeTab==="Tràmits"&&<ExpedientSection8769 label="Tràmits" data={data} setData={setData}/>} 
     {activeTab==="Seguretat i salut"&&<ExpedientSection8769 label="Seguretat i salut" data={data} setData={setData}/>} 
     {activeTab==="Tancament / Entrega"&&<ExpedientSection8769 label="Tancament / Entrega" data={data} setData={setData}/>} 
@@ -17732,7 +17736,7 @@ async function ofertaADocuments878675(obra,setData,o,pdf){try{const s=String(pdf
   await saveDocFile(did,new File([b],nom,{type:"application/pdf"}),obra.id);const now=new Date().toISOString();
   setData?.(d=>(d.documents||[]).some(x=>x?.ofertaDoc878675===pdf.id)?d:({...d,documents:[{id:did,obraId:obra.id,nom,tipus:"PDF",folder:carpetaDe878408(obra,d,"04_PRESSUPOSTS_INDUSTRIALS"),data:new Date().toLocaleDateString("ca-ES"),createdAt:now,updatedAt:now,size:b.size,storage:"indexeddb",hasFile:true,origen878675:"oferta",ofertaDoc878675:pdf.id},...(d.documents||[])],updatedAt:now}))
 }catch(e){console.warn(e)}}
-function Industrials878608({obra,data={},setData,readOnly=false,industrials=[]}){
+function Industrials878608({obra,data={},setData,readOnly=false,industrials=[],nomesCap=null}){
   const ofertes=Array.isArray(data.industrials878608)?data.industrials878608:[];
   const fets878675=useRef(new Set());
   useEffect(()=>{if(readOnly||!obra?.id||obra?.compartida||!setData)return;const docs=data.documents||[];
@@ -17757,6 +17761,8 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[]})
     return out.sort((a,b)=>ordre(a.capitol)-ordre(b.capitol)||String(a.capitol).localeCompare(String(b.capitol),"ca",{numeric:true}));
   },[ofertes,afegits,caps]);
   const sense=ofertes.filter(o=>!conegut(o.capitol));
+  // V87.676 · des del capítol del pressupost: només aquell capítol (encara que no tingui cap oferta)
+  const bandesV=nomesCap==null?bandes:(()=>{const k=kDe(nomesCap);const g=bandes.find(x=>x.k===k);return [g||{k,capitol:nomesCap,ofertes:[],minim:0,adjudicada:null}]})();
   const opcionsCap=useMemo(()=>{const vist=new Set(),l=[];for(const c of [...bandes.map(g=>g.capitol),...caps])if(c&&!vist.has(nc(c))){vist.add(nc(c));l.push(c)}return l},[bandes,caps]);
   const[fitxa,setFitxa]=useState(null);   // oferta nova o la que s'edita
   const[pdfCap,setPdfCap]=useState(null); // el capítol on es llegeix un PDF (null: cap)
@@ -17795,9 +17801,9 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[]})
   const desaFitxa=f=>{const nou=!f.id;const o={...f,id:f.id||"of-"+Date.now(),import:f.linies?.length?"":String(f.import||""),estat:f.estat||"rebuda",updatedAt:ara(),...(nou?{createdAt:ara()}:{})};
     setData?.(d=>{const l=Array.isArray(d.industrials878608)?d.industrials878608:[];return {...d,indCaps878669:ambCap(d,o.capitol),industrials878608:nou?[...l,o]:l.map(x=>x.id===o.id?o:x),updatedAt:ara()}});setFitxa(null)};
   const elimina=o=>{if(!confirm(t("Eliminar l’oferta de {n}?",{n:o.industrial||t("l’industrial")})))return;desaOfertes(l=>l.filter(x=>x.id!==o.id))};
-  const adjudica=(o,descarta,marge=0)=>{const at=ara();setData?.(d=>{const b=ensureBudgetGroups8786(d).active||"principal";const g=o.capitol?IND878608.normCap(o.capitol):"__tota";const mateix=x=>(x.capitol?IND878608.normCap(x.capitol):"__tota")===g;
+  const adjudica=(o0,descarta,marge=0,triats=null)=>{const at=ara();/* V87.676 · amb la tria de les partides */const o=triats?{...o0,aparellat878676:triats}:o0;setData?.(d=>{const b=ensureBudgetGroups8786(d).active||"principal";const g=o.capitol?IND878608.normCap(o.capitol):"__tota";const mateix=x=>(x.capitol?IND878608.normCap(x.capitol):"__tota")===g;
     const r=IND878608.aplicaOferta(d.partides||[],o,{budgetId:b,certificada:certificada878380,ara:at,marge,altres:(Array.isArray(d.industrials878608)?d.industrials878608:[]).filter(mateix).map(x=>x.id)});
-    const ofs=(Array.isArray(d.industrials878608)?d.industrials878608:[]).map(x=>x.id===o.id?{...x,estat:"adjudicada",marge878666:marge,aplicada:{budgetId:b,at,partides:r.ids,marge},updatedAt:at}:(descarta&&mateix(x)?{...x,estat:"descartada",updatedAt:at}:x));
+    const ofs=(Array.isArray(d.industrials878608)?d.industrials878608:[]).map(x=>x.id===o.id?{...x,...(triats?{aparellat878676:triats}:{}),estat:"adjudicada",marge878666:marge,aplicada:{budgetId:b,at,partides:r.ids,marge},updatedAt:at}:(descarta&&mateix(x)?{...x,estat:"descartada",updatedAt:at}:x));
     return {...d,partides:r.partides,industrials878608:ofs,margeInd878666:marge,updatedAt:at}});setAdj(null);setComp(null)};
   const estatEt=e=>e==="adjudicada"?t("Adjudicada"):e==="descartada"?t("Descartada"):t("Rebuda");
   const g0=comp?bandes.find(g=>g.k===comp):null;
@@ -17812,33 +17818,33 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[]})
       {(doc||!readOnly)&&<div className="bts">{doc&&<button type="button" className="secondary pdf-v878669" onClick={()=>veuPdf(doc)}><FileText size={16} aria-hidden="true"/> {t("PDF")}</button>}{!readOnly&&<>{g&&o.estat!=="adjudicada"&&<button type="button" className="primary" onClick={()=>setAdj(o)}>{t("Adjudicar")}</button>}<button type="button" className="secondary" onClick={()=>setFitxa({...o})}>{t("Editar")}</button><button type="button" className="secondary icona" aria-label={t("Eliminar")} title={t("Eliminar")} onClick={()=>elimina(o)}><Trash2 size={16} aria-hidden="true"/></button></>}</div>}
     </div>};
   return <div className="stack industrials-v878608">
-    <div className="ind-cap-top-v878669">
+    {nomesCap==null&&<div className="ind-cap-top-v878669">
       {!readOnly&&<button type="button" className="primary nou-cap-v878669" onClick={()=>setNouCap(true)}><Plus size={16} aria-hidden="true"/> {t("Capítol")}</button>}
       <div className="ind-xifres-v878608">
         <div><small>{t("Pressupost")}</small><b>{money(pres)}</b></div>
         <div><small>{t("Ofertes")}</small><b>{ofertes.length}</b></div>
         <div><small>{t("Adjudicat")}</small><b>{money(adjudicades.reduce((s,o)=>s+IND878608.importOferta(o),0))}</b></div>
       </div>
-    </div>
-    {!bandes.length&&!sense.length&&<p className="buit-v878608">{t("Encara no hi ha cap capítol.")}</p>}
-    {bandes.map(g=>{const pc=IND878608.importPartides(IND878608.partidesCapitol(partides,g.capitol));const n=g.ofertes.length;
-      return <CartaLlista878518 key={g.k} className="ind-grup-v878608" icona={HardHat} title={capNom608(g.capitol)} obrir={obrir.startsWith(g.k+"·")?obrir:""} xifra={n===0?t("Cap oferta"):n===1?t("1 oferta"):t("{n} ofertes",{n})}>
-      <div className="ind-llista-v878608">
+    </div>}
+    {nomesCap==null&&!bandes.length&&!sense.length&&<p className="buit-v878608">{t("Encara no hi ha cap capítol.")}</p>}
+    {bandesV.map(g=>{const pc=IND878608.importPartides(IND878608.partidesCapitol(partides,g.capitol));const n=g.ofertes.length;
+      const cos=<div className="ind-llista-v878608">
         <div className="ind-pres ind-cap-v878669">{pc>0?<span className="al-pres"><span>{t("Al pressupost")}</span><b>{money(pc)}</b></span>:<span/>}
           <div className="ind-accions-v878608">
             {!readOnly&&<button type="button" className={n>1?"secondary":"primary"} onClick={()=>setPdfCap(g.capitol)}><Upload size={16} aria-hidden="true"/> {t("Llegir l’oferta d’un PDF")}</button>}
             {!readOnly&&<button type="button" className="secondary" onClick={()=>setFitxa({id:"",industrial:"",capitol:g.capitol,import:"",data:todayISO8743(),notes:"",linies:[]})}><Plus size={16} aria-hidden="true"/> {t("Oferta a mà")}</button>}
             {n>1&&<button type="button" className="primary ind-comparar-v878666" onClick={()=>setComp(g.k)}><Scale size={16} aria-hidden="true"/> {t("Comparatiu ({n} ofertes)",{n})}</button>}
-            {!readOnly&&!n&&<button type="button" className="secondary icona treu-cap-v878669" aria-label={t("Treure el capítol")} title={t("Treure el capítol")} onClick={()=>treuCap(g)}><Trash2 size={16} aria-hidden="true"/></button>}
+            {nomesCap==null&&!readOnly&&!n&&<button type="button" className="secondary icona treu-cap-v878669" aria-label={t("Treure el capítol")} title={t("Treure el capítol")} onClick={()=>treuCap(g)}><Trash2 size={16} aria-hidden="true"/></button>}
           </div>
         </div>
         {g.ofertes.map(o=>filaOf(o,g,pc))}
-      </div>
-    </CartaLlista878518>})}
-    {sense.length>0&&<CartaLlista878518 className="ind-grup-v878608 ind-sense-v878669" icona={AlertTriangle} title={t("Sense capítol")} xifra={sense.length===1?t("1 oferta"):t("{n} ofertes",{n:sense.length})}>
+        {nomesCap!=null&&!n&&<p className="buit-v878608">{t("Encara no hi ha cap oferta d’aquest capítol.")}</p>}
+      </div>;
+      return nomesCap!=null?<React.Fragment key={g.k}>{cos}</React.Fragment>:<CartaLlista878518 key={g.k} className="ind-grup-v878608" icona={HardHat} title={capNom608(g.capitol)} obrir={obrir.startsWith(g.k+"·")?obrir:""} xifra={n===0?t("Cap oferta"):n===1?t("1 oferta"):t("{n} ofertes",{n})}>{cos}</CartaLlista878518>})}
+    {nomesCap==null&&sense.length>0&&<CartaLlista878518 className="ind-grup-v878608 ind-sense-v878669" icona={AlertTriangle} title={t("Sense capítol")} xifra={sense.length===1?t("1 oferta"):t("{n} ofertes",{n:sense.length})}>
       <div className="ind-llista-v878608">{sense.map(o=>filaOf(o,null,0))}</div>
     </CartaLlista878518>}
-    {adjudicades.length>0&&<CartaLlista878518 className="ind-seg-v878608" icona={BarChart3} title={t("Seguiment dels industrials")} xifra={money(adjudicades.reduce((s,o)=>s+seg(o).cert,0))}>
+    {nomesCap==null&&adjudicades.length>0&&<CartaLlista878518 className="ind-seg-v878608" icona={BarChart3} title={t("Seguiment dels industrials")} xifra={money(adjudicades.reduce((s,o)=>s+seg(o).cert,0))}>
       <div className="ind-taula-v878608"><div className="cap"><span>{t("Industrial")}</span><span>{t("Pressupostat")}</span><span>{t("Certificat")}</span><span>{t("Facturat")}</span><span>{t("Pendent de facturar")}</span></div>
         {adjudicades.map(o=>{const s=seg(o);return <div key={o.id} className="fila"><span><b>{o.industrial}</b><small>{capNom608(o.capitol)}</small></span><span data-l={t("Pressupostat")}>{money(s.pres)}</span><span data-l={t("Certificat")}>{money(s.cert)} <small>{s.pct.toLocaleString(loc878272())} %</small></span><span data-l={t("Facturat")}>{money(s.fact)}</span><span data-l={t("Pendent de facturar")} className={s.pendent>0.005?"pend":""}>{money(Math.max(0,s.pendent))}</span></div>})}
       </div>
@@ -17848,8 +17854,97 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[]})
     {g0&&<ComparaOfertes878608 grup={g0} partides={partides} obraNom={obra?.nom||""} close={()=>setComp(null)} onAdjudica={readOnly?null:o=>setAdj(o)} onEdita={readOnly?null:o=>setFitxa({...o})}/>}
     {/* V87.611 · la fitxa, al davant del comparatiu (s’hi pot editar una oferta i en desar-la el comparatiu es posa al dia) */}
     {fitxa&&<FitxaOferta878608 key={fitxa.id||"nova"} inicial={fitxa} caps={opcionsCap} partides={partides} industrials={industrials} readOnly={readOnly} obraId={obra?.id} close={()=>setFitxa(null)} desa={desaFitxa}/>}
-    {adj&&<AdjudicaOferta878608 oferta={adj} data={data} grup={bandes.find(g=>g.ofertes.some(o=>o.id===adj.id))} close={()=>setAdj(null)} confirma={(d,m)=>adjudica(adj,d,m)}/>}
+    {adj&&<AdjudicaOferta878608 oferta={adj} data={data} grup={bandes.find(g=>g.ofertes.some(o=>o.id===adj.id))} close={()=>setAdj(null)} confirma={(d,m,tr)=>adjudica(adj,d,m,tr)}/>}
   </div>;
+}
+// V87.676 · les ofertes d'un capítol des del mateix capítol del pressupost (maqueta «Pressupost clar», l'Héctor 1/12/2026): llegir el PDF,
+// comparar i adjudicar sense anar a Control d'obra › Comparatiu. És a l'obra (amb les dades senceres); el capítol l'obre amb un esdeveniment.
+function OfertesCap878676({obra,data,setData,readOnly=false,industrials=[]}){
+  const[cap,setCap]=useState(null);
+  useEffect(()=>{const f=e=>setCap(e?.detail?.cap??null);window.addEventListener("aco-ofertes-cap-v878676",f);return()=>window.removeEventListener("aco-ofertes-cap-v878676",f)},[]);
+  if(cap==null)return null;
+  return <Modal title={t("Ofertes · {c}",{c:capNom608(cap)})} close={()=>setCap(null)}><div className="ofertes-cap-v878676"><Industrials878608 obra={obra} data={data} setData={setData} readOnly={readOnly} industrials={industrials} nomesCap={cap}/></div></Modal>;
+}
+// V87.676 · «Des de les ofertes dels industrials» (maqueta «Pressupost clar», l'Héctor 1/12/2026: «si vol pot fer un pressupost a mà o entrant
+// els pressupostos dels industrials que li llegeixin el preu amb o sense marge per entrar-ho al pressupost»): cada oferta en PDF es llegeix
+// (amb la revisió de sempre), es converteix en un capítol amb les seves partides i el marge (0 % si l'industrial ja l'hi ha posat), i queda
+// adjudicada al comparatiu (seguiment del certificat i del facturat). És a l'obra (dades senceres); el pressupost buit l'obre amb un esdeveniment.
+function DesDeOfertes878676({obra,data,setData,industrials=[]}){
+  const[obert,setObert]=useState(false);
+  const[llista,setLlista]=useState([]);
+  const[pdf,setPdf]=useState(false);
+  const[marge,setMarge]=useState(()=>String(data?.margeInd878666??0).replace(".",","));
+  const[llegint,setLlegint]=useState(false);
+  useEffect(()=>{const f=()=>{setLlista([]);setMarge(String(data?.margeInd878666??0).replace(".",","));setObert(true)};window.addEventListener("aco-des-ofertes-v878676",f);return()=>window.removeEventListener("aco-des-ofertes-v878676",f)},[data?.margeInd878666]);
+  if(!obert)return null;
+  const mg=Math.max(0,IND878608.num(marge));
+  const senseNum=s=>String(s||"").replace(/^\s*\d{1,3}(?:[.\s-]+\d{1,3})*[.\s-]+/,"").trim();
+  const totalOf=o=>IND878608.importLinies(o);
+  const llegit=async(rows,meta)=>{
+    setPdf(false);setLlegint(true);
+    try{
+      const e=empresaInfo878259()||{};
+      const cc=IND878608.capcaleraOferta(meta?.text||"",{propis:[e.nom,e.fiscal,e.nomComercial,obra?.nom].filter(Boolean),nifPropi:e.nif||"",contactes:industrials.map(x=>({nom:x.empresa||x.nom||"",nif:x.nif||x.cif||""})).filter(x=>x.nom)});
+      const refs=[...new Set((rows||[]).map(r=>String(r.cap||"").trim()).filter(Boolean))];
+      const nom=String(meta?.fileName||"");
+      const capitol=refs.length===1&&senseNum(refs[0])?senseNum(refs[0]):(cc.industrial||nom.replace(/\.pdf$/i,"")||t("Capítol {n}",{n:llista.length+1}));
+      let docs=[];
+      if(meta?.file)try{const url=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(meta.file)});docs=[{id:"ofpdf-"+Date.now(),nom:nom||"oferta.pdf",type:"application/pdf",url,data:todayISO8743()}]}catch(err){console.warn(err)}
+      const linies=liniesOferta671(rows,"");
+      setLlista(l=>[...l,{_k:"k"+Date.now(),industrial:cc.industrial||"",nif:cc.nif||"",data:cc.data||todayISO8743(),pressupostNom:cc.numero?t("Pressupost {n}",{n:cc.numero}):"",capitol,linies,docs,fitxer:nom?{nom}:null,totalPdf:meta?.totalPdf??null}]);
+    }finally{setLlegint(false)}
+  };
+  const canvia=(k,camp,v)=>setLlista(l=>l.map(x=>x._k===k?{...x,[camp]:v}:x));
+  const treu=k=>setLlista(l=>l.filter(x=>x._k!==k));
+  const totalMg=llista.reduce((s,o)=>s+totalOf(o)*(1+mg/100),0);
+  const pot=llista.length>0&&llista.every(o=>String(o.capitol||"").trim()&&(o.linies||[]).some(l=>IND878608.num(l.pu)>0));
+  const crea=()=>{
+    const at=new Date().toISOString();
+    setData(d=>{
+      const b=ensureBudgetGroups8786(d).active||"principal";
+      let partides=Array.isArray(d.partides)?d.partides:[];
+      const ofs=Array.isArray(d.industrials878608)?[...d.industrials878608]:[];
+      let caps=Array.isArray(d.indCaps878669)?[...d.indCaps878669]:[];
+      // el número dels capítols nous: després dels que ja té el pressupost
+      const nums=partides.filter(p=>(p.budgetId||"principal")===b).map(p=>parseInt(String(p.cap||"").match(/^\s*(\d{1,3})/)?.[1]||"0",10));
+      let n=nums.length?Math.max(...nums):0;
+      llista.forEach((o,ix)=>{
+        n++;const pre=String(n).padStart(2,"0");
+        const nomCap=/^\s*\d{1,3}\s/.test(o.capitol)?o.capitol.trim():`${pre} ${o.capitol.trim()}`;
+        const pre2=(nomCap.match(/^\s*(\d{1,3})/)||[])[1]||pre;
+        const of={id:"of-"+Date.now()+"-"+ix,industrial:o.industrial||"",nif:o.nif||"",pressupostNom:o.pressupostNom||"",capitol:nomCap,import:"",data:o.data||todayISO8743(),notes:"",linies:(o.linies||[]).map(l=>({...l,cap:nomCap})),fitxer:o.fitxer||null,docs:o.docs||[],estat:"rebuda",createdAt:at,updatedAt:at};
+        const r=IND878608.aplicaOferta(partides,of,{budgetId:b,certificada:certificada878380,ara:at,marge:mg});
+        // les partides noves, amb el número del capítol (01.01, 01.02…)
+        let k=0;const noves=new Set(r.ids);
+        partides=r.partides.map(p=>noves.has(p.id)&&p.afegidaInd878612===of.id?{...p,codi:`${pre2}.${String(++k).padStart(2,"0")}`}:p);
+        ofs.push({...of,estat:"adjudicada",marge878666:mg,aplicada:{budgetId:b,at,partides:r.ids,marge:mg},updatedAt:at});
+        if(!caps.some(x=>IND878608.normCap(x)===IND878608.normCap(nomCap)))caps=[...caps,nomCap];
+      });
+      return {...d,partides,industrials878608:ofs,indCaps878669:caps,margeInd878666:mg,updatedAt:at};
+    });
+    setObert(false);setLlista([]);
+  };
+  return <Modal title={t("Pressupost des de les ofertes")} close={()=>setObert(false)}><div className="des-ofertes-v878676">
+    <p className="nota">{t("Cada oferta serà un capítol, amb les seves partides i els seus preus.")}</p>
+    <div className="marge-bloc-v878676">
+      <b>{t("El teu marge, per a totes")}</b>
+      <div className="marge-xips-v878676" role="group" aria-label={t("El teu marge, per a totes")}>{[0,5,10,15].map(v=><button type="button" key={v} aria-pressed={Math.abs(mg-v)<0.001} onClick={()=>setMarge(String(v))}>{v} %</button>)}<span className="in"><NumIn878584 inputMode="decimal" value={marge} onChange={e=>setMarge(e.target.value)} placeholder="0" aria-label={t("Un altre marge")}/><b>%</b></span></div>
+      <small>{t("0 % si l’industrial ja t’hi ha posat el marge.")}</small>
+    </div>
+    {llista.map(o=>{const tot=totalOf(o),q=o.totalPdf!=null?Math.abs(o.totalPdf-tot)<=Math.max(0.5,o.totalPdf*0.0005):null;
+      return <div key={o._k} className="des-of-v878676">
+        <label className="cap"><span>{t("Capítol")}</span><input value={o.capitol} onChange={e=>canvia(o._k,"capitol",e.target.value)}/></label>
+        <label className="ind"><span>{t("Industrial")}</span><input value={o.industrial} onChange={e=>canvia(o._k,"industrial",e.target.value)} placeholder={t("Nom de l’industrial")}/></label>
+        <p className="xif"><span>{t("{n} partides",{n:(o.linies||[]).length})} · {money(tot)}{mg>0?<> + {mg.toLocaleString(loc878272())} %</>:null}</span><b>{money(tot*(1+mg/100))}</b></p>
+        {q===true&&<p className="quadra-v878676 ok">✓ {t("Quadra amb el total del PDF")}</p>}
+        {q===false&&<p className="quadra-v878676 no">{t("No quadra amb el total del PDF ({x})",{x:money(o.totalPdf)})}</p>}
+        <button type="button" className="secondary icona treu" aria-label={t("Treure aquesta oferta")} title={t("Treure aquesta oferta")} onClick={()=>treu(o._k)}><Trash2 size={16} aria-hidden="true"/></button>
+      </div>})}
+    <button type="button" className={llista.length?"secondary afegeix":"primary afegeix"} disabled={llegint} onClick={()=>setPdf(true)}><Upload size={16} aria-hidden="true"/> {llegint?t("Llegint…"):llista.length?t("Afegir una altra oferta (PDF)"):t("Afegir el PDF d’una oferta")}</button>
+    {llista.length>0&&<p className="total-v878676"><span>{mg>0?t("Total amb el marge"):t("Total")}</span><b>{money(totalMg)}</b></p>}
+  </div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setObert(false)}>{t("Cancel·lar")}</button><button type="button" className="primary crea-v878676" disabled={!pot} onClick={crea}>{t("Crear el pressupost")}</button></div>
+  {pdf&&<PdfPressupost878305 titol={t("Llegir l’oferta d’un PDF")} close={()=>setPdf(false)} onLlegit={llegit}/>}
+  </Modal>;
 }
 // V87.669 · afegir un capítol al comparatiu: un del pressupost, tota l'obra o un de nou
 function NouCapInd878669({caps=[],ja=[],close,afegeix}){
@@ -17998,9 +18093,16 @@ function AdjudicaOferta878608({oferta,data={},grup,close,confirma}){
   // V87.666 · el marge sobre els preus de l'industrial (per defecte, el de l'última adjudicació de l'obra; 0 % si ja l'hi ha posat ell)
   const[marge,setMarge]=useState(()=>String(data.margeInd878666??0).replace(".",","));
   const mg=Math.max(0,IND878608.num(marge));
+  // V87.676 · com va cada línia de l'oferta: «segura», «per mirar» (amb la partida que sembla) o «nova»; el que es tria es desa a l'oferta
+  // (l'Héctor, 1/12/2026: «i si al llegir la partida de l'industrial la descripció que jo tenia no és la mateixa… que sigui fàcil»)
+  const[triats,setTriats]=useState(()=>({...(oferta.aparellat878676||{})}));
+  const of676=useMemo(()=>({...oferta,aparellat878676:triats}),[oferta,triats]);
   const bid=ensureBudgetGroups8786(data).active||"principal";
-  const r=useMemo(()=>{const g=oferta.capitol?IND878608.normCap(oferta.capitol):"__tota";const ids=(Array.isArray(data.industrials878608)?data.industrials878608:[]).filter(x=>(x.capitol?IND878608.normCap(x.capitol):"__tota")===g).map(x=>x.id);
-    return IND878608.aplicaOferta(data.partides||[],oferta,{budgetId:bid,certificada:certificada878380,altres:ids,marge:mg})},[oferta,data.partides,data.industrials878608,bid,mg]);
+  const idsGrup=useMemo(()=>{const g=oferta.capitol?IND878608.normCap(oferta.capitol):"__tota";return (Array.isArray(data.industrials878608)?data.industrials878608:[]).filter(x=>(x.capitol?IND878608.normCap(x.capitol):"__tota")===g).map(x=>x.id)},[oferta.capitol,data.industrials878608]);
+  // les partides del capítol tal com les veurà l'oferta (sense les que hi havia afegit una altra oferta del mateix capítol, que es treuen)
+  const base676=useMemo(()=>{const ids=new Set([...idsGrup,oferta.id]);return IND878608.partidesCapitol((data.partides||[]).filter(p=>(p.budgetId||"principal")===bid&&!(p.afegidaInd878612&&ids.has(p.afegidaInd878612)&&!certificada878380(p))),oferta.capitol)},[data.partides,bid,oferta.capitol,oferta.id,idsGrup]);
+  const ap=useMemo(()=>IND878608.aparellaOferta(of676,base676,triats),[of676,base676,triats]);
+  const r=useMemo(()=>IND878608.aplicaOferta(data.partides||[],of676,{budgetId:bid,certificada:certificada878380,altres:idsGrup,marge:mg}),[of676,data.partides,idsGrup,bid,mg]);
   const pctF=r.factor!=null?Math.round((r.factor-1)*1000)/10:null;
   const altres=(grup?.ofertes||[]).filter(o=>o.id!==oferta.id&&o.estat!=="descartada").length;
   // V87.669 · què canvia al pressupost, partida per partida: el preu d'ara, el de l'industrial i el que hi quedarà amb el marge; les partides noves
@@ -18012,10 +18114,38 @@ function AdjudicaOferta878608({oferta,data={},grup,close,confirma}){
     return {canv,noves,queden,tAbans:IND878608.importPartides(base),tDespres:IND878608.importPartides(IND878608.partidesCapitol((r.partides||[]).filter(dePres),oferta.capitol))}},[r,data.partides,bid,oferta.capitol]);
   const ind=v=>money(IND878608.num(v)/(1+mg/100));
   const MAXQ=40;
+  const nq=x=>IND878608.num(x).toLocaleString(loc878272(),{maximumFractionDigits:2});
+  const tria=(key,v)=>setTriats(t0=>({...t0,[key]:v}));
+  const pid=IND878608.idPartida676;const valDe=f=>f.nivell==="no"?"no":(!f.p?"nova":pid(f.p));
+  const etP=p=>[p.codi,p.concepte].filter(Boolean).join(" ")+(IND878608.num(p.q)?` (${nq(p.q)} ${p.ut||""})`:"");
+  const filaL=f=>{const l=f.l,cands=f.cands.filter(c=>c.s>0.05),cIds=new Set(cands.map(c=>pid(c.p)));
+    const qd=f.p&&IND878608.num(l.q)>0&&IND878608.num(f.p.q)>0&&Math.abs(IND878608.num(l.q)-IND878608.num(f.p.q))>Math.max(0.01,IND878608.num(f.p.q)*0.02);
+    return <div key={f.key} className={`apa-l-v878676 ${f.nivell}${!f.p&&f.nivell!=="no"?" nova":""}`}>
+      <div className="of"><small>{t("Oferta")}</small><span>{[l.codi&&!String(l.concepte||"").trim().startsWith(l.codi)?l.codi:"",l.concepte].filter(Boolean).join(" ")}</span><em>{IND878608.num(l.pu)>0?`${nq(l.q)} ${l.ut||""} × ${money(IND878608.num(l.pu))}`:t("Sense preu")}</em></div>
+      <label className="va"><small>{t("Al pressupost")}</small><select value={valDe(f)} onChange={e=>tria(f.key,e.target.value)}>
+        {cands.length>0&&<optgroup label={t("Les que s’hi assemblen")}>{cands.map(c=><option key={pid(c.p)} value={pid(c.p)}>{etP(c.p)}</option>)}</optgroup>}
+        {base676.some(p=>!cIds.has(pid(p)))&&<optgroup label={t("Altres partides del capítol")}>{base676.filter(p=>!cIds.has(pid(p))).map(p=><option key={pid(p)} value={pid(p)}>{etP(p)}</option>)}</optgroup>}
+        <option value="nova">{t("Afegir-la com a partida nova")}</option>
+        <option value="no">{t("No passar-la al pressupost")}</option>
+      </select></label>
+      {qd&&<small className="qd">{t("L’oferta diu {a}; el pressupost, {b}: es queda la del pressupost.",{a:`${nq(l.q)} ${l.ut||""}`,b:`${nq(f.p.q)} ${f.p.ut||""}`})}</small>}
+    </div>};
+  const mirar=ap.files.filter(f=>f.nivell==="dubte"),noves=ap.files.filter(f=>!f.p&&f.nivell!=="no"),fora=ap.files.filter(f=>f.nivell==="no"),segures=ap.files.filter(f=>f.p&&f.nivell!=="dubte");
+  const usades=new Set(ap.files.map(f=>f.p).filter(Boolean)),noIncl=base676.filter(p=>!usades.has(p));
+  const ambL=(oferta.linies||[]).length>0;
   return <Modal title={t("Adjudicar a {n}",{n:oferta.industrial||""})} close={close}><div className="ind-adj-v878608">
     <p className="imp"><b>{money(IND878608.importOferta(oferta))}</b><span>{capNom608(oferta.capitol)}</span></p>
-    <label className="marge-v878666"><span>{t("Marge sobre els preus de l’industrial")}</span><span className="in"><NumIn878584 inputMode="decimal" value={marge} onChange={e=>setMarge(e.target.value)} placeholder="0"/><b>%</b></span><small>{mg>0?t("Al pressupost: {x}",{x:money(IND878608.importOferta(oferta)*(1+mg/100))}):t("0 %: els preus passen tal com són (si l’industrial ja hi ha posat el marge).")}</small></label>
-    <details className="ind-adj-det-v878669" open><summary><span>{t("Què canvia al pressupost")}</span><span className="tot">{money(det.tAbans)} → <b>{money(det.tDespres)}</b></span></summary>
+    <div className="marge-v878666"><span>{t("Marge sobre els preus de l’industrial")}</span><div className="marge-xips-v878676" role="group" aria-label={t("Marge sobre els preus de l’industrial")}>{[0,5,10,15].map(v=><button type="button" key={v} aria-pressed={Math.abs(mg-v)<0.001} onClick={()=>setMarge(String(v))}>{v} %</button>)}<span className="in"><NumIn878584 inputMode="decimal" value={marge} onChange={e=>setMarge(e.target.value)} placeholder="0" aria-label={t("Un altre marge")}/><b>%</b></span></div><small>{mg>0?t("Al pressupost: {x}",{x:money(IND878608.importOferta(oferta)*(1+mg/100))}):t("0 %: els preus passen tal com són (si l’industrial ja hi ha posat el marge).")}</small></div>
+    {ambL&&<section className="apa-v878676" aria-label={t("Les partides de l’oferta")}>
+      <h4>{t("Les partides de l’oferta")}</h4>
+      <p className="xifres">{[segures.length?t("✓ {n} aparellades",{n:segures.length}):"",mirar.length?t("{n} per mirar",{n:mirar.length}):"",noves.length?t("{n} noves",{n:noves.length}):"",fora.length?t("{n} no es passen",{n:fora.length}):""].filter(Boolean).join(" · ")}</p>
+      {mirar.length>0&&<><div className="sub mirar">{t("Per mirar: l’app creu que són aquestes partides; canvia-ho si no és així")}</div>{mirar.map(filaL)}</>}
+      {noves.length>0&&<><div className="sub">{t("No són al pressupost: s’afegiran al capítol (o tria la partida que toca)")}</div>{noves.map(filaL)}</>}
+      {fora.length>0&&<><div className="sub">{t("No es passen al pressupost")}</div>{fora.map(filaL)}</>}
+      {segures.length>0&&<details className="apa-seg-v878676" open={!mirar.length&&!noves.length&&segures.length<=12}><summary>{t("Aparellades ({n})",{n:segures.length})}</summary>{segures.map(filaL)}</details>}
+      {noIncl.length>0&&<details className="apa-noincl-v878676"><summary>{noIncl.length===1?t("1 partida del capítol no és a l’oferta: es queda amb el preu d’ara"):t("{n} partides del capítol no són a l’oferta: es queden amb el preu d’ara",{n:noIncl.length})}</summary><ul>{noIncl.slice(0,MAXQ).map((p,i)=><li key={pid(p)+i}>{etP(p)}</li>)}{noIncl.length>MAXQ&&<li>{t("… i {n} més",{n:noIncl.length-MAXQ})}</li>}</ul></details>}
+    </section>}
+    <details className="ind-adj-det-v878669" open={det.canv.length+det.noves.length<=20}><summary><span>{t("Què canvia al pressupost")}</span><span className="tot">{money(det.tAbans)} → <b>{money(det.tDespres)}</b></span></summary>
       <div className="taula">
         <div className="l cap" aria-hidden="true"><span>{t("Partida")}</span><span className="n">{t("Preu ara")}</span><span className="n">{t("Industrial")}</span><span className="n">{mg>0?t("Amb el {m} %",{m:mg.toLocaleString(loc878272())}):t("Preu nou")}</span></div>
         {det.canv.map((x,i)=><div key={"c"+i+(x.p.id||"")} className={`l${x.fixa?" fixa":""}`}><span className="c"><b>{x.p.codi}</b> {x.p.concepte}{x.fixa&&<em>{t("ja certificada")}</em>}</span><span className="n" data-l={t("Preu ara")}>{money(x.abans)}</span><span className="n" data-l={t("Industrial")}>{x.fixa?"—":ind(x.nou)}</span><span className={`n nou${x.nou>x.abans+0.004?" puja":x.nou<x.abans-0.004?" baixa":""}`} data-l={t("Preu nou")}>{money(x.nou)}</span></div>)}
@@ -18034,7 +18164,7 @@ function AdjudicaOferta878608({oferta,data={},grup,close,confirma}){
       {r.fixes>0&&<li>{r.fixes===1?t("1 partida ja certificada es queda amb el seu preu."):t("{n} partides ja certificades es queden amb el seu preu.",{n:r.fixes})}</li>}
     </ul>
     {altres>0&&<label className="chk"><input type="checkbox" checked={descarta} onChange={e=>setDescarta(e.target.checked)}/><span>{altres===1?t("Marcar l’altra oferta com a descartada"):t("Marcar les altres {n} ofertes com a descartades",{n:altres})}</span></label>}
-  </div><div className="modal-actions"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={()=>confirma(descarta,mg)}>{t("Adjudicar i passar-ho al pressupost")}</button></div></Modal>;
+  </div><div className="modal-actions"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={()=>confirma(descarta,mg,triats)}>{t("Adjudicar i passar-ho al pressupost")}</button></div></Modal>;
 }
 
 function MargesObra878378({data={},setData,readOnly=false}){
@@ -18489,7 +18619,7 @@ function PdfPressupost878305({onImport,close,inicial=null,onLlegit=null,titol=""
     setEstat("desant");
     const rows=sel.map(p=>({codi:p.codi,cap:p.cap,ut:p.ut,concepte:p.concepte,desc:p.desc,q:nm(p.q),pu:nm(p.pu)}));
     // V87.671 · a les ofertes, el codi que ha posat l'app (01.01…) no serveix per aparellar-les amb el pressupost ni entre elles
-    if(onLlegit){onLlegit(rows.map((r,i)=>sel[i]?.auto?{...r,auto:1}:r),{fileName:fitxer?.name||"",total,file:fitxer,text:textPdf});return}
+    if(onLlegit){onLlegit(rows.map((r,i)=>sel[i]?.auto?{...r,auto:1}:r),{fileName:fitxer?.name||"",total,file:fitxer,text:textPdf,totalPdf:res?.totalPdf??null});return}
     const r=await onImport?.(rows,{fileName:fitxer?.name||"",total,file:fitxer});
     if(r){alert(r.nou?t("Fet: s’ha creat el pressupost «{nom}» amb {n} partides. El que ja hi havia no s’ha tocat.",{nom:r.nom,n:r.partides}):t("Fet: s’han posat {n} partides al pressupost.",{n:r.partides}));close?.()}
     else{setErr(t("No s’ha pogut desar."));setEstat("revisa")}
@@ -18516,6 +18646,8 @@ function PdfPressupost878305({onImport,close,inicial=null,onLlegit=null,titol=""
       <div className="modal-actions"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button>{fitxer&&err&&estat==="tria"&&botoIa("primary")}<label className={`${fitxer&&err?"secondary":"primary"} action-upload-v87213 pdf-tria-v878305 ${estat==="llegint"?"off":""}`}>{estat==="llegint"?t("Llegint…"):fitxer&&err?t("Un altre PDF"):t("Triar el PDF")}<input type="file" accept="application/pdf,.pdf" disabled={estat==="llegint"} onChange={e=>{tria(e.target.files?.[0]);e.target.value=""}}/></label></div>
     </>:<>
       <div className="pdf-resum-v878305"><b>{t("{n} partides en {c} capítols",{n:files.length,c:caps.length})}</b><span>{t("Total del que has triat: {t}",{t:money(total)})}{res?.totalPdf!=null?<> · {t("Total del PDF: {t}",{t:money(res.totalPdf)})}</>:null}</span>{nRevisar>0&&<em>⚠ {t("{n} partides per revisar (marcades en groc)",{n:nRevisar})}</em>}</div>
+      {/* V87.676 · com els programes de pressupostos: es diu clar si el que s'ha llegit quadra amb el total del PDF */}
+      {res?.totalPdf!=null&&(Math.abs(res.totalPdf-total)<=Math.max(0.5,res.totalPdf*0.0005)?<p className="quadra-v878676 ok">✓ {t("Quadra amb el total del PDF")}</p>:<div className="quadra-v878676 no"><b>{res.totalPdf>total?t("No quadra: falten {x}",{x:money(res.totalPdf-total)}):t("No quadra: sobren {x}",{x:money(total-res.totalPdf)})}</b><span>{t("Mira les partides marcades en groc o torna-lo a llegir amb la IA.")}</span>{botoIa("secondary")}</div>)}
       {err&&<p className="err-v878305">{err}</p>}
       {res?.ia&&res.avisos?.length>0&&<p className="avis-ia-v878458">{res.avisos.join(" · ")}</p>}
       <div className="pdf-taula-v878305">{caps.map(c=><section key={c}><h4>{c}</h4><table><thead><tr><th></th><th>{t("Codi")}</th><th>{t("Ut")}</th><th>{t("Concepte")}</th><th>{t("Quantitat")}</th><th>{t("Preu")}</th><th>{t("Import")}</th></tr></thead><tbody>{files.filter(p=>p.cap===c).map(p=><tr key={p._i} className={`${p.sel?"":"off"} ${p.revisar?"revisar":""}`}>
@@ -18535,6 +18667,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   const [caps,setCapsState]=useState(()=>group(data.partides||[],"cap"));
   const[excelHelp878273,setExcelHelp878273]=useState(false);
   const[pdf878305,setPdf878305]=useState(false);
+  // V87.676 · quantes ofertes té cada capítol (botó «Ofertes» del capítol)
+  const nOf676=c=>{const k=IND878608.normCap(c);return (Array.isArray(data?.industrials878608)?data.industrials878608:[]).filter(o=>o.capitol&&IND878608.normCap(o.capitol)===k).length};
   const capsRef878247=useRef(caps);
   function setCaps(updater){
     const previous=capsRef878247.current||{};
@@ -18850,6 +18984,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   // només sortia editant, quan «Accions» ja no surt). Primer la finestra amb què es posarà; en acceptar, es desa al moment.
   const[desc398,setDesc398]=useState(null);
   const[dictat401,setDictat401]=useState(false);
+  // V87.676 · el pressupost amb IA ja no surt al pressupost buit («no ho vull per a un contractista»); la finestra es pot obrir amb un esdeveniment
+  useEffect(()=>{const f=()=>setDictat401(true);window.addEventListener("aco-dictat-v878676",f);return()=>window.removeEventListener("aco-dictat-v878676",f)},[]);
   const[preus480,setPreus480]=useState(null);const posaRef480=useRef(null);const[veure672,setVeure672]=useState(false);
   const[iaOn459,setIaOn459]=useState(()=>iaSabuda()===true);
   useEffect(()=>{let viu=true;iaActiva().then(x=>{if(viu)setIaOn459(x)});return()=>{viu=false}},[]);
@@ -19747,7 +19883,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
       {ajustos878426?.cos}
     </div><Recollir878432/></details>}
 
-    {buit428()&&!clientMode&&!quickMode&&setData&&obra?.id&&!editBudget8760b&&<PresBuit878435 obra={obra} onExcel={()=>setExcelHelp878273(true)} onPdf={()=>setPdf878305(true)} onBuit={()=>{/* V87.595 · sense res per buscar (ni Preus, ni la meva base, ni el banc), primer el nom del capítol; amb el banc, el cercador (V87.534) */const res=(centralLibrary87196||[]).length||bancPreus878368()||mevaBase878537().partides.length;if(!res){if(startManualBudget87115({senseCap:true})!==false)setNouCap535(true)}else{startManualBudget87115();openBudgetLibrary87218("C01 NOU CAPÍTOL","client")}}} onPreus={()=>openBudgetLibrary87218("","client")} onIa={iaOn459?()=>setDictat401(true):null} onArxiu={f=>{const nm=String(f.name||"").toLowerCase();if(/\.pdf$/.test(nm)||f.type==="application/pdf")setPdf878305(f);else if(/\.bc3$/.test(nm))bc3Pres878435(f);else importExcel?.({target:{files:[f],value:""}})}}/>}
+    {buit428()&&!clientMode&&!quickMode&&setData&&obra?.id&&!editBudget8760b&&<PresBuit878435 obra={obra} onExcel={()=>setExcelHelp878273(true)} onPdf={()=>setPdf878305(true)} onBuit={()=>{/* V87.595 · sense res per buscar (ni Preus, ni la meva base, ni el banc), primer el nom del capítol; amb el banc, el cercador (V87.534) */const res=(centralLibrary87196||[]).length||bancPreus878368()||mevaBase878537().partides.length;if(!res){if(startManualBudget87115({senseCap:true})!==false)setNouCap535(true)}else{startManualBudget87115();openBudgetLibrary87218("C01 NOU CAPÍTOL","client")}}} onPreus={()=>openBudgetLibrary87218("","client")} onIa={null} onOfertes={obra?.compartida?null:()=>window.dispatchEvent(new CustomEvent("aco-des-ofertes-v878676"))} onArxiu={f=>{const nm=String(f.name||"").toLowerCase();if(/\.pdf$/.test(nm)||f.type==="application/pdf")setPdf878305(f);else if(/\.bc3$/.test(nm))bc3Pres878435(f);else importExcel?.({target:{files:[f],value:""}})}}/>}
     {nRep879>0&&<div className="caps-rep-v878479"><span>{nRep879===1?i18nT("1 capítol repetit"):i18nT("{n} capítols repetits",{n:nRep879})}</span><button type="button" className="secondary" onClick={ajunta879}>{i18nT("Ajuntar-los")}</button></div>}
     {nomNumObert528&&nomNum528&&<NomNum878528 nom={budgetLabel8786(data,activeBudgetId)} base={String(data?.numPres878528||"")} versio={versioPres878528(data,activeBudgetId)} close={()=>setNomNumObert528(false)} desa={v=>nomNum528(activeBudgetId,v)}/>}
     <PresCard878427 pleg={!quickMode&&!clientMode} fix={!quickMode&&!clientMode} tancat={tancat428} nAvisos={budgetWorkTab878180!=="Validar descompostos"?avisos878320.length:0} num={!quickMode&&!clientMode?numPres878528(data,activeBudgetId):null} ident={null} nom={!quickMode&&budgetGroups?.length?budgetName878273(budgetGroups.find(g=>g.id===activeBudgetId)||{id:activeBudgetId}):null} titol={!quickMode&&budgetGroups?.length?titolPres878656(clientMode?"":numPres878528(data,activeBudgetId),budgetGroups.find(g=>g.id===activeBudgetId)||{id:activeBudgetId}):i18nT("Pressupost obra per capítols")} xifra={money(fora878410>0.005||pi878411.imNoExec>0.005?pi878411.previst:total)} obert={presObert427||editBudget8760b} editant={editBudget8760b} onToggle={giraPres427} action={<div className="actions-inline budget-direct-edit-v87211 budget-eines-v878320"><span className={"budget-grand-total budget-total-right-v87196"+(fora878410>0.005||pi878411.imNoExec>0.005||tancat428?"":" sol-v878427")+(tancat428?" tancat-v878451":"")}>{fora878410>0.005||pi878411.imNoExec>0.005||tancat428?<><small>{tancat428?i18nT("Pressupost tancat el {d}",{d:fmtAppDate8748(diaLocal878437(pi878411.ini.at))}):i18nT("Pressupost original")}</small><b>{money(pi878411.previst)}</b>{/* V87.675 · fora el «+ … fora de pressupost» de la barra (l'Héctor, 30/11/2026: dues vegades i amb dos imports; només hi comptava les partides noves): el total, a la targeta «Fora de pressupost» de sota */}{pi878411.imNoExec>0.005&&<em className="fora-tot-v878410 noexec-tot-v878423">− {money(pi878411.imNoExec)} {i18nT("no s’executarà")}</em>}</>:<><small>{i18nT("Total")}</small><b>{money(total)}</b></>}</span>
@@ -19846,11 +19982,11 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
           return <React.Fragment key={`${scopeChapter87227}-${mainChapter87226}-${cap}`}>
           {showScopeChapter87227&&<div className="budget-scope-v87227"><span>{i18nT("Àmbit de l’Excel")}</span><b>{scopeChapter87227}</b><strong>{money(budgetScopeTotals87227[scopeChapter87227]||0)}</strong></div>}
           {showMainChapter87226&&<div className={`budget-v25-cap grup-cap-v878336${grupTancat878336?"":" obert"}`}>
-            <div className={`budget-v25-cap-head cap-carta-v878426${grupTancat878336?"":" obert"}`} role="button" tabIndex={0} aria-expanded={!grupTancat878336} onClick={giraGrup878336} onKeyDown={e=>{if(e.key==="Enter")giraGrup878336()}}>
+            <div className={`budget-v25-cap-head cap-carta-v878426${grupTancat878336?"":" obert"}`} role="button" tabIndex={0} aria-expanded={!grupTancat878336} onClick={e=>{if(e.target.closest(".action-menu-v87213"))return;giraGrup878336()}} onKeyDown={e=>{if(e.key==="Enter"&&e.target===e.currentTarget)giraGrup878336()}}>
               <button type="button" tabIndex={-1} aria-hidden="true">{grupTancat878336?"▸":"▾"}</button>
-              <div className="budget-chapter-title-v87230"><b>{mainChapter87226}</b><small>{editBudget8760b&&<><button type="button" className="link" onClick={e=>{e.stopPropagation();openMainChapterEditor878230(mainChapter87226,scopeChapter87227)}}>{i18nT("Editar número i nom")}</button></>}</small></div>
+              <div className="budget-chapter-title-v87230"><b>{mainChapter87226}</b></div>
               <span/>
-              <strong className="budget-chapter-total-v87230"><small>{i18nT("Total capítol")}</small>{money(budgetMainTotals87226[mainChapterKey87227]||0)}</strong><ChevronRight size={18} className="chev cap-chev-v878426" aria-hidden="true"/>
+              <strong className="budget-chapter-total-v87230"><small>{i18nT("Total capítol")}</small>{money(budgetMainTotals87226[mainChapterKey87227]||0)}</strong>{editBudget8760b&&<ActionMenu87213 className="budget-chapter-actions-v87230 cap-mes-v878320 cap-menu-v878675" label={i18nT("Opcions")} titol={i18nT("Opcions")}><button type="button" onClick={()=>openMainChapterEditor878230(mainChapter87226,scopeChapter87227)}><PenLine size={15} aria-hidden="true"/> {i18nT("Canviar el número i el nom")}</button></ActionMenu87213>}<ChevronRight size={18} className="chev cap-chev-v878426" aria-hidden="true"/>
             </div>
           </div>}
           {!grupTancat878336&&<div className={`budget-v25-cap${grup878336?" dins-grup-v878336":""}`}>
@@ -19867,7 +20003,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
             </div>
 
             {(open[cap]||filtra672)&&<div className={`budget-v25-lines${editBudget8760b&&quickMode?"":" cartes-v878426"}`}>
-              {!editBudget8760b&&!quickMode&&!clientMode&&!!setData&&<div className="cap-edita-v878528"><button type="button" className="secondary" onClick={e=>{e.stopPropagation();editaCap528(cap)}}><PenLine size={15} aria-hidden="true"/> {i18nT("Editar aquest capítol")}</button></div>}
+              {!editBudget8760b&&!quickMode&&!clientMode&&!!setData&&<div className="cap-edita-v878528"><button type="button" className="secondary" onClick={e=>{e.stopPropagation();editaCap528(cap)}}><PenLine size={15} aria-hidden="true"/> {i18nT("Editar aquest capítol")}</button>{/* V87.676 · les ofertes dels industrials d'aquest capítol */}{obra?.id&&<button type="button" className="secondary ofertes-cap-v878676" onClick={e=>{e.stopPropagation();window.dispatchEvent(new CustomEvent("aco-ofertes-cap-v878676",{detail:{cap}}))}}><HardHat size={15} aria-hidden="true"/> {nOf676(cap)?i18nT("Ofertes ({n})",{n:nOf676(cap)}):i18nT("Ofertes dels industrials")}</button>}</div>}
               <div className="budget-v25-line head"><span>{i18nT("Codi")}</span><span>{i18nT("Ut")}</span><span>{i18nT("Concepte")}</span><span>{i18nT("Amid.")}</span><span>{i18nT("Preu/ut")}</span><span>{i18nT("Total")}</span><span>{editBudget8760b?i18nT("Selecció / accions"):""}</span></div>
               {sortPartides8779(items).filter(r=>!filtra672||marca672(r)).map((r)=>{
                 const i=(items||[]).findIndex(x=>x===r);
@@ -24537,7 +24673,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.675",
+    app_version:"87.676",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

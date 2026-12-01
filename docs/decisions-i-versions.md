@@ -5399,3 +5399,42 @@
     fixa en baixar és `barra-fixa-v878530`), v530 (el bloc es diu «Control d'obra», V87.668), v481 (el botó «Importar» d'Obres es va treure a la
     V87.663: la finestra d'importar obres i factures ja no s'obre des d'enlloc; la prova l'obre amb l'esdeveniment `aco-importar-obres`;
     **preguntar a l'Héctor si la vol a Ajustos**). Prova nova `v675test` (fitxers de pdf.js, el visor dibuixa el PDF, l'oferta a Documents).
+
+- **V87.676 · «Pressupost clar», primera tanda** (l'Héctor, 1/12/2026: «la pantalla de pressupost ara mateix és caòtica… com puc afegir el preu
+  d'una oferta d'un industrial… si a mi com a tècnic se'm fa difícil no vull ni pensar com una petita empresa s'ho farà»; «no ho vull per a un
+  contractista… el tècnic ja ho farà fora de l'app, però passar les dades, modificar-les i adjudicar-les ha de ser molt i molt clar»; «si vol pot
+  fer un pressupost a mà o entrant els pressupostos dels industrials que li llegeixin el preu amb o sense marge»; «si al llegir la partida de
+  l'industrial la descripció que jo tenia no és la mateixa… hem de veure què farà l'app»). Maqueta validada («endavant, fes-la»):
+  https://claude.ai/artifact/U2GFo5VtKLd559EgqNHbBt (9 pantalles de mòbil: començar, passar les dades, modificar, adjudicar).
+  - **Aparellar les línies de l'oferta amb les partides** (`src/industrials.js`, `aparellaOferta`, `semblanca`), com els programes de
+    pressupostos (Arquímedes compara per codi i deixa a part el que no és al pressupost; Procore deixa incloure o treure cada línia i marca el que
+    l'oferta no inclou): primer el codi i el text igual; després per paraules (arrel de 4 lletres: «lacada» = «lacat») i **mides** (una porta
+    70×210 no va mai a la 60×210), la unitat i la quantitat; les parelles millors primer. Cada línia: **segura**, **per mirar** (amb la partida
+    que sembla) o **nova**; les paraules de la partida que l'oferta no diu («interior» / «exterior») la fan dubtosa. Abans (`aparella`), només el
+    codi o el principi del text igual: amb una descripció diferent, la línia entrava com a partida nova i la del pressupost es quedava amb el preu
+    vell (repetida). La tria de l'usuari es desa a l'oferta (`aparellat878676`: clau de la línia → partida, «nova» o «no») i la fan servir el
+    comparatiu i l'adjudicació.
+  - **Adjudicar** (`AdjudicaOferta878608`): el marge en botons (0 · 5 · 10 · 15 % i un altre); «Les partides de l'oferta» amb «✓ n aparellades ·
+    n per mirar · n noves»; primer les que cal mirar i les noves, cadascuna amb un desplegable (les que s'hi assemblen, les altres del capítol,
+    «Afegir-la com a partida nova», «No passar-la al pressupost»); les aparellades plegades; les partides del capítol que l'oferta no inclou, a
+    part (es queden amb el preu d'ara); si la quantitat no és la mateixa, es diu (es queda la del pressupost). Al pressupost es queda sempre la
+    descripció del pressupost: només canvia el preu.
+  - **Les ofertes dins del capítol del pressupost**: el capítol obert té «Ofertes (n)» / «Ofertes dels industrials», que obre les ofertes
+    d'aquell capítol (llegir el PDF, a mà, comparatiu, adjudicar) sense anar a Control d'obra › Comparatiu (`OfertesCap878676`, a l'obra amb les
+    dades senceres; `Industrials878608` amb `nomesCap`).
+  - **Pressupost buit**: «Com vols fer el pressupost?» amb tres maneres i prou: Importar un pressupost (BC3, Excel o PDF fet fora) · Des de les
+    ofertes dels industrials · A mà (i «Des dels amidaments» si n'hi ha). Fora «Amb IA» i l'enllaç de la llibreria; la targeta buida de sota
+    («Pressupost principal 0,00 € · Editar · Imprimir · Afegir · Sense capítols…») ja no surt. La finestra del pressupost amb IA es queda (s'obre
+    amb `aco-dictat-v878676`, per a les proves; v459, v476 i v478 adaptades).
+  - **Des de les ofertes** (`DesDeOfertes878676`): cada PDF es llegeix (amb la revisió de sempre) i és un capítol (el nom del PDF o l'industrial,
+    es pot canviar), el marge per a totes, el total; «Crear el pressupost» fa els capítols numerats després dels que hi hagi (01, 02…), les
+    partides 01.01… amb el preu de l'industrial + el marge, i deixa les ofertes adjudicades (seguiment i PDF a Documents).
+  - **Llegir un PDF: quadra o no quadra** amb el total del PDF, dit clar (verd / taronja amb «falten» o «sobren» i «Tornar-lo a llegir amb la IA»).
+  - Capítol principal amb subcapítols (Verbania 05): editant, «Opcions» com els altres (abans l'enllaç «Editar número i nom» trencat en tres
+    línies, sense menú).
+  - `src/theme-v878676.css`. Prova nova `v676test` (aparellar sense navegador, ofertes del capítol, adjudicar amb tria i marge, pressupost buit,
+    des de les ofertes amb un PDF, mòbil). Proves adaptades: v486 (tres maneres), v459, v476, v478 (el pressupost amb IA ja no és al buit), v435, pdfpressupost i menustest (amb el pressupost buit, el PDF i el BC3 entren per «Importar un pressupost» i no hi ha menú), v669, v675 i v676 (si la recàrrega perd el que la prova ha preparat —el núvol de proves encara no era al dia—, es torna a preparar; fallaven de tant en tant, també amb la V87.671).
+  - **Següent (V87.677, quan l'Héctor l'hagi vist):** la barra del pressupost amb quatre botons (＋ Afegir · PDF · Enviar · ⋯), «Afegir» en una
+    sola finestra (partida, capítol, oferta d'un industrial, un altre pressupost, amidaments), d'on ve el preu a cada capítol i partida, i
+    **«Demanar preu»**: un Excel amb les partides del capítol (codi, unitat, descripció, quantitat i preu buit) perquè l'industrial hi posi els
+    preus; en tornar-lo, s'aparella pel codi sense dubtes (com la petició d'oferta d'Arquímedes).

@@ -169,7 +169,13 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.675 a Render):**
+**Estat (publicada la V87.676 a Render):**
+- **Pressupost clar** (V87.676, 1/12/2026; maqueta validada https://claude.ai/artifact/U2GFo5VtKLd559EgqNHbBt): l’Héctor, «gelat» amb el Pressupost
+  («caòtic… si a mi com a tècnic se’m fa difícil, una petita empresa…»). **Res de fer pressupostos amb IA al constructor** (el tècnic el fa fora de l’app);
+  el que ha de ser «molt i molt clar»: **passar les dades, modificar-les i adjudicar**, i fer-lo **a mà o des de les ofertes** (amb marge o sense).
+  Fet: aparellar les línies de l’oferta (segures, per mirar, noves; `aparellaOferta` a `src/industrials.js`), ofertes dins del capítol, pressupost buit
+  Importar · Des de les ofertes · A mà, «quadra / no quadra» en llegir un PDF. **Següent (V87.677):** barra de 4 botons, «Afegir» en una finestra,
+  d’on ve el preu, «Demanar preu» (Excel per a l’industrial i tornar-lo pel codi). Mirar l’oferta de DEU a Gualta (Brava) a la còpia del núvol de l’1/12.
 - **Repàs del Pressupost de l’obra** (V87.672, 29/11/2026, punts 61–71 del repàs): Llibreria de preus al menú dins de «Pressupostos» (fora d’Ajustos),
   avisos en una línia amb «Veure-les», «Resum del pressupost» (V87.673: només els totals de cada grup); **V87.673–674: Pressupost i Certificacions oberts
   en entrar amb els capítols** (V87.674: ajustos del pressupost i llista de certificacions a dalt; la certificació facturada, amb les partides de lectura); **V87.675: resta del Pressupost** (punts 76–82: un sol «fora de pressupost», menú de l'app als capítols, Enviar directe i «Signar», botons del PDF a dalt, una sola ✕ al mòbil, partida amb «Editar» a dalt) i textos tallats de dalt de l'obra, preu que ja es va fer al mateix client, barra dels

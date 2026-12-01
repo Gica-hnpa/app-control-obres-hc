@@ -162,3 +162,15 @@ es van fer a tots. Pressupostos del menú també és una sola pantalla (`Honorar
 | 82 | Partida oberta | tots | tots | «Editar» de la partida és a baix de tot a la dreta, lluny del títol; la descripció surt tallada i a sota «Veure descripció». Proposta: «Editar» a dalt, a la fila de la partida; la descripció sencera (fora «Veure descripció») | ✔ V87.675 |
 
 | 83 | Dalt de l'obra al mòbil i a l'iPad (Certificacions) | mòbil, iPad | tots | «Revisa les pantalles de certificacions al mòbil… textos tallats» (30/11): la rajola triada «Certificaci…», la barra fixa «Control d'… › Certifica…» i, a l'iPad, les dades de la capçalera de l'obra tallades. Dins de les Certificacions, cap | ✔ V87.675 |
+
+### Pressupost clar (1/12/2026, maqueta https://claude.ai/artifact/U2GFo5VtKLd559EgqNHbBt, «endavant, fes-la… li hem de fotre un gir de volta»)
+
+| # | Pantalla | Aparell | Perfils | Què passa | Estat |
+|---|---|---|---|---|---|
+| 84 | Ofertes → pressupost | tots | tots | «Com puc afegir el preu d'una oferta d'un industrial… ho he d'entrar manual?» «Adjudicar» ja ho feia, però amagat al comparatiu; si la descripció de l'industrial no era la del pressupost, la línia entrava com a nova i la partida es quedava amb el preu vell | ✔ V87.676 (aparellar: segures, per mirar, noves; ofertes dins del capítol) |
+| 85 | Pressupost buit | tots | tots | Massa camins i «Amb IA» («no ho vull per a un contractista»). Ara: Importar · Des de les ofertes · A mà | ✔ V87.676 |
+| 86 | Pressupost des de les ofertes | tots | constructora | «Entrant els pressupostos dels industrials que li llegeixin el preu amb o sense marge» | ✔ V87.676 |
+| 87 | Llegir un PDF | tots | tots | Dir clar si el que s'ha llegit quadra amb el total del PDF | ✔ V87.676 |
+| 88 | Pressupost › barra i «Afegir» | tots | tots | Massa botons (Editar, Imprimir, Enviar, Signar, Afegir, Tancar, Descarregar, Eines, Seleccionar…). Maqueta: ＋ Afegir · PDF · Enviar · ⋯ i «Afegir» en una sola finestra | V87.677 |
+| 89 | Demanar preu a l'industrial | tots | tots | Un Excel amb les partides del capítol perquè l'industrial hi posi els preus i tornar-lo a llegir pel codi (com Arquímedes) | V87.677 |
+| 90 | Lectura del PDF de DEU (Gualta, Brava) | tots | constructora | «L'oferta que no llegia era la de DEU a Gualta»: mirar-la a la còpia del núvol de l'1/12 (no hi era a la del 30/11) | per mirar |

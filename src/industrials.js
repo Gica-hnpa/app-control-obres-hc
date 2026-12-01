@@ -47,25 +47,85 @@ export const importPartides = ps => r2(ps.reduce((s, p) => s + num(p.q) * num(p.
 // (el codi que l'app ha posat sola en llegir el PDF, «codiAuto», no compta: dues ofertes sense codis tindrien totes dues 01.01, 01.02…)
 const clauCodi = x => x?.codiAuto ? "" : norm(x?.codi).split(" ").filter(Boolean).map(p => p.replace(/(^|[a-z])0+(?=\d)/g, "$1")).join(".");
 const clauText = x => norm(x?.concepte).slice(0, 48);
-const comu = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
-// V87.612 · sense codi ni text igual, només la partida que s'hi assembla de debò (el principi comú ha de ser gairebé tot el text més curt):
-// abans n'hi havia prou amb els 24 primers caràcters i «Paviment … interior» i «Paviment … exterior» es podien creuar
-function aparella(linia, partides, usades) {
-  const c = clauCodi(linia), tx = clauText(linia);
-  let p = c ? partides.find(x => !usades.has(x) && clauCodi(x) === c) : null;
-  if (!p && tx) p = partides.find(x => !usades.has(x) && clauText(x) === tx);
-  if (!p && tx.length > 12) {
-    let millor = null, punts = 0;
-    for (const x of partides) {
-      const tx2 = clauText(x); if (usades.has(x) || tx2.length <= 12) continue;
-      const n = comu(tx, tx2), r = n / Math.min(tx.length, tx2.length);
-      if (n >= 24 && r >= 0.9 && r > punts) { millor = x; punts = r; }
-    }
-    p = millor;
+// (V87.612–675: «aparella», una línia rere l'altra i només amb el principi del text igual; des de la V87.676, «aparellaOferta», més avall)
+// V87.676 · Aparellar les línies d'una oferta amb les partides del pressupost (l'Héctor, 1/12/2026: «i si al llegir la partida de l'industrial la
+// descripció que jo tenia no és la mateixa… hem de veure què farà l'app… que sigui fàcil i ara mateix era un autèntic caos amb pressupostos grans»).
+// Com els programes de pressupostos (Arquímedes compara per codi i deixa a part el que no és al pressupost; Procore deixa incloure o treure
+// cada línia): primer el codi i el text igual; després, el que s'hi assembla per paraules i MIDES (una porta 70×210 no és la 60×210), la unitat i
+// la quantitat. Cada línia surt «segura», «per mirar» (amb la partida que sembla) o «nova» (no és al pressupost); l'usuari pot canviar-ho i la
+// tria es desa a l'oferta (`aparellat878676`: clau de la línia → id de la partida, "nova" o "no").
+const STOP676 = new Set(["de", "del", "dels", "la", "el", "els", "les", "los", "las", "i", "y", "amb", "con", "per", "para", "por", "a", "en", "un", "una", "al", "als", "x", "o", "que", "se", "es", "d", "l", "s", "n", "cm", "mm", "m", "m2", "m3", "ml", "ud", "u", "uts", "ut", "pa", "kg", "h", "segons", "segun", "inclou", "incloent", "incluso", "incluido", "inclos", "tipus", "tipo", "p", "pg", "pp"]);
+const toks676 = s => norm(s).replace(/(\d)([a-z])/g, "$1 $2").replace(/([a-z])(\d)/g, "$1 $2").split(" ").filter(w => w && !STOP676.has(w));
+const arrels676 = s => new Set(toks676(s).filter(w => !/^\d+$/.test(w) && w.length >= 3).map(w => w.slice(0, 4)));
+const xifres676 = s => new Set(toks676(s).filter(w => /^\d+$/.test(w) && w !== "0").map(w => String(+w)));
+const unitat676 = u => { const s = norm(u).replace(/\s+/g, ""); return /^(m2|mq|metrequadrat)/.test(s) ? "m2" : /^(m3)/.test(s) ? "m3" : /^(ml|m)$/.test(s) ? "ml" : /^(u|ut|ud|uts|unitat|unidad|pza|pieza|peca)/.test(s) ? "u" : /^(pa|partidaalcada|partidaalzada|global|gl)$/.test(s) ? "pa" : /^kg/.test(s) ? "kg" : /^h/.test(s) ? "h" : s; };
+const solapa676 = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / Math.min(a.size, b.size) * 0.6 + n / Math.max(a.size, b.size) * 0.4; };
+// el codi del davant del concepte («P01. Porta…», «A-3 Armari…») no compta com a mida
+const senseCodi676 = s => String(s || "").replace(/^\s*[A-Za-z]{0,3}\d{1,3}(?:[.\-]\d{1,3})*[.)\-:]?\s+/, "");
+// 0..1: quant s'assembla la línia de l'oferta a la partida
+export function semblanca(linia, partida) {
+  const tl = senseCodi676(linia?.concepte), tp = senseCodi676(partida?.concepte), dp = String(partida?.desc || "").slice(0, 160);
+  const wl = arrels676(tl), wp = arrels676(tp);
+  const w = Math.max(solapa676(wl, wp), solapa676(wl, arrels676(tp + " " + dp)) * 0.85);
+  const nl = xifres676(tl), np = xifres676(tp + " " + dp);
+  let s = w, xoc = false;
+  if (nl.size && np.size) {
+    let n = 0; for (const x of nl) if (np.has(x)) n++;
+    const nn = n / Math.max(1, Math.min(nl.size, xifres676(tp).size || np.size));
+    s = n === 0 ? w * 0.35 : w * 0.7 + Math.min(1, nn) * 0.3; // cap mida igual: gairebé segur que no és la mateixa
+    // 70×210 i 60×210: cadascuna té una mida que l'altra no té
+    const np0 = xifres676(tp);
+    xoc = n > 0 && [...nl].some(x => !np.has(x)) && [...np0].some(x => !nl.has(x));
   }
-  if (p) usades.add(p);
-  return p || null;
+  // les paraules de la partida que l'oferta no diu («interior» / «exterior») la fan dubtosa
+  if (wp.size) { let falten = 0; for (const x of wp) if (!wl.has(x)) falten++; s *= 1 - 0.5 * falten / wp.size; }
+  const ul = unitat676(linia?.ut), up = unitat676(partida?.ut);
+  if (ul && up) s += ul === up ? 0.05 : -0.15;
+  const ql = num(linia?.q), qp = num(partida?.q);
+  if (ql > 0 && qp > 0) s += Math.abs(ql - qp) <= Math.max(0.01, qp * 0.02) ? 0.08 : 0;
+  if (xoc) s = Math.min(s, 0.6);
+  return Math.max(0, Math.min(1, s));
 }
+// les partides d'abans poden no tenir id: una clau de reserva (codi i concepte) perquè també es puguin triar
+export const idPartida676 = p => p?.id || ("@" + String(p?.codi || "") + "|" + norm(p?.concepte).slice(0, 40));
+export const clauLinia676 = (l, i) => `${i}·${norm(l?.concepte).slice(0, 24)}`;
+export const SEGURA676 = 0.72, DUBTE676 = 0.38;
+// {files:[{i, key, l, p, nivell: "codi"|"igual"|"semblant"|"dubte"|"nova"|"triada"|"no", s, cands:[{p, s}]}], segures, perMirar, noves, no}
+export function aparellaOferta(oferta, partides = [], triats = {}) {
+  const linies = oferta?.linies || [];
+  const files = linies.map((l, i) => ({ i, key: clauLinia676(l, i), l, p: null, nivell: "nova", s: 0, cands: [] }));
+  const lliures = new Set(partides);
+  const perId = new Map(partides.map(p => [idPartida676(p), p]));
+  // 1. el que ha triat l'usuari
+  for (const f of files) {
+    const t = triats?.[f.key];
+    if (t === "no") { f.nivell = "no"; continue; }
+    if (t === "nova") { f.nivell = "triada"; continue; }
+    const p = t ? perId.get(t) : null;
+    if (p && lliures.has(p)) { f.p = p; f.nivell = "triada"; f.s = 1; lliures.delete(p); }
+  }
+  const pendents = () => files.filter(f => !f.p && f.nivell === "nova" && !triats?.[f.key]);
+  // 2. el mateix codi i 3. el mateix text
+  for (const f of pendents()) { const c = clauCodi(f.l); if (!c) continue; const p = [...lliures].find(x => clauCodi(x) === c); if (p) { f.p = p; f.nivell = "codi"; f.s = 1; lliures.delete(p); } }
+  for (const f of pendents()) { const tx = clauText(f.l); if (!tx) continue; const p = [...lliures].find(x => clauText(x) === tx); if (p) { f.p = p; f.nivell = "igual"; f.s = 1; lliures.delete(p); } }
+  // 4. el que s'hi assembla: les parelles millors primer (no la primera que surt)
+  const parelles = [];
+  for (const f of pendents()) for (const p of lliures) { const s = semblanca(f.l, p); if (s >= DUBTE676) parelles.push({ f, p, s }); }
+  parelles.sort((a, b) => b.s - a.s);
+  const fetes = new Set();
+  for (const x of parelles) { if (fetes.has(x.f) || !lliures.has(x.p)) continue; x.f.p = x.p; x.f.s = x.s; x.f.nivell = x.s >= SEGURA676 ? "semblant" : "dubte"; fetes.add(x.f); lliures.delete(x.p); }
+  // les opcions de cada línia (per al desplegable): les que s'hi assemblen més, de totes les del capítol
+  for (const f of files) f.cands = partides.map(p => ({ p, s: semblanca(f.l, p) })).sort((a, b) => b.s - a.s).slice(0, 6);
+  const segures = files.filter(f => ["codi", "igual", "semblant"].includes(f.nivell) || (f.nivell === "triada" && f.p)).length;
+  return { files, segures, perMirar: files.filter(f => f.nivell === "dubte").length, noves: files.filter(f => !f.p && f.nivell !== "no").length, no: files.filter(f => f.nivell === "no").length };
+}
+// les partides del pressupost (d'aquell capítol) que l'oferta no inclou
+export function noInclou676(oferta, partides = [], triats = {}) {
+  const ap = aparellaOferta(oferta, partides, triats);
+  const usades = new Set(ap.files.map(f => f.p).filter(Boolean));
+  return partides.filter(p => !usades.has(p));
+}
+
 // V87.612 · una línia sense preu (llegida del PDF o «Omplir amb les partides del pressupost» a mig fer) no és cap preu: al comparatiu surt
 // «Sense preu» (no 0 €) i en adjudicar no toca la partida del pressupost
 const tePreu = l => num(l?.pu) > 0;
@@ -76,9 +136,11 @@ export function comparatiu(ofertes = [], partides = [], capitol = TOTA_OBRA) {
   const base = partidesCapitol(partides, capitol);
   const files = base.map(p => ({ codi: p.codi || "", concepte: p.concepte || "", ut: p.ut || "", pres: { q: num(p.q), pu: num(p.pu), imp: r2(num(p.q) * num(p.pu)) }, of: ofertes.map(() => null), sp: ofertes.map(() => false), _p: p }));
   ofertes.forEach((o, j) => {
-    const usades = new Set();
-    for (const l of o.linies || []) {
-      const p = aparella(l, base, usades);
+    // V87.676 · el mateix aparellament que en adjudicar (amb el que hagi triat l'usuari)
+    const ap = aparellaOferta(o, base, o.aparellat878676 || {});
+    for (const fa of ap.files) {
+      if (fa.nivell === "no") continue;
+      const l = fa.l, p = fa.p;
       let f = p ? files.find(x => x._p === p) : null;
       if (!f) { f = files.find(x => !x._p && ((clauCodi(x) && clauCodi(x) === clauCodi(l)) || (!clauCodi(l) && clauText(x) === clauText(l)))); }
       if (!f) { if (!tePreu(l)) continue; f = { codi: l.codi || "", concepte: l.concepte || "", ut: l.ut || "", pres: null, of: ofertes.map(() => null), sp: ofertes.map(() => false), _p: null }; files.push(f); }
@@ -124,9 +186,11 @@ export function aplicaOferta(partides = [], oferta, { budgetId = "principal", ce
   const marca = p => ({ ...p, industrial878608: oferta.id, industrialNom878608: oferta.industrial || "", origenPreu878368: origen, updatedAt: ara });
   const nova = p => ({ ...marca(p), afegidaInd878612: oferta.id });
   if ((oferta.linies || []).length) {
-    const usades = new Set();
-    for (const l of oferta.linies) {
-      const p = aparella(l, base, usades);
+    // V87.676 · aparellades per codi, text, paraules i mides, i amb el que hagi triat l'usuari («no»: la línia no es passa)
+    const ap = aparellaOferta(oferta, base, oferta.aparellat878676 || {});
+    for (const fa of ap.files) {
+      if (fa.nivell === "no") continue;
+      const l = fa.l, p = fa.p;
       if (!tePreu(l)) { sensePreu++; continue; }
       if (p) {
         if (certificada(p)) { fixes++; canvis.set(p, { ...p, industrial878608: oferta.id, industrialNom878608: oferta.industrial || "", updatedAt: ara }); ids.push(p.id); continue; }

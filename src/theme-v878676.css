@@ -1,0 +1,76 @@
+/* V87.676 · «Pressupost clar» (maqueta de l'Héctor, 1/12/2026): pressupost buit amb tres maneres, «Des de les ofertes», ofertes dins del
+   capítol, adjudicar amb les partides aparellades (segures, per mirar, noves) i «quadra / no quadra» en llegir un PDF. */
+
+/* ── Pressupost buit ── */
+html:root:root body .pres-buit-v878435 .pres-buit-tit-v878676{margin:0 0 4px;font-family:var(--co-display);font-size:22px;font-weight:700;color:var(--co-ink,#16263D);grid-column:1/-1}
+html:root:root body .pres-buit-v878435 .r486.ofertes .ico{background:#E6F4EA!important;color:#166534!important}
+
+/* ── Botó «Ofertes» del capítol obert ── */
+html:root:root body .cap-edita-v878528{display:flex;flex-wrap:wrap;gap:8px}
+html:root:root body .cap-edita-v878528 .ofertes-cap-v878676{display:inline-flex;align-items:center;gap:6px}
+
+/* ── Marge en botons (0 · 5 · 10 · 15 %) ── */
+html:root:root body .marge-xips-v878676{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 6px}
+html:root:root body .modal .marge-xips-v878676>button,html:root:root body .marge-xips-v878676>button{min-width:56px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--co-line-strong,#AEB8C4);background:#fff;color:var(--co-ink,#16263D);font-family:var(--co-display);font-size:17px;font-weight:600;cursor:pointer}
+html:root:root body .modal .marge-xips-v878676>button[aria-pressed="true"],html:root:root body .marge-xips-v878676>button[aria-pressed="true"]{background:var(--co-nit,#16263D);border-color:var(--co-nit,#16263D);color:#fff}
+html:root:root body .marge-xips-v878676 .in{display:inline-flex;align-items:center;gap:4px}
+html:root:root body .marge-xips-v878676 .in input{width:72px;min-height:40px;box-sizing:border-box}
+
+/* ── Adjudicar: les partides de l'oferta ── */
+html:root:root body .apa-v878676{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border:1px solid var(--co-line,#D2D8DF);border-radius:8px;background:var(--co-surface,#fff)}
+html:root:root body .apa-v878676 h4{margin:0;font-family:var(--co-display);font-size:19px;font-weight:700}
+html:root:root body .apa-v878676 .xifres{margin:0;font-size:14px;color:var(--co-ink-2,#3F4E63)}
+html:root:root body .apa-v878676 .sub{margin-top:6px;font-size:13px;font-weight:600;color:var(--co-ink-2,#3F4E63)}
+html:root:root body .apa-v878676 .sub.mirar{color:#9A3412}
+html:root:root body .apa-l-v878676{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding:10px;border:1px solid var(--co-line,#D2D8DF);border-radius:8px;background:#fff}
+html:root:root body .apa-l-v878676.dubte{background:#FFF7ED;border-color:#F3C7A6}
+html:root:root body .apa-l-v878676.nova{background:#F3FAF5;border-color:#A7D3B2}
+html:root:root body .apa-l-v878676.no{background:var(--co-surface-2,#F4F6F8);color:var(--co-ink-3,#58667A)}
+html:root:root body .apa-l-v878676 .of,html:root:root body .apa-l-v878676 .va{display:flex;flex-direction:column;gap:3px;min-width:0}
+html:root:root body .apa-l-v878676 small{font-size:12px;color:var(--co-ink-3,#58667A)}
+html:root:root body .apa-l-v878676 .of span{font-size:14px;overflow-wrap:anywhere}
+html:root:root body .apa-l-v878676 .of em{font-style:normal;font-size:12.5px;color:var(--co-ink-2,#3F4E63)}
+html:root:root body .apa-l-v878676 select{width:100%;min-height:44px;font-size:14px;box-sizing:border-box}
+html:root:root body .apa-l-v878676 .qd{grid-column:1/-1;color:#9A3412!important}
+html:root:root body .apa-seg-v878676>summary,html:root:root body .apa-noincl-v878676>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:600}
+html:root:root body .apa-seg-v878676[open]{display:flex;flex-direction:column;gap:8px}
+html:root:root body .apa-noincl-v878676 ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--co-ink-2,#3F4E63)}
+@media (max-width:700px){html:root:root body .apa-l-v878676{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Quadra / no quadra amb el total del PDF ── */
+html:root:root body .quadra-v878676{margin:6px 0;padding:8px 12px;border-radius:8px;font-size:14px}
+html:root:root body .quadra-v878676.ok{background:#E6F4EA;color:#14532D;font-weight:500}
+html:root:root body .quadra-v878676.no{background:#FFF4EC;border:1px solid #F3C7A6;color:#7C2D12;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+html:root:root body .quadra-v878676.no b{font-family:var(--co-display);font-size:18px;color:#9A3412}
+html:root:root body .quadra-v878676.no span{flex:1 1 220px}
+
+/* ── Pressupost des de les ofertes ── */
+html:root:root body .des-ofertes-v878676{display:flex;flex-direction:column;gap:12px}
+html:root:root body .des-ofertes-v878676 .nota{margin:0;color:var(--co-ink-2,#3F4E63);font-size:14px}
+html:root:root body .marge-bloc-v878676{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--co-line,#D2D8DF);border-radius:8px;background:#fff}
+html:root:root body .marge-bloc-v878676>b{font-family:var(--co-display);font-size:18px}
+html:root:root body .marge-bloc-v878676 small{color:var(--co-ink-3,#58667A);font-size:12.5px}
+html:root:root body .des-of-v878676{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px 56px 12px 12px;border:1px solid var(--co-line,#D2D8DF);border-radius:8px;background:#fff}
+html:root:root body .des-of-v878676 label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--co-ink-2,#3F4E63)}
+html:root:root body .des-of-v878676 input{min-height:44px;font-size:15px;box-sizing:border-box}
+html:root:root body .des-of-v878676 .xif{grid-column:1/-1;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:var(--co-ink-2,#3F4E63)}
+html:root:root body .des-of-v878676 .xif b{font-family:var(--co-display);font-size:20px;color:var(--co-ink,#16263D)}
+html:root:root body .des-of-v878676 .quadra-v878676{grid-column:1/-1;margin:0}
+html:root:root body .des-of-v878676 .treu{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px}
+html:root:root body .des-ofertes-v878676 .afegeix{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html:root:root body .total-v878676{margin:0;display:flex;justify-content:space-between;align-items:baseline;padding:0 2px}
+html:root:root body .total-v878676 b{font-family:var(--co-display);font-size:24px;font-weight:700}
+@media (max-width:700px){html:root:root body .des-of-v878676{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Les ofertes d'un capítol (finestra des del pressupost) ── */
+html:root:root body .ofertes-cap-v878676 .ind-llista-v878608{margin:0}
+html:root:root body .modal .marge-xips-v878676>button{font-size:17px!important;min-height:40px!important;min-width:56px!important;padding:0 12px!important;font-family:var(--co-display)!important;font-weight:600!important}
+html:root:root body .ind-adj-v878608 .marge-v878666 .marge-xips-v878676 .in input{width:84px}
+/* La finestra «Des de les ofertes», amb marge a dins (el text tocava la vora) */
+html:root:root body .modal .des-ofertes-v878676{padding:14px 18px 6px}
+/* Pressupost buit: només les tres maneres; la targeta buida de sota («Pressupost principal 0,00 € · Editar · Imprimir · Afegir · Sense
+   capítols…») repetia el mateix. Es queda (hi ha les finestres de «A mà» i de la llibreria), però sense capçalera, botons ni el «Sense capítols». */
+html:root:root body .pres-buit-v878435~.pres-bloc-v878427{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important}
+html:root:root body .pres-buit-v878435~.pres-bloc-v878427>summary,html:root:root body .pres-buit-v878435~.pres-bloc-v878427>.card-head,html:root:root body .pres-buit-v878435~.pres-bloc-v878427 .pres-cos-v878427 .empty{display:none!important}
+/* (la targeta buida no ha de deixar ni el marc: sense caixa, només hi són les finestres que s'hi obren) */
+html:root:root body .pres-buit-v878435~details.pres-bloc-v878427,html:root:root body .pres-buit-v878435~details.pres-bloc-v878427>.pres-cos-v878427{display:contents!important}
