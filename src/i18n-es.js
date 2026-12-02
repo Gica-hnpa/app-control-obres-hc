@@ -6719,4 +6719,14 @@ export default {
   "Moure a una altra fase": "Mover a otra fase",
   "Un altre capítol": "Otro capítulo",
   "Una altra fase": "Otra fase",
+  // V87.684
+  "Escriu el número de la factura.": "Escribe el número de la factura.",
+  "Ja hi ha una factura amb el número {n}.": "Ya hay una factura con el número {n}.",
+  "El número {n} no segueix la sèrie «{s}» ({p}…). Vols que la sèrie continuï així ({x})?": "El número {n} no sigue la serie «{s}» ({p}…). ¿Quieres que la serie continúe así ({x})?",
+  "Sèries": "Series",
+  "Sèries de factures": "Series de facturas",
+  "Format": "Formato",
+  "La propera: {n}": "La próxima: {n}",
+  "Sèrie nova": "Serie nueva",
+  "Escriu el format de la sèrie «{s}».": "Escribe el formato de la serie «{s}».",
 };

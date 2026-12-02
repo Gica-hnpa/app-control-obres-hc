@@ -5630,3 +5630,16 @@
   - Com es fa: cada fase es desa per separat (el Pressupost només toca la seva); `mouAFase6830` les treu d'aquesta i el pare (`mouFase6830`, a
     `GestioObra8746` i a «Pressupost obra») les afegeix a l'altra amb el seu `budgetId`. Obres compartides i de només lectura, no.
   - Prova nova `v683test` (10).
+
+- **V87.684 · Número i sèries de les factures d'honoraris** (2/12/2026; l'Héctor: «les factures d'honoraris de tècnics no puc editar el número,
+  de fet ni surt… i ara per exemple amb any començat no segueix la numeració que tinc o si vull fer una altra línia de facturació doncs no puc»).
+  - Abans el número el posava l'app sola: «F» + **l'any de l'expedient** + el següent de les factures de l'app (un expedient del 2025
+    facturat el 2026 sortia F2025-…), no es veia ni es podia canviar.
+  - Ara, a totes les finestres de factura d'honoraris (Fer factura de l'encàrrec i del pressupost, les hores i la quota de Facturació, i
+    «Nova factura» / «Editar» de l'expedient): camp **«Número»** amb el següent de la sèrie (amb **l'any de la data de la factura**) i que es
+    pot canviar. Si s'escriu en un altre format (p. ex. «2026/045»), pregunta si la sèrie ha de continuar així i, si sí, la següent és
+    2026/046. No deixa repetir un número que ja té una altra factura.
+  - **«Sèries»** (al costat del número): nom, format (F2026-: l'any es canvia sol cada any) i número següent; «Sèrie nova» (p. ex.
+    Rectificatives, R2026-001). Amb més d'una, a la factura surt «Sèrie». Es desa a `aco_series_hon_v878684` (es puja al núvol) i la
+    factura porta `serie6840`. `numFacturaHon6840`, `validaNumHon6840`, `NumFacturaHon6840`, `SeriesHon6840`.
+  - `tempstest` posada al dia (entra a «El meu encàrrec» i no torna a tancar «Hores»). Prova nova `v684test` (10).

@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.683";
+const APP_VERSION878264="87.684";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -2504,6 +2504,68 @@ function saveTemplate8743(text){
 }
 function loadTemplates8743(){try{return JSON.parse(localStorage.getItem(lsKey8779("aco_press_templates"))||"[]")}catch(e){return []}}
 
+// ── V87.684 · Numeració de les factures d'honoraris (l'Héctor, 2/12/2026: «les factures d'honoraris de tècnics no puc editar el número, de fet
+// ni surt… amb any començat no segueix la numeració que tinc, o si vull fer una altra línia de facturació no puc»). Abans el número el posava
+// l'app sola (F + l'any de l'expedient + el següent de l'app). Ara: el número es veu i es pot canviar; la sèrie continua a partir de l'últim
+// número (si s'escriu en un altre format, la sèrie el segueix); més d'una sèrie (p. ex. «Rectificatives»), cadascuna amb el seu format i el
+// número següent. El format porta l'any (F2026-): cada any es canvia sol per l'any de la factura.
+const SERIES_HON6840="aco_series_hon_v878684";
+function seriesHon6840(){const s=lsJson8779(SERIES_HON6840,null);const l=Array.isArray(s?.series)?s.series.filter(x=>x&&x.id):[];return l.length?l:[{id:"hon",nom:"Honoraris",prefix:`F${new Date().getFullYear()}-`,digits:3,propers:{}}]}
+function desaSeriesHon6840(series){lsSet8779(SERIES_HON6840,JSON.stringify({series}))}
+function serieHon6840(id){const ss=seriesHon6840();return ss.find(x=>x.id===id)||ss[0]}
+function prefixHon6840(s,data){return prefixAny878560(s?.prefix||"F2026-",String(data||todayISO8743()).slice(0,4))}
+function escRe6840(x){return String(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function factHon6840(){const od=lsJson8779("aco_odata",{})||{};const out=[];Object.values(od).forEach(d=>(d?.facturesTecnic||[]).forEach(x=>out.push(x)));return out}
+function numFacturaHon6840(serieId,data,odata=null){
+  const s=serieHon6840(serieId);const pre=prefixHon6840(s,data);const re=new RegExp("^"+escRe6840(pre)+"(\\d+)$");let max=0;
+  const tots=odata?Object.values(odata).flatMap(d=>d?.facturesTecnic||[]):factHon6840();
+  tots.forEach(x=>{const m=String(x?.numero||"").trim().match(re);if(m)max=Math.max(max,+m[1]||0)});
+  const n=Math.max(max+1,+((s.propers||{})[pre])||1);return pre+String(n).padStart(+s.digits||3,"0");
+}
+// En desar: no es pot repetir un número i, si el número no segueix el format de la sèrie, es pregunta si la sèrie ha de continuar així.
+function validaNumHon6840(numero,serieId,data,idActual=""){
+  const num=String(numero||"").trim();if(!num){alert(t("Escriu el número de la factura."));return false}
+  if(factHon6840().some(x=>x&&x.id!==idActual&&String(x.numero||"").trim()===num)){alert(t("Ja hi ha una factura amb el número {n}.",{n:num}));return false}
+  const s=serieHon6840(serieId);const pre=prefixHon6840(s,data);
+  if(!num.startsWith(pre)||!/^\d+$/.test(num.slice(pre.length))){const m=num.match(/^(.*?)(\d+)$/);
+    if(m&&confirm(t("El número {n} no segueix la sèrie «{s}» ({p}…). Vols que la sèrie continuï així ({x})?",{n:num,s:s.nom,p:pre,x:m[1]+String((+m[2]||0)+1).padStart(m[2].length,"0")})))
+      desaSeriesHon6840(seriesHon6840().map(x=>x.id===s.id?{...x,prefix:m[1],digits:m[2].length}:x));
+  }
+  return true;
+}
+// Els camps «Sèrie» i «Número» de les finestres de factura (valor: {numero, serie, ma}; «ma» = escrit a mà, no es canvia sol)
+function NumFacturaHon6840({data,valor={},onChange}){
+  const[gestio,setGestio]=useState(false);const[v,setV]=useState(0);
+  const ss=seriesHon6840();const serie=ss.some(x=>x.id===valor.serie)?valor.serie:ss[0].id;
+  const auto=numFacturaHon6840(serie,data);
+  useEffect(()=>{if(!valor.ma&&(valor.numero!==auto||valor.serie!==serie))onChange({...valor,serie,numero:auto})},[auto,serie,valor.ma,v]);// eslint-disable-line react-hooks/exhaustive-deps
+  return <>
+    {ss.length>1&&<label className="serie-hon-v878684"><span>{t("Sèrie")}</span><select value={serie} onChange={e=>onChange({serie:e.target.value,numero:"",ma:false})}>{ss.map(s=><option key={s.id} value={s.id}>{s.nom}</option>)}</select></label>}
+    <label className="num-hon-v878684"><span>{t("Número")}</span><span className="camp"><input value={valor.numero??auto} onChange={e=>onChange({...valor,serie,numero:e.target.value,ma:true})}/><button type="button" className="secondary" onClick={()=>setGestio(true)}>{t("Sèries")}</button></span></label>
+    {gestio&&<SeriesHon6840 data={data} close={()=>{setGestio(false);onChange({...valor,ma:false});setV(x=>x+1)}}/>}
+  </>;
+}
+function SeriesHon6840({data,close}){
+  const any=String(data||todayISO8743()).slice(0,4);
+  const[ll,setLl]=useState(()=>seriesHon6840().map(s=>{const pre=prefixHon6840(s,data);return {...s,_seg:numFacturaHon6840(s.id,data).slice(pre.length)}}));
+  const set=(i,p)=>setLl(l=>l.map((x,j)=>j===i?{...x,...p}:x));
+  function desa(){
+    const out=[];for(const s of ll){const nom=String(s.nom||"").trim(),prefix=String(s.prefix||"").trim();if(!nom&&!prefix)continue;if(!prefix){alert(t("Escriu el format de la sèrie «{s}».",{s:nom}));return}
+      const pre=prefixAny878560(prefix,any);const n=parseInt(String(s._seg||"").replace(/\D/g,""),10);const propers={...(s.propers||{})};if(n>0)propers[pre]=n;
+      out.push({id:s.id,nom:nom||prefix,prefix,digits:Math.max(1,+s.digits||String(s._seg||"").length||3),propers})}
+    if(!out.length)return;desaSeriesHon6840(out);close();
+  }
+  return <Modal title={t("Sèries de factures")} close={close}><div className="series-hon-v878684">
+    {ll.map((s,i)=><div key={s.id} className="serie">
+      <label><span>{t("Nom")}</span><input value={s.nom||""} onChange={e=>set(i,{nom:e.target.value})}/></label>
+      <label><span>{t("Format")}</span><input value={s.prefix||""} placeholder="F2026-" onChange={e=>set(i,{prefix:e.target.value})}/></label>
+      <label><span>{t("Número següent")}</span><input inputMode="numeric" value={s._seg||""} onChange={e=>set(i,{_seg:e.target.value,digits:e.target.value.length||s.digits})}/></label>
+      <small>{t("La propera: {n}",{n:prefixAny878560(s.prefix||"",any)+String(s._seg||"")})}</small>
+    </div>)}
+    <button type="button" className="secondary nova" onClick={()=>setLl(l=>[...l,{id:"s"+Date.now(),nom:"",prefix:`R${any}-`,digits:3,_seg:"001",propers:{}}])}><Plus size={16} aria-hidden="true"/> {t("Sèrie nova")}</button>
+    <div className="modal-actions"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={desa}>{t("Desar")}</button></div>
+  </div></Modal>;
+}
 function nextGlobalDocNumber8745(odata,type,year){
   const prefix=type==="factura"?"F":"P";
   const y=String(year||new Date().getFullYear());
@@ -5341,6 +5403,7 @@ function FerFacturaEncarrec878431({obra,hores=[],despeses=[],quota=0,despIncl=qu
   const sum=pres?pres.pend:chH.reduce((s,r)=>s+timeBillImport878291(r),0)+chD.reduce((s,a)=>s+albaraBase878259(a),0);
   const period=(()=>{const ds=chH.map(r=>r._d).filter(Boolean).sort((a,b)=>a-b);if(!ds.length)return "";const f=d=>d.toLocaleDateString("ca-ES",{month:"long",year:"numeric"});const a=f(ds[0]),b=f(ds[ds.length-1]);return a===b?a:`${a} – ${b}`})();
   const[f,setF]=useState(()=>({data:todayISO8743(),concepte:pres?(pres.p.concepte||"Honoraris tècnics"):`Honoraris tècnics${period?` · ${period}`:""}`,iva:String(pres?.p?.iva??acord?.iva??21).replace(".",","),retencio:String(acord?.retencio??0).replace(".",","),base:""}));
+  const[nh6840,setNh6840]=useState({});
   const base=f.base!==""?parseNum8770(f.base):sum;
   const iva=f.iva===""?21:parseNum8770(f.iva),ret=parseNum8770(f.retencio);
   const liniaDesp=a=>[a.data?fmtAppDate8748(a.data):"",a.proveidor||a.concepte||(a.tipusMeva?etiquetaMeva878323(a.tipusMeva):t("Despesa"))].filter(Boolean).join(" · ");
@@ -5351,9 +5414,10 @@ function FerFacturaEncarrec878431({obra,hores=[],despeses=[],quota=0,despIncl=qu
     if(!pres&&!chH.length&&!chD.length){alert(t("Tria almenys un registre."));return}
     if(!(base>0)){alert(t("Escriu l’import."));return}
     if(!nif651.valida())return;
+    if(!validaNumHon6840(nh6840.numero,nh6840.serie,f.data))return;
     const id="ft-"+Date.now();
     const text=pres?(pres.p.text||""):[...chH.map(r=>`${timeRowLabel878256(r)} · ${money(timeBillImport878291(r))}`),...chD.map(a=>`${liniaDesp(a)} · ${money(albaraBase878259(a))}`)].join("\n");
-    addFactura?.({id,data:f.data,avisCobr878496:{data:f.venc529||sumaDies878496(f.data,diesCobrar878521())},concepte:f.concepte,text,base:Math.round(base*100)/100,iva,retencio:ret,descompte:0,estat:"Pendent",pressupostId:pres?.p?.id||"",hoursRows:chH.map(r=>r.id),despeses:chD.map(a=>a.id)});
+    addFactura?.({id,numero:String(nh6840.numero||"").trim(),serie6840:nh6840.serie,data:f.data,avisCobr878496:{data:f.venc529||sumaDies878496(f.data,diesCobrar878521())},concepte:f.concepte,text,base:Math.round(base*100)/100,iva,retencio:ret,descompte:0,estat:"Pendent",pressupostId:pres?.p?.id||"",hoursRows:chH.map(r=>r.id),despeses:chD.map(a=>a.id)});
     const at=new Date().toISOString();
     if(chH.length){const ids=new Set(chH.map(r=>r.id));writeTimeRows878255(obra.id,readTimeRows878255(obra.id).map(x=>ids.has(x.id)?{...x,facturat:true,noFactura:false,foraQuota:true,facturatAt:at,facturaId:id}:x))}
     if(chD.length){const ids=new Set(chD.map(a=>a.id));writeAlbarans878259(readAlbarans878259().map(a=>ids.has(a.id)?{...a,facturatClient:true,facturaId:id,updatedAt:at}:a))}
@@ -5369,6 +5433,7 @@ function FerFacturaEncarrec878431({obra,hores=[],despeses=[],quota=0,despIncl=qu
     <div className="grid">
       <label className="wide"><span>{t("Concepte")}</span><input value={f.concepte} onChange={e=>setF(x=>({...x,concepte:e.target.value}))}/></label>
       <label><span>{t("Data")}</span><input type="date" value={f.data} onChange={e=>setF(x=>({...x,data:e.target.value}))}/></label>
+      <NumFacturaHon6840 data={f.data} valor={nh6840} onChange={setNh6840}/>
       <label><span>{t("Venciment (cobrament previst)")}</span><input type="date" value={f.venc529||sumaDies878496(f.data,diesCobrar878521())} onChange={e=>setF(x=>({...x,venc529:e.target.value}))}/></label>
       <label><span>{t("Base sense IVA (€)")}</span><NumIn878584 inputMode="decimal" value={f.base!==""?f.base:sum.toFixed(2).replace(".",",")} onChange={e=>setF(x=>({...x,base:e.target.value}))}/></label>
       <label><span>{t("IVA %")}</span><NumIn878584 inputMode="decimal" value={f.iva} onChange={e=>setF(x=>({...x,iva:e.target.value}))}/></label>
@@ -6944,7 +7009,7 @@ function facturarPressupostTecnic8742(id){
     let existing=factures.find(x=>x.pressupostId===id);
     if(existing){return {...d,pressupostosTecnic:(d.pressupostosTecnic||[]).map(x=>x.id===id?{...x,estat:"Facturat"}:x),facturesTecnic:uniqueFactures8743(factures)}};
     const now=new Date().toISOString();
-    let f={id:"ft-"+Date.now(),numero:nextGlobalDocNumber8745(odata,"factura",obra?.any),data:todayISO8743(),createdAt:now,updatedAt:now,concepte:p.concepte||"Factura del pressupost acceptat",text:p.text||"",base:+p.base||0,iva:ivaNum878472(p.iva),estat:"Esborrany",pressupostId:p.id,encarrec878477:p.encarrec878477||""};
+    let f={id:"ft-"+Date.now(),numero:numFacturaHon6840("",todayISO8743(),odata),data:todayISO8743(),createdAt:now,updatedAt:now,concepte:p.concepte||"Factura del pressupost acceptat",text:p.text||"",base:+p.base||0,iva:ivaNum878472(p.iva),estat:"Esborrany",pressupostId:p.id,encarrec878477:p.encarrec878477||""};
     return {...d,pressupostosTecnic:(d.pressupostosTecnic||[]).map(x=>x.id===id?{...x,estat:"Facturat",facturat:true,updatedAt:now}:x),facturesTecnic:[...uniqueFactures8743(factures),f],documents:[...(d.documents||[]),{id:"doc-"+f.id,nom:`Factura honoraris ${f.numero}`,tipus:"FACTURA",folder:"00_DESPATX_TECNIC",data:fmtAppDate8748(f.data),createdAt:now,updatedAt:now,storage:"registre",hasFile:false,linkedType:"factura",linkedId:f.id}]}
   });
   setTab("Factures");
@@ -6953,7 +7018,7 @@ function updateFacturaTecnica8743(id,patch){setD(obraId,d=>({...d,facturesTecnic
 function deletePressupostTecnic8744(id){if(confirm("Eliminar aquest pressupost?"))setD(obraId,d=>({...d,pressupostosTecnic:(d.pressupostosTecnic||[]).filter(p=>p.id!==id),facturesTecnic:(d.facturesTecnic||[]).filter(f=>f.pressupostId!==id)}))}
 function deleteFacturaTecnica8744(id){if(confirm("Eliminar aquesta factura?"))setD(obraId,d=>({...d,facturesTecnic:(d.facturesTecnic||[]).filter(f=>f.id!==id)}))}
 
-function addFacturaTecnica8742(f){const numero=f.numero||nextGlobalDocNumber8745(odata,"factura",obra?.any);setD(obraId,d=>{let rows=d.facturesTecnic||[];const id=f.id||"ft-"+Date.now();const now=new Date().toISOString();const doc={id,numero,data:f.data||todayISO8743(),createdAt:now,updatedAt:now,concepte:f.concepte||"Factura tècnica",text:f.text||"",base:+f.base||0,iva:(f.iva===""||f.iva==null||isNaN(+f.iva))?21:+f.iva,retencio:+f.retencio||0,descompte:+f.descompte||0,estat:f.estat||"Esborrany",pressupostId:f.pressupostId||"",encarrec878477:f.encarrec878477||"",hoursRows:f.hoursRows||[],despeses:f.despeses||[],...(f.avisCobr878496?{avisCobr878496:f.avisCobr878496}:{})};return {...d,facturesTecnic:[...rows,doc],documents:[...(d.documents||[]),{id:"doc-"+id,nom:`Factura honoraris ${numero}`,tipus:"FACTURA",folder:"00_DESPATX_TECNIC",data:fmtAppDate8748(doc.data),createdAt:now,updatedAt:now,storage:"registre",hasFile:false,linkedType:"factura",linkedId:id}]}})}
+function addFacturaTecnica8742(f){const numero=f.numero||numFacturaHon6840(f.serie6840,f.data,odata);setD(obraId,d=>{let rows=d.facturesTecnic||[];const id=f.id||"ft-"+Date.now();const now=new Date().toISOString();const doc={id,numero,data:f.data||todayISO8743(),createdAt:now,updatedAt:now,concepte:f.concepte||"Factura tècnica",text:f.text||"",base:+f.base||0,iva:(f.iva===""||f.iva==null||isNaN(+f.iva))?21:+f.iva,retencio:+f.retencio||0,descompte:+f.descompte||0,estat:f.estat||"Esborrany",pressupostId:f.pressupostId||"",encarrec878477:f.encarrec878477||"",...(f.serie6840?{serie6840:f.serie6840}:{}),hoursRows:f.hoursRows||[],despeses:f.despeses||[],...(f.avisCobr878496?{avisCobr878496:f.avisCobr878496}:{})};return {...d,facturesTecnic:[...rows,doc],documents:[...(d.documents||[]),{id:"doc-"+id,nom:`Factura honoraris ${numero}`,tipus:"FACTURA",folder:"00_DESPATX_TECNIC",data:fmtAppDate8748(doc.data),createdAt:now,updatedAt:now,storage:"registre",hasFile:false,linkedType:"factura",linkedId:id}]}})}
 function addAgent(e){e.preventDefault();let f=new FormData(e.currentTarget);const now=new Date().toISOString();setD(obraId,d=>({...d,agents:[...d.agents,{id:"a"+Date.now(),nom:f.get("nom"),rol:f.get("rol"),empresa:f.get("empresa"),email:f.get("email"),telefon:f.get("telefon"),nif:f.get("nif"),adreca:f.get("adreca"),collegiat:f.get("collegiat"),createdAt:now,updatedAt:now}]}));setModal(null)}
 function addActa(e){e.preventDefault();let f=new FormData(e.currentTarget);
 let titol=String(f.get("titol")||"").trim(), dataActa=String(f.get("data")||"").trim(), text=String(f.get("text")||"").trim();
@@ -16311,8 +16376,9 @@ function FacturesTecniques8738({data,obra,addFactura,updateFactura,deleteFactura
   const[preview,setPreview]=useState(null);
   const[text,setText]=useState("Factura corresponent als honoraris tècnics dels treballs professionals realitzats segons pressupost acceptat.");
   const[form,setForm]=useState({concepte:"Honoraris tècnics",base:"0",iva:"21",retencio:"0",descompte:"0",compteBancari:"",observacions:"",data:todayISO8743(),estat:"Esborrany"});
-  function reset(f=null){if(f){setEditing(f.id);setForm({concepte:f.concepte||"Honoraris tècnics",base:String(f.base||0),iva:String(ivaNum878472(f.iva)),retencio:String(f.retencio||0),descompte:String(f.descompte||0),compteBancari:f.compteBancari||"",observacions:f.observacions||"",data:toInputDate8743(f.data),estat:f.estat||"Esborrany",encarrec878477:f.encarrec878477||""});setText(f.text||"");setOpen(true)}else{setEditing(null);setForm({concepte:"Honoraris tècnics",base:"0",iva:"21",retencio:"0",descompte:"0",compteBancari:"",observacions:"",data:todayISO8743(),estat:"Esborrany"});setText("Factura corresponent als honoraris tècnics dels treballs professionals realitzats segons pressupost acceptat.");setOpen(false)}}
-  function submit(e){e.preventDefault();const payload={...form,text,base:+form.base||0,iva:ivaNum878472(form.iva),retencio:+form.retencio||0,descompte:+form.descompte||0,estat:form.estat||"Esborrany"};if(editing)updateFactura?.(editing,payload);else addFactura?.(payload);reset(null)}
+  const[nh6840,setNh6840]=useState({});
+  function reset(f=null){setNh6840(f?{numero:f.numero||"",serie:f.serie6840,ma:true}:{});if(f){setEditing(f.id);setForm({concepte:f.concepte||"Honoraris tècnics",base:String(f.base||0),iva:String(ivaNum878472(f.iva)),retencio:String(f.retencio||0),descompte:String(f.descompte||0),compteBancari:f.compteBancari||"",observacions:f.observacions||"",data:toInputDate8743(f.data),estat:f.estat||"Esborrany",encarrec878477:f.encarrec878477||""});setText(f.text||"");setOpen(true)}else{setEditing(null);setForm({concepte:"Honoraris tècnics",base:"0",iva:"21",retencio:"0",descompte:"0",compteBancari:"",observacions:"",data:todayISO8743(),estat:"Esborrany"});setText("Factura corresponent als honoraris tècnics dels treballs professionals realitzats segons pressupost acceptat.");setOpen(false)}}
+  function submit(e){e.preventDefault();if(!validaNumHon6840(nh6840.numero,nh6840.serie,form.data,editing||""))return;const payload={...form,numero:String(nh6840.numero||"").trim(),serie6840:nh6840.serie,text,base:+form.base||0,iva:ivaNum878472(form.iva),retencio:+form.retencio||0,descompte:+form.descompte||0,estat:form.estat||"Esborrany"};if(editing)updateFactura?.(editing,payload);else addFactura?.(payload);reset(null)}
   const liveDoc={...form,text,base:+form.base||0,iva:ivaNum878472(form.iva)};
   // V87.590 · el cobrament també des de l'expedient (l'Héctor: «pantalles amb accés difícil en comptes de posar les opcions juntes»)
   const[cobra590,setCobra590]=useState(null);
@@ -16323,7 +16389,7 @@ function FacturesTecniques8738({data,obra,addFactura,updateFactura,deleteFactura
   const[llistat610,setLlistat610]=useState(false);
   return <div className="stack quote-module-v8743 quote-module-v8744">{llistat610&&<LlistatFactures878610 titol={[t("Factures"),obra?.nom].filter(Boolean).join(" · ")} factures={rows} close={()=>setLlistat610(false)}/>}{cobra590&&<CobramentFactura878472 numero={cobra590.numero||""} total={totalIva8743(cobra590)} dia={cobra590.dataCobrament} close={()=>setCobra590(null)} onDesa={d=>posaCobra590(cobra590,d)} onPendent={cobradaF590(cobra590)?()=>posaCobra590(cobra590,""):null}/>}{preview&&<QuotePreview8743 type="factura" doc={preview} obra={obra} close={()=>setPreview(null)}/>}<Card title={t("Factures")} action={<div className="acc-dreta-v878617"><button type="button" className="secondary llistat-btn-v878501 llistat-v878610" onClick={()=>setLlistat610(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button><button className="primary" onClick={()=>setOpen(!open)}><Plus/> {t("Nova factura")}</button></div>}>
     
-    {open&&<form className="quote-form-v8742 quote-form-v8744" onSubmit={submit}><div className="quote-form-main-v8744"><div><div className="form-grid"><label><span>{t("Concepte")}</span><input value={form.concepte} onChange={e=>setForm({...form,concepte:e.target.value})}/></label><label><span>{t("Base imposable")}</span><NumIn878584 type="number" step="0.01" value={form.base} onChange={e=>setForm({...form,base:e.target.value})}/></label><label><span>{t("IVA %")}</span><NumIn878584 type="number" step="1" value={form.iva} onChange={e=>setForm({...form,iva:e.target.value})}/></label><label><span>{t("Descompte %")}</span><NumIn878584 type="number" step="1" value={form.descompte||"0"} onChange={e=>setForm({...form,descompte:e.target.value})}/></label><label><span>{t("Retenció %")}</span><select value={form.retencio||"0"} onChange={e=>setForm({...form,retencio:e.target.value})}><option value="0">0%</option><option value="7">7%</option><option value="15">15%</option></select></label><label><span>{t("Data")}</span><input type="date" value={form.data||todayISO8743()} onChange={e=>setForm({...form,data:e.target.value})}/></label><label><span>{t("Estat")}</span><select value={form.estat||"Esborrany"} onChange={e=>setForm({...form,estat:e.target.value})}><option value="Esborrany">{t("Esborrany")}</option><option value="Enviada">{t("Enviada")}</option><option value="Cobrada">{t("Cobrada")}</option><option value="Anul·lada">{t("Anul·lada")}</option></select></label><TriaEncarrec878477 obra={obra} data={data} value={form.encarrec878477||""} onChange={v=>setForm({...form,encarrec878477:v})}/></div><label className="span-all quote-text-v8742 quote-text-v8744"><span>{t("Text factura")}</span><TextCreix878604 value={text} onChange={e=>setText(e.target.value)}/></label><label className="span-all quote-text-v8742 quote-text-v8744"><span>{t("Compte bancari / observacions de pagament")}</span><TextCreix878604 value={form.compteBancari||""} onChange={e=>setForm({...form,compteBancari:e.target.value})} placeholder={t("Ex: Pagament per transferència al compte ES...")}/></label><label className="span-all quote-text-v8742 quote-text-v8744"><span>{t("Observacions factura")}</span><TextCreix878604 value={form.observacions||""} onChange={e=>setForm({...form,observacions:e.target.value})}/></label><div className="quote-total-v8742"><span>{t("Total amb IVA")}</span><b>{money(invoiceTotal8746({...form,base:+form.base||0,iva:ivaNum878472(form.iva),retencio:+form.retencio||0,descompte:+form.descompte||0}))}</b></div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>reset(null)}>{t("Cancel·lar")}</button><button className="primary">{editing?t("Guardar canvis"):t("Guardar factura")}</button></div></div><InlineQuotePreview8744 type="factura" doc={liveDoc} obra={obra}/></div></form>}
+    {open&&<form className="quote-form-v8742 quote-form-v8744" onSubmit={submit}><div className="quote-form-main-v8744"><div><div className="form-grid"><NumFacturaHon6840 data={form.data} valor={nh6840} onChange={setNh6840}/><label><span>{t("Concepte")}</span><input value={form.concepte} onChange={e=>setForm({...form,concepte:e.target.value})}/></label><label><span>{t("Base imposable")}</span><NumIn878584 type="number" step="0.01" value={form.base} onChange={e=>setForm({...form,base:e.target.value})}/></label><label><span>{t("IVA %")}</span><NumIn878584 type="number" step="1" value={form.iva} onChange={e=>setForm({...form,iva:e.target.value})}/></label><label><span>{t("Descompte %")}</span><NumIn878584 type="number" step="1" value={form.descompte||"0"} onChange={e=>setForm({...form,descompte:e.target.value})}/></label><label><span>{t("Retenció %")}</span><select value={form.retencio||"0"} onChange={e=>setForm({...form,retencio:e.target.value})}><option value="0">0%</option><option value="7">7%</option><option value="15">15%</option></select></label><label><span>{t("Data")}</span><input type="date" value={form.data||todayISO8743()} onChange={e=>setForm({...form,data:e.target.value})}/></label><label><span>{t("Estat")}</span><select value={form.estat||"Esborrany"} onChange={e=>setForm({...form,estat:e.target.value})}><option value="Esborrany">{t("Esborrany")}</option><option value="Enviada">{t("Enviada")}</option><option value="Cobrada">{t("Cobrada")}</option><option value="Anul·lada">{t("Anul·lada")}</option></select></label><TriaEncarrec878477 obra={obra} data={data} value={form.encarrec878477||""} onChange={v=>setForm({...form,encarrec878477:v})}/></div><label className="span-all quote-text-v8742 quote-text-v8744"><span>{t("Text factura")}</span><TextCreix878604 value={text} onChange={e=>setText(e.target.value)}/></label><label className="span-all quote-text-v8742 quote-text-v8744"><span>{t("Compte bancari / observacions de pagament")}</span><TextCreix878604 value={form.compteBancari||""} onChange={e=>setForm({...form,compteBancari:e.target.value})} placeholder={t("Ex: Pagament per transferència al compte ES...")}/></label><label className="span-all quote-text-v8742 quote-text-v8744"><span>{t("Observacions factura")}</span><TextCreix878604 value={form.observacions||""} onChange={e=>setForm({...form,observacions:e.target.value})}/></label><div className="quote-total-v8742"><span>{t("Total amb IVA")}</span><b>{money(invoiceTotal8746({...form,base:+form.base||0,iva:ivaNum878472(form.iva),retencio:+form.retencio||0,descompte:+form.descompte||0}))}</b></div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>reset(null)}>{t("Cancel·lar")}</button><button className="primary">{editing?t("Guardar canvis"):t("Guardar factura")}</button></div></div><InlineQuotePreview8744 type="factura" doc={liveDoc} obra={obra}/></div></form>}
     <div className="quote-list-v8742 quote-list-v8743 quote-list-v8744">{rows.length===0&&<Empty text="Encara no hi ha factures en aquest expedient."/>}{rows.map(f=><div className="quote-row-v8742 quote-row-v8743 quote-row-v8744" key={f.id}><div><strong>{f.numero||"FAC"}</strong><span>{f.concepte?conceptTr878299(f.concepte):f.tipus||t("Factura / proforma")}</span><small>{f.data||"—"} · {f.estat||t("Pendent")}{f.encarrec878477?" · "+t(nomEncarrec(f.encarrec878477)):""} {t("· Creat:")} {fmtCreationDate878233(f.createdAt)}</small><span className={"cob-v878589"+(cobradaF590(f)?" si":"")}>{cobradaF590(f)?t("Cobrada {d}",{d:fmtAppDate8748(f.dataCobrament)||""}).trim():t("Pendent de cobrar")}</span></div><b>{money(totalIva8743(f))}<small>{t("IVA inclòs")}</small></b><div className="actions-inline quote-actions-desktop-v87118"><button className={"secondary cobra-btn-v878589"+(cobradaF590(f)?"":" pend")} onClick={()=>setCobra590(f)}>{cobradaF590(f)?t("Cobrament"):t("Apuntar el cobrament")}</button><button className="secondary" onClick={()=>setPreview(f)}>{t("Veure PDF")}</button><button className="secondary" onClick={()=>reset(f)}>{t("Editar")}</button><button className="secondary" onClick={()=>openEmail?.(`${t("Factura")} ${f.numero||""}`.trim(),{doc:docQuote878407("factura",f)})}>{t("Enviar")}</button><button className="danger" onClick={()=>deleteFactura?.(f.id)}>{t("Eliminar")}</button></div><select className="quote-mobile-action-v87118" aria-label={i18nT("Opcions")} defaultValue="" onChange={e=>{const v=e.target.value;e.currentTarget.value="";if(v==="cobra")setCobra590(f);if(v==="pdf")setPreview(f);if(v==="edit")reset(f);if(v==="send")openEmail?.(`${t("Factura")} ${f.numero||""}`.trim(),{doc:docQuote878407("factura",f)});if(v==="delete")deleteFactura?.(f.id)}}><option value="" disabled>{t("Opcions")}</option><option value="cobra">{cobradaF590(f)?t("Cobrament"):t("Apuntar el cobrament")}</option><option value="pdf">{t("Veure PDF")}</option><option value="edit">{t("Editar")}</option><option value="send">{t("Enviar")}</option><option value="delete">{t("Eliminar")}</option></select></div>)}</div>
   </Card></div>
 }
@@ -24976,7 +25042,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.683",
+    app_version:"87.684",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -25834,7 +25900,7 @@ function FacturesGeneral8738({obres,clientList=[],odata,setOdata,openObra,openOb
   function createFacturaGlobal8778(payload){
     if(!setOdata)return;
     const o=obres.find(x=>x.id===payload.obraId);if(!o)return;
-    setOdata(prev=>{const d=prev[o.id]||empty();const id=payload.id||("ft-"+Date.now());const numero=nextGlobalDocNumber8745(prev,"factura",o.any);const now=new Date().toISOString();const doc={id,numero,data:payload.data||todayISO8743(),createdAt:now,updatedAt:now,concepte:payload.concepte||"Factura tècnica",text:payload.text||"",base:+payload.base||0,iva:payload.iva===""||payload.iva==null?21:+payload.iva,retencio:+payload.retencio||0,descompte:+payload.descompte||0,estat:payload.estat||"Pendent",hoursRows:payload.hoursRows||[],...(payload.quota878434?{quota878434:payload.quota878434}:{}),...(payload.avisCobr878496?{avisCobr878496:payload.avisCobr878496}:{})};return {...prev,[o.id]:{...d,facturesTecnic:[...(d.facturesTecnic||[]),doc],documents:[...(d.documents||[]),{id:"doc-"+id,nom:`Factura honoraris ${numero}`,tipus:"FACTURA",folder:"00_DESPATX_TECNIC",data:fmtAppDate8748(doc.data),createdAt:now,updatedAt:now,storage:"registre",hasFile:false,linkedType:"factura",linkedId:id}]}}});
+    setOdata(prev=>{const d=prev[o.id]||empty();const id=payload.id||("ft-"+Date.now());const numero=payload.numero||numFacturaHon6840(payload.serie6840,payload.data,prev);const now=new Date().toISOString();const doc={id,numero,data:payload.data||todayISO8743(),createdAt:now,updatedAt:now,concepte:payload.concepte||"Factura tècnica",text:payload.text||"",base:+payload.base||0,iva:payload.iva===""||payload.iva==null?21:+payload.iva,retencio:+payload.retencio||0,descompte:+payload.descompte||0,estat:payload.estat||"Pendent",...(payload.serie6840?{serie6840:payload.serie6840}:{}),hoursRows:payload.hoursRows||[],...(payload.quota878434?{quota878434:payload.quota878434}:{}),...(payload.avisCobr878496?{avisCobr878496:payload.avisCobr878496}:{})};return {...prev,[o.id]:{...d,facturesTecnic:[...(d.facturesTecnic||[]),doc],documents:[...(d.documents||[]),{id:"doc-"+id,nom:`Factura honoraris ${numero}`,tipus:"FACTURA",folder:"00_DESPATX_TECNIC",data:fmtAppDate8748(doc.data),createdAt:now,updatedAt:now,storage:"registre",hasFile:false,linkedType:"factura",linkedId:id}]}}});
   }
   // V87.614 · eliminar una factura anul·lada (l'Héctor, 16/11/2026: dues factures de prova anul·lades que es quedaven a la llista)
   function eliminaFacturaGlobal878614(row){
@@ -26009,7 +26075,7 @@ function HonorarisGeneral({obres,odata,setOdata,openObra,openObraTab,clientsList
       const factures=uniqueFactures8743(d.facturesTecnic||[]);
       const exists=factures.some(f=>f.pressupostId===row.id);
       const now=new Date().toISOString();
-      const nova=exists?[]:[{id:"ft-"+Date.now(),numero:nextGlobalDocNumber8745(prev,"factura",row.obra?.any),data:todayISO8743(),createdAt:now,updatedAt:now,concepte:row.concepte||"Factura del pressupost acceptat",text:row.text||"",base:+row.base||0,iva:ivaNum878472(row.iva),descompte:row.descompte||0,retencio:row.retencio||0,estat:"Pendent",pressupostId:row.id}];
+      const nova=exists?[]:[{id:"ft-"+Date.now(),numero:numFacturaHon6840("",todayISO8743(),prev),data:todayISO8743(),createdAt:now,updatedAt:now,concepte:row.concepte||"Factura del pressupost acceptat",text:row.text||"",base:+row.base||0,iva:ivaNum878472(row.iva),descompte:row.descompte||0,retencio:row.retencio||0,estat:"Pendent",pressupostId:row.id}];
       const docs=nova.length?[{id:"doc-"+nova[0].id,nom:`Factura honoraris ${nova[0].numero}`,tipus:"FACTURA",folder:"00_DESPATX_TECNIC",data:fmtAppDate8748(nova[0].data),createdAt:now,updatedAt:now,storage:"registre",hasFile:false,linkedType:"factura",linkedId:nova[0].id}]:[];
       return {...prev,[row.obra.id]:{...d,pressupostosTecnic:(d.pressupostosTecnic||[]).map(p=>p.id===row.id?{...p,estat:"Tancat",facturat:true}:p),facturesTecnic:[...factures,...nova],documents:[...(d.documents||[]),...docs]}};
     });
@@ -27856,16 +27922,18 @@ function InvoiceQuota878434({q,onCreate,close}){
   const os=[...q.obres].sort((a,b)=>tancada(a)-tancada(b)||String(b.lastWorkedAt||b.updatedAt||"").localeCompare(String(a.lastWorkedAt||a.updatedAt||"")));
   const[f,setF]=useState(()=>({obraId:os[0]?.id||"",data:todayISO8743(),concepte:`${t("Quota mensual")} · ${nomMes878430(q.mes).toLowerCase()}`,base:String(q.import).replace(".",","),iva:String(q.ac.iva??21).replace(".",","),retencio:String(q.ac.retencio??0).replace(".",",")}));
   const set=(k,v)=>setF(x=>({...x,[k]:v}));
+  const[nh6840,setNh6840]=useState({});
   const base=parseNum8770(f.base),iva=f.iva===""?21:parseNum8770(f.iva),ret=parseNum8770(f.retencio);
   const nif651=useNifEmissor878651();
-  function submit(e){e.preventDefault();if(!f.obraId)return;if(!(base>0)){alert(t("Escriu la base."));return}if(!nif651.valida())return;
-    onCreate?.({id:"ft-"+Date.now(),obraId:f.obraId,data:f.data,concepte:f.concepte,text:"",base:Math.round(base*100)/100,iva,retencio:ret,descompte:0,estat:"Pendent",quota878434:{client:q.c.id,mes:q.mes}});close()}
+  function submit(e){e.preventDefault();if(!f.obraId)return;if(!(base>0)){alert(t("Escriu la base."));return}if(!nif651.valida())return;if(!validaNumHon6840(nh6840.numero,nh6840.serie,f.data))return;
+    onCreate?.({id:"ft-"+Date.now(),numero:String(nh6840.numero||"").trim(),serie6840:nh6840.serie,obraId:f.obraId,data:f.data,concepte:f.concepte,text:"",base:Math.round(base*100)/100,iva,retencio:ret,descompte:0,estat:"Pendent",quota878434:{client:q.c.id,mes:q.mes}});close()}
   return <Modal title={t("Factura de la quota")} close={close}><form className="inv-hours-v878256 inv-quota-v878434" onSubmit={submit}>
     <p className="who"><b>{q.c.nom}</b><span>{nomMes878430(q.mes)}</span></p>
     <div className="grid">
       <label className="wide"><span>{t("Expedient")}</span><select value={f.obraId} onChange={e=>set("obraId",e.target.value)}>{os.map(o=><option key={o.id} value={o.id}>{codiCurt878270(o)} · {o.nom}</option>)}</select></label>
       <label className="wide"><span>{t("Concepte")}</span><input value={f.concepte} onChange={e=>set("concepte",e.target.value)}/></label>
       <label><span>{t("Data")}</span><input type="date" value={f.data} onChange={e=>set("data",e.target.value)}/></label>
+      <NumFacturaHon6840 data={f.data} valor={nh6840} onChange={setNh6840}/>
       <label><span>{t("Base sense IVA (€)")}</span><NumIn878584 inputMode="decimal" value={f.base} onChange={e=>set("base",e.target.value)}/></label>
       <label><span>{t("IVA %")}</span><NumIn878584 inputMode="decimal" value={f.iva} onChange={e=>set("iva",e.target.value)}/></label>
       <label><span>{t("Retenció %")}</span><NumIn878584 inputMode="decimal" value={f.retencio} onChange={e=>set("retencio",e.target.value)}/></label>
@@ -27882,6 +27950,7 @@ function InvoiceFromHours878256({group,clientName,acord=null,onCreate,close}){
   const sum=chosen.reduce((s,r)=>s+timeBillImport878291(r),0);
   const period=(()=>{const ds=chosen.map(r=>r._d).filter(Boolean);if(!ds.length)return "";const f=d=>d.toLocaleDateString("ca-ES",{month:"long",year:"numeric"});const a=f(ds[0]),b=f(ds[ds.length-1]);return a===b?a:`${a} – ${b}`})();
   const[f,setF]=useState(()=>({data:todayISO8743(),concepte:`Honoraris tècnics${period?` · ${period}`:""}`,iva:String(acord?.iva??21).replace(".",","),retencio:String(acord?.retencio??0).replace(".",","),estat:"Pendent",base:""}));
+  const[nh6840,setNh6840]=useState({});
   const base=f.base!==""?parseNum8770(f.base):sum;
   const iva=f.iva===""?21:parseNum8770(f.iva),ret=parseNum8770(f.retencio);
   function toggle(id){setSel(s=>{const n=new Set(s);n.has(id)?n.delete(id):n.add(id);return n});setF(x=>({...x,base:""}))}
@@ -27890,9 +27959,10 @@ function InvoiceFromHours878256({group,clientName,acord=null,onCreate,close}){
     e.preventDefault();
     if(!chosen.length){alert(t("Tria almenys un registre."));return}
     if(!nif651.valida())return;
+    if(!validaNumHon6840(nh6840.numero,nh6840.serie,f.data))return;
     const id="ft-"+Date.now();
     const text=chosen.map(r=>`${timeRowLabel878256(r)} · ${money(timeBillImport878291(r))}`).join("\n");
-    onCreate?.({id,obraId:group.o.id,data:f.data,avisCobr878496:{data:f.venc529||sumaDies878496(f.data,diesCobrar878521())},concepte:f.concepte,text,base:Math.round(base*100)/100,iva,retencio:ret,descompte:0,estat:f.estat,hoursRows:chosen.map(r=>r.id)});
+    onCreate?.({id,numero:String(nh6840.numero||"").trim(),serie6840:nh6840.serie,obraId:group.o.id,data:f.data,avisCobr878496:{data:f.venc529||sumaDies878496(f.data,diesCobrar878521())},concepte:f.concepte,text,base:Math.round(base*100)/100,iva,retencio:ret,descompte:0,estat:f.estat,hoursRows:chosen.map(r=>r.id)});
     const ids=new Set(chosen.map(r=>r.id));const at=new Date().toISOString();
     writeTimeRows878255(group.o.id,readTimeRows878255(group.o.id).map(x=>ids.has(x.id)?{...x,facturat:true,facturatAt:at,facturaId:id}:x));
     close();
@@ -27903,6 +27973,7 @@ function InvoiceFromHours878256({group,clientName,acord=null,onCreate,close}){
     <div className="grid">
       <label className="wide"><span>{t("Concepte")}</span><input value={f.concepte} onChange={e=>setF(x=>({...x,concepte:e.target.value}))}/></label>
       <label><span>{t("Data")}</span><input type="date" value={f.data} onChange={e=>setF(x=>({...x,data:e.target.value}))}/></label>
+      <NumFacturaHon6840 data={f.data} valor={nh6840} onChange={setNh6840}/>
       <label><span>{t("Venciment (cobrament previst)")}</span><input type="date" value={f.venc529||sumaDies878496(f.data,diesCobrar878521())} onChange={e=>setF(x=>({...x,venc529:e.target.value}))}/></label>
       <label><span>{t("Base sense IVA (€)")}</span><NumIn878584 inputMode="decimal" value={f.base!==""?f.base:sum.toFixed(2).replace(".",",")} onChange={e=>setF(x=>({...x,base:e.target.value}))}/></label>
       <label><span>{t("IVA %")}</span><NumIn878584 inputMode="decimal" value={f.iva} onChange={e=>setF(x=>({...x,iva:e.target.value}))}/></label>
