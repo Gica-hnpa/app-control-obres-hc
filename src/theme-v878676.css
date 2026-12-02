@@ -273,3 +273,18 @@ html:root:root body .aj-modal-v878681>.cos{display:flex;flex-direction:column;ga
   html:root:root body .partida-pantalla-v878486.llegeix-v878524 .fitxa-v878449{align-items:stretch!important}
   html:root:root body .partida-pantalla-v878486.llegeix-v878524 .fitxa-v878449>*{width:auto!important;max-width:none!important}
 }
+
+/* ===== V87.682 · els 3 detalls de la revisió del Pressupost ===== */
+/* 17 · «Sense descompost» / «Veure el descompost» en lletra normal (abans en majúscules, com un títol) */
+html:root:root body details.desc-pleg-v878678.curta>summary>h4{text-transform:none!important;letter-spacing:normal!important;font-size:14.5px!important;font-weight:600!important;color:var(--co-ink-2,#334155)!important}
+/* 18 · a «Revisar», les partides de cada avís es poden tocar per anar-hi */
+html:root:root body .avisos-pres-v878320 .list>button.anar-v878682{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:90px minmax(0,1fr) auto 18px;gap:8px;width:100%;min-height:44px;padding:6px 14px;border-top:1px solid var(--co-line,#E2E8F0);font-size:13.5px;align-items:center;color:var(--co-ink,#152328)}
+html:root:root body .avisos-pres-v878320 .list>button.anar-v878682:hover{background:var(--co-bg,#F3F6F7)}
+html:root:root body .avisos-pres-v878320 .list>button.anar-v878682:focus-visible{outline:2px solid #1D4ED8;outline-offset:-2px}
+html:root:root body .avisos-pres-v878320 .list>button.anar-v878682>.chev{color:var(--co-ink-3,#5F7075)}
+html:root:root body .revisar-v878678 .avisos-pres-v878320 details>summary{min-height:44px}
+@media (max-width:700px){
+  html:root:root body .avisos-pres-v878320 .list>button.anar-v878682{grid-template-columns:64px minmax(0,1fr) 18px}
+  html:root:root body .avisos-pres-v878320 .list>button.anar-v878682>em{grid-column:2;grid-row:2}
+  html:root:root body .avisos-pres-v878320 .list>button.anar-v878682>.chev{grid-column:3;grid-row:1/span 2}
+}

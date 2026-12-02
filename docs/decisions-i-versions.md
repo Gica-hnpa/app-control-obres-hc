@@ -5608,3 +5608,11 @@
      (l'Héctor, 2/12/2026: «quan diu que no hi ha connexió al núvol és perquè no pot entrar a la pàgina del cadastre?»). Ara surt l'enllaç per
      obrir la fitxa a la Seu del Cadastre.
   - Prova nova `v681test` (19); `v680test` obre els Ajustos des de «⋯» al mòbil.
+
+- **V87.682 · Els 3 detalls de la revisió del Pressupost** (2/12/2026; l'Héctor: «Sí, fes-los»).
+  17. **La partida sense descompost:** «Sense descompost» / «Veure el descompost» en lletra normal (abans «SENSE DESCOMPOST per u», en
+     majúscules, que semblava un títol).
+  18. **«Revisar el pressupost»:** cada avís surt obert amb les seves partides (abans tot plegat, amb ▸ petits) i cada partida es pot tocar
+     (44 px): es tanca «Revisar» i s'obre la partida al pressupost (els codis repetits van a la primera amb aquell codi).
+  19. **Una oferta descartada** porta «Recuperar» (torna a «Rebuda») en lloc d'«Adjudicar» destacat.
+  - Prova nova `v682test` (6).

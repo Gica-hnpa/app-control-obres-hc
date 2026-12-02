@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.681";
+const APP_VERSION878264="87.682";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -15748,7 +15748,7 @@ function nomCap878320(x){return String(x||"").normalize("NFD").replace(/[\u0300-
 function avisosPressupost878320(rows=[],obraId=""){
   const list=(rows||[]).filter(Boolean);
   const imp=r=>(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);
-  const fila=r=>({codi:r.codi,text:r.concepte,cap:r.cap});
+  const fila=r=>({codi:r.codi,text:r.concepte,cap:r.cap,r});
   const total=list.reduce((s,r)=>s+imp(r),0);
   const {over,dups,excess}=budgetIssues878253(list);
   const out=[];
@@ -15756,7 +15756,7 @@ function avisosPressupost878320(rows=[],obraId=""){
   if(total>0.01&&cert>total*1.0005+0.01)out.push({k:"certtot",tone:"bad",titol:t("El certificat a origen ({c}) passa del pressupost ({p})",{c:money(cert),p:money(total)})});
   if(obraId){try{const tots=readAlbarans878259();const cob=cobertsPer878311(tots);const cost=tots.filter(a=>a.obraId===obraId&&!a.meva&&!cob[a.id]).reduce((s,a)=>s+albaraBase878259(a),0);
     if(total>0.01&&cost>=total*0.9)out.push({k:"cost",tone:cost>total?"bad":"warn",titol:cost>total?t("Les despeses de l’obra ({c}) ja passen del pressupost ({p})",{c:money(cost),p:money(total)}):t("Les despeses de l’obra ja són el {pct} % del pressupost",{pct:Math.round(cost/total*100)})})}catch{}}
-  if(over.length)out.push({k:"cert",tone:"warn",titol:over.length===1?t("1 partida certificada per sobre del pressupost"):t("{n} partides certificades per sobre del pressupost",{n:over.length}),det:t("Excés total {x}",{x:money(excess)}),files:over.map(x=>({codi:x.r.codi,text:x.r.concepte,valor:`${x.pct.toFixed(1).replace(".",",")} % · +${money(x.excess)}`}))});
+  if(over.length)out.push({k:"cert",tone:"warn",titol:over.length===1?t("1 partida certificada per sobre del pressupost"):t("{n} partides certificades per sobre del pressupost",{n:over.length}),det:t("Excés total {x}",{x:money(excess)}),files:over.map(x=>({codi:x.r.codi,text:x.r.concepte,r:x.r,valor:`${x.pct.toFixed(1).replace(".",",")} % · +${money(x.excess)}`}))});
   const sensePreu=list.filter(r=>(parseNum8770(r.q)||0)>0&&!(parseNum8770(r.pu)||0)&&String(r.concepte||"").trim());
   if(sensePreu.length)out.push({k:"preu",tone:"warn",titol:sensePreu.length===1?t("1 partida sense preu"):t("{n} partides sense preu",{n:sensePreu.length}),files:sensePreu.map(fila)});
   const senseQ=list.filter(r=>(parseNum8770(r.pu)||0)>0&&!(parseNum8770(r.q)||0));
@@ -15772,7 +15772,7 @@ function avisosPressupost878320(rows=[],obraId=""){
 const AV_VISIBLES6780=new Set(["preu","certtot","cert"]);
 function avisosVisibles6780(l=[]){return (l||[]).filter(a=>AV_VISIBLES6780.has(a.k))}
 // V87.545 · `accions`: un botó per avís, a la mateixa línia (l'Héctor, 9/11/2026: «per què surt lo de 4 partides sense preu aquí i no a dins d'Avisos?»)
-function AvisosPressupost878320({avisos=[],dins=false,accions=null,veure=null,onVeure=null,nou=false}){
+function AvisosPressupost878320({avisos=[],dins=false,accions=null,veure=null,onVeure=null,nou=false,obert=false,onAnar=null}){
   if(!avisos.length)return null;
   // V87.672 · dins del pressupost, una sola línia (l’Héctor, 29/11/2026: «no m’acaba d’agradar com queda»): què passa, «Veure-les» (deixa al
   // pressupost només les partides que falten) i «Buscar preus»
@@ -15782,7 +15782,7 @@ function AvisosPressupost878320({avisos=[],dins=false,accions=null,veure=null,on
     return <section id="avisos-pressupost-v878320" className={`avisos-linia-v878672 ${tone}`} role="status"><AlertTriangle size={17} aria-hidden="true"/><span className="t">{avisos.map(a=><span key={a.k} className={"av-"+a.k+"-v878672"}>{a.titol}</span>)}</span>
       <span className="bts">{amb&&<button type="button" className={"secondary veure-v878672"+(nou?" enllac-v878681":"")} aria-pressed={!!veure} onClick={onVeure}>{veure?t("Mostrar-ho tot"):nou&&nF681===1?t("Veure-la"):t("Veure-les")}</button>}{accions&&(!nou||veure)?Object.entries(accions).map(([k,el])=><React.Fragment key={k}>{el}</React.Fragment>):null}</span></section>}
   return <section id="avisos-pressupost-v878320" className={`avisos-pres-v878320${dins?" dins-v878426":""}`}>{!dins&&<h3>{t("Avisos del pressupost")}<span>{avisos.length}</span></h3>}
-    {avisos.map(a=>a.files?.length?<details key={a.k} className={`${a.tone} av-${a.k}`}><summary><b>{a.titol}</b>{a.det&&<span>{a.det}</span>}{accions?.[a.k]}</summary><div className="list">{a.files.slice(0,60).map((x,i)=><div key={i}><code>{x.codi||"—"}</code><span>{x.text||""}</span>{x.valor&&<em>{x.valor}</em>}</div>)}</div></details>
+    {avisos.map(a=>a.files?.length?<details key={a.k} className={`${a.tone} av-${a.k}`} open={obert||undefined}><summary><b>{a.titol}</b>{a.det&&<span>{a.det}</span>}{accions?.[a.k]}</summary><div className="list">{a.files.slice(0,60).map((x,i)=>onAnar?<button type="button" key={i} className="anar-v878682" onClick={()=>onAnar(x)}><code>{x.codi||"—"}</code><span>{x.text||""}</span>{x.valor&&<em>{x.valor}</em>}<ChevronRight size={16} className="chev" aria-hidden="true"/></button>:<div key={i}><code>{x.codi||"—"}</code><span>{x.text||""}</span>{x.valor&&<em>{x.valor}</em>}</div>)}</div></details>
       :<div key={a.k} className={`sol ${a.tone}`}><b>{a.titol}</b>{a.det&&<span>{a.det}</span>}</div>)}
   </section>;
 }
@@ -16652,7 +16652,7 @@ function FitxaPartida878361({gran=false,row={},editable=false,onChange,onSet,ope
     {(editable||libText87196(row.desc))&&<section className="desc"><h4>{t("Descripció")}</h4>{editable?<AutoArea878524 value={row.desc||""} onChange={v=>onChange?.("desc",v)} placeholder={t("Descripció de la partida")}/>:<p className="desc-sencera-v878524">{row.desc}</p>/* V87.675 · sempre sencera (abans tallada amb «Veure descripció») */}</section>}
     <section className="preu">
       {curta6780&&donVe6780}
-      <details className={"desc-pleg-v878678"+(curta6780?" curta":"")} open={!curta6780||undefined}><summary><h4>{curta6780?(parts?t("Veure el descompost"):(pu>0?t("Sense descompost"):t("Sense descompost · preu a confirmar"))):t("Descompost")} <small>{t("per {ut}",{ut:row.ut||"ut"})}</small></h4>{curta6780&&<ChevronRight size={16} className="chev" aria-hidden="true"/>}</summary>
+      <details className={"desc-pleg-v878678"+(curta6780?" curta":"")} open={!curta6780||undefined}><summary><h4>{curta6780?(parts?t("Veure el descompost"):(pu>0?t("Sense descompost"):t("Sense descompost · preu a confirmar"))):t("Descompost")}{curta6780?null:<> <small>{t("per {ut}",{ut:row.ut||"ut"})}</small></>}</h4>{curta6780&&<ChevronRight size={16} className="chev" aria-hidden="true"/>}</summary>
       {mn&&<div className="minim-v878379"><span>{t("Mínim de mà d’obra: {m} h (la partida en necessita {h} h)",{m:fmtP878378(mn.minimH),h:fmtP878378(mn.h)})}</span>{(editable||onEditar)&&<button type="button" className="secondary" onClick={()=>{if(editable)treuMinim();else{onEditar("treure");setTreure(true)}}}>{t("Treure el mínim")}</button>}</div>}
       {parts?<TaulaDescompost878449 parts={parts} q={q} ut={row.ut}/>:<div className="sense"><b>{pu>0?t("Sense descompost"):t("Sense descompost · preu a confirmar")}</b>
         {!senzill&&(editable?(openBreakdown&&<span className="bts">{ia550}<button type="button" className="secondary" onClick={openBreakdown}>{t("Fer el descompost")}</button><button type="button" className="secondary" onClick={()=>setSenzill(true)}>{t("Fer un descompost senzill")}</button></span>):onEditar?<span className="bts">{ia550}<button type="button" className="secondary" onClick={()=>onEditar("linies")}>{t("Fer el descompost")}</button><button type="button" className="secondary" onClick={()=>{onEditar("senzill");setSenzill(true)}}>{t("Fer un descompost senzill")}</button></span>:null)}
@@ -17954,7 +17954,7 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[],n
       <span className={`estat ${o.estat||"rebuda"}`}>{estatEt(o.estat)}</span>
       {s&&<div className="seg"><span>{t("Certificat {c} de {p} ({x} %)",{c:money(s.cert),p:money(s.pres),x:s.pct.toLocaleString(loc878272())})}</span><span>{t("Facturat {f}",{f:money(s.fact)})}</span></div>}
       {!g&&!readOnly&&<label className="mou-v878669"><span>{t("Passar al capítol")}</span><select value="" onChange={e=>{const v=e.target.value;if(v)mou(o,v==="__tota"?"":v)}}><option value="">{t("Triar…")}</option>{opcionsCap.map(c=><option key={c} value={c}>{c}</option>)}<option value="__tota">{t("Tota l’obra")}</option></select></label>}
-      {(doc||!readOnly)&&<div className="bts">{doc&&<button type="button" className="secondary pdf-v878669" onClick={()=>veuPdf(doc)}><FileText size={16} aria-hidden="true"/> {t("PDF")}</button>}{!readOnly&&<>{g&&o.estat!=="adjudicada"&&<button type="button" className="primary" onClick={()=>setAdj(o)}>{t("Adjudicar")}</button>}<button type="button" className="secondary" onClick={()=>setFitxa({...o})}>{t("Editar")}</button><button type="button" className="secondary icona" aria-label={t("Eliminar")} title={t("Eliminar")} onClick={()=>elimina(o)}><Trash2 size={16} aria-hidden="true"/></button></>}</div>}
+      {(doc||!readOnly)&&<div className="bts">{doc&&<button type="button" className="secondary pdf-v878669" onClick={()=>veuPdf(doc)}><FileText size={16} aria-hidden="true"/> {t("PDF")}</button>}{!readOnly&&<>{g&&o.estat==="descartada"?<button type="button" className="secondary recuperar-v878682" onClick={()=>desaOfertes(l=>l.map(x=>x.id===o.id?{...x,estat:"rebuda"}:x))}><RotateCcw size={16} aria-hidden="true"/> {t("Recuperar")}</button>:g&&o.estat!=="adjudicada"&&<button type="button" className="primary" onClick={()=>setAdj(o)}>{t("Adjudicar")}</button>}<button type="button" className="secondary" onClick={()=>setFitxa({...o})}>{t("Editar")}</button><button type="button" className="secondary icona" aria-label={t("Eliminar")} title={t("Eliminar")} onClick={()=>elimina(o)}><Trash2 size={16} aria-hidden="true"/></button></>}</div>}
     </div>};
   return <div className="stack industrials-v878608">
     {llegeix6762&&<p className="llegint-v8786762" role="status">{t("Llegint l’oferta…")}</p>}
@@ -20072,7 +20072,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   const desa677=()=>{if(editBudget8760b&&!clientMode)saveBudget8760b()};
   const[revisar6780,setRevisar6780]=useState(false);
   const nRev6780=avisos878320.filter(a=>!AV_VISIBLES6780.has(a.k)).length;
-  const revisarFin6780=revisar6780&&<Modal title={i18nT("Revisar el pressupost")} close={()=>setRevisar6780(false)}><div className="revisar-v878678">{avisos878320.length?<AvisosPressupost878320 avisos={avisos878320} dins/>:<p className="buit-v878608">{i18nT("No hi ha res per revisar.")}</p>}</div></Modal>;
+  const revisarFin6780=revisar6780&&<Modal title={i18nT("Revisar el pressupost")} close={()=>setRevisar6780(false)}><div className="revisar-v878678">{avisos878320.length?<AvisosPressupost878320 avisos={avisos878320} dins obert onAnar={x=>{const tots=Object.values(caps||{}).flat().filter(Boolean);const r=tots.find(y=>y===x.r)||tots.find(y=>x.r?.id&&y.id===x.r.id)||tots.find(y=>String(y.codi||"")===String(x.codi||"")&&String(y.concepte||"")===String(x.text||""))||tots.find(y=>String(y.codi||"")===String(x.codi||""));setRevisar6780(false);if(r)setTimeout(()=>anarPartida427(r),60)}}/>:<p className="buit-v878608">{i18nT("No hi ha res per revisar.")}</p>}</div></Modal>;
   const afegirFin677=afegir677&&<AfegirPres6770 close={()=>setAfegir677(false)}
     onPartida={()=>{if(!editBudget8760b)beginBudgetEdit878176();setTimeout(()=>openBudgetLibrary87218("","client"),60)}}
     onCapitol={()=>{if(!editBudget8760b)beginBudgetEdit878176();setTimeout(()=>setNouCap535(true),60)}}
@@ -24949,7 +24949,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.681",
+    app_version:"87.682",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
