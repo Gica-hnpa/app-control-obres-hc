@@ -167,10 +167,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.685 a Render):**
+**Estat (publicada la V87.686 a Render):**
 - **Pressupost clar, 2a tanda** (V87.677): barra «＋ Afegir · PDF · Enviar · ⋯», «Afegir» en una finestra, «D’on ve el preu»; ofertes trobades per la partida. Marca `barra-prova-v878677`
   a les proves d’abans; el repàs mira l’app sense marques. V87.678: pressupost més net (un avís, «Revisar», partida curta; marca partida-curta-prova-v878678). V87.679: «Demanar preu» (Excel per a l’industrial). Revisió a fons (https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs) feta a les V87.680–682 (no la franja de l’obra plegada).
-- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors (ICAEN), promotor en grups, calendari del conveni de Girona (`CONVENI_GI6870`: afegir-hi cada any nou). Pendent: encàrrecs combinats (cèdula+CEE+amiant), magatzem a les hores, descans al fitxatge.
+- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors (ICAEN), promotor en grups, calendari del conveni de Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats a l’expedient nou i model d’amiant (Word). Pendent: magatzem a les hores, descans al fitxatge.
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, Gualta de Brava): capítol des d’una oferta, «Adjudicar i passar-ho al pressupost»,
   mà d’obra de l’empresa al banc (`ma-emp-prova-v8786763` a les proves d’abans).
 - **Al mòbil, res trepitjat** (V87.676.1, 1/12/2026; l’Héctor: «no acabarem mai si anem repetint errors ja parlats»): `repas411.mjs` mira els

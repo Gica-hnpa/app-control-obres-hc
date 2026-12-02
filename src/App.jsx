@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.685";
+const APP_VERSION878264="87.686";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -3113,6 +3113,13 @@ function promotorObra878304(nom,nif,client={}){
   return {propietat:client.nom,nifPropietat:net(nif)||net(client.nif)||"Pendent",promotorAgentId:client.id?`client-agent-${client.id}`:"",
     adrecaPropietat:[net(client.adreca),net(client.codiPostal),net(client.poblacio)].filter(Boolean).join(" · "),emailPropietat:net(client.email),telefonPropietat:net(client.telefon)};
 }
+// V87.686 · Diversos encàrrecs des de l'expedient nou (l'Héctor, 2/12/2026: «a vegades tinc l'encàrrec de fer cèdula, CEE i informe d'amiant…
+// o a vegades cèdula i CEE o CEE i amiant, com va ser el de Cornellà de Terri, així que hauria de tenir aquestes opcions de treball»). Des de la
+// V87.477 es podien afegir al Resum («Afegir encàrrec»); ara també es trien en fer l'expedient: el primer és el tipus de feina i els altres
+// s'afegeixen com a encàrrecs (encarrecsExtra878477).
+const TIPUS_ENC6860={cedula:"Cèdula d’habitabilitat",cee:"Certificat energètic",amiant:"Amiant (localització i diagnosi)"};
+const COMBOS6860=[["cedula","cee"],["cee","amiant"],["cedula","amiant"],["cedula","cee","amiant"]];
+const nomCombo6860=ks=>ks.map(k=>({cedula:i18nT("Cèdula"),cee:i18nT("Certificat energètic"),amiant:i18nT("Amiant")})[k]).join(" + ");
 function QuickExpedientForm878254({clients=[],onSubmit,allAgents=[],fixedClientId=""}){
   const lastType=(()=>{try{return localStorage.getItem("aco_last_worktype_v878254")||""}catch{return ""}})();
   const lastClient=(()=>{try{return localStorage.getItem("aco_last_client_v878254")||""}catch{return ""}})();
@@ -3163,7 +3170,7 @@ function QuickExpedientForm878254({clients=[],onSubmit,allAgents=[],fixedClientI
         :<div className="quick-exp-client-v878415"><input type="hidden" name="client" value={client}/>{fin652&&<input type="hidden" name="clientNouTipus" value="Comunitat de propietaris"/>}<TriaContacte878413 etiqueta={i18nT(etClient878652())} valor={isNew?(net(nou.nom)?nou.nom:i18nT(fin652?"+ Comunitat nova…":"+ Client nou…")):(selClient?.nom||"")} onTria={(d,x)=>{if(x?.c){setClient(x.c.id);return}setClient("__new__");const pa=partsAdreca878304(d);setNou({nom:d.nom||"",nif:net(d.nif),telefon:net(d.telefon)||net(d.mobil),email:net(d.email),adreca:net(pa.carrer),cp:net(pa.codiPostal),poblacio:net(pa.poblacio)})}} onNou={n=>{setClient("__new__");setNou(p=>({...p,nom:n||""}))}} nouText={i18nT("+ Client nou…")}/></div>}
       {isNew&&<label><span>{i18nT(fin652?"Nom de la comunitat":"Nom complet o raó social del client")}</span><input name="clientNouNom" required autoFocus value={nou.nom} onChange={e=>chNou("nom",e.target.value)} placeholder={i18nT(fin652?"Ex. Comunitat de propietaris Major 12":"Ex. Manuel Cebrián Vélez")}/></label>}
       <label className={isNew?"":"wide"}><span>{i18nT("Nom de l’obra o treball")}</span><input name="nom" required autoFocus={!isNew} placeholder={fin652?i18nT("Ex. Rehabilitació de la façana"):isBudget?"Ex. Pressupost reforma bany Mundet":"Ex. Reforma interior Verbania"}/></label>
-      {fin652?<input type="hidden" name="tipusTreball" value="Gestió integral d’obra"/>:<label><span>{i18nT("Tipus de feina")}</span><select name="tipusTreball" value={tipus} onChange={e=>setTipus(e.target.value)}>{groups.map(g=><optgroup key={g.label} label={g.label}>{g.types.map(t=><option key={t} value={t}>{i18nT(t)}</option>)}</optgroup>)}{extra.length>0&&<optgroup label={i18nT("Altres tipus")}>{extra.map(t=><option key={t} value={t}>{i18nT(t)}</option>)}</optgroup>}</select></label>}
+      {fin652?<input type="hidden" name="tipusTreball" value="Gestió integral d’obra"/>:<label><span>{i18nT("Tipus de feina")}</span><select name={String(tipus).startsWith("combo6860:")?undefined:"tipusTreball"} value={tipus} onChange={e=>setTipus(e.target.value)}>{groups.map(g=><optgroup key={g.label} label={g.label}>{g.types.map(t=><option key={t} value={t}>{i18nT(t)}</option>)}</optgroup>)}<optgroup label={i18nT("Diversos encàrrecs")}>{COMBOS6860.map(ks=><option key={ks.join()} value={"combo6860:"+ks.join(",")}>{nomCombo6860(ks)}</option>)}</optgroup>{extra.length>0&&<optgroup label={i18nT("Altres tipus")}>{extra.map(t=><option key={t} value={t}>{i18nT(t)}</option>)}</optgroup>}</select>{String(tipus).startsWith("combo6860:")&&(()=>{const ks=String(tipus).slice(10).split(",");return <><input type="hidden" name="tipusTreball" value={TIPUS_ENC6860[ks[0]]}/><input type="hidden" name="encarrecsCombo6860" value={ks.join(",")}/></>})()}</label>}
       {tipus==="Altres"&&<label className="wide"><span>{i18nT("Quina feina és?")}</span><input name="tipusTreballAltres" placeholder={i18nT("Defineix el tipus de feina")}/></label>}
     </div>
     {isNew&&<fieldset className="quick-exp-box-v878304"><legend>{i18nT(fin652?"Dades de la comunitat nova":"Dades del client nou")} <em>{i18nT("les que tinguis ara")}</em></legend><div className="quick-exp-grid-v878254">
@@ -7164,7 +7171,10 @@ function addObra(e){
   learnCpPoblacio8775(obraNew.codiPostal,obraNew.poblacio);
   if(createClient){learnCpPoblacio8775(clientFinal.codiPostal,clientFinal.poblacio);setClients(p=>[clientFinal,...p]);}
   setObres(p=>[obraNew,...p]);
-  setOdata(p=>({...p,[id]:emptyExpedientData8768(obraNew,clientFinal,createdAt)}));
+  // V87.686 · els altres encàrrecs triats a «Diversos encàrrecs»
+  const combo6860=String(f.get("encarrecsCombo6860")||"").split(",").filter(Boolean);
+  let dNou6860=emptyExpedientData8768(obraNew,clientFinal,createdAt);combo6860.slice(1).forEach(k=>{dNou6860=afegeixEncarrec(dNou6860,obraNew,k)});
+  setOdata(p=>({...p,[id]:dNou6860}));
   setModal(null);
   setObraId(id);
   setClientId(clientFinal.id);
@@ -12466,8 +12476,8 @@ function FitxaDadesTab8769({obra,client,clients=[],setClients,data={},save,allAg
           {rcNet878305(form.rc).length>=14&&<button type="button" className="secondary fitxa-v878670" disabled={fitxa670==="..."} onClick={()=>baixaFitxa670()}><FileText size={15} aria-hidden="true"/> {fitxa670==="..."?i18nT("Baixant la fitxa…"):i18nT("Fitxa del Cadastre")}</button>}</div>
         {fitxa670&&fitxa670!=="..."&&<small className={`msg-v878670 ${fitxa670==="ok"?"ok":""}`} role="status">{fitxa670==="ok"?i18nT("✓ Desada a Documents › 01 · Documentació prèvia."):fitxa670.startsWith("seu:")?<>{i18nT("L’app encara no la pot desar sola.")} <a href={SEU_FITXA878670+fitxa670.slice(4)} target="_blank" rel="noopener">{i18nT("Obrir-la al Cadastre")}</a></>:fitxa670}</small>}
       </div>
-      {/Cèdula/i.test(canonicalWorkType8740(form.tipusTreball||form.tipologia||""))&&<div className="span-all"><CedulesAnteriors878670 rc={form.rc} adreca={form.adreca} poblacio={form.poblacio}/></div>}
-      {/Certificat energètic/i.test(canonicalWorkType8740(form.tipusTreball||form.tipologia||""))&&<div className="span-all"><CeeAnteriors6850 rc={form.rc} adreca={form.adreca} poblacio={form.poblacio}/></div>}
+      {(/Cèdula/i.test(canonicalWorkType8740(form.tipusTreball||form.tipologia||""))||(data.encarrecsExtra878477||[]).some(e=>e?.k==="cedula"))&&<div className="span-all"><CedulesAnteriors878670 rc={form.rc} adreca={form.adreca} poblacio={form.poblacio}/></div>}
+      {(/Certificat energètic/i.test(canonicalWorkType8740(form.tipusTreball||form.tipologia||""))||(data.encarrecsExtra878477||[]).some(e=>e?.k==="cee"))&&<div className="span-all"><CeeAnteriors6850 rc={form.rc} adreca={form.adreca} poblacio={form.poblacio}/></div>}
       {rcCerca670&&<CercaRc878670 adreca={form.adreca} poblacio={form.poblacio} cp={form.codiPostal} llista={rcCerca670.llista||null} close={()=>setRcCerca670(null)} tria={rc=>{const fx=rcCerca670.fitxa;setRcCerca670(null);if(fx){baixaFitxa670(rc);return}upd("rc",rc);setDesa670(true)}}/>}
       <label className="doc-lang-v878283"><span>{i18nT("Idioma dels documents")}</span><select value={LANGS.some(l=>l.code===form.idiomaDocs)?form.idiomaDocs:""} onChange={e=>upd("idiomaDocs",e.target.value)}><option value="">{i18nT("El de cada usuari")}</option>{LANGS.map(l=><option key={l.code} value={l.code}>{l.nom}</option>)}</select></label>
       <label className="span-all"><span>{i18nT("Definició tipus de feina")}</span><textarea value={form.definicioFeina||""} onChange={e=>upd("definicioFeina",e.target.value)} placeholder={i18nT("Definició base de l'encàrrec, editable per cada expedient...")}/></label>
@@ -15496,6 +15506,8 @@ const ENLLACOS_TRAMIT878333={
     {nom:"Cercador de certificats energètics",desc:"Si ja en té un",url:"https://certificacioenergetica.gencat.cat/icaen-visor/AppJava/services/certificats/show"}],
   amiant:[
     {nom:"MagicPlan",desc:"Plànol i superfícies",url:"https://cloud.magicplan.app/"},
+    {nom:"Model de certificat d’amiant (Word)",desc:"Agència de Residus · Llei 8/2026: presència o absència d’amiant visible",url:"https://residus.gencat.cat/web/.content/home/ambits_dactuacio/tipus_de_residu/amiant/model_certificat/model_basic_certificat_amiant.docx"},
+    {nom:"Model de certificat: preguntes freqüents",desc:"Agència de Residus",url:"https://residus.gencat.cat/web/.content/home/ambits_dactuacio/tipus_de_residu/amiant/model_certificat/model_certificat_FAQS.pdf"},
     {nom:"Ajuts per retirar l’amiant",desc:"Agència de Residus",url:"https://residus.gencat.cat/ca/consultes_i_tramits_-_nou/subvencions/amiant/"},
     {nom:"Amiant: preguntes freqüents",desc:"Agència de Residus",url:"https://residus.gencat.cat/ca/ambits_dactuacio/tipus_de_residu/amiant/ciutadania/preguntes-frequents/"},
     {nom:"Registre d’empreses amb risc d’amiant (RERA)",desc:"Per a l’empresa que el retiri",url:"https://tramits.gencat.cat/ca/tramits/tramits-temes/Registre-dEmpreses-amb-Risc-per-Amiant-RERA"}],
@@ -25102,7 +25114,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.685",
+    app_version:"87.686",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

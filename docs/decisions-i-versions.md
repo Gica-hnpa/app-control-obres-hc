@@ -5663,3 +5663,14 @@
     27–30 de desembre. Tots dos quadren amb les 1.736 h. Les 2 festes locals, cada empresa. Quan surti el calendari d'un any nou, afegir-lo a
     `CONVENI_GI6870`.
   - Proves posades al dia: v414 (promotor plegat), calendari393 («Calendari laboral»), tempstest. Prova nova `v685test` (10).
+
+- **V87.686 · Diversos encàrrecs des de l'expedient nou i el model de certificat d'amiant** (2/12/2026; l'Héctor: «a vegades tinc l'encàrrec
+  de fer cèdula, CEE i informe amiant, que també hi ha al Gencat un document en Word tipus per emplenar… o a vegades cèdula i CEE o CEE i amiant
+  com va ser el de Cornellà de Terri, així que hauria de tenir aquestes opcions de treball»).
+  - Des de la V87.477 es podien afegir encàrrecs al Resum («Afegir encàrrec»); ara, al «Tipus de feina» de l'expedient nou, el grup «Diversos
+    encàrrecs»: Cèdula + Certificat energètic, Certificat energètic + Amiant, Cèdula + Amiant i els tres. El primer és el tipus de feina i els
+    altres es creen com a encàrrecs (`encarrecsExtra878477`, amb `afegeixEncarrec`). `COMBOS6860`, `TIPUS_ENC6860`.
+  - A Dades, «Cèdules anteriors» i «Certificats energètics anteriors» també quan la cèdula o el CEE són un encàrrec afegit.
+  - Amiant: als enllaços, el **model bàsic de certificat de presència o absència d'amiant visible** (Word) de l'Agència de Residus (Llei 8/2026,
+    de 2 de juliol, de l'erradicació de l'amiant; obligatori en vendre o llogar immobles d'abans del 2002) i les seves preguntes freqüents.
+  - Prova nova `v686test` (7); `v477test` posada al dia (al mòbil, «Ara no» a l’empremta i «Expedients» des del menú).

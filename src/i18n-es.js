@@ -6739,4 +6739,10 @@ export default {
   "Calendari de la construcció de Girona · {f}": "Calendario de la construcción de Girona · {f}",
   "queden {h} hores de lliure disposició": "quedan {h} horas de libre disposición",
   "Posar el calendari de la construcció de Girona {a} ({f})? S’hi afegiran els festius oficials, {c} festius de conveni i {r} dies de regulació de jornada, amb una jornada de {j} hores i {v} dies de vacances. Les 2 festes locals les has de posar tu.": "¿Poner el calendario de la construcción de Girona {a} ({f})? Se añadirán los festivos oficiales, {c} festivos de convenio y {r} días de regulación de jornada, con una jornada de {j} horas y {v} días de vacaciones. Las 2 fiestas locales las tienes que poner tú.",
+  // V87.686
+  "Diversos encàrrecs": "Varios encargos",
+  "Cèdula": "Cédula",
+  "Model de certificat d’amiant (Word)": "Modelo de certificado de amianto (Word)",
+  "Agència de Residus · Llei 8/2026: presència o absència d’amiant visible": "Agència de Residus · Ley 8/2026: presencia o ausencia de amianto visible",
+  "Model de certificat: preguntes freqüents": "Modelo de certificado: preguntas frecuentes",
 };
