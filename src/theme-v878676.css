@@ -288,3 +288,9 @@ html:root:root body .revisar-v878678 .avisos-pres-v878320 details>summary{min-he
   html:root:root body .avisos-pres-v878320 .list>button.anar-v878682>em{grid-column:2;grid-row:2}
   html:root:root body .avisos-pres-v878320 .list>button.anar-v878682>.chev{grid-column:3;grid-row:1/span 2}
 }
+
+/* ===== V87.683 · moure partides o un capítol a una altra fase ===== */
+html:root:root body .mou-fase-v878683{display:flex;flex-direction:column;gap:10px;padding:14px 16px 18px}
+html:root:root body .mou-fase-v878683>p{margin:0;color:var(--co-ink-2,#334155);font-size:14px}
+html:root:root body .mou-fase-v878683>button{display:flex;align-items:center;gap:10px;justify-content:flex-start;min-height:48px;text-align:left;font-size:15px}
+html:root:root:root:root body .modal .mou-fase-v878683>button.secondary.secondary{min-height:48px!important;height:auto!important;width:100%!important}

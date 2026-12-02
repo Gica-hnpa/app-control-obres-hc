@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.682";
+const APP_VERSION878264="87.683";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -13735,7 +13735,7 @@ function GestioObra8746({data:data0,setData:setData0,importExcel,deletePressupos
   return <div className="stack gestio-obra-v8746 gestio-obra-v8786">
     {!senseBarra878342&&<BudgetBar878273 data={data} groups={groups} active={activeBudgetId} select={selectBudget8788}/>}
     {!fixedSub&&<div className="subtabs-v8746"><button className={sub==="Pressupost obra"?"active":""} onClick={()=>setSub("Pressupost obra")}>{t("Pressupost obra")}</button><button className={sub==="Certificacions obra"?"active":""} onClick={()=>setSub("Certificacions obra")}>{t("Certificacions obra")}</button><button className={sub==="Facturació obra"?"active":""} onClick={()=>setSub("Facturació obra")}>{t("Facturació obra")}</button><button className={sub==="Gantt"?"active":""} onClick={()=>setSub("Gantt")}>{t("Gantt")}</button><button className={sub==="Rendibilitat"?"active":""} onClick={()=>setSub("Rendibilitat")}>{t("Seguiment econòmic")}</button></div>}
-    {sub==="Pressupost obra"&&(contrast878424||lectPres626)&&<PressupostCompartit878424 data={filterBudgetData8786(data0,activeBudgetId)} obra={obra} client={client} openDoc={openDoc}/>}{sub==="Pressupost obra"&&!contrast878424&&!lectPres626&&<Pressupost ajustos878426={ajustos878426} ambFases878426={senseBarra878342} data={activeData} setData={setScopedData} importExcel={(e)=>importExcel?.(e,activeBudgetId)} deletePressupostVersion={deletePressupostVersion} duplicatePressupostVersion={duplicatePressupostVersion} openPartida={openPartida} openEmail={openEmail} openDoc={openDoc} client={client} obra={obra} clientHistoricalPartides={clientHistoricalPartides} budgetGroups={groups} activeBudgetId={activeBudgetId} selectBudget={selectBudget8788} addBudget={addBudget} renameBudget={renameBudget} nomNum528={readOnly878342||contrast878424?undefined:nomNum528} deleteBudget={deleteBudget} totalGlobal={totalGlobal} totalActive={totalActive} partidaLibrary={partidaLibrary} setPartidaLibrary={setPartidaLibrary}/>} 
+    {sub==="Pressupost obra"&&(contrast878424||lectPres626)&&<PressupostCompartit878424 data={filterBudgetData8786(data0,activeBudgetId)} obra={obra} client={client} openDoc={openDoc}/>}{sub==="Pressupost obra"&&!contrast878424&&!lectPres626&&<Pressupost ajustos878426={ajustos878426} ambFases878426={senseBarra878342} data={activeData} setData={setScopedData} importExcel={(e)=>importExcel?.(e,activeBudgetId)} deletePressupostVersion={deletePressupostVersion} duplicatePressupostVersion={duplicatePressupostVersion} openPartida={openPartida} openEmail={openEmail} openDoc={openDoc} client={client} obra={obra} clientHistoricalPartides={clientHistoricalPartides} budgetGroups={groups} activeBudgetId={activeBudgetId} fases6830={readOnly878342||contrast878424?[]:fasesObra878342(data).filter(g=>g.id!==activeBudgetId).map(g=>({id:g.id,nom:budgetName878273(g)}))} mouFase6830={readOnly878342||contrast878424?null:(rows,bid)=>setData(d=>({...d,partides:[...(d.partides||[]),...rows.map(r=>({...r,budgetId:bid}))],updatedAt:new Date().toISOString()}))} selectBudget={selectBudget8788} addBudget={addBudget} renameBudget={renameBudget} nomNum528={readOnly878342||contrast878424?undefined:nomNum528} deleteBudget={deleteBudget} totalGlobal={totalGlobal} totalActive={totalActive} partidaLibrary={partidaLibrary} setPartidaLibrary={setPartidaLibrary}/>} 
     {sub==="Certificacions obra"&&<Cert readOnly={lectCert626} valida878627={valida627} contrast878424={contrast878424} compara878424={{raw:data0,bid:activeBudgetId}} data={activeData} setData={setScopedData} obra={obra} client={client} setClients={setClients} obraData={data} setObraData={setData} updateCert={scopedUpdateCert} deleteCertificacio8721={scopedDeleteCert} updateCertDate8721={scopedUpdateCertDate} addCertificacio={scopedAddCert} ci={certInfo} setCi={setCertInfo} saveCert={scopedSaveCert} openEmail={openEmail} openDoc={openDoc}/>} 
     {/* V87.673 · els avisos, després de la certificació (abans, a sobre) */}
     {sub==="Certificacions obra"&&<BudgetWarnings878253 rows={activeData.partides||[]}/>}
@@ -14147,7 +14147,7 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
     {activeTab==="Pressupostos"&&<PressupostTecnic8738 data={data} obra={obra} addPressupost={addPressupostTecnic} updatePressupost={updatePressupostTecnic} facturarPressupost={facturarPressupostTecnic} deletePressupost={deletePressupostTecnic} openEmail={openEmail} openDoc={openDoc}/>} 
     {ECON_FASES878342.includes(activeTab)&&navigationTabs.includes("Pressupost")&&fases673(activeTab==="Pressupost"?"tria":undefined)}
     {activeTab==="Pressupost obra"&&!readOnly&&<BudgetBar878273 data={data} groups={directBudgetInfo878214.groups} active={directBudgetId878214} select={selectDirectBudget878214}/>}
-    {activeTab==="Pressupost obra"&&(readOnly&&!clientEditBudget?<ClientBudgetReadOnlyV87235 data={directBudgetData878214} obra={obra} client={client} openDoc={openDoc}/>:<Pressupost data={directBudgetData878214} setData={setDirectBudgetData878214} importExcel={(e)=>importExcel?.(e,directBudgetId878214)} deletePressupostVersion={deletePressupostVersion} duplicatePressupostVersion={duplicatePressupostVersion} openPartida={openPartida} openEmail={openEmail} openDoc={openDoc} client={client} obra={obra} clientHistoricalPartides={clientHistoricalPartides} budgetGroups={directBudgetInfo878214.groups} activeBudgetId={directBudgetId878214} selectBudget={selectDirectBudget878214} addBudget={readOnly?undefined:addDirectBudget878305} renameBudget={readOnly?undefined:renameDirectBudget878305} deleteBudget={readOnly?undefined:deleteDirectBudget878305} totalActive={directBudgetTotal878214} partidaLibrary={partidaLibrary} setPartidaLibrary={readOnly?undefined:setPartidaLibrary} clientMode={readOnly} clientLibraryEnabled={clientLibraryEnabled} clientLibraryMaxPerChapter={clientLibraryMaxPerChapter}/>) } 
+    {activeTab==="Pressupost obra"&&(readOnly&&!clientEditBudget?<ClientBudgetReadOnlyV87235 data={directBudgetData878214} obra={obra} client={client} openDoc={openDoc}/>:<Pressupost data={directBudgetData878214} setData={setDirectBudgetData878214} importExcel={(e)=>importExcel?.(e,directBudgetId878214)} deletePressupostVersion={deletePressupostVersion} duplicatePressupostVersion={duplicatePressupostVersion} openPartida={openPartida} openEmail={openEmail} openDoc={openDoc} client={client} obra={obra} clientHistoricalPartides={clientHistoricalPartides} budgetGroups={directBudgetInfo878214.groups} fases6830={fasesObra878342(data).filter(g=>g.id!==directBudgetId878214).map(g=>({id:g.id,nom:budgetName878273(g)}))} mouFase6830={setEconomicData878242?(rows,bid)=>setEconomicData878242(d=>({...d,partides:[...(d.partides||[]),...rows.map(r=>({...r,budgetId:bid}))],updatedAt:new Date().toISOString()})):null} activeBudgetId={directBudgetId878214} selectBudget={selectDirectBudget878214} addBudget={readOnly?undefined:addDirectBudget878305} renameBudget={readOnly?undefined:renameDirectBudget878305} deleteBudget={readOnly?undefined:deleteDirectBudget878305} totalActive={directBudgetTotal878214} partidaLibrary={partidaLibrary} setPartidaLibrary={readOnly?undefined:setPartidaLibrary} clientMode={readOnly} clientLibraryEnabled={clientLibraryEnabled} clientLibraryMaxPerChapter={clientLibraryMaxPerChapter}/>) } 
     {activeTab==="Pressupost ràpid"&&(readOnly&&!clientEditBudget?<ClientBudgetReadOnlyV87235 data={directBudgetData878214} obra={obra} client={client} openDoc={openDoc}/>:<PressupostRapid878150 data={data} setData={setEconomicData878242} importExcel={importExcel} deletePressupostVersion={deletePressupostVersion} duplicatePressupostVersion={duplicatePressupostVersion} openPartida={openPartida} openEmail={openEmail} openDoc={openDoc} client={client} obra={obra} clientBudgetNumbers878194={clientBudgetNumbers878194} clientHistoricalPartides={clientHistoricalPartides} partidaLibrary={partidaLibrary} setPartidaLibrary={readOnly?undefined:setPartidaLibrary} clientMode={readOnly} clientLibraryEnabled={clientLibraryEnabled} clientLibraryMaxPerChapter={clientLibraryMaxPerChapter}/>) } 
     {activeTab==="Certificacions obra"&&<BudgetWarnings878253 rows={directBudgetData878214.partides||[]}/>}
     {activeTab==="Certificacions obra"&&<Cert data={directBudgetData878214} setData={setDirectBudgetData878214} obra={obra} client={client} setClients={setClients} obraData={data} setObraData={readOnly?undefined:setData} updateCert={updateDirectCert878214} deleteCertificacio8721={deleteDirectCert878214} updateCertDate8721={updateDirectCertDate878214} addCertificacio={addDirectCert878214} ci={certInfo} setCi={setCertInfo} saveCert={saveCert} openEmail={openEmail} openDoc={openDoc} readOnly={readOnly&&!clientEditCertifications} clientMode={readOnly}/>} 
@@ -18887,7 +18887,7 @@ function PdfPressupost878305({onImport,close,inicial=null,onLlegit=null,titol=""
     </>}
   </div></Modal>;
 }
-function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicatePressupostVersion,openPartida,openEmail,openDoc,client,obra,clientHistoricalPartides=[],budgetGroups=[],activeBudgetId="principal",selectBudget,addBudget,renameBudget,nomNum528,deleteBudget,totalGlobal=0,totalActive=0,partidaLibrary=[],setPartidaLibrary,quickMode=false,clientMode=false,clientLibraryEnabled=true,clientLibraryMaxPerChapter=3,ajustos878426=null,ambFases878426=false}){
+function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicatePressupostVersion,openPartida,openEmail,openDoc,client,obra,clientHistoricalPartides=[],budgetGroups=[],activeBudgetId="principal",selectBudget,addBudget,renameBudget,nomNum528,deleteBudget,totalGlobal=0,totalActive=0,partidaLibrary=[],setPartidaLibrary,quickMode=false,clientMode=false,clientLibraryEnabled=true,clientLibraryMaxPerChapter=3,ajustos878426=null,ambFases878426=false,fases6830=[],mouFase6830=null}){
   const [caps,setCapsState]=useState(()=>group(data.partides||[],"cap"));
   const[excelHelp878273,setExcelHelp878273]=useState(false);
   const[pdf878305,setPdf878305]=useState(false);
@@ -20066,6 +20066,32 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   const ofertesObra677=()=>{const l=Array.isArray(data?.industrials878608)?data.industrials878608:null;if(l)return l;try{return window.__acoDadesObra878412?.(obra?.id)?.industrials878608||[]}catch{return []}};
   const[afegir677,setAfegir677]=useState(false);
   const[aj681,setAj681]=useState(false);
+  // V87.683 · moure partides o un capítol sencer a una altra fase (l'Héctor, 2/12/2026: «com puc treure alguna partida o tot un capítol d'una fase
+  // de pressupost a una altra? només em deixa moure dins el mateix pressupost»). Cada fase es desa per separat: es treuen d'aquesta (i es guarda
+  // l'edició, com en canviar de fase editant) i el pare les afegeix a l'altra. Les que ja tenen certificacions no es mouen.
+  const[mouFaseCap6830,setMouFaseCap6830]=useState(null);
+  const potMoureFase6830=!clientMode&&!quickMode&&!!mouFase6830&&(fases6830||[]).length>0;
+  function mouAFase6830(refs,bid){
+    const g=(fases6830||[]).find(x=>x.id===bid);if(!g||!refs?.length||!mouFase6830)return;
+    const ambCert=refs.filter(x=>certNumsOfRow878253(x.row).some(nc=>Math.abs(certAmount878223(x.row,nc)||0)>0.005));
+    if(ambCert.length){alert(ambCert.length===1?i18nT("La partida {c} ja té certificacions i no es pot moure a una altra fase.",{c:String(ambCert[0].row.codi||ambCert[0].row.concepte||"")}):i18nT("{n} d’aquestes partides ja tenen certificacions i no es poden moure a una altra fase.",{n:ambCert.length}));return}
+    const n=refs.length;
+    const q=editBudget8760b?(n===1?i18nT("Moure 1 partida a «{f}»? Es guardaran els canvis del pressupost.",{f:g.nom}):i18nT("Moure {n} partides a «{f}»? Es guardaran els canvis del pressupost.",{n,f:g.nom})):(n===1?i18nT("Moure 1 partida a «{f}»?",{f:g.nom}):i18nT("Moure {n} partides a «{f}»?",{n,f:g.nom}));
+    if(!confirm(q))return;
+    const sel=new Set(refs.map(x=>x.cap+"__"+x.i));
+    const cur=capsRef878247.current||caps||{};
+    const next=Object.fromEntries(Object.entries(cur).map(([c,rows])=>[c,(rows||[]).filter((_,i)=>!sel.has(c+"__"+i))]).filter(([c,rows])=>rows.length||!refs.some(x=>x.cap===c)));
+    const moguts=refs.map(x=>({...x.row}));
+    setMouFaseCap6830(null);setBudgetSelectedRows878229({});
+    setCaps(next);capsRef878247.current=next;
+    if(editBudget8760b)saveBudget8760b();else persistBudgetCaps878179(next);
+    mouFase6830(moguts,bid);
+    setTimeout(()=>alert(n===1?i18nT("Fet: 1 partida a «{f}».",{f:g.nom}):i18nT("Fet: {n} partides a «{f}».",{n,f:g.nom})),120);
+  }
+  const mouFaseFin6830=mouFaseCap6830&&potMoureFase6830&&<Modal title={i18nT("Moure a una altra fase")} close={()=>setMouFaseCap6830(null)}><div className="mou-fase-v878683">
+    <p>{(()=>{const rows=(caps?.[mouFaseCap6830]||[]);const tot=rows.reduce((s2,r)=>s2+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);return <><b>{mouFaseCap6830}</b> · {rows.length===1?i18nT("1 partida"):i18nT("{n} partides",{n:rows.length})} · {money(tot)}</>})()}</p>
+    {(fases6830||[]).map(g=><button type="button" key={g.id} className="secondary" onClick={()=>mouAFase6830((caps?.[mouFaseCap6830]||[]).map((row,i)=>({cap:mouFaseCap6830,i,row})),g.id)}><FolderSync size={16} aria-hidden="true"/> {g.nom}</button>)}
+  </div></Modal>;
   const[pdfAfegir677,setPdfAfegir677]=useState(false);
   const nAmid677=(()=>{if(!obra?.id||obra?.compartida)return 0;try{const d=window.__acoDadesObra878412?.(obra.id);return d?(amidDe878342(d,String(d.activeBudgetIdObra||"principal")).linies||[]).length:0}catch{return 0}})();
   // el que no és una partida o un capítol escriu directament a l'obra: si s'edita, primer es desa (si no, en guardar es perdria)
@@ -20102,7 +20128,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
       {!clientMode&&(pi878411.noves.length>0||pi878411.mes.length>0||pi878411.canv.length>0||pi878411.noExec.length>0)&&<><button type="button" className="opcio pdf-orig-v878411" onClick={()=>{setImprimir426(false);openDoc?.(docPresOriginal878411({...data,partides:Object.values(caps).flat()},obra,client,""))}}><Printer size={20} aria-hidden="true"/> {i18nT("PDF del pressupost original")}</button><button type="button" className="opcio pdf-imp-v878411" onClick={()=>{setImprimir426(false);openDoc?.({...docImprevistos878411({...data,partides:Object.values(caps).flat()},""),pressupostNom:budgetGroups?.length>1?budgetName878273(budgetGroups.find(g=>g.id===activeBudgetId)||{id:activeBudgetId}):""})}}><Printer size={20} aria-hidden="true"/> {i18nT("PDF fora de pressupost")}</button></>}
       {/* V87.675 · «Guardar a Documents» és a la finestra del PDF, al costat de «Descarregar el PDF» (abans aquí, com a «Altres formats») */}
     </div></Modal>}
-    {pdf878305&&<PdfPressupost878305 inicial={typeof pdf878305==="object"?pdf878305:null} close={()=>{setPdf878305(false);setPdfAfegir677(false)}} onImport={(rows,meta)=>window.__acoImportPdf878305?.(rows,pdfAfegir677?{...meta,afegir:true}:meta,activeBudgetId)}/>}{afegirFin677}{revisarFin6780}
+    {pdf878305&&<PdfPressupost878305 inicial={typeof pdf878305==="object"?pdf878305:null} close={()=>{setPdf878305(false);setPdfAfegir677(false)}} onImport={(rows,meta)=>window.__acoImportPdf878305?.(rows,pdfAfegir677?{...meta,afegir:true}:meta,activeBudgetId)}/>}{afegirFin677}{revisarFin6780}{mouFaseFin6830}
     {inicial878412&&<TancarPressupost878428 data={data} setData={setData} bid={data?.activeBudgetIdObra||activeBudgetId||"principal"} obraId={obra?.id} altres={(window.__acoDadesObra878412?.(obra?.id)?.partides||[]).filter(r=>(r.budgetId||"principal")!==(data?.activeBudgetIdObra||activeBudgetId||"principal"))} close={()=>setInicial878412(false)}/>}
     {preus480&&<BuscarPreus878480 linies={preus480} partidaLibrary={partidaLibrary} data={data} obra={obra} obraId={obra?.id||""} onPosa={ls=>posaRef480.current?.(ls)} close={()=>setPreus480(null)}/>}
     {dictat401&&<DictarPartides878401 caps={editBudget8760b?(capsRef878247.current||caps):normalizeBudgetCaps878176(group(data.partides||[],"cap"))} partidaLibrary={partidaLibrary} data={data} obra={obra} obraId={obra?.id||""} onAfegir={afegeixLlibreria878361} close={()=>setDictat401(false)}/>}
@@ -20270,6 +20296,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
                 {!clientMode&&<button type="button" onClick={()=>{setOpen(o=>({...o,[cap]:true}));obreLib535(cap)}}><BookOpen size={15} aria-hidden="true"/> {i18nT("Afegir del banc o de la meva llibreria")}</button>}
                 <button type="button" onClick={()=>{addPartida(cap);setOpen(o=>({...o,[cap]:true}))}}><Plus size={15} aria-hidden="true"/> {i18nT("Afegir partida")}</button>
                 <button type="button" onClick={()=>openChapterEditor878230(cap)}><PenLine size={15} aria-hidden="true"/> {i18nT("Canviar el número i el nom")}</button>
+                {potMoureFase6830&&(caps?.[cap]||[]).length>0&&<button type="button" className="mou-fase-btn-v878683" onClick={()=>setMouFaseCap6830(cap)}><FolderSync size={15} aria-hidden="true"/> {i18nT("Moure a una altra fase")}</button>}
                 <button type="button" className="perill" onClick={()=>deleteCapitol(cap)}><Trash2 size={15} aria-hidden="true"/> {i18nT("Eliminar capítol")}</button>
               </ActionMenu87213>}<ChevronRight size={18} className="chev cap-chev-v878426" aria-hidden="true"/>
             </div>
@@ -20338,7 +20365,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
           <div className="n"><b>{n===1?i18nT("1 partida seleccionada"):i18nT("{n} partides seleccionades",{n})}</b><span>{money(refs.reduce((s,x)=>s+(parseNum8770(x.row.q)||0)*(parseNum8770(x.row.pu)||0),0))}</span></div>
           <div className="bts">
             <button type="button" className="secondary small" onClick={()=>n===tots?setBudgetSelectedRows878229({}):selectAllBudgetRows878229()}>{n===tots&&tots>0?i18nT("Cap"):i18nT("Totes")}</button>
-            <select className="moure" aria-label={i18nT("Moure al capítol...")} value="" disabled={!n} onChange={e=>{const v=e.target.value;if(v)moveSelectedBudgetRows878229(v)}}><option value="">{i18nT("Moure a…")}</option>{sortedCapEntries8779(caps).map(([cap])=><option key={cap} value={cap}>{i18nT(cap)}</option>)}</select>
+            <select className="moure" aria-label={i18nT("Moure al capítol...")} value="" disabled={!n} onChange={e=>{const v=e.target.value;if(v.startsWith("fase6830:"))mouAFase6830(selectedBudgetRefs878229(),v.slice(9));else if(v)moveSelectedBudgetRows878229(v)}}><option value="">{i18nT("Moure a…")}</option>{(()=>{const ops=sortedCapEntries8779(caps).map(([cap])=><option key={cap} value={cap}>{i18nT(cap)}</option>);return potMoureFase6830?<><optgroup label={i18nT("Un altre capítol")}>{ops}</optgroup><optgroup label={i18nT("Una altra fase")}>{fases6830.map(g=><option key={g.id} value={"fase6830:"+g.id}>{g.nom}</option>)}</optgroup></>:ops})()}</select>
             <button type="button" className="secondary small" disabled={!n} title={i18nT("Agrupar com a partida resum")} onClick={openBudgetSummary878229}>{i18nT("Agrupar en una partida")}</button>
             <button type="button" className="danger small" disabled={!n} onClick={deleteSelectedBudgetRows878229}>{i18nT("Eliminar")}</button>
           </div>
@@ -24949,7 +24976,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.682",
+    app_version:"87.683",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

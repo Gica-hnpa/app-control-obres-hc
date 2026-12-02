@@ -6706,4 +6706,17 @@ export default {
   "Veure-la": "Verla",
   "+{p} % que la més baixa": "+{p} % que la más baja",
   "amb el teu {m} %": "con tu {m} %",
+  // V87.683
+  "La partida {c} ja té certificacions i no es pot moure a una altra fase.": "La partida {c} ya tiene certificaciones y no se puede mover a otra fase.",
+  "{n} d’aquestes partides ja tenen certificacions i no es poden moure a una altra fase.": "{n} de estas partidas ya tienen certificaciones y no se pueden mover a otra fase.",
+  "Moure 1 partida a «{f}»? Es guardaran els canvis del pressupost.": "¿Mover 1 partida a «{f}»? Se guardarán los cambios del presupuesto.",
+  "Moure {n} partides a «{f}»? Es guardaran els canvis del pressupost.": "¿Mover {n} partidas a «{f}»? Se guardarán los cambios del presupuesto.",
+  "Moure 1 partida a «{f}»?": "¿Mover 1 partida a «{f}»?",
+  "Moure {n} partides a «{f}»?": "¿Mover {n} partidas a «{f}»?",
+  "Fet: 1 partida a «{f}».": "Hecho: 1 partida en «{f}».",
+  "Fet: {n} partides a «{f}».": "Hecho: {n} partidas en «{f}».",
+  "Moure «{c}» a una altra fase": "Mover «{c}» a otra fase",
+  "Moure a una altra fase": "Mover a otra fase",
+  "Un altre capítol": "Otro capítulo",
+  "Una altra fase": "Otra fase",
 };

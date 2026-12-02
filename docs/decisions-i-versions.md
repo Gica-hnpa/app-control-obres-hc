@@ -5616,3 +5616,17 @@
      (44 px): es tanca «Revisar» i s'obre la partida al pressupost (els codis repetits van a la primera amb aquell codi).
   19. **Una oferta descartada** porta «Recuperar» (torna a «Rebuda») en lloc d'«Adjudicar» destacat.
   - Prova nova `v682test` (6).
+
+- **V87.683 · Moure partides o un capítol sencer a una altra fase** (2/12/2026; l'Héctor, amb una captura de «Moure a…»: «com puc treure alguna
+  partida o tot un capítol d'una fase de pressupost a una altra? només em deixa moure dins el mateix pressupost»).
+  - **Partides triades** (Editar › Eines › Seleccionar partides): «Moure a…» té dos grups, «Un altre capítol» (com abans) i «Una altra fase»
+    (les altres fases de l'obra, sense les arxivades).
+  - **Un capítol sencer:** editant, al menú del capítol («Opcions» / «⋯»), «Moure a una altra fase»: una finestra amb el capítol, quantes
+    partides i l'import, i un botó per fase.
+  - Pregunta abans («Moure 2 partides a «Fase 2»? Es guardaran els canvis del pressupost»): com en canviar de fase editant, es guarda l'edició.
+    Les partides van a l'altra fase amb el mateix capítol (si ja hi és, s'hi afegeixen) i el mateix codi (si es repeteix, surt a «Revisar»).
+    Diu «Fet: 2 partides a «Fase 2»».
+  - **Les partides amb alguna quantitat certificada no es mouen** (ho diu): la certificació és de la seva fase.
+  - Com es fa: cada fase es desa per separat (el Pressupost només toca la seva); `mouAFase6830` les treu d'aquesta i el pare (`mouFase6830`, a
+    `GestioObra8746` i a «Pressupost obra») les afegeix a l'altra amb el seu `budgetId`. Obres compartides i de només lectura, no.
+  - Prova nova `v683test` (10).
