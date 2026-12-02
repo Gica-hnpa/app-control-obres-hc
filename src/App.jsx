@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.678";
+const APP_VERSION878264="87.679";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -17878,6 +17878,7 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[],n
   const opcionsCap=useMemo(()=>{const vist=new Set(),l=[];for(const c of [...bandes.map(g=>g.capitol),...caps])if(c&&!vist.has(nc(c))){vist.add(nc(c));l.push(c)}return l},[bandes,caps]);
   const[fitxa,setFitxa]=useState(null);   // oferta nova o la que s'edita
   const[pdfCap,setPdfCap]=useState(null); // el capítol on es llegeix un PDF (null: cap)
+  const[demanar6790,setDemanar6790]=useState(null); // el capítol on es demana preu (V87.679)
   const[llegeix6762,setLlegeix6762]=useState(false);
   const[nouCap,setNouCap]=useState(false);
   const[obrir,setObrir]=useState("");
@@ -17964,6 +17965,7 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[],n
           <div className="ind-accions-v878608">
             {!readOnly&&<button type="button" className={n>1?"secondary":"primary"} onClick={()=>setPdfCap(g.capitol)}><Upload size={16} aria-hidden="true"/> {t("Llegir l’oferta d’un PDF")}</button>}
             {!readOnly&&<button type="button" className="secondary" onClick={()=>setFitxa({id:"",industrial:"",capitol:g.capitol,import:"",data:todayISO8743(),notes:"",linies:[]})}><Plus size={16} aria-hidden="true"/> {t("Oferta a mà")}</button>}
+            {!readOnly&&g.capitol&&IND878608.partidesCapitol(partides,g.capitol).length>0&&<button type="button" className="secondary demanar-btn-v878679" onClick={()=>setDemanar6790(g.capitol)}><FileSpreadsheet size={16} aria-hidden="true"/> {t("Demanar preu")}</button>}
             {n>1&&<button type="button" className="primary ind-comparar-v878666" onClick={()=>setComp(g.k)}><Scale size={16} aria-hidden="true"/> {t("Comparatiu ({n} ofertes)",{n})}</button>}
             {nomesCap==null&&!readOnly&&!n&&<button type="button" className="secondary icona treu-cap-v878669" aria-label={t("Treure el capítol")} title={t("Treure el capítol")} onClick={()=>treuCap(g)}><Trash2 size={16} aria-hidden="true"/></button>}
           </div>
@@ -17988,6 +17990,7 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[],n
     </CartaLlista878518>}
     {nouCap&&<NouCapInd878669 caps={caps} ja={bandes.map(g=>g.k)} close={()=>setNouCap(false)} afegeix={afegeixCap}/>}
     {pdfCap!=null&&<PdfPressupost878305 titol={t("Llegir l’oferta d’un PDF")} close={()=>setPdfCap(null)} onLlegit={(rows,meta)=>{const c=pdfCap;setPdfCap(null);delPdf(rows,meta,c)}}/>}
+    {demanar6790!=null&&<DemanarPreu6790 obra={obra} cap={demanar6790} ps={IND878608.partidesCapitol(partides,demanar6790)} close={()=>setDemanar6790(null)} onLlegit={(r,f)=>{const c=demanar6790;setDemanar6790(null);setFitxa({id:"",industrial:r.empresa||"",nif:"",pressupostNom:"",capitol:c,import:"",data:r.data||todayISO8743(),notes:"",linies:r.linies.map(l=>({...l,cap:c})),fitxer:{nom:f.name},docs:[]})}}/>}
     {g0&&<ComparaOfertes878608 grup={g0} partides={partides} obraNom={obra?.nom||""} close={()=>setComp(null)} onAdjudica={readOnly?null:o=>setAdj(o)} onEdita={readOnly?null:o=>setFitxa({...o})}/>}
     {/* V87.611 · la fitxa, al davant del comparatiu (s’hi pot editar una oferta i en desar-la el comparatiu es posa al dia) */}
     {fitxa&&<FitxaOferta878608 key={fitxa.id||"nova"} inicial={fitxa} caps={opcionsCap} partides={partides} industrials={industrials} readOnly={readOnly} obraId={obra?.id} close={()=>setFitxa(null)} desa={desaFitxa}/>}
@@ -18002,6 +18005,44 @@ async function capcaleraIa6762(file,text,cc){
     const d=/^\d{4}-\d{2}-\d{2}$/.test(String(r?.data||""))?r.data:"";
     return {...(cc||{}),industrial:String(r?.proveidor||"").trim()||cc?.industrial||"",nif:cc?.nif||String(r?.nif||"").trim(),data:cc?.data||d,numero:cc?.numero||String(r?.numero||"").trim()}}
   catch(e){console.warn(e);return cc}
+}
+// V87.679 · «Demanar preu» (maqueta «Pressupost clar», l'Héctor 1/12/2026: «Excel per a l'industrial i tornar-lo pel codi»). L'Excel porta les partides
+// del capítol (codi, unitat, concepte, descripció i quantitat) i el preu buit; l'industrial l'omple i, en llegir-lo, cada línia torna amb el seu
+// codi, que és el del pressupost: s'aparella sola («segura»). A dalt, «Empresa que fa l'oferta» per saber de qui és.
+const FILA_CAP6790=7; // la fila de la capçalera de la taula (1 = la primera)
+function excelDemanar6790(obra,cap,ps){if(ambXlsx878649(()=>excelDemanar6790(obra,cap,ps)))return;
+  const aoa=[[t("Petició de preu")],[t("Obra"),obra?.nom||""],[t("Capítol"),capNom608(cap)],[t("Empresa que fa l’oferta"),""],[t("Data de l’oferta"),""],[],
+    [t("Codi"),t("Ut"),t("Concepte"),t("Descripció"),t("Quantitat"),t("Preu unitari (€)"),t("Import (€)")]];
+  ps.forEach(p=>{const r=aoa.length+1;aoa.push([String(p.codi||""),p.ut||"",p.concepte||"",p.desc||"",parseNum8770(p.q)||0,null,{t:"n",f:`E${r}*F${r}`}])});
+  const ult=aoa.length;aoa.push(["","","","",t("Total"),"",{t:"n",f:`SUM(G${FILA_CAP6790+1}:G${ult})`}]);
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:10},{wch:6},{wch:44},{wch:56},{wch:10},{wch:15},{wch:13}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,t("Demanar preu").slice(0,30));
+  XLSX.writeFile(wb,nomArxiu878648(`${t("Demanar preu")} - ${obra?.nom||""} - ${capNom608(cap)}`)+".xlsx");
+}
+async function llegeixDemanar6790(file){
+  const X=await carregaXlsx878649();const wb=X.read(await file.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});
+  const n=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  let empresa="",data="";
+  for(const r of rows.slice(0,8)){const k=n(r[0]);if(/empresa/.test(k)&&String(r[1]??"").trim())empresa=String(r[1]).trim();if(/^data|^fecha/.test(k)&&r[1]!=="")data=r[1]}
+  const hi=rows.findIndex(r=>r.some(c=>/^(codi|codigo)$/.test(n(c)))&&r.some(c=>/preu|precio/.test(n(c))));
+  if(hi<0)return null;
+  const h=rows[hi].map(n),ix=re=>h.findIndex(c=>re.test(c));
+  const iC=ix(/^(codi|codigo)$/),iU=ix(/^(ut|ud|unitat|unidad)$/),iT=ix(/^(concepte|concepto)$/),iD=ix(/^(descripcio|descripcion)$/),iQ=ix(/^(quantitat|cantidad)$/),iP=ix(/preu|precio/);
+  const linies=[];
+  for(const r of rows.slice(hi+1)){const codi=String(r[iC]??"").trim(),conc=String(r[iT]??"").trim();if(!codi&&!conc)continue;
+    linies.push({codi,ut:String(r[iU]??"").trim(),concepte:conc,desc:iD>=0?String(r[iD]??"").trim():"",q:IND878608.num(r[iQ]),pu:IND878608.num(r[iP])})}
+  // la data, si l'han escrit: un número de l'Excel o «dd/mm/aaaa»
+  let iso="";if(typeof data==="number"){const d=new Date(Math.round((data-25569)*864e5));if(!isNaN(d))iso=d.toISOString().slice(0,10)}else{const m=String(data).match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m)iso=`${m[3].length===2?"20"+m[3]:m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}
+  return {empresa,data:iso,linies};
+}
+function DemanarPreu6790({obra,cap,ps,close,onLlegit}){
+  const[err,setErr]=useState("");
+  return <Modal title={t("Demanar preu · {c}",{c:capNom608(cap)})} close={close}><div className="demanar-v878679">
+    <div className="pas"><b>1</b><span><b>{t("Envia l’Excel a l’industrial")}</b><small>{ps.length===1?t("1 partida, amb la quantitat i el preu buit."):t("{n} partides, amb la quantitat i el preu buit.",{n:ps.length})}</small></span><button type="button" className="primary baixa-v878679" onClick={()=>excelDemanar6790(obra,cap,ps)}><Download size={16} aria-hidden="true"/> {t("Baixar l’Excel")}</button></div>
+    <div className="pas"><b>2</b><span><b>{t("Quan te’l torni omplert, llegeix-lo")}</b><small>{t("Cada preu va a la seva partida pel codi.")}</small></span><label className="secondary llegeix-v878679"><Upload size={16} aria-hidden="true"/> {t("Llegir l’Excel")}<input type="file" hidden accept=".xlsx,.xls" onChange={async e=>{const f=e.target.files?.[0];e.target.value="";if(!f)return;setErr("");try{const r=await llegeixDemanar6790(f);if(!r||!r.linies.length){setErr(t("Aquest Excel no té la taula de «Demanar preu» (Codi, Concepte, Quantitat, Preu)."));return}onLlegit(r,f)}catch(x){setErr(t("No s’ha pogut llegir l’Excel: {e}",{e:String(x?.message||x)}))}}}/></label></div>
+    {err&&<p className="err-v878679" role="alert">{err}</p>}
+  </div></Modal>;
 }
 // V87.678 · ofertes que ja no hi són però que les partides encara esmenten (l'Héctor, 2/12/2026, Gualta de Brava: «continua sortint que no ve
 // d'un industrial l'oferta i no és veritat». La partida de 01 PINTURA diu «Industrial: PINTURES NORDEST SL · oferta del 04/11/2026 · marge 10 %» i
@@ -24882,7 +24923,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.678",
+    app_version:"87.679",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

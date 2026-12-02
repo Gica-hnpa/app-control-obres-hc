@@ -196,3 +196,13 @@ html body .budget-chapter-title-v87230 em.ind-cap-v878678{display:inline-block;m
 html:root body .fases-v878342.rajoles-v878551 .llista>button.on{background:var(--co-nit,#16263D)!important;border-color:var(--co-nit,#16263D)!important;box-shadow:none!important}
 html:root body .fases-v878342.rajoles-v878551 .llista>button.on :is(b,span,em,small,i){color:#FFFFFF!important}
 html:root body .fases-v878342.rajoles-v878551 .llista>button.on>em{background:rgba(255,255,255,.18)!important;border-color:transparent!important}
+
+/* ── V87.679 · «Demanar preu»: dos passos ── */
+html body .demanar-v878679{display:flex;flex-direction:column;gap:10px}
+html body .demanar-v878679 .pas{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:12px 14px;border:1px solid var(--co-line,#D2D8DF);border-radius:8px;background:var(--co-surface,#fff)}
+html body .demanar-v878679 .pas>b{width:32px;height:32px;border-radius:999px;background:var(--co-nit,#16263D);color:#fff;display:grid;place-items:center;font:700 16px "Barlow Condensed",Inter,sans-serif}
+html body .demanar-v878679 .pas>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .demanar-v878679 .pas>span small{color:var(--co-ink-2,#334155);font-size:13px}
+html body .demanar-v878679 .pas>:is(button,label){display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap;cursor:pointer}
+html body .demanar-v878679 .err-v878679{margin:0;color:#B42318;font-weight:600}
+@media (max-width:520px){html body .demanar-v878679 .pas{grid-template-columns:32px minmax(0,1fr)}html body .demanar-v878679 .pas>:is(button,label){grid-column:1/-1;justify-content:center}}

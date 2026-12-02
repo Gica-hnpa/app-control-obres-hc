@@ -5562,3 +5562,13 @@
     Causa no trobada (el més probable, dos aparells amb l'obra oberta alhora). Ara `ofertesPerdudes6780` la refà en obrir el comparatiu o les
     ofertes del capítol: l'industrial, la data i el marge de l'origen del preu, i les línies amb el preu de l'industrial (el de la partida sense el
     marge), adjudicada i marcada `recuperada6780`. Al capítol, mentrestant, el nom de l'industrial de la partida. «Ofertes (n)» la compta.
+
+- **V87.679 · «Demanar preu»** (2/12/2026, matinada; maqueta «Pressupost clar»: «Excel per a l'industrial i tornar-lo pel codi»).
+  - A les «Ofertes» del capítol (i al comparatiu), «Demanar preu» obre dos passos: **1** «Baixar l'Excel» (capçalera amb l'obra, el capítol,
+    «Empresa que fa l'oferta» i «Data de l'oferta» per omplir; la taula Codi · Ut · Concepte · Descripció · Quantitat · Preu unitari (buit) ·
+    Import amb fórmula i el total); **2** «Llegir l'Excel» omplert: la fitxa de l'oferta amb l'empresa, la data i les línies amb el codi del
+    pressupost, de manera que en adjudicar-la cada preu va a la seva partida («✓ N aparellades»).
+  - `excelDemanar6790`, `llegeixDemanar6790` i `DemanarPreu6790`. Prova nova `v679test` (9).
+  - **Revisió a fons del Pressupost** (V87.678, mòbil 375, tauleta 768 i ordinador 1440): informe amb 19 troballes i captures a
+    https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs (7 cal arreglar, 9 convé, 3 detalls). Esperant que l'Héctor triï els números.
+    Eina `tools/proves/capturapres.mjs` (captures del pressupost a tres mides amb l'app real).
