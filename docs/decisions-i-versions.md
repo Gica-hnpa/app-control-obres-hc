@@ -5643,3 +5643,23 @@
     Rectificatives, R2026-001). Amb més d'una, a la factura surt «Sèrie». Es desa a `aco_series_hon_v878684` (es puja al núvol) i la
     factura porta `serie6840`. `numFacturaHon6840`, `validaNumHon6840`, `NumFacturaHon6840`, `SeriesHon6840`.
   - `tempstest` posada al dia (entra a «El meu encàrrec» i no torna a tancar «Hores»). Prova nova `v684test` (10).
+
+- **V87.685 · Certificats energètics anteriors, el promotor en grups i el calendari de la construcció de Girona** (2/12/2026, l'Héctor).
+  - **CEE** («en la cèdula si poso la referència cadastral em diu si hi ha cèdula vigent o no… i en canvi en els CEE no m'ho diu»): a Dades d'un
+    certificat energètic, «Certificats energètics anteriors», de les dades obertes de l'ICAEN («Certificats d'eficiència energètica d'edificis»,
+    analisi.transparenciacatalunya.cat, `j6ii-t3w2`), per la referència cadastral (20 o 14 caràcters) o l'adreça, com les cèdules. Cada un amb
+    les lletres de consum i emissions, el número, l'ús, el motiu, els m² i les dates; vigent 10 anys des del registre (5 si és G, RD 390/2021).
+    `CeeAnteriors6850`, `vigenciaCee6850`.
+  - **Promotor** («quan obro expedient o obra nova… a promotor quan és diferent del client surt tot en un llistat; hauria de sortir en grups com
+    els contactes»): a l'expedient o l'obra nova, el promotor ja no fa servir la llista del navegador amb tots els noms: «Triar de Contactes» amb
+    els grups plegats (Promotors el primer), com el client, i el nom i el NIF a sota. A Dades › Promotor, igual (`plegat`). Els altres camps
+    (direcció d'obra, constructora…) s'obren amb el seu grup com fins ara (V87.414).
+  - **Calendari laboral** («l'opció de canviar pel calendari laboral publicat al BOP de Girona segons conveni de la construcció»): a «Festius i
+    dies no laborables», botó «Calendari de la construcció de Girona» (2026 i 2027): hi posa els festius oficials, els festius de conveni i els
+    de regulació (o excés) de jornada (com a «No laborable», amb el motiu), la jornada de 1.736 h i 21 dies de vacances, i diu d'on surt.
+    2026: BOP de Girona núm. 198, 16/10/2025 (conveni: 13 de juny —dissabte—, 24 i 31 de desembre; regulació: 2 i 5 de gener, 2 d'abril,
+    23 de juny, 7, 28, 29 i 30 de desembre; queden 8 h de lliure disposició). 2027: acord de la Comissió Paritària de 19/10/2026 (comunicat
+    d'UGT FICA; pendent del BOP): conveni 25 de març, 24 i 31 de desembre; excés de jornada 4 i 5 de gener, 25 de juny, 11 d'octubre, 7 i
+    27–30 de desembre. Tots dos quadren amb les 1.736 h. Les 2 festes locals, cada empresa. Quan surti el calendari d'un any nou, afegir-lo a
+    `CONVENI_GI6870`.
+  - Proves posades al dia: v414 (promotor plegat), calendari393 («Calendari laboral»), tempstest. Prova nova `v685test` (10).

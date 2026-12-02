@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.684";
+const APP_VERSION878264="87.685";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -3131,6 +3131,7 @@ function QuickExpedientForm878254({clients=[],onSubmit,allAgents=[],fixedClientI
   // dades, «el promotor és el mateix client» marcat de sèrie i l'adreça de l'obra a la vista, amb «la mateixa que el client».
   const [nou,setNou]=useState({nom:"",nif:"",telefon:"",email:"",adreca:"",cp:"",poblacio:""});
   const [promClient,setPromClient]=useState(true);
+  const[prom6850,setProm6850]=useState({nom:"",nif:""});
   const chNou=(k,v)=>setNou(p=>{const n={...p,[k]:v};if(k==="cp"){const pb=poblacioForCp8773(v);if(pb)n.poblacio=pb}if(k==="poblacio"){const c=cpForPoblacio8773(v);if(c)n.cp=c}return n});
   const isNew=client==="__new__"&&!fixedClientId;
   const selClient=isNew?null:(clients||[]).find(c=>c.id===(fixedClientId||client));
@@ -3176,8 +3177,9 @@ function QuickExpedientForm878254({clients=[],onSubmit,allAgents=[],fixedClientI
     {!fin652&&<fieldset className="quick-exp-box-v878304"><legend>{i18nT("Promotor / client final")}</legend>
       <label className="quick-exp-check-v878304"><input type="checkbox" checked={promClient} onChange={e=>setPromClient(e.target.checked)}/><span>{i18nT("El promotor és el mateix client")}</span></label>
       {!promClient&&<div className="quick-exp-grid-v878254">
-        <label className="wide"><span>{i18nT("Nom complet o raó social del promotor")}</span><input name="propietat" list="promotors-list-v878304" required placeholder={i18nT("Ex. CP Molí de Vent II")}/></label>
-        <label><span>{i18nT("NIF / DNI del promotor")}</span><input name="nifPropietat"/></label>
+        <div className="wide rol-tria-v878304 prom-nou-v878685"><TriaContacte878413 plegat grups={["promotor"]} etiqueta={i18nT("Triar de Contactes")} valor={prom6850.nom} onTria={d=>setProm6850({nom:d.nom||"",nif:d.nif||""})} onNou={n=>setProm6850(p=>({...p,nom:n||p.nom}))} nouText={i18nT("+ Promotor nou (escriure’l)")}/></div>
+        <label className="wide"><span>{i18nT("Nom complet o raó social del promotor")}</span><input name="propietat" required value={prom6850.nom} onChange={e=>setProm6850(p=>({...p,nom:e.target.value}))} placeholder={i18nT("Ex. CP Molí de Vent II")}/></label>
+        <label><span>{i18nT("NIF / DNI del promotor")}</span><input name="nifPropietat" value={prom6850.nif} onChange={e=>setProm6850(p=>({...p,nif:e.target.value}))}/></label>
       </div>}
     </fieldset>}
     <fieldset className="quick-exp-box-v878304"><legend>{i18nT("Adreça de l’obra")} <em>{i18nT("opcional")}</em></legend>
@@ -11774,18 +11776,18 @@ function dadesContacte878413(x){
 // amb els de dins de cada? … si en tingués molts la llista és interminable i fins al final no hi ha crear nou… o obrir una altra pantalla
 // amb això i filtres»): a dalt el cercador i «+ Nou»; els grups de Contactes com a filtres (amb quants n'hi ha); amb «Tots», cada grup
 // plegat; buscant, els que coincideixen de tots els grups (els del grup triat primer).
-function TriaContacte878413({grups=null,valor="",onTria,onCap,onNou,etiqueta="",nouText="",titol=""}){
+function TriaContacte878413({grups=null,valor="",onTria,onCap,onNou,etiqueta="",nouText="",titol="",plegat=false}){
   const [obert,setObert]=useState(false);
   const [q,setQ]=useState("");
   const obre=(qq="")=>{setQ(qq);setObert(true)};
   return <div className={`tc-v878413 tc-v878436${obert?" obert":""}`}>
     {etiqueta&&<span className="tc-et">{etiqueta}</span>}
     <div className="tc-camp"><input type="search" readOnly value={valor} placeholder={t("— Cap (pendent) —")} onClick={()=>{if(!obert)obre()}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowDown"){e.preventDefault();obre()}}} onChange={e=>{setQ(e.target.value);setObert(true)}} aria-label={etiqueta||t("Buscar a Contactes")} aria-haspopup="dialog" aria-expanded={obert} autoComplete="off"/><ChevronRight size={16} className="chev" aria-hidden="true"/></div>
-    {obert&&<FinestraContactes878436 titol={titol||etiqueta||t("Contactes")} grups={grups} valor={valor} q={q} setQ={setQ} nouText={nouText}
+    {obert&&<FinestraContactes878436 plegat={plegat} titol={titol||etiqueta||t("Contactes")} grups={grups} valor={valor} q={q} setQ={setQ} nouText={nouText}
       onTria={x=>{setObert(false);onTria?.(dadesContacte878413(x),x)}} onCap={onCap?()=>{setObert(false);onCap()}:null} onNou={onNou?q=>{setObert(false);onNou(q)}:null} close={()=>setObert(false)}/>}
   </div>;
 }
-function FinestraContactes878436({titol,grups=null,valor="",q="",setQ,nouText="",onTria,onCap,onNou,close,triats=null,multi=false}){
+function FinestraContactes878436({titol,grups=null,valor="",q="",setQ,nouText="",onTria,onCap,onNou,close,triats=null,multi=false,plegat=false}){
   useHoldSync878266();
   const finRef=useRef(null);
   // tocar fora de la finestra la tanca (el fons, amb el clic: així el toc no arriba al que hi ha a sota)
@@ -11793,14 +11795,17 @@ function FinestraContactes878436({titol,grups=null,valor="",q="",setQ,nouText=""
   const files=useMemo(()=>{try{return window.__acoContactes878406?.()||[]}catch(e){console.warn(e);return []}},[]);
   // V87.664 · si el grup del camp és buit (p. ex. «Tècnics» d'una constructora), s'obre amb tots els contactes (l'Héctor, 26/11/2026: «no surt el
   // desplegable dels que ja tinc a Contactes»)
-  const [g,setG]=useState(()=>{const g0=grups?.[0]||"";return g0&&files.some(x=>x.g===g0)?g0:""});
+  // V87.685 · el promotor, amb els grups plegats com a Contactes i al Client (l'Héctor, 2/12/2026: «quan obro expedient o obra nova… a promotor
+  // quan és diferent del client surt tot en un llistat… hauria de sortir en grups com els contactes»); el grup del camp, el primer
+  const [g,setG]=useState(()=>{if(plegat)return "";const g0=grups?.[0]||"";return g0&&files.some(x=>x.g===g0)?g0:""});
+  const ORD6850=grups?.[0]?[...GRUPS_CONTACTE878315.filter(([k])=>k===grups[0]),...GRUPS_CONTACTE878315.filter(([k])=>k!==grups[0])]:GRUPS_CONTACTE878315;
   const fi=useMemo(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches}catch{return false}},[]);
   useEffect(()=>{const f=e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();close()}};window.addEventListener("keydown",f,true);return()=>window.removeEventListener("keydown",f,true)},[close]);
   const cercant=!!q.trim();
   const coinc=x=>coincideix878315(q,{noms:[x.ag.nom,x.ag.empresa,x.c?.nom,x.c?.rao,...contactesDe878315(x.c||x.ag).map(p=>p.nom)],nums:[x.ag.telefon,x.ag.mobil,x.ag.nif,x.c?.telefon,x.c?.mobil,x.c?.nif]});
   const vis=files.filter(x=>!cercant||coinc(x));
   const n=k=>vis.filter(x=>x.g===k).length;
-  const grupsAmb=GRUPS_CONTACTE878315.filter(([k])=>files.some(x=>x.g===k));
+  const grupsAmb=ORD6850.filter(([k])=>files.some(x=>x.g===k));
   const sel=normalizeSearch878191(valor);
   const fila=x=>{const a=agentDeContacte878406(x);const on=(!!sel&&normalizeSearch878191(a.nom)===sel)||!!triats?.has(normalizeSearch878191(a.nom));const emp=a.empresa&&normalizeSearch878191(a.empresa)!==normalizeSearch878191(a.nom)?a.empresa:"";return <button type="button" role="option" aria-selected={on} key={x.ag._persona878301||x.ag.id||a.nom} className="tc-fila" onClick={()=>onTria(x)}><b>{a.nom}</b><small>{(multi?[a.email,a.mobil||a.telefon,emp]:[emp,a.nif,a.mobil||a.telefon]).filter(Boolean).join(" · ")}</small>{on&&<Check size={16} className="ok" aria-hidden="true"/>}</button>};
   const delG=g?vis.filter(x=>x.g===g):vis;
@@ -11808,7 +11813,7 @@ function FinestraContactes878436({titol,grups=null,valor="",q="",setQ,nouText=""
   const nomG=k=>i18nT((GRUPS_CONTACTE878315.find(([x])=>x===k)||[k,k])[1]);
   // sense buscar i amb «Tots»: cada grup plegat (si només n’hi ha un, obert)
   const unSol=grupsAmb.length===1;
-  const llistaTots=GRUPS_CONTACTE878315.map(([k,lab])=>{const ll=vis.filter(x=>x.g===k);if(!ll.length)return null;
+  const llistaTots=ORD6850.map(([k,lab])=>{const ll=vis.filter(x=>x.g===k);if(!ll.length)return null;
     if(cercant)return <div key={k} className="tc-grup"><h5>{i18nT(lab)}</h5>{ll.map(fila)}</div>;
     return <details key={k} className="tc-grup tc-grup-v878436" open={unSol||undefined}><summary><h5>{i18nT(lab)}</h5><span className="n">{ll.length}</span><ChevronRight size={16} className="chev" aria-hidden="true"/></summary>{ll.map(fila)}</details>});
   const nouLab=cercant?t("Nou: «{q}»",{q:q.trim()}):String(nouText||t("Nou contacte")).replace(/^[+＋]\s*/,"");
@@ -12127,6 +12132,45 @@ function CedulesAnteriors878670({rc="",adreca="",poblacio=""}){
     </li>})}</ul>}
   </div>;
 }
+// V87.685 · Els certificats energètics que ja té l'habitatge (l'Héctor, 2/12/2026: «en la cèdula si poso la referència cadastral em diu si hi ha
+// cèdula vigent o no… i en canvi en els CEE no m'ho diu, quan també hi ha cercadors per buscar si tenen l'etiqueta a la Gencat?»). Les dades
+// obertes de l'ICAEN («Certificats d'eficiència energètica d'edificis», analisi.transparenciacatalunya.cat, j6ii-t3w2), per la referència
+// de 20 caràcters, la de la finca (14) o l'adreça. Vigència: 10 anys des del registre (5 si la qualificació és G, RD 390/2021).
+const CEE6850="https://analisi.transparenciacatalunya.cat/resource/j6ii-t3w2.json";
+function vigenciaCee6850(c,avui=todayISO8743()){
+  const d=String(c?.data_entrada||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return {k:"altra",t:i18nT("Sense data"),fi:""};
+  const g=/^G$/i.test(String(c?.qualificaci_de_consum_d||c?.qualificacio_d_emissions||"").trim());
+  const fi=String(+d.slice(0,4)+(g?5:10))+d.slice(4);
+  return fi>=avui?{k:"vigent",t:i18nT("Vigent"),fi}:{k:"caducada",t:i18nT("Caducat"),fi};
+}
+function CeeAnteriors6850({rc="",adreca="",poblacio=""}){
+  const r=rcNet878305(rc);const pa=partsAdreca878670(adreca);
+  const clau=r.length>=20?"rc:"+r.slice(0,20):r.length>=14?"finca:"+r.slice(0,14):(pa.via&&pa.num&&poblacio?"adr:"+[poblacio,pa.via,pa.num].join("|"):"");
+  const[st,setSt]=useState({clau:"",l:null,err:""});
+  useEffect(()=>{if(!clau)return;let viu=true;const t0=setTimeout(async()=>{
+    const q=new URLSearchParams({$order:"data_entrada DESC",$limit:"40"});
+    const esc=s=>String(s).replace(/'/g,"''");
+    if(clau.startsWith("rc:"))q.set("referencia_cadastral",r.slice(0,20));
+    else if(clau.startsWith("finca:"))q.set("$where",`starts_with(referencia_cadastral,'${esc(r.slice(0,14))}')`);
+    else q.set("$where",`upper(poblacio) like '%${esc(String(poblacio).toUpperCase())}%' AND upper(adre_a) like '%${esc(pa.via.toUpperCase())}%' AND numero='${esc(pa.num)}'`);
+    try{const res=await fetch670(CEE6850+"?"+q.toString());if(!res.ok)throw new Error(i18nT("Les dades obertes no han respost ({s}).",{s:res.status}));const l=await res.json();if(viu)setSt({clau,l:Array.isArray(l)?l:[],err:""})}
+    catch(e){if(viu)setSt({clau,l:null,err:e?.message||i18nT("No s’ha pogut connectar amb les dades obertes.")})}},400);
+    return()=>{viu=false;clearTimeout(t0)}},[clau]);
+  if(!clau)return <div className="cedules-v878670 cee-v878685 buit"><b>{i18nT("Certificats energètics anteriors")}</b><span>{i18nT("Posa la referència cadastral o l’adreça per mirar-ho.")}</span></div>;
+  const l=st.clau===clau?st.l:null;
+  const vig=(l||[]).find(c=>vigenciaCee6850(c).k==="vigent");
+  const fd=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:""};
+  const lletra=x=>{const v=String(x||"").trim().toUpperCase();return /^[A-G]$/.test(v)?v:""};
+  return <div className="cedules-v878670 cee-v878685">
+    <header><b>{i18nT("Certificats energètics anteriors")}</b>{st.clau!==clau&&!st.err?<span className="carregant">{i18nT("Mirant-ho…")}</span>:l?(vig?<span className="et vigent">{i18nT("Vigent fins al {d}",{d:fd(vigenciaCee6850(vig).fi)})}</span>:l.length?<span className="et caducada">{i18nT("Cap de vigent")}</span>:<span className="et cap">{i18nT("Cap a les dades obertes")}</span>):null}</header>
+    {st.err&&st.clau===clau&&<p className="err-v878670">{st.err}</p>}
+    {l&&l.length>0&&<ul>{l.map((c,i)=>{const v=vigenciaCee6850(c);const lc=lletra(c.qualificaci_de_consum_d),le=lletra(c.qualificacio_d_emissions);return <li key={(c.num_cas||"")+i}>
+      <span className={`et ${v.k}`}>{v.t}</span>
+      <span className="n"><b>{[lc&&<span key="c" className={"lletra-v878685 l"+lc} title={i18nT("Consum")}>{lc}</span>,le&&<span key="e" className={"lletra-v878685 l"+le} title={i18nT("Emissions")}>{le}</span>]}{c.num_cas||"—"}</b><small>{[[c.adre_a,c.numero].filter(Boolean).join(" "),c.us_edifici,c.motiu_de_la_certificacio,c.metres_cadastre?`${String(c.metres_cadastre).replace(".",",")} m²`:""].filter(Boolean).join(" · ")}</small></span>
+      <span className="d">{fd(c.data_entrada)}{v.fi?` → ${fd(v.fi)}`:""}</span>
+    </li>})}</ul>}
+  </div>;
+}
 function FitxaDadesTab8769({obra,client,clients=[],setClients,data={},save,allAgents=[],setData,openAgent,keepAgent878303=null,agentsLib878301=null}){
   const [form,setForm0]=useState(()=>({...obra,codiPostal:obra.codiPostal||""}));
   const [clientChoice,setClientChoice0]=useState(()=>obra.compartida?(clientIdObra878347(obra)||"__prom__"):(obra.client||client?.id||""));
@@ -12423,6 +12467,7 @@ function FitxaDadesTab8769({obra,client,clients=[],setClients,data={},save,allAg
         {fitxa670&&fitxa670!=="..."&&<small className={`msg-v878670 ${fitxa670==="ok"?"ok":""}`} role="status">{fitxa670==="ok"?i18nT("✓ Desada a Documents › 01 · Documentació prèvia."):fitxa670.startsWith("seu:")?<>{i18nT("L’app encara no la pot desar sola.")} <a href={SEU_FITXA878670+fitxa670.slice(4)} target="_blank" rel="noopener">{i18nT("Obrir-la al Cadastre")}</a></>:fitxa670}</small>}
       </div>
       {/Cèdula/i.test(canonicalWorkType8740(form.tipusTreball||form.tipologia||""))&&<div className="span-all"><CedulesAnteriors878670 rc={form.rc} adreca={form.adreca} poblacio={form.poblacio}/></div>}
+      {/Certificat energètic/i.test(canonicalWorkType8740(form.tipusTreball||form.tipologia||""))&&<div className="span-all"><CeeAnteriors6850 rc={form.rc} adreca={form.adreca} poblacio={form.poblacio}/></div>}
       {rcCerca670&&<CercaRc878670 adreca={form.adreca} poblacio={form.poblacio} cp={form.codiPostal} llista={rcCerca670.llista||null} close={()=>setRcCerca670(null)} tria={rc=>{const fx=rcCerca670.fitxa;setRcCerca670(null);if(fx){baixaFitxa670(rc);return}upd("rc",rc);setDesa670(true)}}/>}
       <label className="doc-lang-v878283"><span>{i18nT("Idioma dels documents")}</span><select value={LANGS.some(l=>l.code===form.idiomaDocs)?form.idiomaDocs:""} onChange={e=>upd("idiomaDocs",e.target.value)}><option value="">{i18nT("El de cada usuari")}</option>{LANGS.map(l=><option key={l.code} value={l.code}>{l.nom}</option>)}</select></label>
       <label className="span-all"><span>{i18nT("Definició tipus de feina")}</span><textarea value={form.definicioFeina||""} onChange={e=>upd("definicioFeina",e.target.value)} placeholder={i18nT("Definició base de l'encàrrec, editable per cada expedient...")}/></label>
@@ -12443,7 +12488,7 @@ function FitxaDadesTab8769({obra,client,clients=[],setClients,data={},save,allAg
       {sub878304==="promotor"&&<div className="span-all prom-tab-v878304">
         {!obra.compartida&&<label className="quick-exp-check-v878304"><input type="checkbox" checked={promEsClient878304} onChange={e=>setPromEsClient878304(e.target.checked)}/><span>{i18nT("El promotor és el mateix client")}{selectedClient?` (${selectedClient.nom})`:""}</span></label>}
         {promEsClient878304?<p className="hint">{i18nT("Les dades del promotor són les del client (pestanya «Client»).")}</p>:<>
-          <div className="rol-tria-v878304"><TriaContacte878413 grups={["promotor"]} etiqueta={i18nT("Triar de Contactes")} valor={netV878304(form.propietat)} onTria={(d,x)=>{const ag={...d,id:x?.ag?.id||d.id,rol:d.rol||"Promotor / propietat"};setForm(prev=>({...prev,...promoterPatch87210(ag)}));addAgentToObraIfNeeded878159(ag)}} onNou={n=>{choosePromoter87210("__new__");if(n)setTimeout(()=>setProm878304({nom:n}),0)}} nouText={i18nT("+ Promotor nou (escriure’l)")}/></div>
+          <div className="rol-tria-v878304"><TriaContacte878413 plegat grups={["promotor"]} etiqueta={i18nT("Triar de Contactes")} valor={netV878304(form.propietat)} onTria={(d,x)=>{const ag={...d,id:x?.ag?.id||d.id,rol:d.rol||"Promotor / propietat"};setForm(prev=>({...prev,...promoterPatch87210(ag)}));addAgentToObraIfNeeded878159(ag)}} onNou={n=>{choosePromoter87210("__new__");if(n)setTimeout(()=>setProm878304({nom:n}),0)}} nouText={i18nT("+ Promotor nou (escriure’l)")}/></div>
           <FitxaPersona878304 v={promPersona878304} onChange={setProm878304} tipus="persona"/>
         </>}
       </div>}
@@ -23233,6 +23278,18 @@ const TIPUS_ABS878515=[["vacances","Vacances"],["baixa","Baixa"],["permis","Perm
 const FESTIUS_CAT878515={
   "2026":[["01-01","Cap d’Any"],["01-06","Reis"],["04-03","Divendres Sant"],["04-06","Dilluns de Pasqua"],["05-01","Festa del Treball"],["06-24","Sant Joan"],["08-15","L’Assumpció"],["09-11","Diada Nacional de Catalunya"],["10-12","Festa Nacional d’Espanya"],["11-01","Tots Sants"],["12-08","La Immaculada"],["12-25","Nadal"],["12-26","Sant Esteve"]],
   "2027":[["01-01","Cap d’Any"],["01-06","Reis"],["03-26","Divendres Sant"],["03-29","Dilluns de Pasqua"],["05-01","Festa del Treball"],["06-24","Sant Joan"],["09-11","Diada Nacional de Catalunya"],["10-12","Festa Nacional d’Espanya"],["11-01","Tots Sants"],["12-06","Dia de la Constitució"],["12-08","La Immaculada"],["12-25","Nadal"]]};
+// V87.685 · El calendari del conveni de la construcció de Girona (l'Héctor, 2/12/2026: «en calendari laboral de la constructora pot haver
+// l'opció de si es vol canviar pel calendari laboral publicat al BOP de Girona segons conveni de la construcció de l'any vigent, ja que surten
+// els dies de regulació de jornada i festiu per conveni? n'hi ha moltes que no el fan servir però d'altres sí»). Els festius oficials són els
+// de FESTIUS_CAT878515; aquí, els festius de conveni i els de regulació (o excés) de jornada, la jornada i les vacances de cada any.
+// 2026: BOP de Girona núm. 198, de 16/10/2025 (queden 8 hores de lliure disposició). 2027: acord de la Comissió Paritària de 19/10/2026
+// (comunicat d'UGT FICA; pendent de la publicació al BOP). Totes dues quadren amb les 1.736 hores (amb 2 festes locals i 21 dies de vacances).
+const CONVENI_GI6870={
+  "2026":{font:"BOP de Girona núm. 198, 16/10/2025",conveni:["06-13","12-24","12-31"],regulacio:["01-02","01-05","04-02","06-23","12-07","12-28","12-29","12-30"],jornada:1736,vac:21,lliure:8},
+  "2027":{font:"Comissió Paritària, 19/10/2026 (pendent del BOP)",conveni:["03-25","12-24","12-31"],regulacio:["01-04","01-05","06-25","10-11","12-07","12-27","12-28","12-29","12-30"],jornada:1736,vac:21,lliure:0}};
+// els dies del conveni d'un any que encara no hi són (els oficials, els de conveni i els de regulació)
+function diesConveniGi6870(any,fest=[]){const cv=CONVENI_GI6870[any];if(!cv)return [];const hi=new Set((fest||[]).map(f=>f.data));
+  return [...(FESTIUS_CAT878515[any]||[]).map(([md,nom])=>({md,tipus:"oficial",motiu:t(nom)})),...cv.conveni.map(md=>({md,tipus:"altre",motiu:t("Festiu de conveni")})),...cv.regulacio.map(md=>({md,tipus:"altre",motiu:t("Regulació de jornada")}))].filter(x=>!hi.has(`${any}-${x.md}`))}
 function tipusFest878515(f){return TIPUS_FEST878515.some(x=>x[0]===f?.tipus)?f.tipus:"oficial"}
 const etFest878515=k=>t((TIPUS_FEST878515.find(x=>x[0]===k)||[])[1]||k);
 const etAbs878515=k=>t((TIPUS_ABS878515.find(x=>x[0]===k)||[])[1]||k);
@@ -23405,7 +23462,10 @@ function CalendariEmpresa878393({obres=[]}){
       {treb.length>0&&<div className="acc"><button type="button" className="primary" onClick={()=>setFormAbs({wid})}><Plus size={16} aria-hidden="true"/> {t("Afegir")}</button></div>}
       <LlistaAbs878515 treb={treb} any={any} c={c} wid={wid} onEdita={x=>setFormAbs(x)}/></>)}
     {blocC("fest-bloc-v878515",CalendarDays,t("Festius i dies no laborables")+" "+any,fest.length||null,<>
-      <div className="acc">{oficials.length>0&&<button type="button" className="primary" onClick={posaOficials}>{t("Posar els festius oficials de Catalunya")} ({oficials.length})</button>}<button type="button" className="secondary" onClick={()=>setFormFest({data:""})}>{t("+ Uns quants dies")}</button></div>
+      <div className="acc">{oficials.length>0&&<button type="button" className="primary" onClick={posaOficials}>{t("Posar els festius oficials de Catalunya")} ({oficials.length})</button>}{(()=>{const cv=CONVENI_GI6870[any];const falten=diesConveniGi6870(any,fest);if(!cv||!falten.length)return null;
+        return <button type="button" className="secondary conveni-gi-v878685" onClick={()=>{if(!confirm(t("Posar el calendari de la construcció de Girona {a} ({f})? S’hi afegiran els festius oficials, {c} festius de conveni i {r} dies de regulació de jornada, amb una jornada de {j} hores i {v} dies de vacances. Les 2 festes locals les has de posar tu.",{a:any,f:cv.font,c:cv.conveni.length,r:cv.regulacio.length,j:cv.jornada.toLocaleString(loc878272()),v:cv.vac})))return;
+          posaAny({festius:[...fest,...falten.map((x,i)=>({id:"f"+Date.now()+"-c"+i,data:`${any}-${x.md}`,tipus:x.tipus,motiu:x.motiu}))],jornada:String(cv.jornada),vacDies:String(cv.vac),conveniGi6870:cv.font})}}>{t("Calendari de la construcció de Girona")}</button>})()}<button type="button" className="secondary" onClick={()=>setFormFest({data:""})}>{t("+ Uns quants dies")}</button></div>
+      {a.conveniGi6870&&<p className="font-conveni-v878685">{t("Calendari de la construcció de Girona · {f}",{f:a.conveniGi6870})}{CONVENI_GI6870[any]?.lliure?" · "+t("queden {h} hores de lliure disposició",{h:CONVENI_GI6870[any].lliure}):""}</p>}
       {fest.length===0&&<p className="buit">{t("Encara no n’hi ha cap.")}</p>}
       {[...fest.map((f,i)=>({f,i}))].sort((x,y)=>String(x.f.data||"9").localeCompare(String(y.f.data||"9"))).map(({f,i})=><div key={f.id||i} className={"fila-v878393 fest-v878515 f-"+tipusFest878515(f)}><i className={"pt f-"+tipusFest878515(f)} aria-hidden="true"/><input type="date" value={f.data||""} onChange={e=>posaF(i,{data:e.target.value})} aria-label={t("Data")}/><select value={tipusFest878515(f)} onChange={e=>posaF(i,{tipus:e.target.value})} aria-label={t("Tipus")}>{TIPUS_FEST878515.map(([k,l])=><option key={k} value={k}>{t(l)}</option>)}</select><input value={f.motiu||""} onChange={e=>posaF(i,{motiu:e.target.value})} placeholder={t("Motiu (p. ex. Festa major)")} aria-label={t("Motiu")}/><button type="button" className="link treu" onClick={()=>posaAny({festius:fest.filter((_,j)=>j!==i)})} aria-label={t("Treure")}><X size={16} aria-hidden="true"/></button></div>)}
       <button type="button" className="link" onClick={()=>posaAny({festius:[...fest,{id:"f"+Date.now(),data:"",motiu:"",tipus:"oficial"}]})}>{t("+ Afegir un dia")}</button></>)}
@@ -25042,7 +25102,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.684",
+    app_version:"87.685",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

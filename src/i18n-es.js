@@ -6729,4 +6729,14 @@ export default {
   "La propera: {n}": "La próxima: {n}",
   "Sèrie nova": "Serie nueva",
   "Escriu el format de la sèrie «{s}».": "Escribe el formato de la serie «{s}».",
+  // V87.685
+  "Certificats energètics anteriors": "Certificados energéticos anteriores",
+  "Consum": "Consumo",
+  "Emissions": "Emisiones",
+  "Festiu de conveni": "Festivo de convenio",
+  "Regulació de jornada": "Regulación de jornada",
+  "Calendari de la construcció de Girona": "Calendario de la construcción de Girona",
+  "Calendari de la construcció de Girona · {f}": "Calendario de la construcción de Girona · {f}",
+  "queden {h} hores de lliure disposició": "quedan {h} horas de libre disposición",
+  "Posar el calendari de la construcció de Girona {a} ({f})? S’hi afegiran els festius oficials, {c} festius de conveni i {r} dies de regulació de jornada, amb una jornada de {j} hores i {v} dies de vacances. Les 2 festes locals les has de posar tu.": "¿Poner el calendario de la construcción de Girona {a} ({f})? Se añadirán los festivos oficiales, {c} festivos de convenio y {r} días de regulación de jornada, con una jornada de {j} horas y {v} días de vacaciones. Las 2 fiestas locales las tienes que poner tú.",
 };
