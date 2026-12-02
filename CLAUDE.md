@@ -167,9 +167,9 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.677 a Render):**
+**Estat (publicada la V87.678 a Render):**
 - **Pressupost clar, 2a tanda** (V87.677): barra «＋ Afegir · PDF · Enviar · ⋯», «Afegir» en una finestra, «D’on ve el preu»; ofertes trobades per la partida. Marca `barra-prova-v878677`
-  a les proves d’abans; el repàs mira l’app sense marques. Pendent el sí de l’Héctor: pressupost més net (4 punts) i revisió a fons de pantalles.
+  a les proves d’abans; el repàs mira l’app sense marques. V87.678: pressupost més net (un avís, «Revisar», partida curta; marca partida-curta-prova-v878678). Revisió a fons: informe.
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, 1/12/2026, Gualta de Brava): menú del capítol, fases a Ajustos, capítol des
   d’una oferta, empresa dels PDF escanejats, «Adjudicar i passar-ho al pressupost», canviar de fase editant (guarda abans); partides del banc
   amb el cost per hora dels treballadors (`ma-emp-prova-v8786763` a les proves d’abans) i «Mà d’obra de l’empresa» a Ajustos. Proves v6762, v6763.
@@ -201,11 +201,8 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
 - **Comptabilitat** (V87.658, `theme-v878658.css`): Facturació, Despeses, Caixa i bancs i Rendiment en un sol apartat del menú, amb pestanyes;
   rajoles del mòbil Pendent · Expedients/Obres · Agenda · Contactes · Hores · Pressupostos · Comptabilitat · El temps (fora «Encàrrecs»: els
   tràmits per presentar, a Pendent); despeses del tècnic amb «Col·laboradors», «Despatx» i «Material i aparells»; «Vencen més tard».
-- **Paquets per compte** (V87.653): cada perfil té una base i paquets (Honoraris, Pressupost i certificacions / «Direcció d'obra», Encàrrecs
-  tècnics, Hores i rendiment, Control d'obra, Personal i fitxatge, Factures i comptabilitat); el que no té el compte no surt. Els posa l'Héctor
-  a Ajustos › Comptes del núvol › «Paquets dels comptes» (cal l'SQL `aco_paquets_v878653.sql`). El «Tècnic amb gestió» ja és el Tècnic amb
-  Direcció d'obra (sense la comptabilitat de cada obra), i amb Ajustos › «Preus i marges» i la llibreria (V87.654). Preus encara per decidir.
-  Les proves que miren la comptabilitat de la casa d'exemple ho fan al compte de l'Héctor del Supabase de proves (`aHector654`, `tabDe654`).
+- **Paquets per compte** (V87.653): base per perfil i paquets (Honoraris, Pressupost i certificacions, Encàrrecs, Hores, Control d'obra, Personal,
+  Factures); els posa l'Héctor a Ajustos › Comptes del núvol (cal l'SQL `aco_paquets_v878653.sql`). Detall a `docs/decisions-i-versions.md`.
 - **Administrador de finques** (V87.652, perfil `finques`): només les obres de les comunitats (ofertes, pressupost, certificacions sense
   factura, actes i documents); «Comunitat» en lloc de «Client». Perfils i paquets (preus per decidir) a «Perfils i paquets de l'app» (Claude
   Docs i `docs/Perfils i paquets 2026-11-20.pdf`). Següent: exemples de comunitats i el convidat gratuït a una obra.

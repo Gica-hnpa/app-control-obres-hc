@@ -5541,3 +5541,24 @@
     l'oferta d'un industrial» (abans «encara no està lligat a cap oferta» / «Desar-lo com a oferta»).
   - L'Héctor (1/12/2026, nit): massa conceptes i avisos («partides sense descompost, a 0, repetides, amb IA…»). Proposta en 4 punts (un sol avís a
     la vista, fora «per posar al dia», partida curta, ofertes sense explicacions) i una revisió a fons amb l'eina de revisió de pantalles: esperant.
+
+- **V87.678 · Pressupost més net** (2/12/2026, nit; l'Héctor: «conceptes molt ambigus que costa d'entendre fins i tot a un tècnic… massa avisos i
+  explicacions que lien»; «ves fent a la nit i ho penges»).
+  - **Un sol avís a la vista**, el que canvia el total o els diners: partides sense preu i certificat per sobre del pressupost. La resta (codis
+    repetits, sense amidament, sense concepte, despeses de l'obra) a «⋯ › Revisar el pressupost (n)» al mòbil i «Revisar (n)» a l'ordinador, en
+    una finestra amb la llista sencera. La insígnia ⚠ de la targeta i de les rajoles de fase compta només els de la vista.
+  - **Fora «N partides per posar al dia»** de la capçalera d'«Ajustos del pressupost» (es queda a «Ajustos de l'obra», al costat dels marges, on
+    hi ha «Posar-hi els d'ara»).
+  - **La partida curta:** «D'on ve el preu» a dalt i el descompost plegat («Veure el descompost»; «Sense descompost» si no en té). Editant, com
+    abans (obert).
+  - **Ofertes sense explicacions:** sense el paràgraf; «Són de l'oferta d'un industrial» és un botó més. Al capítol, l'industrial adjudicat i el
+    marge («Fusteria Puig · +10 %», com a la maqueta).
+  - **La fase triada, en blau nit amb el text blanc** (l'Héctor: «en un color diferent del pressupost triat que no sé si ajuda gaire»).
+  - Les proves d'abans porten la marca `partida-curta-prova-v878678`. Prova nova `v678test` (11).
+  - **Ofertes perdudes que les partides encara esmenten** (l'Héctor, 2/12/2026: «continua sortint que no ve d'un industrial l'oferta i no és
+    veritat»): a Gualta de Brava, la partida de 01 PINTURA (fase «pressupost assegurança») diu «Industrial: PINTURES NORDEST SL · oferta del
+    04/11/2026 · marge 10 %» i apunta a l'oferta `of-1796148357625-0`, feta amb «Des de les ofertes» l'1/12 a les 19:05:57 (un minut després de
+    crear la fase); a les 19:10 ja no hi era (captura «Encara no hi ha cap oferta d'aquest capítol») i a la còpia del núvol del 2/12 tampoc.
+    Causa no trobada (el més probable, dos aparells amb l'obra oberta alhora). Ara `ofertesPerdudes6780` la refà en obrir el comparatiu o les
+    ofertes del capítol: l'industrial, la data i el marge de l'origen del preu, i les línies amb el preu de l'industrial (el de la partida sense el
+    marge), adjudicada i marcada `recuperada6780`. Al capítol, mentrestant, el nom de l'industrial de la partida. «Ofertes (n)» la compta.

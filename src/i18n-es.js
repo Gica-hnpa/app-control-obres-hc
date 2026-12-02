@@ -6674,4 +6674,9 @@ export default {
   "Aquestes partides no venen de l’oferta de cap industrial.": "Estas partidas no vienen de la oferta de ningún industrial.",
   "Si són el preu d’un industrial, desa-les com la seva oferta: en veuràs el que li certifiques i el que et factura.": "Si son el precio de un industrial, guárdalas como su oferta: verás lo que le certificas y lo que te factura.",
   "Són de l’oferta d’un industrial": "Son de la oferta de un industrial",
+  "Revisar el pressupost": "Revisar el presupuesto",
+  "No hi ha res per revisar.": "No hay nada que revisar.",
+  "Revisar el pressupost ({n})": "Revisar el presupuesto ({n})",
+  "Revisar ({n})": "Revisar ({n})",
+  "Veure el descompost": "Ver el descompuesto",
 };

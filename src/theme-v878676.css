@@ -178,3 +178,21 @@ html body .don-ve-v878677 .calc{font-weight:600}
 html body .don-ve-v878677 .bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 html body .don-ve-v878677 .bts button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
 @media (max-width:400px){html:root:root body .pres-accions-v878366:has(>.mes-v878677)>button:not(.afegir-v878677)>svg{display:none!important}}
+
+/* ── V87.678 · Pressupost més net ── */
+/* la partida curta: el descompost plegat («Veure el descompost») */
+html body details.desc-pleg-v878678>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
+html body details.desc-pleg-v878678>summary::-webkit-details-marker{display:none}
+html body details.desc-pleg-v878678:not(.curta)>summary{cursor:default;pointer-events:none}
+html body details.desc-pleg-v878678>summary>h4{margin:0;flex:1}
+html body details.desc-pleg-v878678.curta{margin-top:10px;border:1px solid var(--co-line,#D2D8DF);border-radius:8px;background:#FFFFFF;padding:0 12px}
+html body details.desc-pleg-v878678.curta>summary{min-height:44px}
+html body details.desc-pleg-v878678.curta>summary>.chev{transition:transform .15s;color:var(--co-ink-3,#5F7075)}
+html body details.desc-pleg-v878678.curta[open]>summary>.chev{transform:rotate(90deg)}
+html body details.desc-pleg-v878678.curta[open]{padding-bottom:12px}
+/* l'industrial adjudicat, al capítol */
+html body .budget-chapter-title-v87230 em.ind-cap-v878678{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#E6F4EA;color:#14532D;font:600 12px var(--app-font,inherit);font-style:normal;vertical-align:middle;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* la fase triada, ben marcada (l'Héctor: «en un color diferent del pressupost triat que no sé si ajuda gaire»): blau nit amb el text blanc */
+html:root body .fases-v878342.rajoles-v878551 .llista>button.on{background:var(--co-nit,#16263D)!important;border-color:var(--co-nit,#16263D)!important;box-shadow:none!important}
+html:root body .fases-v878342.rajoles-v878551 .llista>button.on :is(b,span,em,small,i){color:#FFFFFF!important}
+html:root body .fases-v878342.rajoles-v878551 .llista>button.on>em{background:rgba(255,255,255,.18)!important;border-color:transparent!important}
