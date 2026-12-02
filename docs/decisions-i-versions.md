@@ -5674,3 +5674,16 @@
   - Amiant: als enllaços, el **model bàsic de certificat de presència o absència d'amiant visible** (Word) de l'Agència de Residus (Llei 8/2026,
     de 2 de juliol, de l'erradicació de l'amiant; obligatori en vendre o llogar immobles d'abans del 2002) i les seves preguntes freqüents.
   - Prova nova `v686test` (7); `v477test` posada al dia (al mòbil, «Ara no» a l’empremta i «Expedients» des del menú).
+
+- **V87.687 · Hores de magatzem i el descans de la jornada seguida** (2/12/2026, l'Héctor).
+  - **Magatzem / taller** («a l'hora de fer un parte… hauria d'haver la possibilitat de poder assignar feines de magatzem quan no és cap despesa
+    de cap obra sinó de manteniment de magatzem… sinó no quadren les 8 h diàries»): a «Hores del personal» (Control horari › Personal), cada
+    línia d'hores pot ser, a més de les obres, «Magatzem / taller (sense obra)» (al final de la llista). Les hores compten per a la jornada del
+    treballador i el seu cost és una despesa de l'empresa (`obraId = MAG6870 = "__magatzem__"`), no de cap obra; a Despeses surt el grup
+    «Magatzem / taller». El parte continua sent de cada obra.
+  - **Fitxatge** («si un fitxatge és seguit 8'30 que compti sempre 30' de descans i quadraran les 8 h de treball? o… que algun treballador fitxi
+    a les 13 h per dinar i torni a entrar a les 14 h però no és entrada i sortida sinó descans»): a Fitxatge › Registre, «Jornada seguida de
+    més de 6 h: descomptar» res / 15 / 20 / 30 min / 1 h (`aco_empresa_v878259.fitxDescans6870`). Només als dies d'un sol tram: qui marca
+    «Pausa» i «Tornar de la pausa» (o surt i torna a entrar per dinar) ja té el descans al registre i no se li descompta res. `horesFitx878357`
+    amb `senseDescans`, `descansFitx6870`.
+  - Prova nova `v687test` (9); `horesunic355test` posada al dia (les hores amb dos decimals, des de la V87.584).

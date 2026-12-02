@@ -6745,4 +6745,10 @@ export default {
   "Model de certificat d’amiant (Word)": "Modelo de certificado de amianto (Word)",
   "Agència de Residus · Llei 8/2026: presència o absència d’amiant visible": "Agència de Residus · Ley 8/2026: presencia o ausencia de amianto visible",
   "Model de certificat: preguntes freqüents": "Modelo de certificado: preguntas frecuentes",
+  // V87.687
+  "Magatzem / taller": "Almacén / taller",
+  "Magatzem / taller (sense obra)": "Almacén / taller (sin obra)",
+  "Jornada seguida de més de {h} h: descomptar": "Jornada continua de más de {h} h: descontar",
+  "Descans en una jornada seguida": "Descanso en una jornada continua",
+  "res": "nada",
 };

@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.686";
+const APP_VERSION878264="87.687";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -23578,6 +23578,11 @@ function useTickPersonal878340(){const[tick,setTick]=useState(0);useEffect(()=>{
 // `deHores878355`, amb `treballadorId`), on ja van les del parte (`parteId878352`). Les pantalles d'hores ensenyen totes aquestes hores
 // (les del parte, de consulta) i també les d'abans (`aco_personal_v878340_<obra>`), que es compten a part fins que es torna a desar aquell
 // dia (llavors passen a Despeses).
+// V87.687 · Magatzem / taller (l'Héctor, 2/12/2026: «a l'hora de fer un parte… hauria d'haver la possibilitat de poder assignar feines de
+// magatzem quan no és cap despesa de cap obra sinó de manteniment de magatzem… sinó no quadren les 8 h diàries»). A «Hores del personal», cada
+// línia pot ser d'una obra o del magatzem: les hores compten per a la jornada del treballador i el seu cost va a les despeses de l'empresa
+// (obraId = MAG6870), no a cap obra.
+const MAG6870="__magatzem__";
 function horesDespeses878355(obraId){
   const treb=llegeixTreballadors878339();
   return readAlbarans878259().filter(a=>tipusDespesa878311(a)==="MaObra"&&(a.deHores878355||a.parteId878352)&&(!obraId||a.obraId===obraId)).map(a=>{
@@ -23643,9 +23648,9 @@ function PartHores878340({obres=[],odata={},obraFixa=null,nomesW=null,diaInicial
   const[dia,setDia]=useState(()=>diaInicial||isoDay878255(new Date()));
   const treb=useMemo(()=>llegeixTreballadors878339().filter(w=>nomesW?w.id===nomesW:w.actiu!==false),[tick,nomesW]);
   const obertes=useMemo(()=>(obres||[]).filter(o=>isExpedientOpen878136(o.estat)).sort((a,b)=>String(a.nom||"").localeCompare(String(b.nom||""),"ca",{sensitivity:"base"})),[obres]);
-  const totes=useMemo(()=>[...(obres||[]).flatMap(o=>llegeixPersonal878340(o.id).map(r=>({...r,obraId:o.id}))),...horesDespeses878355().filter(r=>(obres||[]).some(o=>o.id===r.obraId))],[obres,tick]);
+  const totes=useMemo(()=>[...(obres||[]).flatMap(o=>llegeixPersonal878340(o.id).map(r=>({...r,obraId:o.id}))),...horesDespeses878355().filter(r=>r.obraId===MAG6870||(obres||[]).some(o=>o.id===r.obraId))],[obres,tick]);
   const fixes=w=>totes.filter(r=>r.parte&&r.treballadorId===w.id&&r.data===dia);
-  const nomObra=id=>(obres||[]).find(o=>o.id===id)?.nom||"";
+  const nomObra=id=>id===MAG6870?t("Magatzem / taller"):(obres||[]).find(o=>o.id===id)?.nom||"";
   const ultima=useMemo(()=>{const m={};[...totes].sort((a,b)=>String(b.data).localeCompare(String(a.data))).forEach(r=>{if(!m[r.treballadorId])m[r.treballadorId]=r.obraId});return m},[totes]);
   // V87.383 · un dia buit porta l'obra (o les obres) on el Planning té cada treballador aquell dia (com Agenda › Equip); si no, l'última on ha treballat
   const pla878383=useMemo(()=>{const m={};try{const {files}=equipSetmana878381(obres,odata,[new Date(dia+"T12:00:00")]);files.forEach(f=>{if(!f.k.startsWith("t:"))return;const ids=[...new Set((f.dies[dia]||[]).map(x=>x.obraId))].filter(id=>obertes.some(o=>o.id===id));if(ids.length)m[f.k.slice(2)]=ids})}catch{}return m},[obres,odata,dia,obertes,tick]);
@@ -23766,7 +23771,7 @@ function PartHores878340({obres=[],odata={},obraFixa=null,nomesW=null,diaInicial
       <div className="dia-v878340"><button type="button" className="secondary" onClick={()=>mou(-1)} aria-label={t("Dia anterior")}>‹</button><label><span className="nd">{nomDia}</span><input type="date" value={dia} onChange={e=>{if(e.target.value&&potSortir473()){setCanvi(false);setDia(e.target.value)}}}/></label><button type="button" className="secondary" onClick={()=>mou(1)} aria-label={t("Dia següent")}>›</button></div></div>
     {!treb.length?trebBuit473:<>
       <div className="actions-inline">{canvi?<button type="button" className="secondary small desfes-v878473" onClick={desfes473}><RotateCcw size={15} aria-hidden="true"/> {t("Desfer els canvis")}</button>:<>{anterior&&<button type="button" className="secondary small" onClick={comAnterior}>{t("Com el {d}",{d:fmtAppDate8748(anterior)})}</button>}{teHores473&&<button type="button" className="secondary small" onClick={buida473}>{t("Buidar el dia")}</button>}</>}</div>
-      <div className="treb-dia-v878340">{treb.map(w=>{const nmJ=<div className="nm"><b>{w.nom}</b><small>{[i18nT(w.ofici||""),costHora878339(w)?`${money(costHora878339(w))}/h`:t("Sense cost per hora")].filter(Boolean).join(" · ")}</small>{(()=>{const ms=marcatgesDia878357(dia,w.id);return ms.some(r=>!r.anulat)?<small className="fitxat-v878357">{t("Fitxat: {h}",{h:fh878340(horesFitx878357(ms,dia===isoDay878255(new Date())?Date.now():null))})}</small>:null})()}</div>;const liJ=<div className="linies">{fixes(w).map(r=><div key={r.id} className="linia-parte-v878355 ed-v878506"><span>{nomObra(r.obraId)}</span><NumIn878584 inputMode="decimal" value={pEd506[r.id]??String(r.hores).replace(".",",")} onFocus={e=>e.currentTarget.select()} onChange={e=>{setCanvi(true);setPEd506(m=>({...m,[r.id]:e.target.value}))}} aria-label={t("Hores del parte de {nom}",{nom:w.nom})}/><em>{t("Parte")}</em></div>)}{totW(w)>jorn506+0.001&&<div className={"extres-v878506"+(ext506[w.id]?.on?" on":"")}><p><b>{fh878340(totW(w))}</b> · {t("la jornada és de {j}",{j:fh878340(jorn506)})}</p><label className="chk"><input type="checkbox" checked={!!ext506[w.id]?.on} onChange={e=>{setCanvi(true);const on=e.target.checked;setExt506(m=>({...m,[w.id]:{...(m[w.id]||{}),on}}))}}/> {t("Són hores extres")}</label>{ext506[w.id]?.on&&<label className="px"><span>{t("Preu de l’hora extra (€/h)")}</span><NumIn878584 inputMode="decimal" value={ext506[w.id]?.preu||""} placeholder={String(Math.round((costHora878339(w)||0)*100)/100).replace(".",",")} onChange={e=>{setCanvi(true);const v=e.target.value;setExt506(m=>({...m,[w.id]:{...(m[w.id]||{}),preu:v}}))}}/></label>}</div>}{(esb[w.id]||[]).map((l,i)=><div key={i} className="linia">{fixa?null:<select value={l.obraId} onChange={e=>{const v=e.target.value,dO=odata?.[v];setL(w.id,i,{obraId:v,budgetId:fasesObra878342(dO).length>1?ensureBudgetGroups8786(dO).active:""})}} aria-label={t("Obra")}><option value="">{t("Tria l’obra…")}</option>{(l.obraId&&!obertes.some(o=>o.id===l.obraId)?[(obres||[]).find(o=>o.id===l.obraId)].filter(Boolean):[]).concat(obertes).map(o=><option key={o.id} value={o.id}>{o.nom}</option>)}</select>}{(()=>{const fsO=l.obraId?fasesObra878342(odata?.[l.obraId]):[];return fsO.length>1?<select className="fase" value={l.budgetId||""} onChange={e=>setL(w.id,i,{budgetId:e.target.value})} aria-label={t("Fase")}><option value="">{t("Sense fase")}</option>{fsO.map(g=><option key={g.id} value={g.id}>{budgetName878273(g)}</option>)}</select>:null})()}<NumIn878584 inputMode="decimal" value={l.hores} onFocus={e=>e.currentTarget.select()} onChange={e=>setL(w.id,i,{hores:e.target.value})} placeholder="0" aria-label={t("Hores")}/>{(esb[w.id]||[]).length>1&&<button type="button" className="x" onClick={()=>treu(w.id,i)} aria-label={t("Treure")}>×</button>}</div>)}{!fixa?<button type="button" className="link" onClick={()=>afegeix(w.id)}>{t("+ Una altra obra")}</button>:fasesObra878342(odata?.[fixa]).length>1?<button type="button" className="link" onClick={()=>afegeix(w.id)}>{t("+ Una altra fase")}</button>:null}</div>;const totJ=<div className="tot"><b>{fh878340(totW(w))}</b>{costW(w)>0&&<small>{money(costW(w))}</small>}</div>;
+      <div className="treb-dia-v878340">{treb.map(w=>{const nmJ=<div className="nm"><b>{w.nom}</b><small>{[i18nT(w.ofici||""),costHora878339(w)?`${money(costHora878339(w))}/h`:t("Sense cost per hora")].filter(Boolean).join(" · ")}</small>{(()=>{const ms=marcatgesDia878357(dia,w.id);return ms.some(r=>!r.anulat)?<small className="fitxat-v878357">{t("Fitxat: {h}",{h:fh878340(horesFitx878357(ms,dia===isoDay878255(new Date())?Date.now():null))})}</small>:null})()}</div>;const liJ=<div className="linies">{fixes(w).map(r=><div key={r.id} className="linia-parte-v878355 ed-v878506"><span>{nomObra(r.obraId)}</span><NumIn878584 inputMode="decimal" value={pEd506[r.id]??String(r.hores).replace(".",",")} onFocus={e=>e.currentTarget.select()} onChange={e=>{setCanvi(true);setPEd506(m=>({...m,[r.id]:e.target.value}))}} aria-label={t("Hores del parte de {nom}",{nom:w.nom})}/><em>{t("Parte")}</em></div>)}{totW(w)>jorn506+0.001&&<div className={"extres-v878506"+(ext506[w.id]?.on?" on":"")}><p><b>{fh878340(totW(w))}</b> · {t("la jornada és de {j}",{j:fh878340(jorn506)})}</p><label className="chk"><input type="checkbox" checked={!!ext506[w.id]?.on} onChange={e=>{setCanvi(true);const on=e.target.checked;setExt506(m=>({...m,[w.id]:{...(m[w.id]||{}),on}}))}}/> {t("Són hores extres")}</label>{ext506[w.id]?.on&&<label className="px"><span>{t("Preu de l’hora extra (€/h)")}</span><NumIn878584 inputMode="decimal" value={ext506[w.id]?.preu||""} placeholder={String(Math.round((costHora878339(w)||0)*100)/100).replace(".",",")} onChange={e=>{setCanvi(true);const v=e.target.value;setExt506(m=>({...m,[w.id]:{...(m[w.id]||{}),preu:v}}))}}/></label>}</div>}{(esb[w.id]||[]).map((l,i)=><div key={i} className="linia">{fixa?null:<select value={l.obraId} onChange={e=>{const v=e.target.value,dO=odata?.[v];setL(w.id,i,{obraId:v,budgetId:fasesObra878342(dO).length>1?ensureBudgetGroups8786(dO).active:""})}} aria-label={t("Obra")}><option value="">{t("Tria l’obra…")}</option>{(l.obraId&&l.obraId!==MAG6870&&!obertes.some(o=>o.id===l.obraId)?[(obres||[]).find(o=>o.id===l.obraId)].filter(Boolean):[]).concat(obertes).map(o=><option key={o.id} value={o.id}>{o.nom}</option>)}<option value={MAG6870}>{t("Magatzem / taller (sense obra)")}</option></select>}{(()=>{const fsO=l.obraId?fasesObra878342(odata?.[l.obraId]):[];return fsO.length>1?<select className="fase" value={l.budgetId||""} onChange={e=>setL(w.id,i,{budgetId:e.target.value})} aria-label={t("Fase")}><option value="">{t("Sense fase")}</option>{fsO.map(g=><option key={g.id} value={g.id}>{budgetName878273(g)}</option>)}</select>:null})()}<NumIn878584 inputMode="decimal" value={l.hores} onFocus={e=>e.currentTarget.select()} onChange={e=>setL(w.id,i,{hores:e.target.value})} placeholder="0" aria-label={t("Hores")}/>{(esb[w.id]||[]).length>1&&<button type="button" className="x" onClick={()=>treu(w.id,i)} aria-label={t("Treure")}>×</button>}</div>)}{!fixa?<button type="button" className="link" onClick={()=>afegeix(w.id)}>{t("+ Una altra obra")}</button>:fasesObra878342(odata?.[fixa]).length>1?<button type="button" className="link" onClick={()=>afegeix(w.id)}>{t("+ Una altra fase")}</button>:null}</div>;const totJ=<div className="tot"><b>{fh878340(totW(w))}</b>{costW(w)>0&&<small>{money(costW(w))}</small>}</div>;
         if(!tauleta878390)return <div key={w.id} className="fila-v878340">{nmJ}{liJ}{totJ}</div>;
         const ambH=(esb[w.id]||[]).filter(l=>l.obraId&&hores(l)>0).map(l=>nomObra(l.obraId)+" "+fh878340(hores(l))).concat(fixes(w).map(r=>nomObra(r.obraId)+" "+fh878340(r.hores)));
         const resum=ambH.length?ambH.join(" · "):((esb[w.id]||[]).find(l=>l.obraId)?nomObra((esb[w.id]||[]).find(l=>l.obraId).obraId):"");
@@ -23822,7 +23827,15 @@ function afegeixFitx878357(r){const ym=String(r.dia).slice(0,7);desaFitx878357(y
 function marcatgesDia878357(dia,wid){return llegeixFitx878357(String(dia).slice(0,7)).filter(r=>r.dia===dia&&(!wid||r.wid===wid)).sort((a,b)=>String(a.at).localeCompare(String(b.at)))}
 function estatFitx878357(ms){const v=ms.filter(r=>!r.anulat);const u=v[v.length-1];if(!u||u.tipus==="sortida")return "fora";return u.tipus==="pausa"?"pausa":"treballant"}
 // hores treballades d'un dia (de cada entrada o tornada fins a la pausa o la sortida; si encara treballa, fins ara)
-function horesFitx878357(ms,ara){let h=0,ini=null;ms.filter(r=>!r.anulat).forEach(r=>{const tm=new Date(r.at).getTime();if(r.tipus==="entrada"||r.tipus==="represa"){if(ini==null)ini=tm}else if(ini!=null){h+=tm-ini;ini=null}});if(ini!=null&&ara)h+=Math.max(0,ara-ini);return h/3600000}
+// V87.687 · el descans en una jornada seguida (l'Héctor, 2/12/2026: «si un fitxatge és seguit 8'30 que compti sempre 30' de descans i quadraran les
+// 8 h de treball»). Opció de l'empresa (Fitxatge › Registre): si el dia té un sol tram (sense pausa ni sortida pel mig) i passa de «desDe» hores, es
+// descompten «min» minuts. Qui marca la pausa (o surt i torna a entrar per dinar) ja té el descans al registre i no se li descompta res.
+function fitxDescans6870(){const e=empresaInfo878259()||{};const d=e.fitxDescans6870||{};return {min:Math.max(0,+d.min||0),desDe:+d.desDe>0?+d.desDe:6}}
+function posaFitxDescans6870(p){const e=lsJson8779("aco_empresa_v878259",{})||{};lsSet8779("aco_empresa_v878259",JSON.stringify({...e,fitxDescans6870:{...fitxDescans6870(),...p}}));try{window.dispatchEvent(new CustomEvent("aco-fitxatge-changed"))}catch{}}
+function horesFitx878357(ms,ara,senseDescans=false){let h=0,ini=null,trams=0;ms.filter(r=>!r.anulat).forEach(r=>{const tm=new Date(r.at).getTime();if(r.tipus==="entrada"||r.tipus==="represa"){if(ini==null)ini=tm}else if(ini!=null){h+=tm-ini;ini=null;trams++}});if(ini!=null&&ara){h+=Math.max(0,ara-ini);trams++}
+  let hh=h/3600000;if(!senseDescans&&trams===1){const d=fitxDescans6870();if(d.min>0&&hh>d.desDe)hh=Math.max(0,hh-d.min/60)}return hh}
+// el que s'ha descomptat d'un dia (per dir-ho al registre)
+function descansFitx6870(ms,ara){const a=horesFitx878357(ms,ara,true),b=horesFitx878357(ms,ara);return a-b>0.001?Math.round((a-b)*60):0}
 // el PIN: SHA-256 (o, en un aparell sense https, una suma pròpia); es comprova amb el mateix mètode amb què es va desar
 function sumaPin878357(txt){let h1=5381,h2=52711;for(const c of txt){const k=c.charCodeAt(0);h1=((h1<<5)+h1)^k;h2=((h2<<5)+h2)^(k*31)}return (h1>>>0).toString(16)+(h2>>>0).toString(16)}
 async function hashPin878357(wid,pin){const txt="aco-fitx|"+wid+"|"+pin;try{if(window.crypto?.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));return "sha:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch{}return "sum:"+sumaPin878357(txt)}
@@ -23997,6 +24010,7 @@ function RegistreFitx878357({obres=[],odata={}}){
       <div className="fitx-mes-filtre-v878357"><input type="month" value={mes} onChange={e=>e.target.value&&setMes(e.target.value)} aria-label={t("Mes")}/>
         <ActionMenu87213 label={t("Tots")} titol={t("Tots els treballadors")}><button type="button" onClick={()=>pdfMesFitx878516(widsMes,mes)}><FileText size={15} aria-hidden="true"/> {t("PDF del mes")}</button><button type="button" onClick={excel}><Download size={15} aria-hidden="true"/> {t("Excel del mes")}</button><button type="button" className="info-v878523" onClick={()=>printHtmlInPlace878112(infoFitx878523(treb.filter(w=>w.actiu!==false).map(w=>w.id)),t("Informació sobre el registre de jornada"))}><FileText size={15} aria-hidden="true"/> {t("Full d’informació per als treballadors")}</button></ActionMenu87213></div>
       <label className="geo-op-v878487"><input type="checkbox" checked={fitxGeoOn878487()} onChange={e=>posaFitxGeo878487(e.target.checked)}/> <MapPin size={15} aria-hidden="true"/> {t("Desar la ubicació en fitxar")}</label>
+      <label className="descans-op-v878687"><Clock size={15} aria-hidden="true"/> <span>{t("Jornada seguida de més de {h} h: descomptar",{h:fitxDescans6870().desDe})}</span><select value={String(fitxDescans6870().min)} onChange={e=>posaFitxDescans6870({min:+e.target.value})} aria-label={t("Descans en una jornada seguida")}><option value="0">{t("res")}</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 h</option></select></label>
     </div>
     <div className="fitx-rajoles-v878516">{widsLlista.map(wid=>{const ms=delDia.filter(r=>r.wid===wid);const h=horesFitx878357(ms,ara);const fx=ms.some(x=>!x.anulat);const e=fx?estatFitx878357(ms):"sense";const totM=resumMesFitx878516(wid,mes).reduce((a,x)=>a+x.h,0);const ea=!fx?estatAbs878515(wid,dia):null;const v=(vals[wid]||{})[dia];
       return <button key={wid} type="button" className={"fitx-rw-v878516 e-"+e+(ea?" a-"+ea.a.tipus:"")} onClick={()=>setFitxa(wid)}>
@@ -24040,7 +24054,7 @@ function posaValidats878516(wid,dies,info){const m={...validats878516()};const w
 function useTickVal878516(){const[tick,setTick]=useState(0);useEffect(()=>{const h=()=>setTick(x=>x+1);window.addEventListener("aco-validats-changed",h);return()=>window.removeEventListener("aco-validats-changed",h)},[]);return tick}
 const quiValida878516=()=>String(window.__acoEmpresa?.username||empresaInfo878259()?.nom||"").trim();
 // totes les hores del personal a les obres (les d'abans i les de Despeses)
-function horesTotes878516(obres=[]){let l=[];try{l=[...(obres||[]).flatMap(o=>llegeixPersonal878340(o.id).map(r=>({...r,obraId:o.id}))),...horesDespeses878355().filter(r=>(obres||[]).some(o=>o.id===r.obraId))]}catch{}return l}
+function horesTotes878516(obres=[]){let l=[];try{l=[...(obres||[]).flatMap(o=>llegeixPersonal878340(o.id).map(r=>({...r,obraId:o.id}))),...horesDespeses878355().filter(r=>r.obraId===MAG6870/* V87.687 · el magatzem */||(obres||[]).some(o=>o.id===r.obraId))]}catch{}return l}
 const inicials878516=nom=>String(nom||"").trim().split(/\s+/).slice(0,2).map(x=>x.charAt(0).toUpperCase()).join("")||"·";
 // el registre de jornada (fitxatge) d'un treballador: per mesos i per anys, i els seus PDF (abans, dins de Fitxatge › Registre)
 function resumMesFitx878516(wid,mes){const delMes=llegeixFitx878357(mes);const dies=[...new Set(delMes.filter(r=>r.wid===wid).map(r=>r.dia))].sort();
@@ -24073,7 +24087,7 @@ function FitxaTreballador878516({w,obres=[],odata={},onTanca,diaInicial=null}){
   const[corrH,setCorrH]=useState(null);const[corrF,setCorrF]=useState(null);const[formAbs,setFormAbs]=useState(null);
   const[mesR,setMesR]=useState((diaInicial||avui).slice(0,7));
   const totes=useMemo(()=>horesTotes878516(obres).filter(r=>r.treballadorId===w.id),[obres,tickP,w.id]);
-  const nomObra=id=>(obres||[]).find(o=>o.id===id)?.nom||t("Obra");
+  const nomObra=id=>id===MAG6870?t("Magatzem / taller"):(obres||[]).find(o=>o.id===id)?.nom||t("Obra");
   const c=useMemo(()=>calendariEmpresa878393(),[tickC]);const fm=useMemo(()=>festMap878515(c),[c]);
   const absW=useMemo(()=>absencies878515(c).filter(a=>a.wid===w.id),[c,w.id]);
   const vals=useMemo(()=>validats878516()[w.id]||{},[tickV,w.id]);
@@ -24175,7 +24189,7 @@ function HoresPerObra878517({files=[],obres=[],treb=[],dataRef,wid=null}){
   const [des,fins]=P[per];
   const rs=files.filter(r=>r.data>=des&&r.data<=fins&&(!wid||r.treballadorId===wid)&&(+r.hores||parseNum8770(r.hores)));
   const hR=r=>parseNum8770(r.hores)||0;
-  const nomObra=id=>(obres||[]).find(o=>o.id===id)?.nom||t("Sense obra");
+  const nomObra=id=>id===MAG6870?t("Magatzem / taller"):(obres||[]).find(o=>o.id===id)?.nom||t("Sense obra");
   const perObra=new Map();rs.forEach(r=>perObra.set(r.obraId||"",(perObra.get(r.obraId||"")||0)+hR(r)));
   const tot=[...perObra.values()].reduce((s,h)=>s+h,0);
   const ordenades=[...perObra.entries()].sort((a,b)=>b[1]-a[1]);
@@ -24206,7 +24220,7 @@ function LlistatsCH878517({obres=[]}){
   const tancar=()=>setObert("");
   const treb=llegeixTreballadors878339();const nomW=id=>treb.find(w=>w.id===id)?.nom||"";
   const ofici=id=>i18nT(treb.find(w=>w.id===id)?.ofici||"");
-  const nomObra=id=>(obres||[]).find(o=>o.id===id)?.nom||"";
+  const nomObra=id=>id===MAG6870?t("Magatzem / taller"):(obres||[]).find(o=>o.id===id)?.nom||"";
   const vals=validats878516();const siVal=(wid,d)=>(vals[wid]||{})[d]?t("Sí"):"";
   let ll=null;
   if(obert==="hores"){const files=horesTotes878516(obres).map(r=>{const w=treb.find(x=>x.id===r.treballadorId);const h=parseNum8770(r.hores)||0;return {_k:r.id,data:r.data,mes:String(r.data||"").slice(0,7),treballador:r.treballadorNom||w?.nom||"",categoria:i18nT(w?.ofici||""),obra:nomObra(r.obraId),hores:h,cost:Math.round(h*costHoraA878340(r.obraId,w,r)*100)/100,origen:r.parte?t("Parte"):t("Hores"),validat:siVal(r.treballadorId,r.data)}});
@@ -25114,7 +25128,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.686",
+    app_version:"87.687",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -29184,7 +29198,7 @@ function Albarans878259({obres=[],clients=[],odata={},openObra,obraId:fixedObra=
           <div className="alb-list">{o.rows.map(a=>fila(a,true))}</div></div>)}
       </section>)}</div>
       :vista==="exp"&&!fixedObra?<div className="alb-grups-v878318">{groups.map(g=><section key={g.k||"-"} className="alb-grup-v878318">
-        <header><span className="nm"><b>{g.obra?.nom||(!meves&&g.rows.every(a=>tipusDespesa878311(a)==="Empresa")?i18nT("Despeses de l’empresa"):etExp==="obra"?i18nT("Sense obra"):i18nT("Sense expedient"))}</b>{g.obra&&<small>{cName(g.obra.client)} · {expedientCode8739(g.obra)}</small>}</span><span className="n">{nD(g.n)}</span><b className="imp">{money(g.base)}</b>{ambRep878347&&g.pend>0.005&&<em className="pend">{i18nT("Per repercutir {import}",{import:money(g.pend)})}</em>}{g.obra&&openObra&&<button type="button" className="link" onClick={()=>openObra(g.obra.id)}>{etExp==="obra"?i18nT("Obrir l’obra"):i18nT("Obrir l’expedient")}</button>}</header>
+        <header><span className="nm"><b>{g.obra?.nom||(g.rows.length&&g.rows.every(a=>a.obraId===MAG6870)?i18nT("Magatzem / taller"):!meves&&g.rows.every(a=>tipusDespesa878311(a)==="Empresa")?i18nT("Despeses de l’empresa"):etExp==="obra"?i18nT("Sense obra"):i18nT("Sense expedient"))}</b>{g.obra&&<small>{cName(g.obra.client)} · {expedientCode8739(g.obra)}</small>}</span><span className="n">{nD(g.n)}</span><b className="imp">{money(g.base)}</b>{ambRep878347&&g.pend>0.005&&<em className="pend">{i18nT("Per repercutir {import}",{import:money(g.pend)})}</em>}{g.obra&&openObra&&<button type="button" className="link" onClick={()=>openObra(g.obra.id)}>{etExp==="obra"?i18nT("Obrir l’obra"):i18nT("Obrir l’expedient")}</button>}</header>
         <div className="alb-list">{g.rows.map(a=>fila(a,true))}</div></section>)}</div>
       :<div className="alb-list">
       <div className="alb-cap-v878311" aria-hidden="true"><span/><span/><span>{i18nT("Base")}</span><span>{i18nT("IVA")}</span><span>{i18nT("Total")}</span><span/></div>
@@ -29211,7 +29225,7 @@ function Albarans878259({obres=[],clients=[],odata={},openObra,obraId:fixedObra=
       {on&&<div className="paq-cos">{cos()}</div>}</section>};
     const perObra=rs=>{const m=new Map();rs.forEach(a=>{const k=a.obraId||"";if(!m.has(k))m.set(k,[]);m.get(k).push(a)});return [...m.entries()].map(([k,l])=>({k,obra:obraDe878348(k),rows:l})).sort((a,b)=>(a.k?0:1)-(b.k?0:1)||(isExpedientOpen878136(b.obra?.estat)?1:0)-(isExpedientOpen878136(a.obra?.estat)?1:0)||sumB(b.rows)-sumB(a.rows))};
     const perAny=rs=>{const m=new Map();rs.forEach(a=>{const y=String(a.data||"").slice(0,4)||"—";if(!m.has(y))m.set(y,[]);m.get(y).push(a)});return [...m.entries()].map(([y,l])=>({y,rows:l})).sort((a,b)=>String(b.y).localeCompare(String(a.y)))};
-    const nomObra=o=><><b>{o.obra?.nom||(o.rows.every(a=>tipusDespesa878311(a)==="Empresa")?i18nT("Despeses de l’empresa"):etExp==="obra"?i18nT("Sense obra"):i18nT("Sense expedient"))}</b>{o.obra&&<small>{codiCurt878270(o.obra)}{o.obra.client?` · ${cName(o.obra.client)}`:""}</small>}</>;
+    const nomObra=o=><><b>{o.obra?.nom||(o.rows.length&&o.rows.every(a=>a.obraId===MAG6870)?i18nT("Magatzem / taller"):o.rows.every(a=>tipusDespesa878311(a)==="Empresa")?i18nT("Despeses de l’empresa"):etExp==="obra"?i18nT("Sense obra"):i18nT("Sense expedient"))}</b>{o.obra&&<small>{codiCurt878270(o.obra)}{o.obra.client?` · ${cName(o.obra.client)}`:""}</small>}</>;
     function filaF(a,dins=false){
       const on=sm&&sel878345.has(a.id),cob=coberts[a.id],o=obraDe878348(a.obraId),tip=tipusDespesa878311(a);
       const lin=(a.linies||[]).filter(l=>l&&(l.concepte||l.import||l.preu));const kO="f:"+a.id,ob=!sm&&obert878348.has(kO);

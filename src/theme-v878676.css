@@ -318,3 +318,7 @@ html:root:root body .cee-v878685 .lletra-v878685.lE{background:#C2410C}
 html:root:root body .cee-v878685 .lletra-v878685.lF{background:#B91C1C}
 html:root:root body .cee-v878685 .lletra-v878685.lG{background:#7F1D1D}
 html:root:root body .font-conveni-v878685{margin:0 0 8px;font-size:13px;color:var(--co-ink-3,#5F7075)}
+
+/* ===== V87.687 · el descans de la jornada seguida (Fitxatge › Registre) ===== */
+html:root:root body .descans-op-v878687{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--co-ink-2,#334155)}
+html:root:root body .descans-op-v878687>select{min-height:36px;width:auto}
