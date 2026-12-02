@@ -5572,3 +5572,17 @@
   - **Revisió a fons del Pressupost** (V87.678, mòbil 375, tauleta 768 i ordinador 1440): informe amb 19 troballes i captures a
     https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs (7 cal arreglar, 9 convé, 3 detalls). Esperant que l'Héctor triï els números.
     Eina `tools/proves/capturapres.mjs` (captures del pressupost a tres mides amb l'app real).
+
+- **V87.680 · Els 7 de «cal arreglar» de la revisió del Pressupost** (2/12/2026; l'Héctor: «els 7 de cal arreglar»; informe
+  https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs).
+  1. **La partida oberta** diu a dalt «6,00 u × 418,00 € = 2.508,00 €» (o «Sense preu»), amb «Editar» al costat.
+  2. **Un sol «nom i número»:** la fila «Número i condicions per al client» es diu «Condicions per al client» i, amb el número del pressupost (a
+     «Nom i número del pressupost»), ja no hi surten el número correlatiu ni la versió.
+  3. **Marges de l'obra sense números en gris:** els camps CI, DGE i BI buits porten «—» i a sota «Empresa: 13 %» o «Aquesta obra».
+  4. **«Marge» ja no vol dir tres coses:** «Comissió d'intermediari» (abans «Marge d'intermediari»), «Despeses i benefici (%)» (abans «Marges (%)»)
+     i «El teu marge sobre l'industrial» (abans «Marge sobre els preus de l'industrial»); a «D'on ve el preu», «+ el teu 10 %».
+  5. **Editant al mòbil**, a cada capítol un «⋯» quadrat de 44 px (abans «Opcions ▾», que partia el nom: «INSTAL·LACIO / NS»); per als lectors de
+     pantalla es continua dient «Opcions». El nom del capítol ja no es parteix per dins d'una paraula.
+  6. **A la tauleta**, el «⋯» de la barra fa 52 px (el botó de dins en feia 22).
+  7. **Editant, «Eines»** (seleccionar partides i les eines) en lloc d'«Opcions».
+  - Proves posades al dia: v426, pressupost320, v666, v677. Prova nova `v680test` (10). `mirasolapa.mjs` amb `REAL=1` (sense les marques de prova).

@@ -206,3 +206,24 @@ html body .demanar-v878679 .pas>span small{color:var(--co-ink-2,#334155);font-si
 html body .demanar-v878679 .pas>:is(button,label){display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap;cursor:pointer}
 html body .demanar-v878679 .err-v878679{margin:0;color:#B42318;font-weight:600}
 @media (max-width:520px){html body .demanar-v878679 .pas{grid-template-columns:32px minmax(0,1fr)}html body .demanar-v878679 .pas>:is(button,label){grid-column:1/-1;justify-content:center}}
+
+/* ── V87.680 · Els 7 de «cal arreglar» de la revisió del Pressupost ── */
+/* 1 · la partida oberta: la quantitat, el preu i l'import a dalt, amb «Editar» al costat */
+html body .fitxa-partida-v878361 .dalt-v878675.xifres-v878680{display:flex!important;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+html body .fitxa-partida-v878361 .xifres-v878680 .xif{font-size:16px;color:var(--co-ink-2,#334155);font-variant-numeric:tabular-nums}
+html body .fitxa-partida-v878361 .xifres-v878680 .xif b{font:700 20px "Barlow Condensed","CO Sans",Inter,sans-serif;color:var(--co-ink,#16263D);margin-left:4px}
+html body .fitxa-partida-v878361 .xifres-v878680 .xif b.sp{color:#B45309}
+/* 3 · d'on surt el marge que s'aplica (sota el camp) */
+html body .marges-v878378 small.d-on-v878680{display:block;margin-top:3px;font-size:12px;color:var(--co-ink-2,#334155)}
+html body .marges-v878378 small.d-on-v878680.emp{color:var(--co-ink-3,#5F7075)}
+/* 5 · editant al mòbil: «⋯» quadrat a cada capítol (abans «Opcions ▾», que partia el nom) i el nom sense partir les paraules */
+@media (max-width:760px){
+  html:root:root body .budget-v25-cap-head>details.cap-menu-v878675>summary{font-size:0!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;gap:0!important}
+  html:root:root body .budget-v25-cap-head>details.cap-menu-v878675>summary::before{content:"⋯";font-size:22px;font-weight:700;line-height:1;letter-spacing:1px;color:var(--co-ink,#16263D)}
+  html:root:root body .budget-v25-cap-head>details.cap-menu-v878675>summary .fl-v878385{display:none!important}
+}
+html body .budget-v25-cap-head .budget-chapter-title-v87230 b{word-break:normal!important;overflow-wrap:break-word!important;hyphens:manual}
+/* 6 · a la tauleta, el «⋯» de la barra ocupa els 52 px (feia 22) */
+html:root:root body .pres-accions-v878366>details.mes-v878677>summary{width:100%!important;box-sizing:border-box!important;display:flex!important;align-items:center!important}
+html:root body .fitxa-partida-v878361 .dalt-v878675.xifres-v878680{justify-content:space-between!important}
+html body .budget-chapter-title-v87230 em.ind-cap-v878678{white-space:normal;overflow:visible;text-overflow:clip}

@@ -6693,4 +6693,13 @@ export default {
   "Cada preu va a la seva partida pel codi.": "Cada precio va a su partida por el código.",
   "Llegir l’Excel": "Leer el Excel",
   "Aquest Excel no té la taula de «Demanar preu» (Codi, Concepte, Quantitat, Preu).": "Este Excel no tiene la tabla de «Pedir precio» (Código, Concepto, Cantidad, Precio).",
+  "Referència, data i dades del tercer": "Referencia, fecha y datos del tercero",
+  "Condicions per al client": "Condiciones para el cliente",
+  "Empresa: {v} %": "Empresa: {v} %",
+  "Aquesta obra": "Esta obra",
+  "Despeses i benefici (%)": "Gastos y beneficio (%)",
+  "Comissió d’intermediari": "Comisión de intermediario",
+  "El teu marge sobre l’industrial": "Tu margen sobre el industrial",
+  "Preu de l’industrial: {a} + el teu {m} % = {b}": "Precio del industrial: {a} + tu {m} % = {b}",
+  "Seleccionar partides i eines": "Seleccionar partidas y herramientas",
 };
