@@ -322,3 +322,33 @@ html:root:root body .font-conveni-v878685{margin:0 0 8px;font-size:13px;color:va
 /* ===== V87.687 · el descans de la jornada seguida (Fitxatge › Registre) ===== */
 html:root:root body .descans-op-v878687{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--co-ink-2,#334155)}
 html:root:root body .descans-op-v878687>select{min-height:36px;width:auto}
+
+/* ===== V87.688 · la llista única dels encàrrecs (cèdula, CEE i amiant) ===== */
+html:root:root body .llista-enc-v878688{padding:0!important;overflow:hidden;border:1px solid var(--co-line,#E2E8F0);border-radius:8px;background:#fff}
+html:root:root body .llista-enc-v878688>header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--co-line,#E2E8F0)}
+html:root:root body .llista-enc-v878688>header>b{flex:1;min-width:0;font-size:15.5px;color:var(--co-ink,#152328)}
+html:root:root body .llista-enc-v878688>header>.n{flex:none;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:#FEF3C7;color:#78350F}
+html:root:root body .llista-enc-v878688>header>.n.fet{background:#DCFCE7;color:#166534}
+html:root:root body .llista-enc-v878688 ul{list-style:none;margin:0;padding:0}
+html:root:root body .llista-enc-v878688 .items>li{display:flex;align-items:center;gap:8px;padding:2px 8px 2px 14px;border-bottom:1px solid #EEF1F5}
+html:root:root body .llista-enc-v878688 .items>li>label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-size:14.5px;color:var(--co-ink,#152328)}
+html:root:root body .llista-enc-v878688 .items>li>label>input{width:20px;height:20px;flex:none;margin:0}
+html:root:root body .llista-enc-v878688 .items>li>label>span{display:flex;flex-direction:column;gap:1px;min-width:0}
+html:root:root body .llista-enc-v878688 .items>li>label>span>small{font-size:12px;color:var(--co-ink-3,#5F7075)}
+html:root:root body .llista-enc-v878688 .items>li.fet>label>span{color:var(--co-ink-3,#5F7075)}
+html:root:root body .llista-enc-v878688 .items>li>.obre{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;color:#1D4ED8}
+html:root:root body .llista-enc-v878688 .items>li>.obre:hover{background:#EFF6FF}
+html:root:root body .llista-enc-v878688 details.recorda{border-bottom:1px solid #EEF1F5}
+html:root:root body .llista-enc-v878688 details.recorda>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;cursor:pointer;font-size:13.5px;color:var(--co-ink-2,#334155)}
+html:root:root body .llista-enc-v878688 details.recorda>summary::-webkit-details-marker{display:none}
+html:root:root body .llista-enc-v878688 details.recorda>summary>span{flex:1;min-width:0}
+html:root:root body .llista-enc-v878688 details.recorda>summary>em{font-style:normal;font-size:12.5px;color:var(--co-ink-3,#5F7075)}
+html:root:root body .llista-enc-v878688 details.recorda>summary>.chev{transition:transform .15s;color:var(--co-ink-3,#5F7075)}
+html:root:root body .llista-enc-v878688 details.recorda[open]>summary>.chev{transform:rotate(90deg)}
+html:root:root body .llista-enc-v878688 details.recorda>ul{padding:0 14px 8px 14px}
+html:root:root body .llista-enc-v878688 details.recorda>ul>li>label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:13.5px;cursor:pointer}
+html:root:root body .llista-enc-v878688 details.recorda>ul>li>label>input{width:18px;height:18px;flex:none;margin:0}
+html:root:root body .llista-enc-v878688>.acc{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 14px}
+html:root:root body .llista-enc-v878688>.acc>button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+html:root:root body .llista-enc-v878688>.acc>button.treu{color:var(--co-ink-3,#5F7075)}
+html:root:root body .llista-enc-v878688>.enc-tria-v878477{padding:0 14px 12px}

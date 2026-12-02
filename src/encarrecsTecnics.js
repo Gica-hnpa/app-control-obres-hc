@@ -342,3 +342,54 @@ export function resumEncarrec(k, passos = {}, documents = [], auto = {}, nFotos 
   return { nom: e.nom, passos: llista, dd, pos, actual: acabat ? "" : llista[pos].k, acabat, ara, pendents, fet, total, pct: total ? Math.round(fet / total * 100) : 0 };
 }
 export function resumDe(obra, data, client, e) { return resumEncarrec(e.k, e.passos, data.documents || [], autoPunts(obra, data, client, e), (data.fotos || []).length, e.pre); }
+
+// ── V87.688 · La llista única dels encàrrecs (l'Héctor, 2/12/2026: «no creus que hi ha massa coses a fer en les cèdules i CEE i… en l'amiant?
+// No es necessiten tantes coses en realitat… podria haver un únic checklist amb el necessari: jo faig el plànol amb MagicPlan i després
+// emplenar el document en el CATGI (cèdula), CEE (CE3X) i Word amiant, i després tràmits necessaris per la cèdula i CEE al Gencat i ja està»;
+// «i a banda d'això, com a molt, un petit checklist de cada un perquè no em deixi res»). Per a la cèdula, el CEE i l'amiant: una sola llista
+// per expedient (la visita un sol cop, el document de cada encàrrec i el tràmit dels que en tenen) i, a part, 5 punts per no deixar-se res de
+// cada encàrrec. Es desa a `data.llista6880 = { fets: { visita, "doc:<k>", "tramit:<k>": data ISO }, recorda: { <k>: { <n>: true } } }`.
+// Els altres encàrrecs (ITE, informe, plànols…) continuen amb els passos d'abans.
+export const SIMPLES = new Set(["cedula", "cee", "amiant"]);
+export const LLISTA_SIMPLE = {
+  visita: { text: "Visita i plànol amb MagicPlan", link: "https://cloud.magicplan.app/" },
+  cedula: { doc: "Cèdula: certificat emplenat al CATGI", docLink: "https://www.catgi.cat/index.php/oficina-virtual", tramit: "Cèdula: tràmit a l’Agència de l’Habitatge", tramitLink: "https://tramits.gencat.cat/ca/tramits/tramits-temes/Cedula-dhabitabilitat-de-segona-ocupacio" },
+  cee: { doc: "CEE: certificat fet amb el CE3X", docLink: "https://www.miteco.gob.es/es/energia/eficiencia/certificacion-energetica/documentos-reconocidos/procedimientos-certificacion-proyecto-terminados.html", tramit: "CEE: registre a l’ICAEN", tramitLink: "https://icaen.gencat.cat/ca/energia/usos_energia/edificis/certificacio/index.html" },
+  amiant: { doc: "Amiant: certificat emplenat al Word (model de l’Agència de Residus)", docLink: "https://residus.gencat.cat/web/.content/home/ambits_dactuacio/tipus_de_residu/amiant/model_certificat/model_basic_certificat_amiant.docx" },
+};
+export const RECORDA = {
+  cedula: ["Superfície útil i alçada de cada peça", "Obertures: llum i ventilació", "Cuina, bany, aigua calenta i electricitat", "Cèdula anterior i referència cadastral", "DNI i escriptura o nota simple del propietari"],
+  cee: ["Orientació, façanes, coberta i finestres", "Calefacció, aigua calenta i aire condicionat (tipus i any)", "Any de construcció i reformes", "Fotos de la façana i de les instal·lacions", "Millores proposades al certificat"],
+  amiant: ["Any de construcció (abans del 2002, possible amiant)", "Cobertes, baixants, canals i dipòsits", "Aïllaments, conductes i paviments", "Foto i lloc de cada element sospitós", "Estat de conservació i risc"],
+};
+export const totsSimples = (obra = {}, data = {}) => { const e = encarrecsDe(obra, data); return e.length > 0 && e.every(x => SIMPLES.has(x.k)); };
+// el que ja s'havia marcat amb els passos d'abans compta (la visita, el certificat i el tràmit)
+function deAbans(e, quin) {
+  const f = e.passos?.fets || {}; const P = ENCARRECS[e.k]?.passos || [];
+  const de = k => { const p = P.find(x => x.k === k); return p ? p.items.map((_, n) => !!f[`${k}.${n}`]) : []; };
+  if (quin === "visita") return de("visita").some(Boolean);
+  if (quin === "tramit") return de("tramit").some(Boolean);
+  if (quin === "doc") { const o = de("oficina"); return o.length > 0 && o[o.length - 1]; }
+  return false;
+}
+export function llistaSimple(obra = {}, data = {}) {
+  const ee = encarrecsDe(obra, data).filter(e => SIMPLES.has(e.k)); const encs = ee.map(e => e.k);
+  const fets = (data.llista6880 || {}).fets || {};
+  const items = [{ id: "visita", k: "", tipus: "visita", text: LLISTA_SIMPLE.visita.text, link: LLISTA_SIMPLE.visita.link }];
+  encs.forEach(k => items.push({ id: "doc:" + k, k, tipus: "doc", text: LLISTA_SIMPLE[k].doc, link: LLISTA_SIMPLE[k].docLink }));
+  encs.forEach(k => { if (LLISTA_SIMPLE[k].tramit) items.push({ id: "tramit:" + k, k, tipus: "tramit", text: LLISTA_SIMPLE[k].tramit, link: LLISTA_SIMPLE[k].tramitLink }); });
+  items.forEach(it => {
+    if (Object.prototype.hasOwnProperty.call(fets, it.id)) { it.fet = !!fets[it.id]; it.at = typeof fets[it.id] === "string" ? fets[it.id] : ""; }
+    else { it.fet = it.tipus === "visita" ? ee.some(e => deAbans(e, "visita")) : deAbans(ee.find(e => e.k === it.k) || {}, it.tipus); it.at = ""; }
+  });
+  return { encs, items, fet: items.filter(i => i.fet).length, total: items.length };
+}
+// com va cada encàrrec (per a Inici i «Pendent de tancar»)
+export function estatSimple(obra, data, k) {
+  const l = llistaSimple(obra, data); const vis = l.items[0], doc = l.items.find(i => i.id === "doc:" + k), tr = l.items.find(i => i.id === "tramit:" + k);
+  const its = [vis, doc, tr].filter(Boolean);
+  return { doc: !!doc?.fet, tramit: tr ? !!tr.fet : null, presentat: tr?.fet ? (tr.at || "") : "", fet: its.filter(i => i.fet).length, total: its.length, acabat: its.every(i => i.fet) };
+}
+// marcar (un dia: si es desmarca, queda «false» perquè no torni el que hi havia als passos d'abans)
+export function marcaSimple(d, id, on) { const l = d.llista6880 || {}; return { ...d, llista6880: { ...l, fets: { ...(l.fets || {}), [id]: on ? new Date().toISOString() : false }, updatedAt: new Date().toISOString() } }; }
+export function marcaRecorda(d, k, n, on) { const l = d.llista6880 || {}; const r = { ...(l.recorda || {}) }; const a = { ...(r[k] || {}) }; if (on) a[n] = true; else delete a[n]; r[k] = a; return { ...d, llista6880: { ...l, recorda: r, updatedAt: new Date().toISOString() } }; }

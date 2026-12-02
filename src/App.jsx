@@ -31,7 +31,7 @@ import {iaCridable,iaActiva,iaSabuda,iaQuota,iaCrida,arxiuDeDataUrl,arxiuDeFitxe
 import {compara as comparaInicial878412,importLinia} from "./pressupostInicial.js";
 import {perFamilies as perFamilies878456,perCategories as perCategories878456} from "./familiesRecursos.js";
 import {resumPressupost as resumPres878672} from "./resumPressupost.js";
-import {ENCARRECS,encarrecsDe,nomEncarrec,ambPassos,marcaPunt,marcaDoc,afegeixEncarrec,treuEncarrec,resumDe,autoPunts,carpetaDoc,teTramit,FITXA_VISITA,promptFitxa,llegirFitxa} from "./encarrecsTecnics.js";
+import {ENCARRECS,encarrecsDe,nomEncarrec,ambPassos,marcaPunt,marcaDoc,afegeixEncarrec,treuEncarrec,resumDe,autoPunts,carpetaDoc,teTramit,FITXA_VISITA,promptFitxa,llegirFitxa,SIMPLES,RECORDA,totsSimples,llistaSimple,estatSimple,marcaSimple,marcaRecorda} from "./encarrecsTecnics.js";
 import {pcWindows as pcWindows878442,llegeix as llegeixProgs878442,desa as desaProgs878442,enllac as enllacProg878442,ambClau as ambClau878442,rutaOk as rutaOk878442,blobReg as blobReg878442} from "./programesPc.js";
 import {dadesDemo} from "./dadesDemo.js";
 import * as IND878608 from "./industrials.js";
@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.687";
+const APP_VERSION878264="87.688";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -10292,7 +10292,9 @@ function mesLocal878360(dt=new Date()){return dt.getFullYear()+"-"+String(dt.get
 // cobrament): l'expedient continua obert i el que falta surt als avisos de l'Inici i del Resum. En tancar-lo amb coses pendents, l'app ho diu.
 function faltaTancar878474(o,d={}){
   const out=[];const encs=encarrecsDe(o,d);const tec=encs.length>0;const vist=new Set();
-  encs.forEach(e=>{const fets=e.passos.fets||{};const pre=encs.length>1?i18nT(nomEncarrec(e.k))+": ":"";
+  // V87.688 · amb la llista única, el que en falta (el document i el tràmit)
+  if(simplesObra6880(o,d))llistaSimple(o,d).items.filter(it=>!it.fet&&it.tipus!=="visita").forEach(it=>out.push({txt:i18nT(it.text),tab:"Resum"}));
+  else encs.forEach(e=>{const fets=e.passos.fets||{};const pre=encs.length>1?i18nT(nomEncarrec(e.k))+": ":"";
     (resumDe(o,d,null,e)?.passos||[]).filter(p=>p.k==="tramit"||p.k==="lliurament").forEach(p=>{p.items.filter(it=>!it.auto&&!fets[it.id]&&it.text!=="Factura").forEach(it=>out.push({txt:pre+i18nT(it.text),tab:"Resum"}));p.llDocs.filter(x=>!x.fet&&!vist.has(x.key)).forEach(x=>{vist.add(x.key);out.push({txt:pre+i18nT(x.nom),tab:"Resum"})})})});
   const sense=encs.filter(e=>!autoPunts(o,d,null,e).factura);
   const cob=x=>statusKeyFactura8776(x.estat)==="cobrades"||!!x.dataCobrament||!!x.cobrada;
@@ -15644,9 +15646,32 @@ function EncarrecUn878477({obra={},client=null,data={},setData,readOnly=false,e}
   </section>;
 }
 // V87.477 · Diversos encàrrecs en un expedient (l'Héctor, 2/11/2026): a dalt del Resum, un botó per encàrrec amb com va, i «Afegir encàrrec».
+// V87.688 · La llista única dels encàrrecs (cèdula, CEE i amiant): vegeu src/encarrecsTecnics.js. Les proves d'abans porten la marca
+// enc-llarg-prova-v878688 (els passos d'abans).
+function encLlarg6880(){try{return lsVisual878400()?.getItem("enc-llarg-prova-v878688")==="1"}catch{return false}}
+function simplesObra6880(o,d){return !encLlarg6880()&&totsSimples(o,d)}
+function LlistaEncarrecs6880({obra={},data={},setData,readOnly=false}){
+  const[tria,setTria]=useState(false);
+  const l=llistaSimple(obra,data);const tots=encarrecsDe(obra,data);const pot=!readOnly&&!esTreballador878326()&&!!setData;
+  const lliures=Object.keys(ENCARRECS).filter(k=>!tots.some(x=>x.k===k));const rec=(data.llista6880||{}).recorda||{};
+  const fd=x=>{const d=x?new Date(x):null;return d&&!isNaN(d)?d.toLocaleDateString(loc878272()):""};
+  const treu=k=>{if(!confirm(t("Treure «{nom}» d’aquest expedient? Els arxius es queden a Documents.",{nom:t(nomEncarrec(k))})))return;setData?.(d=>treuEncarrec(d,k))};
+  return <section className="card llista-enc-v878688">
+    <header><ClipboardCheck size={18} aria-hidden="true"/><b>{tots.map(x=>t(nomEncarrec(x.k))).join(" + ")}</b><span className={"n"+(l.fet===l.total?" fet":"")}>{t("{n} de {m}",{n:l.fet,m:l.total})}</span></header>
+    <ul className="items">{l.items.map(it=><li key={it.id} className={it.fet?"fet":""}>
+      <label><input type="checkbox" checked={it.fet} disabled={!pot} onChange={e=>{const on=e.target.checked;setData?.(d=>marcaSimple(d,it.id,on))}}/><span>{t(it.text)}{it.fet&&it.at&&it.tipus==="tramit"?<small>{t("Fet el {d}",{d:fd(it.at)})}</small>:null}</span></label>
+      {it.link&&<a className="obre" href={it.link} target="_blank" rel="noopener noreferrer" aria-label={t("Obrir: {x}",{x:t(it.text)})}><ExternalLink size={15} aria-hidden="true"/></a>}
+    </li>)}</ul>
+    {l.encs.map(k=>{const r=rec[k]||{};const ll=RECORDA[k]||[];const n=ll.filter((_,i)=>r[i]).length;return <details key={k} className="recorda"><summary><span>{t("Per no deixar-te res · {e}",{e:t(nomEncarrec(k))})}</span><em>{n}/{ll.length}</em><ChevronRight size={16} className="chev" aria-hidden="true"/></summary>
+      <ul>{ll.map((tx,i)=><li key={i}><label><input type="checkbox" checked={!!r[i]} disabled={!pot} onChange={e=>{const on=e.target.checked;setData?.(d=>marcaRecorda(d,k,i,on))}}/><span>{t(tx)}</span></label></li>)}</ul></details>})}
+    {pot&&<div className="acc">{lliures.length>0&&<button type="button" className="link" aria-expanded={tria} onClick={()=>setTria(v=>!v)}><Plus size={15} aria-hidden="true"/> {t("Afegir encàrrec")}</button>}{tots.filter(x=>x.extra).map(x=><button key={x.k} type="button" className="link treu" onClick={()=>treu(x.k)}><Trash2 size={14} aria-hidden="true"/> {t("Treure: {e}",{e:t(nomEncarrec(x.k))})}</button>)}</div>}
+    {tria&&<div className="enc-tria-v878477">{lliures.map(k=><button type="button" key={k} onClick={()=>{setData?.(d=>afegeixEncarrec(d,obra,k));setTria(false)}}>{t(nomEncarrec(k))}</button>)}</div>}
+  </section>;
+}
 function EncarrecTecnic878306({obra={},client=null,data={},setData,readOnly=false}){
   const tots=encarrecsDe(obra,data);const[actiu,setActiu]=useState("");const[tria,setTria]=useState(false);
   if(!tots.length)return null;
+  if(simplesObra6880(obra,data))return <LlistaEncarrecs6880 obra={obra} data={data} setData={setData} readOnly={readOnly}/>;
   const e=tots.find(x=>x.k===actiu)||tots[0];const pot=!readOnly&&!esTreballador878326();
   const lliures=Object.keys(ENCARRECS).filter(k=>!tots.some(x=>x.k===k));
   const afegeix=k=>{setData?.(d=>afegeixEncarrec(d,obra,k));setActiu(k);setTria(false)};
@@ -15670,13 +15695,17 @@ function TriaEncarrec878477({obra,data,value="",onChange}){
 // «Presentats» (abans, pel pas en què eren)
 // V87.658 · els encàrrecs amb documents per presentar (falten documents o tot a punt): surten a «Pendent»
 function encPendents878658(obres=[],odata={}){let n=0;for(const o of obres||[]){if(/tancat|anul|no acceptat/i.test(String(o.estat||"")))continue;const d=odata?.[o.id]||{};
-  for(const e of encarrecsDe(o,d)){if(!teTramit(e.k))continue;const dd=resumDe(o,d,null,e)?.dd;if(dd&&!dd.presentat)n++}}return n}
+  const simp=simplesObra6880(o,d);for(const e of encarrecsDe(o,d)){if(simp){const s=estatSimple(o,d,e.k);if(s.tramit===false)n++;continue}if(!teTramit(e.k))continue;const dd=resumDe(o,d,null,e)?.dd;if(dd&&!dd.presentat)n++}}return n}
 function EncarrecsInici878305({obres=[],odata={},openObra,obert=false,nomesPendents=false}){
   const g={falten:[],apunt:[],presentats:[],encurs:[]};
   for(const o of obres||[]){
     if(/tancat|anul|no acceptat/i.test(String(o.estat||"")))continue;
     const d=odata?.[o.id]||{};const encs=encarrecsDe(o,d);
+    const simp=simplesObra6880(o,d);
     for(const e of encs){
+      // V87.688 · amb la llista única: per fer (falta el document), a punt per presentar (el document fet) o presentat (el tràmit fet)
+      if(simp){const s=estatSimple(o,d,e.k);const fila={o,dd:{presentat:s.presentat,falten:s.total-s.fet,total:s.total},r:{fet:s.fet,total:s.total},k:e.k,nom:encs.length>1?nomEncarrec(e.k):""};
+        if(s.tramit===null){if(!s.acabat)g.encurs.push(fila);continue}(s.tramit?g.presentats:s.doc?g.apunt:g.falten).push(fila);continue}
       const r=resumDe(o,d,null,e);const dd=r?.dd;if(!dd)continue;
       const fila={o,dd,r,k:e.k,nom:encs.length>1?nomEncarrec(e.k):""};
       if(!teTramit(e.k)){g.encurs.push(fila);continue}
@@ -15685,7 +15714,7 @@ function EncarrecsInici878305({obres=[],odata={},openObra,obert=false,nomesPende
   }
   const grups=[["falten","Falten documents"],["apunt","A punt per presentar"],["presentats","Presentats"],["encurs","En curs"]].filter(([x])=>g[x].length&&(!nomesPendents||x==="falten"||x==="apunt"));
   if(!grups.length)return null;
-  return <CardOPlega878369 icona={ClipboardCheck} title={t("Encàrrecs tècnics")} xifra={grups.reduce((n,[x])=>n+g[x].length,0)} className="encarrecs-inici-v878305" obert={obert}><div className="encarrecs-grups-v878305">{grups.map(([x,nom])=><section key={x}><header><b>{t(nom)}</b><span>{g[x].length}</span></header>{g[x].map(({o,dd,r,k,nom:ne})=><button type="button" key={o.id+k} onClick={()=>openObra?.(o.id)}><b>{o.nom}</b><small>{ne?t(ne)+" · ":""}{x==="encurs"?t("{n} de {m} fets",{n:r?.fet||0,m:r?.total||0}):x==="falten"?t("Falten {n} de {m}",{n:dd.falten,m:dd.total}):x==="presentats"?t("Presentat el {d}",{d:new Date(dd.presentat).toLocaleDateString(loc878272())}):t("Tot a punt")}</small></button>)}</section>)}</div></CardOPlega878369>;
+  return <CardOPlega878369 icona={ClipboardCheck} title={t("Encàrrecs tècnics")} xifra={grups.reduce((n,[x])=>n+g[x].length,0)} className="encarrecs-inici-v878305" obert={obert}><div className="encarrecs-grups-v878305">{grups.map(([x,nom])=><section key={x}><header><b>{t(nom)}</b><span>{g[x].length}</span></header>{g[x].map(({o,dd,r,k,nom:ne})=><button type="button" key={o.id+k} onClick={()=>openObra?.(o.id)}><b>{o.nom}</b><small>{ne?t(ne)+" · ":""}{x==="encurs"?t("{n} de {m} fets",{n:r?.fet||0,m:r?.total||0}):x==="falten"?t("Falten {n} de {m}",{n:dd.falten,m:dd.total}):x==="presentats"?(dd.presentat&&!isNaN(new Date(dd.presentat))?t("Presentat el {d}",{d:new Date(dd.presentat).toLocaleDateString(loc878272())}):t("Presentat")):t("Tot a punt")}</small></button>)}</section>)}</div></CardOPlega878369>;
 }
 // V87.356 · La foto de la façana del Cadastre (servei públic de la Direcció General del Cadastre, sense clau): amb la referència
 // cadastral de l'obra (Dades › Obra), un botó la posa com a foto de l'obra. Si el Cadastre no en té, ho diu.
@@ -25128,7 +25157,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.687",
+    app_version:"87.688",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

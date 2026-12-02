@@ -5687,3 +5687,21 @@
     «Pausa» i «Tornar de la pausa» (o surt i torna a entrar per dinar) ja té el descans al registre i no se li descompta res. `horesFitx878357`
     amb `senseDescans`, `descansFitx6870`.
   - Prova nova `v687test` (9); `horesunic355test` posada al dia (les hores amb dos decimals, des de la V87.584).
+
+- **V87.688 · La llista única dels encàrrecs** (2–3/12/2026; l'Héctor: «no creus que hi ha massa coses a fer en les cèdules i CEE i… l'amiant?
+  No es necessiten tantes coses… podria haver un únic checklist amb el necessari: jo faig el plànol amb MagicPlan i després emplenar el document
+  en el CATGI (cèdula), CEE (CE3X) i Word amiant, i després tràmits necessaris per la cèdula i CEE al Gencat i ja està»; «fes-la i, a banda
+  d'això, com a molt un petit checklist de cada un perquè no em deixi res»).
+  - Per a la **cèdula, el CEE i l'amiant** (sols o combinats), al Resum una sola llista per expedient, amb l'enllaç de cada pas: «Visita i plànol
+    amb MagicPlan» (un sol cop), el document de cada encàrrec (CATGI · CE3X · Word de l'Agència de Residus) i els tràmits (Agència de
+    l'Habitatge · ICAEN). «N de M»; el tràmit marcat diu «Fet el …». A sota, plegat, «Per no deixar-te res · …» de cada encàrrec (5 punts).
+    «Afegir encàrrec» i «Treure: …» (els afegits) a baix.
+  - Fora del Resum: els passos llargs per apartats (29, 28 i 39 punts), «Ara toca», els documents per entregar i la fitxa de la visita.
+  - **Inici › Encàrrecs tècnics:** «Falten documents» (el document per fer), «A punt per presentar» (fet, falta el tràmit), «Presentats» i, a
+    l'amiant (sense tràmit), «En curs» fins que el document és fet. **Pendent de tancar:** el document i el tràmit que falten.
+  - El que s'havia marcat als passos d'abans compta (la visita, l'últim punt d'«Oficina» com a document i el tràmit) fins que es toca la llista.
+  - Dades: `data.llista6880 = {fets:{visita,"doc:<k>","tramit:<k>": data ISO | false}, recorda:{<k>:{<n>:true}}}`; funcions a
+    `src/encarrecsTecnics.js` (`SIMPLES`, `LLISTA_SIMPLE`, `RECORDA`, `llistaSimple`, `estatSimple`, `marcaSimple`, `marcaRecorda`), pantalla
+    `LlistaEncarrecs6880`. Els altres encàrrecs (ITE, informe, plànols, render, tràmit, postobra) continuen amb els passos d'abans, i un expedient
+    que en barregi algun també. Les proves d'abans porten la marca `enc-llarg-prova-v878688` (la posa el banc de proves).
+  - Prova nova `v688test` (9); posades al dia: v441 (la pestanya «Actes»), v444 (al mòbil, l’empremta i «Expedients» des del menú).
