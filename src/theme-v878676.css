@@ -227,3 +227,49 @@ html body .budget-v25-cap-head .budget-chapter-title-v87230 b{word-break:normal!
 html:root:root body .pres-accions-v878366>details.mes-v878677>summary{width:100%!important;box-sizing:border-box!important;display:flex!important;align-items:center!important}
 html:root body .fitxa-partida-v878361 .dalt-v878675.xifres-v878680{justify-content:space-between!important}
 html body .budget-chapter-title-v87230 em.ind-cap-v878678{white-space:normal;overflow:visible;text-overflow:clip}
+
+/* ===== V87.681 · els 9 de «convé» de la revisió del Pressupost ===== */
+/* 8 · l'avís «sense preu»: un sol enllaç («Veure-la»), sense botons grans */
+html:root:root body .avisos-linia-v878672:has(.enllac-v878681)>.t{flex:1 1 140px}
+html:root:root body .avisos-linia-v878672>.bts>button.enllac-v878681:not([aria-pressed="true"]){background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;min-height:36px;color:inherit!important;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* 9 · a l'ordinador, «Més» com un botó més de la barra */
+html:root:root body .pres-accions-v878366>details.mes-v878681>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+/* 10 · al menú, totes les opcions iguals (Signar i Tancar ja no porten requadre) */
+html:root:root body details.mes-v878677 .action-menu-panel-v87213>button,html:root:root body details.mes-v878681 .action-menu-panel-v87213>button{display:flex!important;align-items:center;gap:8px;width:100%;justify-content:flex-start;text-align:left}
+/* 11 · ofertes: la diferència amb la més baixa, en gris (no és cap error) i el teu marge al costat de «Al pressupost» */
+html:root:root body .industrials-v878608 .ind-of .imp small.puja{color:var(--co-ink-3,#5F7075)!important}
+html:root:root body .industrials-v878608 .al-pres .amb-mg-v878681{margin-left:6px;font-size:12.5px;color:var(--co-ink-3,#5F7075);font-weight:500}
+/* 13 · dins del capítol, un sol «＋ Partida» */
+html:root:root body .budget-v25-lines .afegir-cap-v878535.una-v878681 button{flex:0 0 auto!important}
+/* 14 · al mòbil i la tauleta, els Ajustos del pressupost en una finestra (des de «⋯») */
+html:root:root body .aj-modal-v878681{border:0!important;box-shadow:none!important;background:none!important;margin:0!important;padding:0!important}
+html:root:root body .aj-modal-v878681>.cos{display:flex;flex-direction:column;gap:10px;padding:12px 14px 16px}
+/* 15 · al mòbil i la tauleta, una sola capçalera a les finestres: la barra fosca de tornar porta el títol */
+@media (max-width:1280px), (hover:none) and (pointer:coarse){
+  html:root:root body .modal:not(:has(.desc-nou-v878450))>.modal-back-mobile-v87146:has(>.mb-tit-v878681)~.modal-head{display:none!important}
+  html:root:root body .modal>.modal-back-mobile-v87146:has(>.mb-tit-v878681){justify-content:flex-start!important;gap:12px!important;text-align:left!important;min-height:52px;padding:8px 14px!important}
+  html:root:root body .modal>.modal-back-mobile-v87146>.mb-fl-v878681{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.14);font-weight:600;font-size:14px;color:#fff}
+  html:root:root body .modal>.modal-back-mobile-v87146>.mb-tit-v878681{flex:1;min-width:0;font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-size:19px;font-weight:700;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media print{html body .mb-fl-v878681,html body .mb-tit-v878681{display:none!important}}
+/* 16 · a l'ordinador, la partida que es consulta s'obre en un panell a la dreta: el pressupost es continua veient (editant, a pantalla gran com fins ara) */
+@media (min-width:1101px) and (hover:hover) and (pointer:fine){
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524{left:auto!important;right:0!important;width:min(820px,58vw)!important;border-left:1px solid var(--co-line,#E2E8F0);box-shadow:-24px 0 48px -16px rgba(15,23,42,.28)}
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524 .pp-cap,html:root:root body .partida-pantalla-v878486.llegeix-v878524 .pp-peu{padding-left:24px!important;padding-right:24px!important}
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524 .pp-cap{flex-direction:column!important;align-items:flex-start!important;gap:2px!important}
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524 .pp-cos{padding:16px 24px 24px!important}
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524 .fitxa-v878449{display:flex!important;flex-direction:column;gap:12px}
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524 .fitxa-v878449>section.preu{grid-row:auto!important}
+  html:root:has(.partida-pantalla-v878486.llegeix-v878524),html:root:has(.partida-pantalla-v878486.llegeix-v878524) body{overflow:auto!important}
+}
+/* 8 · al mòbil, «Veure-la» a la mateixa línia de l'avís (abans els botons anaven a sota, a tota l'amplada) */
+@media (max-width:767px){
+  html:root:root body details.pres-bloc-v878427>.card-head>.budget-eines-v878320>.avisos-dins-v878549>section.avisos-linia-v878672:has(.enllac-v878681:not([aria-pressed="true"])){grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important}
+  html:root:root body .avisos-linia-v878672:has(.enllac-v878681:not([aria-pressed="true"]))>.bts{grid-column:auto!important;display:flex!important}
+  html:root:root body .avisos-linia-v878672>.bts>button.enllac-v878681:not([aria-pressed="true"]){width:auto!important}
+}
+/* 16 · al panell, el contingut de la partida a tota l'amplada */
+@media (min-width:1101px) and (hover:hover) and (pointer:fine){
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524 .fitxa-v878449{align-items:stretch!important}
+  html:root:root body .partida-pantalla-v878486.llegeix-v878524 .fitxa-v878449>*{width:auto!important;max-width:none!important}
+}

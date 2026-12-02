@@ -5586,3 +5586,25 @@
   6. **A la tauleta**, el «⋯» de la barra fa 52 px (el botó de dins en feia 22).
   7. **Editant, «Eines»** (seleccionar partides i les eines) en lloc d'«Opcions».
   - Proves posades al dia: v426, pressupost320, v666, v677. Prova nova `v680test` (10). `mirasolapa.mjs` amb `REAL=1` (sense les marques de prova).
+
+- **V87.681 · Els 9 de «convé» de la revisió del Pressupost** (2/12/2026; l'Héctor: «Sí, fes-los»; informe
+  https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs).
+  8. **«Sense preu», un sol avís:** fora la insígnia ⚠ de la capçalera del pressupost (la línia de l'avís ja és a sota); la línia porta un sol
+     enllaç «Veure-la» / «Veure-les» (al mòbil, a la mateixa línia) i «Buscar preus» surt un cop dins.
+  9. **Ordinador:** a la barra només Afegir · Editar · PDF · Enviar · «Més ▾»; a «Més», Revisar, Signar, Tancar el pressupost, Descarregar (Excel,
+     BC3) i, si n'hi ha, les opcions d'«Aquest pressupost».
+  10. **El «⋯»:** totes les opcions iguals (Signar i Tancar ja no porten requadre) i «Excel» i «BC3» sota el títol «Descarregar».
+  11. **Ofertes del capítol:** cada oferta es compara amb la més baixa («La més baixa», «+3,9 % que la més baixa»), no amb el preu del pressupost
+     (que ja porta el teu marge i feia semblar un descompte); a dalt, «Al pressupost 2.508,00 € amb el teu 10 %». «1 partida» (no «1 partides»).
+  12. **Sense preu també editant:** «Sense preu» (abans «0,00 €») i a sota només «85,00 ml» (fora «× 0,00 €»).
+  13. **Dins del capítol, editant, un sol «＋ Partida»** (la llibreria, amb «Escriure-la a mà» a dins); «Nou capítol», només a «＋ Afegir».
+  14. **Mòbil i tauleta:** «Ajustos del pressupost» és a «⋯» i s'obre en una finestra (el primer capítol queda més amunt). A l'ordinador, com fins
+     ara. La franja de l'obra plegada a una línia **no s'ha fet**: canvia la navegació de totes les pestanyes de l'obra (per parlar-ne).
+  15. **Finestres al mòbil i la tauleta, una sola capçalera:** la barra fosca de tornar (decisió 81) porta «← Tornar» i el títol de la finestra;
+     fora la segona capçalera. A l'ordinador, com fins ara (títol i ✕). Per als lectors de pantalla, la barra es diu «Tancar / tornar».
+  16. **Ordinador, partida consultant:** s'obre en un panell a la dreta (fins a 820 px) i el pressupost es continua veient i es pot moure;
+     editant, a pantalla gran com fins ara (V87.524, «el més gran possible», que es manté per editar el descompost).
+  - **Cadastre:** amb la funció `aco-cadastre` sense instal·lar, el navegador no rep resposta i l'app deia «No hi ha connexió amb el núvol»
+     (l'Héctor, 2/12/2026: «quan diu que no hi ha connexió al núvol és perquè no pot entrar a la pàgina del cadastre?»). Ara surt l'enllaç per
+     obrir la fitxa a la Seu del Cadastre.
+  - Prova nova `v681test` (19); `v680test` obre els Ajustos des de «⋯» al mòbil.

@@ -6702,4 +6702,8 @@ export default {
   "El teu marge sobre l’industrial": "Tu margen sobre el industrial",
   "Preu de l’industrial: {a} + el teu {m} % = {b}": "Precio del industrial: {a} + tu {m} % = {b}",
   "Seleccionar partides i eines": "Seleccionar partidas y herramientas",
+  // V87.681
+  "Veure-la": "Verla",
+  "+{p} % que la més baixa": "+{p} % que la más baja",
+  "amb el teu {m} %": "con tu {m} %",
 };
