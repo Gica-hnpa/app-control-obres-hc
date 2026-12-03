@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.689";
+const APP_VERSION878264="87.690";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -3866,6 +3866,11 @@ const norm878625=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,""
 function idCarpeta878625(nom){
   const n=norm878625(nom);if(!n)return null;
   for(const id of Object.keys(CARP878625))if(n===id.toLowerCase()||n===norm878625(CARP878625[id])||n===norm878625(t(CARP878625[id])))return id;
+  // V87.690 · per paraules (les carpetes de cada usuari: «00_DOCUMENTACIÓ», «01_FOTOS», «04_S+S», «05_FACTURACIO»…). Abans només pel número
+  // del davant, que no lliga amb les de l'app (el «05» de «05_FACTURACIO» anava a «05 Seguretat i salut»)
+  const sn=n.replace(/^\d{2}[a-z]?[\s_.\-·]*/,"");
+  const PAR6900=[[/honorari|despatx/,"00_DESPATX_TECNIC"],[/tramit|ajuntament|llicenc|licenc/,"01_TRAMITS_AJUNTAMENT"],[/pressupostos? (d.)?industrial|industrials|ofertes/,"04_PRESSUPOSTOS_INDUSTRIALS"],[/amidament|pressupost/,"03_AMIDAMENTS_PRESSUPOST_OBRA"],[/^s\s*\+\s*s|seguretat|salut|\bess\b|\bpss\b/,"05_SEGURETAT_SALUT"],[/foto/,"06B_FOTOS_OBRA"],[/qualitat|assaig/,"06C_CONTROL_QUALITAT"],[/acta|seguiment|visita/,"06_ACTES_SEGUIMENT"],[/factur|certificaci/,"07_CERTIFICACIONS_FACTURACIO_OBRA"],[/final d|cfo|llibre de l/,"08_DOCUMENTACIO_FINAL"],[/planol|plano|plans?\b|dwg/,"02_PLANOLS"],[/document|previ|cadastr|escriptur/,"01_DOCUMENTACIO_PREVIA"],[/altres?\b/,"99_ALTRES"]];
+  for(const [re,id] of PAR6900)if(re.test(sn))return id;
   const m=/^(\d{2}[a-z]?)(?=[\s_.\-·]|$)/.exec(n);if(!m)return null;
   const cs=Object.keys(CARP878625).filter(id=>id.split("_")[0].toLowerCase()===m[1]);
   if(cs.length===1)return cs[0];if(cs.length>1)return /tramit|ajuntament|llicenc|licenc/.test(n)?"01_TRAMITS_AJUNTAMENT":"01_DOCUMENTACIO_PREVIA";
@@ -3888,7 +3893,7 @@ async function sincronitzaDespatx878625(st,opc={}){
   if(typeof navigator!=="undefined"&&navigator.locks?.request)return navigator.locks.request("aco-despatx-878625",{ifAvailable:true},l=>l?fesDespatx878625(st,opc):{error:"ja"});
   return fesDespatx878625(st,opc);
 }
-async function fesDespatx878625(st,{demana=false,manual=false,tots=false}={}){
+async function fesDespatx878625(st,{demana=false,manual=false,tots=false,nomesObra=""}={}){
   const user=currentAppUser8779();if(!user)return {error:"usuari"};
   const rec=await despatxRec878625(user);if(!rec?.dir)return {error:"carpeta"};
   let perm="granted";try{perm=await rec.dir.queryPermission?.({mode:"readwrite"})||"granted"}catch{}
@@ -3899,7 +3904,7 @@ async function fesDespatx878625(st,{demana=false,manual=false,tots=false}={}){
   if(typeof setOdata!=="function"||((obres||[]).length&&!Object.keys(odata||{}).length))return {error:"dades"};
   if(despatxAra878625)return {error:"ja"};despatxAra878625=true;
   const fets={...(rec.fets||{})},mapa={...(rec.obres||{})},canvis=[],grans=[],nous={},subs={};
-  let aCarpeta=0,aApp=0,actualitzats=0,errors=0,deixa=false,nousP=[],bytes=0;
+  let aCarpeta=0,aApp=0,actualitzats=0,errors=0,deixa=false,nousP=[],bytes=0,locals6900=0;const perdudes6900=[];
   const ara=()=>new Date().toISOString();
   const apunta=(d,o,n)=>canvis.push({d,o:String(o?.nom||""),n:String(n||""),at:ara()});
   const fatal=e=>/NotAllowed|Security/i.test(String(e?.name||""))||/permission/i.test(String(e?.message||""));
@@ -3907,8 +3912,17 @@ async function fesDespatx878625(st,{demana=false,manual=false,tots=false}={}){
     const root=rec.dir;
     const dirsDe=async d=>{const out=[];for await(const [n,h] of d.entries())if(h.kind==="directory"&&!ignora878625(n))out.push([n,h]);return out};
     const arrel=await dirsDe(root);
-    const usats=new Set(Object.values(mapa));
-    const propies=(obres||[]).filter(o=>o&&o.id&&!o.compartida&&odata[o.id]&&typeof odata[o.id]==="object");
+    const usats=new Set(Object.values(mapa).map(v=>Array.isArray(v)?v.join("/"):v));
+    const propies=(obres||[]).filter(o=>o&&o.id&&!o.compartida&&odata[o.id]&&typeof odata[o.id]==="object"&&(!nomesObra||o.id===nomesObra));
+    // V87.690 · la carpeta de cada obra (l'Héctor, 29/11 i 3/12/2026): la que s'hi ha enllaçat (un camí des de la carpeta de la feina:
+    // client › tema › obra), una de les d'abans (pel nom, a l'arrel) o, si se sincronitza a mà, la que porta el seu codi (fins a 3 nivells).
+    // Ja no se'n crea cap sola: es crea des de Documents («Crear-ne una de nova»).
+    let index6900=null;
+    const indexa6900=async()=>{if(index6900)return index6900;index6900=[];const cua=[[root,[]]];while(cua.length){const [dd,pp]=cua.shift();for await(const [n,h] of dd.entries()){if(h.kind!=="directory"||ignora878625(n))continue;const p2=[...pp,n];index6900.push({path:p2,h,n});if(p2.length<3)cua.push([h,p2])}}return index6900};
+    const trobaCodi6900=async o=>{const c=String(o?.codiExpedient||"").trim(),curt=String(codiCurt878270(o)||"").trim();const codis=[c,curt].filter(x=>x&&/\d/.test(x));if(!codis.length)return null;
+      const idx=await indexa6900();const ja=new Set(Object.values(mapa).map(v=>Array.isArray(v)?v.join("/"):v));
+      for(const k of codis){const re=new RegExp("^"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![0-9])","i");const cs=idx.filter(x=>re.test(x.n)&&!ja.has(x.path.join("/")));if(cs.length===1)return cs[0]}return null};
+
     const feina=[];
     // V87.634 · per on va (per a la pantalla)
     const prog=(fase,i,n)=>{window.__acoDespatxProg878634={fase,i,n,a:aCarpeta,b:aApp+actualitzats};try{window.dispatchEvent(new Event("aco-despatx-prog-878634"))}catch{}};
@@ -3917,8 +3931,12 @@ async function fesDespatx878625(st,{demana=false,manual=false,tots=false}={}){
     for(const o of propies){
       prog("llegint",++iProg,propies.length);
       const d=odata[o.id];const docs=(Array.isArray(d.documents)?d.documents:[]).filter(x=>x&&x.id&&x.hasFile);
-      let nomO=mapa[o.id]||"",dirO=nomO?(arrel.find(([n])=>n===nomO)||[])[1]||null:null;
-      if(!dirO){
+      const ent6900=mapa[o.id];let nomO="",dirO=null;
+      if(Array.isArray(ent6900)){nomO=ent6900.join("/");dirO=await camina6900(root,ent6900);if(!dirO){perdudes6900.push(String(o.nom||o.id));continue}}
+      else if(ent6900){nomO=ent6900;dirO=(arrel.find(([n])=>n===nomO)||[])[1]||null}
+      if(!dirO&&manual&&!rec.despatx878625){const p6900=await trobaCodi6900(o);if(p6900){dirO=p6900.h;nomO=p6900.path.join("/");mapa[o.id]=p6900.path;usats.add(nomO)}}
+      // la manera d'abans (carpeta del despatx: una carpeta per obra a l'arrel, que es crea sola) només si el compte la té triada així
+      if(!dirO&&rec.despatx878625){
         const nom=nomObraDir878625(o),curt=String(codiCurt878270(o)||"").trim();
         let c=arrel.find(([n])=>n===nom&&!usats.has(n));
         if(!c&&curt&&/\d/.test(curt)){const re=new RegExp("^"+curt.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![0-9])","i");const cs=arrel.filter(([n])=>re.test(n)&&!usats.has(n));if(cs.length===1)c=cs[0]}
@@ -3954,6 +3972,7 @@ async function fesDespatx878625(st,{demana=false,manual=false,tots=false}={}){
         const base=n=>{const b=nomFitxer878520(n);return a.f.name===b||a.f.name.startsWith(b+".")};
         const ja=docs.find(x=>!fets[x.id]&&(x.carpeta878625===p||((x.folder||"01_DOCUMENTACIO_PREVIA")===fid&&base(x.nom||x.id)&&+x.size===a.f.size)));
         if(ja){fets[ja.id]={o:o.id,p,m:a.f.lastModified,s:a.f.size,u:ja.updatedAt||""};continue}
+        if(nomesLocal6900(a.f)){locals6900++;continue}
         if(a.f.size>50*1048576){grans.push(a.r);continue}
         pendents.push({tipus:"nou",w,a,p,fid});
       }
@@ -4047,7 +4066,7 @@ async function fesDespatx878625(st,{demana=false,manual=false,tots=false}={}){
     let mateixa=false;try{mateixa=!!ara2?.dir&&(ara2.dir===rec.dir||await ara2.dir.isSameEntry(rec.dir))}catch{}
     if(mateixa)await desaDespatxRec878625(user,{...ara2,fets,obres:mapa,ultima:ara(),pendents:deixa?{n:nousP.length,bytes}:null,canvis:[...canvis.reverse(),...(ara2.canvis||[])].slice(0,30)});
     window.__acoDespatxNous878625=deixa?nousP.length:0;avisaDespatx878625();
-    return {ok:true,aCarpeta,aApp,actualitzats,grans,errors,pendents:deixa?nousP.length:0,bytes};
+    return {ok:true,aCarpeta,aApp,actualitzats,grans,errors,pendents:deixa?nousP.length:0,bytes,locals:locals6900,perdudes:perdudes6900};
   }catch(e){if(fatal(e)){window.__acoDespatxPendent878625=true;avisaDespatx878625();return {error:"permis"}}return {error:"escriure",msg:String(e?.message||e)}}
   finally{despatxAra878625=false;window.__acoDespatxProg878634=null;try{window.dispatchEvent(new Event("aco-despatx-prog-878634"))}catch{}}
 }
@@ -4067,12 +4086,55 @@ async function triaDespatx878625(st,{llegir=false}={}){
   if(llegir){q="prompt";try{q=await dir.queryPermission({mode:"readwrite"})}catch{}
     if(q==="prompt"){try{q=await dir.requestPermission({mode:"readwrite"})}catch{q="prompt"}}
     if(q==="denied")return {error:"edicio-bloquejada"}}
-  try{await desaDespatxRec878625(user,{dir,nom:dir.name||"",fets:{},obres:{},canvis:[],ultima:""})}catch(e){return {error:"escriure",msg:String(e?.message||e||"")}}
+  try{await desaDespatxRec878625(user,{dir,nom:dir.name||"",fets:{},obres:{},canvis:[],ultima:"",...(window.__acoDespatxVell878625?{despatx878625:true}:{})})}catch(e){return {error:"escriure",msg:String(e?.message||e||"")}}
   if(q!=="granted")return {error:"permis-falta"};
   return sincronitzaDespatx878625(st,{demana:true,manual:true});
 }
 function useDespatx878625(){const llegeix=()=>({permis:!!window.__acoDespatxPendent878625,nous:+window.__acoDespatxNous878625||0});const[s,setS]=useState(llegeix);useEffect(()=>{const f=()=>setS(llegeix());window.addEventListener("aco-despatx-878625",f);return()=>window.removeEventListener("aco-despatx-878625",f)},[]);return s}
 // en obrir l'app i cada 5 minuts (si l'app es veu i el navegador ja té el permís; si no, l'avís de l'Inici)
+// ── V87.690 · La carpeta de cada obra al teu ordinador (l'Héctor, 29/11/2026, punt 69: «duplica carpetes i arxius a l'app i al meu disc»; 3/12:
+// «mira com fèiem per integrar a Documents una carpeta del meu ordinador per sincronitzar les carpetes»). A Ajustos es tria un cop la carpeta de
+// la feina (D:\00_CUBERO\00_FEINA); a Documents de cada obra, «Enllaçar amb una que ja tinc» (una carpeta de dins: client › tema › obra) o «Crear-ne
+// una de nova» (dins de la carpeta que es triï, amb les mateixes subcarpetes que les obres del costat). Les seves subcarpetes (00_DOCUMENTACIÓ,
+// 01_FOTOS, 02_PLÀNOLS…) es fan correspondre amb les de l'app per les paraules del nom. En tots dos sentits i sense esborrar mai res; el que és
+// gros o de programes de dibuix (DWG, Revit, SketchUp… o més de 25 MB) es queda només a la carpeta. El motor és el de la V87.625.
+const nomesLocal6900=f=>/\.(dwg|dxf|dwl2?|rvt|rfa|skp|ifc|pln|3dm|max|psd|bak|zip|rar|7z)$/i.test(String(f?.name||""))||+f?.size>25*1048576;
+async function camina6900(root,path){let d=root;for(const n of path||[]){try{d=await d.getDirectoryHandle(n)}catch{return null}}return d}
+// tria una carpeta (les proves hi posen window.__acoTriaCarpetaObra6900)
+async function triaCarpeta6900(rec){return window.__acoTriaCarpetaObra6900?window.__acoTriaCarpetaObra6900():window.showDirectoryPicker({mode:"readwrite",id:"aco-carpeta-obra",startIn:rec?.dir})}
+function CarpetaObra6900({obra}){
+  const user=currentAppUser8779();
+  const[rec,setRec]=useState(undefined);const[fent,setFent]=useState(false);const[msg,setMsg]=useState("");
+  const llegeix=()=>despatxRec878625(user).then(r=>setRec(r||null)).catch(()=>setRec(null));
+  useEffect(()=>{if(!user)return;llegeix();window.addEventListener("aco-despatx-878625",llegeix);return()=>window.removeEventListener("aco-despatx-878625",llegeix)},[]);// eslint-disable-line react-hooks/exhaustive-deps
+  if(!obra?.id||obra.compartida||!(potCopia878520()||window.__acoTriaCarpetaObra6900)||rec===undefined)return null;
+  const st=()=>window.__acoEstatDespatx878625?.()||{};
+  const ent=rec?.obres?.[obra.id];const cami=Array.isArray(ent)?ent:ent?[ent]:null;
+  const diu=r=>r?.ok?[r.aCarpeta||r.aApp||r.actualitzats?t("Fet: {a} a la carpeta i {b} a l’app.",{a:r.aCarpeta,b:r.aApp+r.actualitzats}):t("Tot igual a la carpeta i a l’app."),r.locals?(r.locals===1?t("1 arxiu es queda només a la carpeta (dibuix o gros)."):t("{n} arxius es queden només a la carpeta (dibuix o grossos).",{n:r.locals})):"",r.pendents?t("Queden {n} arxius nous a la carpeta per afegir a l’app.",{n:r.pendents}):""].filter(Boolean).join(" "):r?.error==="permis"||r?.error==="permis-falta"?t("Cal el permís del navegador per fer servir la carpeta. Torna-ho a provar i digues que sí."):r?.error==="fora"?t("Ha de ser una carpeta de dins de «{c}».",{c:rec?.nom||""}):r?.error==="cancel"?"":t("No s’ha pogut fer servir la carpeta: {m}",{m:String(r?.msg||r?.error||"")});
+  const fes=async f=>{setFent(true);setMsg("");try{const r=await f();setMsg(diu(r))}catch(e){setMsg(String(e?.name)==="AbortError"?"":t("No s’ha pogut fer servir la carpeta: {m}",{m:String(e?.message||e||"")}))}finally{setFent(false);llegeix()}};
+  const sincro=()=>sincronitzaDespatx878625(st(),{demana:true,manual:true,nomesObra:obra.id});
+  // la carpeta de la feina, si encara no n'hi ha
+  const arrel=async()=>{if(rec?.dir)return rec;const r=await triaDespatx878625(st());if(r?.error&&r.error!=="permis-falta")throw Object.assign(new Error(r.msg||r.error),{name:r.error==="cancel"?"AbortError":"Error"});return await despatxRec878625(user)};
+  const enllaca=async h=>{const r0=await despatxRec878625(user);if(!r0?.dir)return {error:"carpeta"};let p=null;try{p=await r0.dir.resolve(h)}catch{}if(!p||!p.length)return {error:"fora"};
+    await desaDespatxRec878625(user,{...r0,obres:{...(r0.obres||{}),[obra.id]:p}});return sincro()};
+  const enllacaUna=()=>fes(async()=>{const r0=await arrel();let h;try{h=await triaCarpeta6900(r0)}catch(e){if(String(e?.name)==="AbortError")return {error:"cancel"};throw e}return enllaca(h)});
+  const creaNova=()=>fes(async()=>{const r0=await arrel();let pare;try{pare=await triaCarpeta6900(r0)}catch(e){if(String(e?.name)==="AbortError")return {error:"cancel"};throw e}
+    let p=null;try{p=await r0.dir.resolve(pare)}catch{}if(!p)return {error:"fora"};
+    // les subcarpetes de les obres del costat (la que en té més), com a plantilla
+    let model=[];for await(const [,h] of pare.entries()){if(h.kind!=="directory")continue;const s=[];for await(const [n2,h2] of h.entries())if(h2.kind==="directory"&&!ignora878625(n2))s.push(n2);if(s.length>model.length)model=s}
+    const nom=nomObraDir878625(obra);let nomF=nom,i=2;while(true){let ja=null;try{ja=await pare.getDirectoryHandle(nomF)}catch{}if(!ja)break;nomF=`${nom} (${i++})`}
+    const nova=await pare.getDirectoryHandle(nomF,{create:true});for(const n2 of model.sort())await nova.getDirectoryHandle(n2,{create:true});
+    return enllaca(nova)});
+  const treu=async()=>{if(!confirm(t("Deixar d’enllaçar aquesta obra amb la seva carpeta? No s’esborra res, ni de la carpeta ni de l’app.")))return;const r0=await despatxRec878625(user);if(!r0)return;const ob={...(r0.obres||{})};delete ob[obra.id];await desaDespatxRec878625(user,{...r0,obres:ob});setMsg("")};
+  return <div className={"carpeta-obra-v878690"+(cami?" enllacada":"")}>
+    <FolderSync size={18} aria-hidden="true"/>
+    {cami?<span className="t"><b title={cami.join(" › ")}>{cami.join(" › ")}</b><small>{rec?.ultima?t("Sincronitzada: {d}",{d:horaDespatx878625(rec.ultima)}):t("Encara no s’ha sincronitzat")}</small></span>
+      :<span className="t"><b>{t("Carpeta al teu ordinador")}</b><small>{t("Els documents de l’obra i els de la seva carpeta, sincronitzats.")}</small></span>}
+    <span className="bts">{cami?<><button type="button" className="secondary" disabled={fent} onClick={()=>fes(sincro)}>{fent?t("Sincronitzant…"):t("Sincronitzar ara")}</button><button type="button" className="link" disabled={fent} onClick={treu}>{t("Desenllaçar")}</button></>
+      :<><button type="button" className="secondary" disabled={fent} onClick={enllacaUna}>{t("Enllaçar amb una que ja tinc")}</button><button type="button" className="secondary" disabled={fent} onClick={creaNova}>{t("Crear-ne una de nova")}</button></>}</span>
+    {msg&&<p className="msg" role="status">{msg}</p>}
+  </div>;
+}
 function DespatxAuto878625({obres,odata,setOdata}){
   const ref=useRef({obres,odata,setOdata});ref.current={obres,odata,setOdata};
   useEffect(()=>{window.__acoEstatDespatx878625=()=>ref.current;let viu=true,tm=null;
@@ -4105,6 +4167,7 @@ function CarpetaDespatx878625({obres,odata,setOdata}){
   const fes=async f=>{setFent(true);setMsg("");setErr638("");try{const r=await f();setErr638(r?.error||"");setMsg(diu(r))}catch(e){setMsg(t("No s’ha pogut fer servir la carpeta: {m}",{m:String(e?.message||e||"")}))}finally{setFent(false);llegeix()}};
   if(rec===undefined)return null;
   return <div className="copia-v878520 despatx-v878625">
+    <p className="ajuda-v878690">{t("La carpeta on tens les obres (per exemple D:\\00_CUBERO\\00_FEINA). Després, a Documents de cada obra, l’enllaces amb la seva carpeta o en crees una de nova.")}</p>
     {rec?.dir?<div className="estat"><FolderSync size={20} aria-hidden="true"/><span><b>{rec.nom||t("Carpeta triada")}</b><small>{rec.ultima?t("Última sincronització: {d}",{d:horaDespatx878625(rec.ultima)}):t("Encara no s’ha sincronitzat")}</small></span></div>:null}
     {rec?.dir&&rec.pendents?.n>0?<div className="pend-v878625" role="status"><span>{t("{n} arxius nous a la carpeta ({mb} MB)",{n:rec.pendents.n,mb:MB878263(rec.pendents.bytes||0)})}</span><button type="button" className="primary" disabled={fent} onClick={()=>fes(()=>sincronitzaDespatx878625(st,{demana:true,manual:true,tots:true}))}>{t("Afegir-los a l’app")}</button></div>:null}
     <div className="botons">
@@ -24899,7 +24962,7 @@ if(folders.encarrec878441)return <div className="docs-enc-v878441">
         {n===0&&<Empty text="Aquesta carpeta encara no té documents."/>}
       </div><Recollir878432/></details>})}
 </div>;
-return <Card title={t("Documents")} action={esTreballador878326()?null:<div className="actions-inline"><label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" onChange={add}/></label></div>}>
+return <Card title={t("Documents")} action={esTreballador878326()?null:<div className="actions-inline"><label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" onChange={add}/></label></div>}>{!esTreballador878326()&&<CarpetaObra6900 obra={obra}/>}
   {showCfg&&<div className="storage-config"><b>{t("Configuració opcional Supabase Storage")}</b><p>{t("Si no configures Storage, els originals es guarden en local IndexedDB d’aquest navegador. Cada document queda vinculat a l’expedient i a una carpeta documental.")}</p><div className="form-grid no-pad"><label><span>{t("URL Supabase")}</span><input value={cfg.url} onChange={e=>setCfg({...cfg,url:e.target.value})}/></label><label><span>{t("Anon key")}</span><input value={cfg.key} onChange={e=>setCfg({...cfg,key:e.target.value})}/></label><label><span>{t("Bucket")}</span><input value={cfg.bucket} onChange={e=>setCfg({...cfg,bucket:e.target.value})}/></label></div><button className="primary" onClick={saveCfg}>{t("Guardar configuració")}</button></div>}
   {status&&<div className="doc-status-v38">{status}</div>}
   <div className={"documents-pro-v87152 docs-md-v878365"+(obert878365?" amb-sel":"")}>
@@ -25164,7 +25227,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.689",
+    app_version:"87.690",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -25483,7 +25546,7 @@ const grups637=[
     estat646&&["estat",t("Estat del núvol"),<EstatNuvol878646/>],
     ["privadesa",textos640?t("Privadesa i avisos legals"):t("Privadesa"),<Privadesa878640 admin={role878366==="admin"&&!tr637} textos={textos640} ambCopia={!tr637}/>]]},
   {g:"copies",tit:t("Còpies i arxius"),Ic:Save,items:[
-    !tr637&&["despatx",t("Carpeta del despatx"),<CarpetaDespatx878625 obres={obres} odata={odata} setOdata={setOdata}/>],
+    !tr637&&["despatx",t("Carpeta de la feina"),<CarpetaDespatx878625 obres={obres} odata={odata} setOdata={setOdata}/>],
     !tr637&&["copia",t("Còpia al meu ordinador"),<CopiaOrdinador878520 clients={clients} obres={obres} odata={odata}/>],
     admin&&["copies",t("Còpies del núvol i versions"),copies637,"copies-v878354"]]},
 ].map(x=>({...x,items:x.items.filter(Boolean)})).filter(x=>x.items.length);

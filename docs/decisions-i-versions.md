@@ -5720,3 +5720,23 @@
     `colorDocs878396`, `emissorDocs878396` i `issuerFiscalName87100` en tornen les de la constructora mentre es fa el document. Les actes, les
     notes i les factures d'honoraris continuen amb les del tècnic (són seves). Una constructora fa servir sempre les seves.
   - Prova nova `v689test` (7); `compartides347test` posada al dia (la llista de la constructora sense la columna de referència, V87.497).
+
+- **V87.690 · La carpeta de cada obra al teu ordinador** (3/12/2026; l'Héctor: «al llarg de la nit mira com fèiem per integrar a Documents una carpeta
+  del meu ordinador per sincronitzar les carpetes»; proposta del 29/11, punt 69 del repàs, a `docs/full-de-ruta.md`). Substitueix la manera de la
+  «Carpeta del despatx» (V87.625), que creava una carpeta per obra a l'arrel de la carpeta triada.
+  - **Ajustos › «Carpeta de la feina»** (abans «Carpeta del despatx»): es tria un cop la carpeta on hi ha les obres (`D:\00_CUBERO\00_FEINA`).
+    Ja no s'hi crea res sol.
+  - **Documents de cada obra** (ordinador, Chrome o Edge): «Carpeta al teu ordinador» amb **«Enllaçar amb una que ja tinc»** (una carpeta de dins:
+    client › tema › obra; si és fora, ho diu) o **«Crear-ne una de nova»** (es tria on —la carpeta del client o del tema— i es crea amb el codi i el
+    nom de l'obra i **les mateixes subcarpetes que l'obra del costat que en té més**). Enllaçada: el camí, «Sincronitzada: …», «Sincronitzar ara» i
+    «Desenllaçar» (no esborra res). Si no hi ha carpeta de la feina, l'enllaçar la demana primer.
+  - **Subcarpetes per paraules** (`idCarpeta878625`): 00_DOCUMENTACIÓ → Documentació prèvia, 01_FOTOS → Fotos d'obra, 02_PLÀNOLS → Plànols,
+    03_PRESSUPOSTOS → Amidaments i pressupost, 04_S+S → Seguretat i salut, 05_FACTURACIO → Certificacions i facturació, 06_CONTROL DE QUALITAT →
+    Control de qualitat, i també tràmits, ofertes/industrials, actes, final d'obra, honoraris. Abans només pel número del davant (el «05» de
+    «05_FACTURACIO» anava a «05 Seguretat i salut»). Els documents de l'app van a la subcarpeta de l'usuari que hi correspon.
+  - **Només a la carpeta:** DWG, DXF, Revit, SketchUp, IFC, ArchiCAD, Rhino, PSD, ZIP… i tot el que fa més de 25 MB (no es pugen a l'app; ho diu).
+  - Les obres sense enllaçar: en sincronitzar a mà, es busca una carpeta que comenci pel seu codi (fins a 3 nivells) i, si n'hi ha una de sola,
+    s'enllaça. La sincronització automàtica (cada 5 minuts amb l'app oberta) només mira les obres enllaçades.
+  - `CarpetaObra6900`, `camina6900`, `nomesLocal6900`; el camí de cada obra a `aco_carpeta_despatx` (`obres[<obra>] = ["01_BRAVA", "03_PROJECTES
+    D'OBRA", "…"]`). La manera d'abans queda per a les proves de la V87.625 (`despatx878625`).
+  - Prova nova `v690test` (12); v625, v630 i v634 amb la manera d’abans; v637 amb «Carpeta de la feina».

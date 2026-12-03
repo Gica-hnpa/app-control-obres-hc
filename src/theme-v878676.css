@@ -352,3 +352,15 @@ html:root:root body .llista-enc-v878688>.acc{display:flex;flex-wrap:wrap;gap:6px
 html:root:root body .llista-enc-v878688>.acc>button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
 html:root:root body .llista-enc-v878688>.acc>button.treu{color:var(--co-ink-3,#5F7075)}
 html:root:root body .llista-enc-v878688>.enc-tria-v878477{padding:0 14px 12px}
+
+/* ===== V87.690 · la carpeta de cada obra al teu ordinador (Documents) ===== */
+html:root:root body .carpeta-obra-v878690{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--co-line,#E2E8F0);border-radius:8px;background:#F8FAFC}
+html:root:root body .carpeta-obra-v878690.enllacada{background:#EFF6FF;border-color:#BFDBFE}
+html:root:root body .carpeta-obra-v878690>svg{flex:none;color:#1D4ED8}
+html:root:root body .carpeta-obra-v878690>.t{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:1px}
+html:root:root body .carpeta-obra-v878690>.t>b{font-size:14px;color:var(--co-ink,#152328);overflow-wrap:anywhere}
+html:root:root body .carpeta-obra-v878690>.t>small{font-size:12.5px;color:var(--co-ink-3,#5F7075)}
+html:root:root body .carpeta-obra-v878690>.bts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html:root:root body .carpeta-obra-v878690>.bts>button{min-height:40px}
+html:root:root body .carpeta-obra-v878690>.msg{flex-basis:100%;margin:0;font-size:13px;color:var(--co-ink-2,#334155)}
+html:root:root body .despatx-v878625>.ajuda-v878690{margin:0 0 10px;font-size:13px;color:var(--co-ink-3,#5F7075)}
