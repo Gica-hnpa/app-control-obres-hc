@@ -5740,3 +5740,13 @@
   - `CarpetaObra6900`, `camina6900`, `nomesLocal6900`; el camí de cada obra a `aco_carpeta_despatx` (`obres[<obra>] = ["01_BRAVA", "03_PROJECTES
     D'OBRA", "…"]`). La manera d'abans queda per a les proves de la V87.625 (`despatx878625`).
   - Prova nova `v690test` (12); v625, v630 i v634 amb la manera d’abans; v637 amb «Carpeta de la feina».
+
+V87.691 · Factures d'honoraris sense lligar al pressupost (3/12/2026)
+  - L'Héctor, en tancar la cèdula de Palamós 130 (2026-037) al mòbil: «Encara falta: Per facturar: 152,80 €» amb la factura ja feta i cobrada.
+    El pressupost P2026-006 (152,80 €) i la factura F2026-003 (152,80 €) eren del 2/12, però la factura es va fer amb «Nova factura» i no
+    portava `pressupostId`: només comptaven les fetes amb «Fer factura» del pressupost.
+  - `facturatPres6910(d)`: les factures de l'expedient que no són de cap pressupost (ni d'hores ni de despeses, ni anul·lades) es reparteixen
+    entre els pressupostos acceptats, primer els del mateix encàrrec i del més antic al més nou, fins al seu import. La fan servir
+    `honorarisPendents878307` (Factures de l'expedient, Inici, «Per facturar», avís en tancar) i la llista de Pressupostos («Facturat»).
+  - Prova nova `v691test` (7); amb la V87.690 en fallen 4 (el mateix avís que va veure l'Héctor).
+  - `v430test`: no torna a tocar «Hores» si ja és obert (el plegava; ja fallava amb la V87.690).

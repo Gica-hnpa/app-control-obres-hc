@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.690";
+const APP_VERSION878264="87.691";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -25227,7 +25227,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.690",
+    app_version:"87.691",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -26215,10 +26215,10 @@ function HonorarisGeneral({obres,odata,setOdata,openObra,openObraTab,clientsList
   const estatsPress=["Fet","Pendent","Acceptat","No acceptat","Tancat","Facturat"];
   let all=obres.flatMap(o=>{
     const d=odata[o.id]||empty();
-    const factures=uniqueFactures8743(d.facturesTecnic||[]);
+    const fet691=facturatPres6910(d);
     return (d.pressupostosTecnic||[]).map((p,i)=>{
-      // V87.420 · abans, una sola factura (p. ex. el 50 %) ja el marcava «Facturat»
-      const fact420=factures.filter(f=>f.pressupostId===p.id&&!/anul/i.test(String(f.estat||""))).reduce((x,f)=>x+(+f.base||0),0);
+      // V87.420 · abans, una sola factura (p. ex. el 50 %) ja el marcava «Facturat»; V87.691 · també compten les de «Nova factura»
+      const fact420=fet691.get(p.id)||0;
       const facturat=!!p.facturat||(fact420>0.004&&fact420>=(+p.base||0)-0.005);
       const parcial420=!facturat&&fact420>0.004;
       return {...p,parcial420,fact420,displayNumero:displayDocNumber8745(p,"pressupost",o,i+1),obra:o,clientNom:(clientsList||[]).find(c=>c.id===o.client)?.nom||o.clientNomCompartit||o.propietat||o.client||"Sense client",tipologia:o.tipusTreball||moduleLabel8737(o),facturat};
@@ -28035,13 +28035,31 @@ function ManualHours878256({obres=[],clients=[],initial={},close}){
 }
 // V87.307 · Pendent de facturar també dels honoraris (l'Héctor, 20/10/2026, proposta 10.9): pressupostos d'honoraris acceptats
 // menys el que ja se n'ha facturat (factures amb `pressupostId`).
+// V87.691 · i també les factures de l'expedient fetes amb «Nova factura», que no queden lligades al pressupost (l'Héctor, 3/12/2026: en
+// tancar la cèdula de Palamós 130, «Per facturar: 152,80 €» amb la factura ja feta i cobrada). Les que no són de cap pressupost (ni d'hores
+// o despeses) es reparteixen entre els pressupostos acceptats de l'expedient, primer els del mateix encàrrec i del més antic al més nou.
+function facturatPres6910(d={}){
+  const ps=d.pressupostosTecnic||[];const ids=new Set(ps.map(p=>p.id));const m=new Map(ps.map(p=>[p.id,0]));
+  const fs=uniqueFactures8743(d.facturesTecnic||[]).filter(f=>!/anul/i.test(String(f.estat||"")));
+  fs.forEach(f=>{if(f.pressupostId&&ids.has(f.pressupostId))m.set(f.pressupostId,m.get(f.pressupostId)+(+f.base||0))});
+  const solts=fs.filter(f=>!(f.pressupostId&&ids.has(f.pressupostId))&&!(f.hoursRows||[]).length&&!(f.despeses||[]).length&&(+f.base||0)>0.004);
+  if(!solts.length)return m;
+  const quan=p=>String(p.data||p.createdAt||p.id||"");
+  const oberts=ps.filter(p=>/^(acceptat|acceptada|facturat)$/i.test(String(p.estat||"").trim())).sort((a,b)=>quan(a).localeCompare(quan(b)));
+  solts.sort((a,b)=>String(a.data||a.createdAt||"").localeCompare(String(b.data||b.createdAt||""))).forEach(f=>{
+    let resta=+f.base||0;const enc=f.encarrec878477||"";
+    const ordre=enc?[...oberts.filter(p=>(p.encarrec878477||"")===enc),...oberts.filter(p=>(p.encarrec878477||"")!==enc)]:oberts;
+    for(const p of ordre){if(resta<=0.004)break;const lliure=Math.round(((+p.base||0)-m.get(p.id))*100)/100;if(lliure<=0.004)continue;const posa=Math.min(lliure,resta);m.set(p.id,m.get(p.id)+posa);resta-=posa}
+  });
+  return m;
+}
 function honorarisPendents878307(obres=[],odata={}){
   const out=[];
   for(const o of obres||[]){
-    const d=odata?.[o.id]||{};const fs=d.facturesTecnic||[];
+    const d=odata?.[o.id]||{};const fet=facturatPres6910(d);
     for(const p of d.pressupostosTecnic||[]){
       if(!/^(acceptat|acceptada|facturat)$/i.test(String(p.estat||"").trim()))continue;
-      const facturat=fs.filter(f=>f.pressupostId===p.id&&!/anul/i.test(String(f.estat||""))).reduce((s,f)=>s+(+f.base||0),0);
+      const facturat=Math.round((fet.get(p.id)||0)*100)/100;
       const pend=Math.round(((+p.base||0)-facturat)*100)/100;
       if(pend>0.004)out.push({o,p,pend,facturat});
     }
