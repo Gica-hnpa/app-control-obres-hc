@@ -10,7 +10,7 @@ import { t } from "./i18n.js";
 import { merge3, conflictLabels, diffLabels } from "./merge3.js";
 import { cfgObra878626, filtraDades878626, ajuntaDades878626, ajuntaObra878626, mesEstricta878633, teApartatsNo878633, permis878626, apartatDe878626 } from "./compartir878626.js";
 
-const VERSION = "V87.691";
+const VERSION = "V87.692";
 const APP_KEY = /^aco_/;
 // Claus que són pròpies de cada aparell i no s'han de compartir.
 const EXCLUDE = /(auto_timer|agenda_view|_sync_tick|aco_supabase)/;
@@ -99,7 +99,7 @@ function diferencies(mine, theirs) {
 }
 function diferenciesShared(loc, remote) {
   try {
-    const f = diffLabels(JSON.parse(loc?.obra || "{}"), JSON.parse(remote?.obra || "{}")).map(l => "Fitxa › " + l);
+    const f = diffLabels(JSON.parse(obraSenseDocs6920(loc?.obra) || "{}"), JSON.parse(obraSenseDocs6920(remote?.obra) || "{}")).map(l => "Fitxa › " + l);
     const d = diffLabels(JSON.parse(loc?.dades || "null"), JSON.parse(remote?.dades || "null"));
     const out = [...f, ...d]; if ((loc?.foto || "") !== (remote?.foto || "")) out.push("Foto de l’obra");
     return out.slice(0, 5).map(l => l.split(" › ").map(s => t(s)).join(" › "));
@@ -892,8 +892,27 @@ function shFiltre(id, x) {
   } catch { return x; }
 }
 function shHash(x) { return hash((x?.obra || "") + "\u0001" + (x?.dades || "") + "\u0001" + (x?.foto || "")); }
-// V87.266 · contingut d'una obra compartida sense les dates que l'app posa sola en obrir-la
-function shContent(x) { return contentHash(x?.obra || "") + "\u0001" + contentHash(x?.dades || "") + "\u0001" + hash(x?.foto || ""); }
+// V87.692 · Les dades dels documents de cada empresa (`docsEmpreses6890`, V87.689) les posa l'app sola en pujar l'obra: no són feina de ningú i
+// no han de fer preguntar mai. L'Héctor, 3/12/2026, al mòbil amb l'obra de Gualta de Brava: «Canvis alhora… Què és diferent: Fitxa ›
+// docsEmpreses6890» (al núvol hi havia la versió d'un aparell d'abans de la V87.689, sense; un aparell que no coneixia l'obra no sabia qui
+// havia canviat què). No compten per decidir si l'obra és diferent; si l'única diferència és la pròpia, es puja sense preguntar; i quan
+// s'ajunten dues versions hi van les de les altres empreses que hi ha al núvol i la pròpia d'aquí.
+const DOCS6920 = "docsEmpreses6890";
+function obraSenseDocs6920(s) {
+  if (!s || !String(s).includes(DOCS6920)) return s || "";
+  try { const o = JSON.parse(s); if (o && typeof o === "object" && !Array.isArray(o)) { delete o[DOCS6920]; return JSON.stringify(o); } } catch {}
+  return s;
+}
+function docsObra6920(s) { try { const d = JSON.parse(s || "{}")?.[DOCS6920]; return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch { return {}; } }
+const altres6920 = (d, uid) => JSON.stringify(Object.keys(d).filter(k => k !== uid).sort().map(k => [k, d[k]]));
+// la d'aquí i la del núvol només es diferencien en la pròpia (les de les altres empreses, iguals)
+function nomesDocsPropis6920(loc, remote) {
+  const uid = session?.user_id; if (!uid) return false;
+  const l = docsObra6920(loc?.obra), r = docsObra6920(remote?.obra);
+  return !!l[uid] && JSON.stringify(l[uid]) !== JSON.stringify(r[uid] ?? null) && altres6920(l, uid) === altres6920(r, uid);
+}
+// V87.266 · contingut d'una obra compartida sense les dates que l'app posa sola en obrir-la (V87.692: ni les dades dels documents de les empreses)
+function shContent(x) { return contentHash(obraSenseDocs6920(x?.obra || "")) + "\u0001" + contentHash(x?.dades || "") + "\u0001" + hash(x?.foto || ""); }
 // V87.293 · Versió comuna d'una obra compartida (fitxa i dades; de la foto només l'empremta), per ajuntar canvis fets
 // alhora des de dos comptes. És de l'aparell: «nuvol-base-sh__<usuari>__<obra>».
 const shBaseH = new Map();
@@ -909,7 +928,10 @@ function tryMergeShared(id, loc, remote, known, prefer) {
   if (!b || b.h !== known) return null;
   try {
     const opt = prefer ? { prefer } : {};
-    const ro = merge3(JSON.parse(b.obra || "{}"), JSON.parse(loc.obra || "{}"), JSON.parse(remote.obra || "{}"), opt);
+    const ro = merge3(JSON.parse(obraSenseDocs6920(b.obra) || "{}"), JSON.parse(obraSenseDocs6920(loc.obra) || "{}"), JSON.parse(obraSenseDocs6920(remote.obra) || "{}"), opt);
+    // V87.692 · les dades dels documents: les de les empreses que hi ha al núvol i la pròpia d'aquí
+    { const uid = session?.user_id, dl = docsObra6920(loc.obra), dm = { ...docsObra6920(remote.obra), ...(uid && dl[uid] ? { [uid]: dl[uid] } : {}) };
+      if (Object.keys(dm).length && ro.value && typeof ro.value === "object" && !Array.isArray(ro.value)) ro.value[DOCS6920] = dm; }
     const rd = merge3(JSON.parse(b.dades || "null"), JSON.parse(loc.dades || "null"), JSON.parse(remote.dades || "null"), opt);
     const conflicts = [...ro.conflicts.map(c => ({ ...c, label: "Fitxa › " + c.label })), ...rd.conflicts];
     let foto = loc.foto;
@@ -1028,6 +1050,8 @@ async function sharedCycle(canApply, pre = null) {
     if (remoteChanged && localChanged) {
       // Si la diferència només són dates d'obrir l'obra, es decideix sense preguntar (com a la resta de dades).
       const cm = shContent(loc), ct = shContent(remote), base = sm.kc[r.obra_id];
+      // V87.692 · iguals llevat de les dades dels documents de l'empresa d'aquí: es puja la d'aquí, sense preguntar ni recarregar
+      if (cm === ct && editor && nomesDocsPropis6920(loc, remote)) { await pujaMeva(r, loc, lh); continue; }
       if (cm === ct || (base !== undefined && cm === base)) localChanged = false;
       else if (base !== undefined && ct === base) { knowSh(r.obra_id, remote, rh, r.updated_at); remoteChanged = false; }
     }

@@ -2906,6 +2906,7 @@ export default {
 "només en aquest aparell": "solo en este dispositivo",
 "només a l’altre lloc": "solo en el otro lugar",
 "dades": "datos",
+"altres dades": "otros datos",
 "Nom complet o raó social del client": "Nombre completo o razón social del cliente",
 "Ex. Manuel Cebrián Vélez": "Ej. Manuel Cebrián Vélez",
 "Dades del client nou": "Datos del cliente nuevo",

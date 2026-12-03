@@ -20,6 +20,8 @@ const APARTATS = {
 
 // Noms dels camps més habituals (si no hi són, surt el nom intern)
 const CAMPS = { q: "quantitat", pu: "preu", concepte: "concepte", desc: "descripció", text: "text", data: "data", estat: "estat", nom: "nom", hores: "hores", observacions: "observacions", titol: "títol", ut: "unitat", codi: "codi", import: "import", numero: "número", hora: "hora" };
+// V87.692 · un camp intern (amb el número de versió al final: «docsEmpreses6890») no surt pel seu nom a la pregunta
+const nomCamp6920 = k => CAMPS[k] || (/[a-z]\d{3,}$/i.test(String(k)) ? "altres dades" : k);
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const hasId = x => isObj(x) && (typeof x.id === "string" || typeof x.id === "number") && x.id !== "";
 function idArray(a) { if (!Array.isArray(a)) return false; const s = new Set(); for (const x of a) { if (!hasId(x) || s.has(String(x.id))) return false; s.add(String(x.id)); } return true; }
@@ -68,7 +70,7 @@ function m3(b, m, t, path, labels, conflicts, prefer) {
     for (const k of keys) {
       if (TOUCH.has(k)) { out[k] = maxIso(m[k], t[k]); continue; }
       if (SOFT.has(k)) { out[k] = k in m ? m[k] : t[k]; continue; }
-      const nomK = CAMPS[k] || k;
+      const nomK = nomCamp6920(k);
       const lab = path.length === 0 && APARTATS[k] ? [APARTATS[k]] : (path.length === 0 ? [nomK] : labels.length ? [...labels, nomK] : [nomK]);
       const v = m3(b?.[k], m[k], t[k], [...path, k], lab, conflicts, prefer);
       if (v !== undefined) out[k] = v;
@@ -144,7 +146,7 @@ function d2(a, b, labels, out, depth) {
   if (isObj(a) && isObj(b) && depth < 4) {
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (TOUCH.has(k) || SOFT.has(k) || same(a[k], b[k])) continue;
-      d2(a[k], b[k], [...labels, depth === 0 ? (APARTATS[k] || CAMPS[k] || k) : (CAMPS[k] || k)], out, depth + 1);
+      d2(a[k], b[k], [...labels, depth === 0 ? (APARTATS[k] || nomCamp6920(k)) : nomCamp6920(k)], out, depth + 1);
     }
     return;
   }

@@ -5750,3 +5750,13 @@ V87.691 · Factures d'honoraris sense lligar al pressupost (3/12/2026)
     `honorarisPendents878307` (Factures de l'expedient, Inici, «Per facturar», avís en tancar) i la llista de Pressupostos («Facturat»).
   - Prova nova `v691test` (7); amb la V87.690 en fallen 4 (el mateix avís que va veure l'Héctor).
   - `v430test`: no torna a tocar «Hores» si ja és obert (el plegava; ja fallava amb la V87.690).
+
+V87.692 · «Canvis alhora» per les dades del format dels documents de l'empresa (3/12/2026)
+  - L'Héctor, al mòbil amb l'obra de Gualta de Brava (compte de Brava): «Canvis alhora… Què és diferent: Fitxa › docsEmpreses6890». Al núvol
+    hi havia la versió que un aparell de Brava havia desat a les 00:04, abans de la V87.689 (sense `docsEmpreses6890`); el mòbil, amb la
+    versió nova, les hi afegia. Un aparell que no coneix l'obra (entrar de nou, sense versió comuna) no sap qui ha canviat què: preguntava.
+  - `cloudSync.js`: `shContent` compara l'obra sense `docsEmpreses6890` (`obraSenseDocs6920`); si l'única diferència és la pròpia
+    (`nomesDocsPropis6920`), es puja sense preguntar ni recarregar; `tryMergeShared` ajunta sense aquest camp i hi posa les de les altres
+    empreses del núvol i la pròpia d'aquí; «Què és diferent» tampoc no el mira.
+  - `merge3.js`: un camp intern (nom acabat en número de versió) surt com a «altres dades», no pel seu nom.
+  - Prova nova `v692test` (7): amb la V87.690 surt la mateixa pregunta que va veure l'Héctor.
