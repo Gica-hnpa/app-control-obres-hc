@@ -5705,3 +5705,18 @@
     `LlistaEncarrecs6880`. Els altres encàrrecs (ITE, informe, plànols, render, tràmit, postobra) continuen amb els passos d'abans, i un expedient
     que en barregi algun també. Les proves d'abans porten la marca `enc-llarg-prova-v878688` (la posa el banc de proves).
   - Prova nova `v688test` (9); posades al dia: v441 (la pestanya «Actes»), v444 (al mòbil, l’empremta i «Expedients» des del menú).
+
+- **V87.689 · Els PDF d'una obra compartida amb una constructora, amb el format de la constructora** (3/12/2026; l'Héctor: «quan porto una obra
+  compartida amb una constructora, com jo amb Brava, les impressions de PDF han de ser amb el que té marcat l'empresa, no els meus, i els peus de
+  pàgina igual»).
+  - Cada compte de **constructora** (perfil «constructor») deixa a cada obra que comparteix (com a propietari o com a qui la rep) les dades dels
+    seus documents: nom fiscal, NIF, adreça, telèfon, correu, logo (si fa menys de 300 KB), encapçalament, color, peu i els textos del
+    pressupost (condicions, validesa, forma de pagament, signatura). Es desa a l'obra compartida amb la clau de cada compte
+    (`obra.docsEmpreses6890 = {<compte>: {…}}`, `docsEmpresaPropia6890` a `cloudSync.js`); amb els permisos per apartats passa igualment
+    (`ajuntaObra878626`).
+  - Als comptes que **no són de constructora** (el tècnic, encara que tingui dades del despatx), el pressupost, el pressupost inicial i els
+    imprevistos, el comparatiu, les certificacions, les proformes i les factures d'aquella obra surten amb les dades i el format de la
+    constructora (capçalera, color, peu, requadre de l'emissor i textos). `entraDocsObra6890(obra)` a cada funció que fa l'HTML; `docsCfg878396`,
+    `colorDocs878396`, `emissorDocs878396` i `issuerFiscalName87100` en tornen les de la constructora mentre es fa el document. Les actes, les
+    notes i les factures d'honoraris continuen amb les del tècnic (són seves). Una constructora fa servir sempre les seves.
+  - Prova nova `v689test` (7); `compartides347test` posada al dia (la llista de la constructora sense la columna de referència, V87.497).

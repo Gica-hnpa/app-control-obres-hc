@@ -10,7 +10,7 @@ import { t } from "./i18n.js";
 import { merge3, conflictLabels, diffLabels } from "./merge3.js";
 import { cfgObra878626, filtraDades878626, ajuntaDades878626, ajuntaObra878626, mesEstricta878633, teApartatsNo878633, permis878626, apartatDe878626 } from "./compartir878626.js";
 
-const VERSION = "V87.688";
+const VERSION = "V87.689";
 const APP_KEY = /^aco_/;
 // Claus que són pròpies de cada aparell i no s'han de compartir.
 const EXCLUDE = /(auto_timer|agenda_view|_sync_tick|aco_supabase)/;
@@ -826,6 +826,19 @@ function kFoto(id) { return `aco_v8782__${ownNs()}__aco_obra_foto_v878259_${id}`
 function sharedMetaKey() { return `nuvol-aco-compartits__${session?.user_id || ""}`; }
 function readArr(k, f) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? f; } catch { return f; } }
 // V87.629 · l'enllaç per al client (la clau i el codi) no surt mai cap a les obres compartides
+// V87.689 · Els documents d'una obra compartida amb una empresa, amb el seu format (l'Héctor, 3/12/2026: «quan porto una obra compartida amb
+// una constructora, com jo amb Brava, les impressions de PDF han de ser amb el que té marcat l'empresa i no els meus, i els peus de pàgina
+// igual»). Cada compte d'empresa deixa a l'obra compartida les dades dels seus documents (nom fiscal, NIF, adreça, logo, encapçalament, color,
+// peu i textos del pressupost) amb la seva clau: `docsEmpreses6890 = { <compte>: {…} }`. L'app de qui no és empresa (el tècnic) les fa servir
+// per al pressupost, les certificacions, les proformes i les factures d'aquella obra.
+function docsEmpresaPropia6890() {
+  const ns = ownNs(); const e = readArr(`aco_v8782__${ns}__aco_empresa_v878259`, null);
+  if (!e || !(e.nom || e.fiscal) || e.perfil !== "constructor") return null; // només una constructora
+  const d = readArr(`aco_v8782__${ns}__aco_docs_v878396`, {}) || {}; const m = readArr(`aco_v8782__${ns}__aco_marca_v878351`, null) || {};
+  const lg = readArr(`aco_v8782__${ns}__aco_logos_contactes_v878315`, {}) || {}; let logo = String(lg["client:empresa"] || ""); if (logo.length > 300000) logo = "";
+  const adr = [e.carrer, [e.codiPostal, e.poblacio].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  return { nom: e.fiscal || e.nom, nif: e.nif || "", adr, tel: e.telefon || "", mail: e.email || "", logo, estil: d.estil || "A", color: /^#[0-9a-f]{6}$/i.test(String(m.color || "")) ? m.color : "", peu: String(d.peu || ""), condicions: String(d.condicions || ""), validesa: String(d.validesa || ""), formaPagament: String(d.formaPagament || ""), signatura: d.signatura !== false };
+}
 function stripShareMeta(o) { const { compartida, imatge, enllac878629, ...rest } = o || {}; return rest; }
 function localShare(id) {
   const o = readArr(kObres(), []).find(x => x?.id === id); if (!o) return null;
@@ -842,6 +855,7 @@ function localShare(id) {
   } }
   // V87.626 · si l'obra té triat què es comparteix, les parts dels apartats «No» no surten del compte. També a qui la rep: la seva app hi
   // posa llistes buides (actes, factures…) i, si les pugés, els dos comptes es tornarien l'obra l'un a l'altre a cada volta.
+  { const de = docsEmpresaPropia6890(); const uid = session?.user_id; if (de && uid) obra.docsEmpreses6890 = { ...(obra.docsEmpreses6890 || {}), [uid]: de }; }
   const cfg = cfgObra878626(o);
   return { obra: JSON.stringify(obra), dades: JSON.stringify(cfg ? filtraDades878626(d ?? null, cfg) : (d ?? null)), foto: localStorage.getItem(kFoto(id)) || "" };
 }

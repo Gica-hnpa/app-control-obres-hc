@@ -117,6 +117,8 @@ export function ajuntaObra878626(local, remote, cfg) {
   const base = cfg.ap.fitxa === "m" && remote && typeof remote === "object" ? { ...remote } : { ...(local || {}) };
   base.compartir878626 = local?.compartir878626;
   if (local?.enllac878629) base.enllac878629 = local.enllac878629;
+  // V87.689 · les dades dels documents de cada empresa (cada compte hi té la seva clau)
+  if (local?.docsEmpreses6890 || remote?.docsEmpreses6890) base.docsEmpreses6890 = { ...(local?.docsEmpreses6890 || {}), ...(remote?.docsEmpreses6890 || {}) };
   return base;
 }
 // a qui la rep: les pestanyes dels apartats «n» no hi són
