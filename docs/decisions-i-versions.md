@@ -5760,3 +5760,45 @@ V87.692 · «Canvis alhora» per les dades del format dels documents de l'empres
     empreses del núvol i la pròpia d'aquí; «Què és diferent» tampoc no el mira.
   - `merge3.js`: un camp intern (nom acabat en número de versió) surt com a «altres dades», no pel seu nom.
   - Prova nova `v692test` (7): amb la V87.690 surt la mateixa pregunta que va veure l'Héctor.
+
+V87.693 · Calculadora d'honoraris amb diversos treballs, les tarifes de l'Héctor i el logo de la constructora a l'obra compartida (3/12/2026)
+  - L'Héctor: «calcular honoraris de tècnic amb aquell Excel no m'acaba d'agradar… com a mínim hauria de poder escollir més d'un encàrrec (la
+    cèdula, després afegir el CEE, i l'amiant, que no hi és, ja m'ho posaré per treballs per administració)»; «els preus d'aquest Excel els veig
+    en alguns casos, com els certificats, un pèl excessius; jo ja tinc un llistat de preus de referència (TARIFES 2025, PDF)… només al meu usuari
+    hector… s'ha d'actualitzar a l'any vigent i que sigui després modificable, ja que segons el client (particular o agència) el modifico».
+  - **Calculadora** (`HonorarisCalculator8790`, refeta): cada treball és una targeta («Treball 1, 2…») amb «Tipus de feina» (un sol desplegable:
+    «Les meves tarifes {any}» i, a sota, els grups del barem; fora el desplegable «Grup»), els seus camps i **«Preu (€)»** (el calculat de
+    mostra; si s'escriu, mana, i la nota diu «Calculat: …»). «＋ Afegir un altre treball» i ✕ per treure'n. Fora «Ajust final %», «Preu final
+    manual» i el quadre «Mínim / Càlcul base / Recomanat / Final» (la fórmula del barem és la nota de cada treball). Les hores i l'import manual
+    tenen «Concepte al pressupost» (p. ex. «Certificat d’amiant»). IVA, estat i despeses (km, taxes, altres), una vegada per a tot.
+  - **Diversos encàrrecs** (V87.477): «Tots (preu conjunt)» posa un treball per encàrrec; amb tarifes, la que en cobreix més d'un primer (cèdula
+    + CEE amb el preu conjunt) i l'amiant per hores («Certificat d’amiant»); un encàrrec sol, només el seu. A Pressupostos, la calculadora rep
+    les dades de cada expedient (`odataTot`) per saber-ne els encàrrecs.
+  - **El pressupost:** un treball, com abans; diversos, concepte «Honoraris · A + B» i text «Honoraris tècnics:» amb una ratlla per treball i el
+    seu preu (la superfície o les hores), i, si n'hi ha de les tarifes amb visita, el text «Tots els certificats inclouen…».
+  - **Les meves tarifes** (`src/tarifes878693.js`, clau `aco_tarifes_v878693` del compte): al compte `hector`, mentre no les desi, les del PDF
+    (`TARIFES_HECTOR`, any 2025: cèdula, CEE i cèdula + CEE per trams de 100 · 160 · 220 m²; transmissió amb visita al preu de la cèdula;
+    sense visita; justificatius; i el text del que inclouen). Els preus es posen al dia amb l'**IPC dels anys sencers** (2025 → 2026: de
+    desembre del 2024 a desembre del 2025, +2,9 %; `ipcTarifes`), arrodonits a l'euro: cèdula 129 · 154 · 167 · 201, CEE 201 · 240 · 286 · 324,
+    cèdula + CEE 280 · 336 · 385 · 446, transmissió 154, justificatius 270. «Les meves tarifes {any}» (a la calculadora, no a Ajustos) les
+    deixa canviar (nom, preus, trams, afegir-ne o treure'n i «Què inclouen») i es desen com a preus de l'any d'ara; l'any vinent tornaran a
+    pujar amb l'IPC. Els altres tècnics no en tenen cap (poden fer les seves des del mateix enllaç).
+  - **Logo de la constructora a l'obra compartida** (V87.689): el logo anava a `docsEmpreses6890[compte].logo` com a «data:…» i l'app de qui
+    rep l'obra el treia en desar la llista d'obres (`stripHeavy878185` buida els camps «logo» i tot el que comença per «data:»), i després la
+    tornava a pujar sense (al núvol, el 3/12 a la tarda, totes les obres de Brava i Vertical Trek tenien el logo buit). Ara va sense el «data:»
+    a `lg6930` (`docsEmpresaPropia6890`) i `emissorDocs878396` el torna a muntar. Surt quan un aparell de la constructora obre la V87.693.
+  - **Estil G (logo a la dreta):** el logo fa 38 mm d'alt (abans 26) i fins a 95 mm d'ample: ocupa tota l'alçada de la capçalera (el de Brava,
+    4:3, en fa uns 51 d'ample i ja es llegeix «BRAVA CONSTRUCCIONS»).
+  - Estils `src/theme-v878693.css`. Proves noves `v693test` (24: tres certificats, preus 2026, canviar un preu, afegir i treure, pressupost i
+    PDF, editar les tarifes, mòbil de 360 px) i `v693logotest` (5; amb la V87.690 en fallen 3: el tècnic perdia el logo i pujava l'obra sense).
+    Les proves d'abans porten la marca `tarifes-prova-v878693` (sense les tarifes de l'Héctor; la posa el banc de proves).
+  - **Pressupost al mòbil** (repàs de 360 px en castellà, Cala Rovira editant): la unitat (`ut-v878560`) i l'etiqueta («Fora de pressupost»,
+    «+3,22 m2»…) anaven a la mateixa casella de la fila i es trepitjaven: amb una etiqueta, la unitat ja no hi surt (és a sota); una etiqueta
+    llarga feia més ample el nom de la partida, que trepitjava l'import: ara s'encongeix amb «…». Repàs: hector, demo-tecnic i
+    demo-constructor sense problemes.
+  - `v410test` posada al dia: el «+ … fora de pressupost» ja no és a la barra del pressupost des de la V87.675 (repàs, punt 76); mira la
+    targeta «Fora de pressupost».
+  - També posades al dia `v413test` (la targeta «Fora de pressupost» en lloc del «+ … fora de pressupost» de la barra, V87.675) i `v427test`
+    (el pressupost sempre obert de la V87.673 i «Descarregar» a la capçalera): fallaven igual amb la V87.692 (`D:/aco-tmp/wt692`).
+  - En verd: v693 24, v693logo 5, honoraris332 20, v477 27, v410 26, v431 25, simple354 14, v686 7, v688 9, v689 7, v692 7, docs396 14,
+    marca351 20, documents 25, fusio 22, alhora 43, sync 11, v626 22, v560 17, v413 24, v427 17, v449 (42 punts), i18n.

@@ -10,7 +10,7 @@ import { t } from "./i18n.js";
 import { merge3, conflictLabels, diffLabels } from "./merge3.js";
 import { cfgObra878626, filtraDades878626, ajuntaDades878626, ajuntaObra878626, mesEstricta878633, teApartatsNo878633, permis878626, apartatDe878626 } from "./compartir878626.js";
 
-const VERSION = "V87.692";
+const VERSION = "V87.693";
 const APP_KEY = /^aco_/;
 // Claus que són pròpies de cada aparell i no s'han de compartir.
 const EXCLUDE = /(auto_timer|agenda_view|_sync_tick|aco_supabase)/;
@@ -837,7 +837,10 @@ function docsEmpresaPropia6890() {
   const d = readArr(`aco_v8782__${ns}__aco_docs_v878396`, {}) || {}; const m = readArr(`aco_v8782__${ns}__aco_marca_v878351`, null) || {};
   const lg = readArr(`aco_v8782__${ns}__aco_logos_contactes_v878315`, {}) || {}; let logo = String(lg["client:empresa"] || ""); if (logo.length > 300000) logo = "";
   const adr = [e.carrer, [e.codiPostal, e.poblacio].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  return { nom: e.fiscal || e.nom, nif: e.nif || "", adr, tel: e.telefon || "", mail: e.email || "", logo, estil: d.estil || "A", color: /^#[0-9a-f]{6}$/i.test(String(m.color || "")) ? m.color : "", peu: String(d.peu || ""), condicions: String(d.condicions || ""), validesa: String(d.validesa || ""), formaPagament: String(d.formaPagament || ""), signatura: d.signatura !== false };
+  // V87.693 · el logo, sense el «data:» del davant i amb un nom propi (`lg6930`): l'app treu dels camps «logo» i de tot el que comença per
+  // «data:» de la llista d'obres en desar-la (stripHeavy878185), i el logo es perdia a l'aparell de qui la rep (que la tornava a pujar sense)
+  const lg6930 = /^data:image\//i.test(logo) ? logo.slice(5) : "";
+  return { nom: e.fiscal || e.nom, nif: e.nif || "", adr, tel: e.telefon || "", mail: e.email || "", lg6930, estil: d.estil || "A", color: /^#[0-9a-f]{6}$/i.test(String(m.color || "")) ? m.color : "", peu: String(d.peu || ""), condicions: String(d.condicions || ""), validesa: String(d.validesa || ""), formaPagament: String(d.formaPagament || ""), signatura: d.signatura !== false };
 }
 function stripShareMeta(o) { const { compartida, imatge, enllac878629, ...rest } = o || {}; return rest; }
 function localShare(id) {

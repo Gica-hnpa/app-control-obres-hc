@@ -21,6 +21,7 @@ import {textBc3,llegirBc3,llegirExcelAmidaments,llegeixLlibre,fullsLlibre} from 
 import {escriuBc3} from "./bc3Escriu.js";
 import {llegirBancBc3,taulaDescomp,fesIndex,buscaPreu,partidesLogistica,pctAcces,promptPreusIa,respostaIa,resumCondicions,COND_DEFECTE,escalaDescomp,preuObres,ambMaEmpresa,filesAmbMaEmpresa} from "./preusAuto.js";
 import {ipcPct} from "./ipc.js";
+import {TARIFES_HECTOR as TARIFES_HECTOR878693,tarifesAra as tarifesAra878693,preuTarifa as preuTarifa878693,tarifesDelsEncarrecs as tarifesDelsEncarrecs878693} from "./tarifes878693.js";
 import {llegirDictat} from "./dictatPartides.js";
 import {cercaOk as cercaOk878470,dataIso as dataIso878470} from "./cercaLlistes.js";
 import {capsRepetits,ajuntaCaps} from "./capsRepetits.js";
@@ -56,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.692";
+const APP_VERSION878264="87.693";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -5700,60 +5701,122 @@ function calcHonoraris8790(f){
 function treballDe878332(o){const tp=canonicalWorkType8740(o?.tipusTreball||o?.tipologia||"");if(/Certificat energètic/.test(tp))return ["Altres treballs","cee"];if(/Cèdula/.test(tp))return ["Altres treballs","cedula"];if(/ITE|Informe|Amiant/.test(tp))return ["Altres treballs","informe"];if(/Plànols/.test(tp))return ["Altres treballs","aixecament"];return null}
 const TIPUS_CEE878332={"Habitatge":{base:"150",m2:"0"},"Local o oficina":{base:"200",m2:"0"},"Edifici sencer":{base:"450",m2:"0"}};
 function preusCee878332(){try{return {...TIPUS_CEE878332,...(JSON.parse(lsGet8779("aco_preus_cee_v878332","{}"))||{})}}catch{return {...TIPUS_CEE878332}}}
-function HonorarisCalculator8790({obres=[],defaultObraId="",onCreatePressupost,encarrecs=[]}){
+// V87.693 · La calculadora amb diversos treballs al mateix pressupost (l'Héctor, 3/12/2026: «com a mínim hauria de poder escollir més d'un
+// encàrrec: la cèdula, després afegir el CEE i l'amiant, que no hi és, ja m'ho posaré per treballs per administració») i les tarifes pròpies
+// del tècnic (src/tarifes878693.js; al compte «hector», les seves «TARIFES 2025» posades al dia amb l'IPC). Cada treball és una línia amb el
+// seu preu, que es pot canviar (segons el client); amb diversos encàrrecs, «Tots (preu conjunt)» en posa un per encàrrec i, si les tarifes en
+// tenen un de conjunt (cèdula + CEE), aquest. Les proves d'abans porten la marca tarifes-prova-v878693 (sense les tarifes de l'Héctor).
+function tarifesDesades878693(){try{const x=JSON.parse(lsGet8779("aco_tarifes_v878693","null")||"null");return x&&Array.isArray(x.items)?x:null}catch{return null}}
+function tarifesMeves878693(){const d=tarifesDesades878693();if(d)return d;try{if(lsVisual878400()?.getItem("tarifes-prova-v878693")==="1")return null}catch{}return currentAppUser8779()==="hector"?TARIFES_HECTOR878693:null}
+function tarifesAraMeves878693(){const t0=tarifesMeves878693();const ta=t0?tarifesAra878693(t0,new Date().getFullYear()):null;return ta&&ta.items.length?ta:null}
+const LINIA0_878693={pem:"30000",superficie:"100",ca:"2,30",actuacioEdif:"Projecte + DO + DEO",tipusObra:"Obres de nova planta",actuacioUrb:"Projecte i direcció",actuacioSafety:"Redacció EBSS",planoCedula:"No cal elaborar plànol",tipusInforme:"Certificat sense informe",habitatges:"1",hores:"1",preuHora:"50",manual:"0",tipusCee:"Habitatge"};
+let nLinia878693=0;
+function liniaNova878693(treball,extra={}){const pc=preusCee878332()["Habitatge"];return {...LINIA0_878693,ceeBase:pc.base,ceeM2:pc.m2,id:"l"+(++nLinia878693),treball:treball||"",preu:"",nom:"",...extra}}
+// els treballs d'un expedient: un per encàrrec (amb la tarifa pròpia si n'hi ha); sense encàrrec, segons el tipus de treball
+function liniesDe878693(obra,keys,ta){
+  const ks=(keys||[]).filter(Boolean);
+  if(ks.length){
+    const out=[];let resta=ks;
+    if(ta){const r=tarifesDelsEncarrecs878693(ta,ks);r.tarifes.forEach(x=>out.push(liniaNova878693("t:"+x.item.id)));resta=r.sense}
+    resta.forEach(k=>{if(ta&&k==="amiant"){out.push(liniaNova878693("minutats",{nom:i18nT("Certificat d’amiant")}));return}const tr=treballDe878332({tipusTreball:nomEncarrec(k)});out.push(liniaNova878693(tr?.[1]||"manual",tr?{}:{nom:i18nT(nomEncarrec(k))}))});
+    return out;
+  }
+  const tr=treballDe878332(obra);return [liniaNova878693(tr?.[1]||"edificacio")];
+}
+function clausObra878693(obra,data,encarrecs){if(encarrecs?.length)return encarrecs.map(x=>x.k);if(!obra)return [];return encarrecsDe(obra,data||{}).map(x=>x.k)}
+// el preu d'una línia: el de la tarifa (per m²) o el del barem; `preu` escrit a mà mana
+function calcLinia878693(l,ta){
+  const tr=String(l?.treball||"");
+  if(tr.startsWith("t:")){const it=ta?.items.find(x=>"t:"+x.id===tr);if(!it)return {nom:"",calc:0,hint:"",ok:false};const p=preuTarifa878693(it,l.superficie);return {nom:it.nom,det:p.tram?i18nT("{t} de superfície construïda",{t:p.tram}):"",calc:p.preu,hint:[i18nT("Les meves tarifes {a}",{a:ta.any}),p.tram].filter(Boolean).join(" · "),inclou:!!it.inclou,trams:!!(it.trams&&it.trams.length),ok:true}}
+  if(!tr)return {nom:"",calc:0,hint:"",ok:false};
+  const r=calcHonoraris8790(l);
+  const base=r.treball.id==="cee"?`${r.treball.nom} · ${l.tipusCee||"Habitatge"}`:r.treball.nom;
+  const nom=(["hores","manual"].includes(r.treball.formula)&&String(l.nom||"").trim())||base;
+  return {nom,det:r.treball.formula==="hores"?`${qty2(numCa8790(l.hores))} h × ${money(numCa8790(l.preuHora)||50)}`:"",calc:Math.round(r.final*100)/100,hint:["hores","manual"].includes(r.treball.formula)?"":r.formula+(r.minim>r.base?` · ${i18nT("mínim")} ${money(r.minim)}`:""),r,ok:true};
+}
+const preuLinia878693=(l,c)=>numCa8790(l.preu)>0?numCa8790(l.preu):c.calc;
+function HonorarisCalculator8790({obres=[],defaultObraId="",onCreatePressupost,encarrecs=[],odataTot=null}){
   const firstObra=defaultObraId||"";
   const obresOrd=useMemo(()=>[...obres].sort((a,b)=>(isExpedientOpen878136(b.estat)?1:0)-(isExpedientOpen878136(a.estat)?1:0)||String(expedientCode8739(b)).localeCompare(String(expedientCode8739(a)))),[obres]);
-  const tr0=treballDe878332(obres.find(o=>o.id===firstObra));const pc0=preusCee878332()["Habitatge"];
-  const [f,setF]=useState({obraId:firstObra,grup:tr0?.[0]||"Treballs d'edificació i urbanització",treball:tr0?.[1]||"edificacio",tipusCee:"Habitatge",ceeBase:pc0.base,ceeM2:pc0.m2,kmViatge:"0",viatges:"1",preuKm:lsGet8779("aco_preu_km_v878332","0,26")||"0,26",taxes:"0",taxesIncl:"no",altres:"0",pem:"30000",superficie:"100",ca:"2,30",iva:"21",estat:"Pendent",ajustPercent:"0",actuacioEdif:"Projecte + DO + DEO",tipusObra:"Obres de nova planta",actuacioUrb:"Projecte i direcció",actuacioSafety:"Redacció EBSS",planoCedula:"No cal elaborar plànol",tipusInforme:"Certificat sense informe",habitatges:"1",hores:"1",preuHora:"50",manual:"0"});
-  const groups=[...new Set(HONOR_TREBALLS8790.map(x=>x.grup))];
-  const treballs=HONOR_TREBALLS8790.filter(x=>x.grup===f.grup);
-  useEffect(()=>{if(!treballs.some(t=>t.id===f.treball))setF(x=>({...x,treball:treballs[0]?.id||"manual"}))},[f.grup]);
-  const r=calcHonoraris8790(f);const finalEditable=numCa8790(f.finalManual)>0?numCa8790(f.finalManual):r.final;
-  function set(k,v){setF(x=>({...x,[k]:v,...(k==="grup"||k==="treball"?{tocat:true}:{})}))}
-  // V87.332 · triar l'expedient porta el tipus de feina (si no s'ha triat a mà)
-  function triaObra(v){setF(x=>{const tr=treballDe878332(obres.find(o=>o.id===v));return {...x,obraId:v,...(tr&&!x.tocat?{grup:tr[0],treball:tr[1]}:{})}})}
-  function triaEnc(v){setF(x=>{const tr=v?treballDe878332({tipusTreball:nomEncarrec(v)}):null;return {...x,encarrec878477:v,...(tr?{grup:tr[0],treball:tr[1],tocat:true}:{})}})}
-  function triaCee(v){const p=preusCee878332()[v]||{base:"0",m2:"0"};setF(x=>({...x,tipusCee:v,ceeBase:p.base,ceeM2:p.m2}))}
+  const [tarV,setTarV]=useState(0);
+  const ta=useMemo(()=>tarifesAraMeves878693(),[tarV]);// eslint-disable-line react-hooks/exhaustive-deps
+  const [editTar,setEditTar]=useState(false);
+  const obra0=obres.find(o=>o.id===firstObra);
+  const [f,setF]=useState({obraId:firstObra,kmViatge:"0",viatges:"1",preuKm:lsGet8779("aco_preu_km_v878332","0,26")||"0,26",taxes:"0",taxesIncl:"no",altres:"0",iva:"21",estat:"Pendent"});
+  const [lines,setLines]=useState(()=>liniesDe878693(obra0,clausObra878693(obra0,odataTot?.[firstObra],encarrecs),tarifesAraMeves878693()));
+  const [tocat,setTocat]=useState(false);
+  function set(k,v){setF(x=>({...x,[k]:v}))}
+  const setL=(id,patch)=>setLines(ls=>ls.map(l=>l.id===id?{...l,...patch}:l));
+  function triaTreball(id,v){setTocat(true);const pc=v==="cee"?preusCee878332()["Habitatge"]:null;setLines(ls=>ls.map((l,i)=>l.id===id?{...l,treball:v,preu:"",...(pc?{tipusCee:"Habitatge",ceeBase:pc.base,ceeM2:pc.m2}:{})}:l))}
+  function triaCee(id,v){const p=preusCee878332()[v]||{base:"0",m2:"0"};setL(id,{tipusCee:v,ceeBase:p.base,ceeM2:p.m2})}
+  function afegeix(){setTocat(true);setLines(ls=>[...ls,liniaNova878693("",{superficie:ls[ls.length-1]?.superficie||"100"})])}
+  function treu(id){setTocat(true);setLines(ls=>ls.length>1?ls.filter(l=>l.id!==id):ls)}
+  // V87.332 · triar l'expedient porta els treballs (si no s'han triat a mà)
+  function triaObra(v){set("obraId",v);if(!tocat){const o=obres.find(x=>x.id===v);setLines(liniesDe878693(o,clausObra878693(o,odataTot?.[v],[]),ta))}}
+  function triaEnc(v){set("encarrec878477",v);setTocat(true);setLines(liniesDe878693(obra0,v?[v]:clausObra878693(obra0,null,encarrecs),ta))}
+  const calc=lines.map(l=>({l,c:calcLinia878693(l,ta)}));
+  const bones=calc.filter(x=>x.c.ok&&preuLinia878693(x.l,x.c)>0);
+  const hon=Math.round(bones.reduce((a,x)=>a+preuLinia878693(x.l,x.c),0)*100)/100;
   // despeses de l'encàrrec (l'Héctor: «la distància, taxes, etc.: hauria de poder incloure-ho en el moment de preparar-ho»)
   const nViatges=Math.max(1,Math.round(numCa8790(f.viatges))||1);
   const kmTot=numCa8790(f.kmViatge)*nViatges;
   const despl=Math.round(kmTot*numCa8790(f.preuKm)*100)/100;
   const taxes=numCa8790(f.taxes),altres=numCa8790(f.altres),taxesIncl=f.taxesIncl==="si";
-  const baseTotal=Math.round((finalEditable+despl+altres+(taxesIncl?taxes:0))*100)/100;
+  const baseTotal=Math.round((hon+despl+altres+(taxesIncl?taxes:0))*100)/100;
   const ivaP=numCa8790(f.iva)||21;
   function create(){
     if(!f.obraId){alert(i18nT("Tria l’expedient d’aquest pressupost."));return}
-    const nom=r.treball.id==="cee"?`${r.treball.nom} · ${f.tipusCee||"Habitatge"}`:r.treball.nom;
-    const concepte=`Honoraris · ${nom}`;
-    const linies=[`Honoraris tècnics: ${nom}.`];
+    if(!bones.length){alert(i18nT("Tria el treball i posa’n el preu."));return}
+    const nomL=x=>x.c.nom;
+    const concepte=`Honoraris · ${bones.map(nomL).join(" + ")}`;
+    const linies=bones.length===1?[`Honoraris tècnics: ${nomL(bones[0])}${bones[0].c.det?` (${bones[0].c.det})`:""}.`]:["Honoraris tècnics:",...bones.map(x=>`- ${nomL(x)}${x.c.det?` (${x.c.det})`:""}: ${money(preuLinia878693(x.l,x.c))}`)];
     if(despl>0)linies.push(`Desplaçaments: ${kmTot.toLocaleString("ca-ES",{maximumFractionDigits:1})} km${nViatges>1?` (${nViatges} viatges)`:""}.`);
     if(altres>0)linies.push(`Altres despeses${f.altresNom?` (${f.altresNom})`:""}: ${money(altres)}.`);
     if(taxes>0)linies.push(taxesIncl?`Taxes, visats i drets incloses en el preu (${money(taxes)}).`:`Taxes, visats i drets no incloses (estimació: ${money(taxes)}).`);
-    if(r.treball.id==="cee")try{lsSet8779("aco_preus_cee_v878332",JSON.stringify({...preusCee878332(),[f.tipusCee||"Habitatge"]:{base:String(f.ceeBase||"0"),m2:String(f.ceeM2||"0")}}))}catch{}
+    if(ta?.inclou&&bones.some(x=>x.c.inclou))linies.push("",ta.inclou);
+    bones.filter(x=>x.l.treball==="cee").forEach(x=>{try{lsSet8779("aco_preus_cee_v878332",JSON.stringify({...preusCee878332(),[x.l.tipusCee||"Habitatge"]:{base:String(x.l.ceeBase||"0"),m2:String(x.l.ceeM2||"0")}}))}catch{}});
     if(despl>0)try{lsSet8779("aco_preu_km_v878332",String(f.preuKm||"0,26"))}catch{}
-    onCreatePressupost?.({obraId:f.obraId,encarrec878477:f.encarrec878477||"",concepte,text:linies.join("\n"),base:baseTotal,iva:ivaP,estat:f.estat||"Pendent",data:todayISO8743(),taxesIncloses:taxesIncl?"incloses":"no_incloses",honorarisCalc:{...f,resultat:r,final:finalEditable,desplacament:despl,km:kmTot,altres,taxes,taxesIncl,baseTotal}});
+    onCreatePressupost?.({obraId:f.obraId,encarrec878477:f.encarrec878477||"",concepte,text:linies.join("\n"),base:baseTotal,iva:ivaP,estat:f.estat||"Pendent",data:todayISO8743(),taxesIncloses:taxesIncl?"incloses":"no_incloses",honorarisCalc:{...f,linies:bones.map(x=>({...x.l,nomLinia:x.c.nom,calc:x.c.calc,final:preuLinia878693(x.l,x.c)})),final:hon,desplacament:despl,km:kmTot,altres,taxes,taxesIncl,baseTotal}});
   }
-  return <div className="honor-calc-v8790">
-    <div className="form-grid honor-calc-grid-v8790">
+  const grups=[...new Set(HONOR_TREBALLS8790.map(x=>x.grup))];
+  const camp=(l,k,lab,extra={},cls)=><label key={k} className={cls}><span>{i18nT(lab)}</span><input value={l[k]??""} onChange={e=>setL(l.id,{[k]:e.target.value})} {...extra}/></label>;
+  const tria=(l,k,lab,ops)=><label key={k}><span>{i18nT(lab)}</span><select value={l[k]} onChange={e=>setL(l.id,{[k]:e.target.value})}>{ops.map(x=><option key={x} value={x}>{i18nT(x)}</option>)}</select></label>;
+  const TO=["Obres d'ampliació, reforma i reparació","Obres de nova planta"];
+  return <div className="honor-calc-v8790 hc-v878693">
+    {editTar&&<TarifesEditor878693 close={()=>setEditTar(false)} onDesa={()=>{setTarV(v=>v+1);setEditTar(false)}}/>}
+    {(encarrecs.length>1||!defaultObraId)&&<div className="form-grid honor-calc-grid-v8790">
       {encarrecs.length>1&&<label className="span-all"><span>{i18nT("Encàrrec")}</span><select value={f.encarrec878477||""} onChange={e=>triaEnc(e.target.value)}><option value="">{i18nT("Tots (preu conjunt)")}</option>{encarrecs.map(x=><option key={x.k} value={x.k}>{i18nT(nomEncarrec(x.k))}</option>)}</select></label>}
       {!defaultObraId&&<label className="span-all"><span>{i18nT("Expedient")}</span><select value={f.obraId} onChange={e=>triaObra(e.target.value)}><option value="">{i18nT("Tria l’expedient…")}</option>{obresOrd.map(o=><option key={o.id} value={o.id}>{codiCurt878270(o)} · {o.nom}</option>)}</select></label>}
-      <label><span>{i18nT("Grup")}</span><select value={f.grup} onChange={e=>set("grup",e.target.value)}>{groups.map(g=><option key={g} value={g}>{i18nT(g)}</option>)}</select></label>
-      <label><span>{i18nT("Tipus de feina")}</span><select value={f.treball} onChange={e=>set("treball",e.target.value)}>{treballs.map(t=><option key={t.id} value={t.id}>{i18nT(t.nom)}</option>)}</select></label>
-      {/* V87.332 · només els camps que fa servir el tipus de feina (el CEE no té PEM ni Ca) */}
-      {["edificacio","urbanitzacio","estructures","seguretat","pemPercentCa","pemDirect","amidaments"].includes(r.treball.formula)&&<label><span>{i18nT("PEM / pressupost base")}</span><input value={f.pem} onChange={e=>set("pem",e.target.value)} /></label>}
-      <label><span>{i18nT("Superfície m²")}</span><input value={f.superficie} onChange={e=>set("superficie",e.target.value)} /></label>
-      {!["cee","hores","manual","pemDirect"].includes(r.treball.formula)&&<label><span>{i18nT("Coeficient actualització Ca")}</span><input value={f.ca} onChange={e=>set("ca",e.target.value)} /></label>}
+    </div>}
+    <div className="hc-linies-v878693">{calc.map(({l,c},i)=>{const fm=c.r?.treball?.formula;const preu=preuLinia878693(l,c);return <div key={l.id} className="hc-linia-v878693" data-treball={l.treball}>
+      <div className="hc-cap-v878693"><b>{lines.length>1?i18nT("Treball {n}",{n:i+1}):i18nT("Treball")}</b>{c.ok&&<span className="hc-preu-v878693">{money(preu)}</span>}{lines.length>1&&<button type="button" className="hc-treu-v878693" aria-label={i18nT("Treure aquest treball")} title={i18nT("Treure aquest treball")} onClick={()=>treu(l.id)}><X size={16} aria-hidden="true"/></button>}</div>
+      <div className="form-grid honor-calc-grid-v8790">
+        <label className="span-all"><span>{i18nT("Tipus de feina")}</span><select value={l.treball} onChange={e=>triaTreball(l.id,e.target.value)}>
+          {!l.treball&&<option value="">{i18nT("Tria el treball…")}</option>}
+          {ta&&<optgroup label={i18nT("Les meves tarifes {a}",{a:ta.any})}>{ta.items.map(x=><option key={x.id} value={"t:"+x.id}>{x.nom}</option>)}</optgroup>}
+          {grups.map(g=><optgroup key={g} label={i18nT(g)}>{HONOR_TREBALLS8790.filter(x=>x.grup===g).map(x=><option key={x.id} value={x.id}>{i18nT(x.nom)}</option>)}</optgroup>)}
+        </select></label>
+        {["hores","manual"].includes(fm)&&camp(l,"nom","Concepte al pressupost",{placeholder:i18nT(c.r.treball.nom)},"hc-nom-v878693")}
+        {/* V87.332 · només els camps que fa servir el tipus de feina (el CEE no té PEM ni Ca) */}
+        {["edificacio","urbanitzacio","estructures","seguretat","pemPercentCa","pemDirect","amidaments"].includes(fm)&&camp(l,"pem","PEM / pressupost base")}
+        {(c.trams||(fm&&!["hores","manual","pemDirect","pemPercentCa","constCa","habCa","informe"].includes(fm)))&&camp(l,"superficie",c.trams?"Superfície construïda m²":"Superfície m²",{inputMode:"decimal"})}
+        {fm&&!["cee","hores","manual","pemDirect"].includes(fm)&&camp(l,"ca","Coeficient actualització Ca")}
+        {l.treball==="edificacio"&&<>{tria(l,"actuacioEdif","Actuació edificació",Object.keys(HON_ACT_EDIF8790))}{tria(l,"tipusObra","Tipus d’obra",TO)}</>}
+        {l.treball==="urbanitzacio"&&tria(l,"actuacioUrb","Actuació urbanització",Object.keys(HON_ACT_URB8790))}
+        {l.treball==="seguretat"&&<>{tria(l,"actuacioSafety","Actuació seguretat",Object.keys(HON_SAFETY8790))}{tria(l,"tipusObra","Tipus d’obra",TO)}</>}
+        {(l.treball==="cedula"||fm==="habCa")&&camp(l,"habitatges","Núm. habitatges")}
+        {l.treball==="cedula"&&tria(l,"planoCedula","Plànol",["No cal elaborar plànol","Cal elaborar plànol"])}
+        {l.treball==="cee"&&<><label><span>{i18nT("Tipus d’immoble")}</span><select value={l.tipusCee} onChange={e=>triaCee(l.id,e.target.value)}>{Object.keys(TIPUS_CEE878332).map(x=><option key={x} value={x}>{i18nT(x)}</option>)}</select></label>{camp(l,"ceeBase","El teu preu del CEE (€)")}{camp(l,"ceeM2","€/m² per sobre de 100 m²")}</>}
+        {l.treball==="informe"&&tria(l,"tipusInforme","Tipus informe/certificat",["Informe sense certificat","Certificat sense informe","Dictamen amb informe","Certificat amb informe"])}
+        {fm==="hores"&&<>{camp(l,"hores","Hores",{inputMode:"decimal"})}{camp(l,"preuHora","€/h",{inputMode:"decimal"})}</>}
+        {fm==="manual"&&camp(l,"manual","Import manual",{inputMode:"decimal"})}
+        {c.ok&&fm!=="manual"&&<label><span>{i18nT("Preu (€)")}</span><input inputMode="decimal" value={l.preu} placeholder={money(c.calc)} onChange={e=>setL(l.id,{preu:e.target.value})}/></label>}
+      </div>
+      {c.ok&&(()=>{const nota=[numCa8790(l.preu)>0&&Math.abs(numCa8790(l.preu)-c.calc)>0.004?i18nT("Calculat: {p}",{p:money(c.calc)}):"",c.hint].filter(Boolean).join(" · ");return nota?<p className="hc-hint-v878693">{nota}</p>:null})()}
+    </div>})}</div>
+    <div className="hc-accions-v878693"><button type="button" className="secondary" onClick={afegeix}><Plus size={16} aria-hidden="true"/> {i18nT("Afegir un altre treball")}</button><button type="button" className="link" onClick={()=>setEditTar(true)}>{ta?i18nT("Les meves tarifes {a}",{a:ta.any}):i18nT("Les meves tarifes")}</button></div>
+    <div className="form-grid honor-calc-grid-v8790">
       <label><span>{i18nT("IVA %")}</span><input value={f.iva} onChange={e=>set("iva",e.target.value)} /></label>
-      {f.treball==="edificacio"&&<><label><span>{i18nT("Actuació edificació")}</span><select value={f.actuacioEdif} onChange={e=>set("actuacioEdif",e.target.value)}>{Object.keys(HON_ACT_EDIF8790).map(x=><option key={x} value={x}>{i18nT(x)}</option>)}</select></label><label><span>{i18nT("Tipus d’obra")}</span><select value={f.tipusObra} onChange={e=>set("tipusObra",e.target.value)}><option value="Obres d'ampliació, reforma i reparació">{i18nT("Obres d'ampliació, reforma i reparació")}</option><option value="Obres de nova planta">{i18nT("Obres de nova planta")}</option></select></label></>}
-      {f.treball==="urbanitzacio"&&<label><span>{i18nT("Actuació urbanització")}</span><select value={f.actuacioUrb} onChange={e=>set("actuacioUrb",e.target.value)}>{Object.keys(HON_ACT_URB8790).map(x=><option key={x} value={x}>{i18nT(x)}</option>)}</select></label>}
-      {f.treball==="seguretat"&&<><label><span>{i18nT("Actuació seguretat")}</span><select value={f.actuacioSafety} onChange={e=>set("actuacioSafety",e.target.value)}>{Object.keys(HON_SAFETY8790).map(x=><option key={x} value={x}>{i18nT(x)}</option>)}</select></label><label><span>{i18nT("Tipus d’obra")}</span><select value={f.tipusObra} onChange={e=>set("tipusObra",e.target.value)}><option value="Obres d'ampliació, reforma i reparació">{i18nT("Obres d'ampliació, reforma i reparació")}</option><option value="Obres de nova planta">{i18nT("Obres de nova planta")}</option></select></label></>}
-      {f.treball==="cedula"&&<><label><span>{i18nT("Núm. habitatges")}</span><input value={f.habitatges} onChange={e=>set("habitatges",e.target.value)} /></label><label><span>{i18nT("Plànol")}</span><select value={f.planoCedula} onChange={e=>set("planoCedula",e.target.value)}><option value="No cal elaborar plànol">{i18nT("No cal elaborar plànol")}</option><option value="Cal elaborar plànol">{i18nT("Cal elaborar plànol")}</option></select></label></>}
-      {f.treball==="cee"&&<><label><span>{i18nT("Tipus d’immoble")}</span><select value={f.tipusCee} onChange={e=>triaCee(e.target.value)}>{Object.keys(TIPUS_CEE878332).map(x=><option key={x} value={x}>{i18nT(x)}</option>)}</select></label><label><span>{i18nT("El teu preu del CEE (€)")}</span><input value={f.ceeBase} onChange={e=>set("ceeBase",e.target.value)}/></label><label><span>{i18nT("€/m² per sobre de 100 m²")}</span><input value={f.ceeM2} onChange={e=>set("ceeM2",e.target.value)}/></label></>}
-      {f.treball==="informe"&&<label><span>{i18nT("Tipus informe/certificat")}</span><select value={f.tipusInforme} onChange={e=>set("tipusInforme",e.target.value)}><option value="Informe sense certificat">{i18nT("Informe sense certificat")}</option><option value="Certificat sense informe">{i18nT("Certificat sense informe")}</option><option value="Dictamen amb informe">{i18nT("Dictamen amb informe")}</option><option value="Certificat amb informe">{i18nT("Certificat amb informe")}</option></select></label>}
-      {f.treball==="minutats"&&<><label><span>{i18nT("Hores")}</span><input value={f.hores} onChange={e=>set("hores",e.target.value)} /></label><label><span>€/h</span><input value={f.preuHora} onChange={e=>set("preuHora",e.target.value)} /></label></>}
-      {f.treball==="manual"&&<label><span>{i18nT("Import manual")}</span><input value={f.manual} onChange={e=>set("manual",e.target.value)} /></label>}
-      <label><span>{i18nT("Ajust final %")}</span><input value={f.ajustPercent} onChange={e=>set("ajustPercent",e.target.value)} /></label>
-      <label><span>{i18nT("Preu final manual opcional")}</span><input value={f.finalManual||""} placeholder={money(r.final)} onChange={e=>set("finalManual",e.target.value)} /></label>
       <label><span>{i18nT("Estat pressupost")}</span><select value={f.estat} onChange={e=>set("estat",e.target.value)}><option value="Pendent">{i18nT("Pendent")}</option><option value="Esborrany">{i18nT("Esborrany")}</option><option value="Enviat">{i18nT("Enviat")}</option><option value="Acceptat">{i18nT("Acceptat")}</option><option value="No acceptat">{i18nT("No acceptat")}</option></select></label>
     </div>
     <fieldset className="honor-extres-v878332"><legend>{i18nT("Despeses de l’encàrrec")}</legend>
@@ -5764,20 +5827,43 @@ function HonorarisCalculator8790({obres=[],defaultObraId="",onCreatePressupost,e
       <label><span>{i18nT("Les taxes")}</span><select value={f.taxesIncl} onChange={e=>set("taxesIncl",e.target.value)}><option value="no">{i18nT("A part (les paga el client)")}</option><option value="si">{i18nT("Incloses al preu")}</option></select></label>
       <label><span>{i18nT("Altres despeses (€)")}</span><NumIn878584 inputMode="decimal" value={f.altres} onChange={e=>set("altres",e.target.value)}/></label>
     </fieldset>
-    <div className="honor-result-v8790">
-      <div><small>{i18nT("Mínim de referència")}</small><b>{money(r.minim)}</b></div><div><small>{i18nT("Càlcul base")}</small><b>{money(r.base)}</b></div><div><small>{i18nT("Honorari recomanat")}</small><b>{money(r.recomanat)}</b></div><div className="final"><small>{i18nT("Preu final editable")}</small><b>{money(finalEditable)}</b></div>
-    </div>
     <div className="honor-total-v878332">
-      <span><small>{i18nT("Honoraris")}</small><b>{money(finalEditable)}</b></span>
+      {bones.length>1?bones.map(x=><span key={x.l.id}><small>{x.c.nom}</small><b>{money(preuLinia878693(x.l,x.c))}</b></span>):<span><small>{i18nT("Honoraris")}</small><b>{money(hon)}</b></span>}
       {despl>0&&<span><small>{i18nT("Desplaçaments")} · {kmTot.toLocaleString(loc878272(),{maximumFractionDigits:1})} km</small><b>{money(despl)}</b></span>}
       {altres>0&&<span><small>{i18nT("Altres despeses")}</small><b>{money(altres)}</b></span>}
       {taxes>0&&<span><small>{taxesIncl?i18nT("Taxes (incloses)"):i18nT("Taxes (a part)")}</small><b>{money(taxes)}</b></span>}
       <span className="tot"><small>{i18nT("Total sense IVA")}</small><b>{money(baseTotal)}</b></span>
       <span className="tot"><small>{i18nT("Total amb IVA")}</small><b>{money(baseTotal*(1+ivaP/100))}</b></span>
     </div>
-    <div className="honor-formula-v8790"><b>{i18nT("Fórmula aplicada:")}</b> {r.formula}</div>
     <div className="card-actions"><button className="primary" onClick={create}>{i18nT("Crear pressupost d’honoraris")}</button></div>
   </div>
+}
+// V87.693 · Les meves tarifes: el nom i el preu de cada una (o per trams de superfície), el text «Què inclouen» i afegir-ne o treure'n. Es
+// desen com a preus de l'any d'ara (l'any vinent es tornaran a posar al dia amb l'IPC).
+function TarifesEditor878693({close,onDesa}){
+  const ara=new Date().getFullYear();
+  const ta0=tarifesAraMeves878693();
+  const [items,setItems]=useState(()=>(ta0?.items||[]).map(x=>({...x,k:x.id,trams:x.trams?x.trams.map(([fi,p])=>[fi==null?"":String(fi),String(p)]):null,preu:x.trams?"":String(x.preu??"")})));
+  const [inclou,setInclou]=useState(ta0?.inclou||"");
+  const setI=(k,patch)=>setItems(xs=>xs.map(x=>x.k===k?{...x,...patch}:x));
+  const setTram=(k,i,j,v)=>setItems(xs=>xs.map(x=>x.k===k?{...x,trams:x.trams.map((t,n)=>n===i?(j===0?[v,t[1]]:[t[0],v]):t)}:x));
+  function afegeix(){const k="tf"+Date.now();setItems(xs=>[...xs,{k,id:k,nom:"",preu:"",trams:null,enc:[],inclou:false}])}
+  function desa(){
+    const out=items.filter(x=>String(x.nom||"").trim()).map(x=>{const b={id:x.id,nom:String(x.nom).trim(),enc:x.enc||[],inclou:!!x.inclou};if(x.trams&&x.trams.length){const tr=x.trams.map(([fi,p],i)=>[i===x.trams.length-1||String(fi).trim()===""?null:numCa8790(fi),numCa8790(p)]);return {...b,trams:tr}}return {...b,preu:numCa8790(x.preu)}});
+    lsSet8779("aco_tarifes_v878693",JSON.stringify({any:ara,inclou:String(inclou||""),items:out,at:new Date().toISOString()}));
+    onDesa?.();
+  }
+  return <Modal title={i18nT("Les meves tarifes {a}",{a:ara})} close={close}><div className="tarifes-v878693">
+    {ta0?.ipc&&<p className="hc-hint-v878693">{i18nT("Preus del {a} posats al dia amb l’IPC (+{p} %).",{a:ta0.anyPreus,p:String(ta0.ipc.pct).replace(".",",")})}</p>}
+    {items.map(x=>{const n=(x.trams||[]).length;return <div key={x.k} className="tarifa-v878693">
+      <div className="tf-cap-v878693"><input aria-label={i18nT("Nom")} value={x.nom} placeholder={i18nT("Nom de la tarifa")} onChange={e=>setI(x.k,{nom:e.target.value})}/><button type="button" className="hc-treu-v878693" aria-label={i18nT("Treure aquesta tarifa")} title={i18nT("Treure aquesta tarifa")} onClick={()=>setItems(xs=>xs.filter(y=>y.k!==x.k))}><X size={16} aria-hidden="true"/></button></div>
+      {n?<div className="tf-trams-v878693">{x.trams.map(([fi,p],i)=>{const ant=i>0?x.trams[i-1][0]:"";return <label key={i}><span>{i===n-1?(ant?i18nT("Més de {m} m²",{m:ant}):i18nT("Preu")):<>{ant?i18nT("De {m} a",{m:numCa8790(ant)+1}):i18nT("Fins a")} <input className="tf-m2-v878693" inputMode="decimal" aria-label={i18nT("m²")} value={fi} onChange={e=>setTram(x.k,i,0,e.target.value)}/> m²</>}</span><input inputMode="decimal" aria-label={i18nT("Preu (€)")} value={p} onChange={e=>setTram(x.k,i,1,e.target.value)}/></label>})}</div>
+        :<div className="tf-trams-v878693"><label><span>{i18nT("Preu (€)")}</span><input inputMode="decimal" value={x.preu} onChange={e=>setI(x.k,{preu:e.target.value})}/></label></div>}
+    </div>})}
+    <button type="button" className="secondary" onClick={afegeix}><Plus size={16} aria-hidden="true"/> {i18nT("Afegir una tarifa")}</button>
+    <label className="tf-inclou-v878693"><span>{i18nT("Què inclouen els certificats (va al pressupost)")}</span><textarea rows={6} value={inclou} onChange={e=>setInclou(e.target.value)}/></label>
+    <div className="modal-actions"><button type="button" className="secondary" onClick={close}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={desa}>{i18nT("Desar")}</button></div>
+  </div></Modal>
 }
 function NewGlobalFactura8778({obres=[],onSave,close}){
   const [f,setF]=useState({obraId:obres[0]?.id||"",concepte:"Honoraris tècnics",base:"0",iva:"21",retencio:"0",descompte:"0",data:todayISO8743(),estat:"Pendent",text:"Factura corresponent als honoraris tècnics realitzats."});
@@ -24393,7 +24479,7 @@ function adrDe878396(c={}){if(c.carrer)return [c.carrer,[c.codiPostal,c.poblacio
 // 16/11/2026: «quan jo faig un pressupost o factura amb gestió total d'una obra d'un client meu com Brava o Socoterm, el format ha de ser
 // l'escollit per ell i no pas el meu… tot i que estigui al meu perfil»)
 function formatClient878621(c){return c&&c.id!=="empresa"&&c.docs878621&&c.docs878621.actiu?c.docs878621:null}
-function emissorDocs878396(client){const sh=docsObraAra6890;if(sh)return {nom:sh.nom,nif:String(sh.nif||""),adr:String(sh.adr||""),tel:String(sh.tel||""),mail:String(sh.mail||""),logo:String(sh.logo||""),estil:String(sh.estil||""),color:String(sh.color||""),peu:String(sh.peu||"")};const c=emissorDoc878337(client)||{};const fc=formatClient878621(c);return {nom:issuerFiscalName87100(client),nif:String(c.nif||"").trim(),adr:adrDe878396(c),tel:c.telefon||c.mobil||"",mail:c.email||"",logo:logoClient878315(c),...(fc?{estil:String(fc.estil||""),color:String(fc.color||""),peu:String(fc.peu||"")}:{})}}
+function emissorDocs878396(client){const sh=docsObraAra6890;if(sh)return {nom:sh.nom,nif:String(sh.nif||""),adr:String(sh.adr||""),tel:String(sh.tel||""),mail:String(sh.mail||""),logo:String(sh.logo||(String(sh.lg6930||"").startsWith("image/")?"data:"+sh.lg6930:""))/* V87.693 · el logo ve sense «data:» */,estil:String(sh.estil||""),color:String(sh.color||""),peu:String(sh.peu||"")};const c=emissorDoc878337(client)||{};const fc=formatClient878621(c);return {nom:issuerFiscalName87100(client),nif:String(c.nif||"").trim(),adr:adrDe878396(c),tel:c.telefon||c.mobil||"",mail:c.email||"",logo:logoClient878315(c),...(fc?{estil:String(fc.estil||""),color:String(fc.color||""),peu:String(fc.peu||"")}:{})}}
 // V87.651 · desa el NIF de qui fa les factures del tècnic on el llegeix emissorTecnic878396: a les dades de l'empresa (comptes d'empresa) o a
 // Ajustos › Documents (el compte de l'Héctor)
 function desaNifEmissor878651(nif){try{if(emissorEmpresa878337()){const cur=empresaInfo878259()||{};lsSet8779("aco_empresa_v878259",JSON.stringify({...cur,nif}))}else{const c=docsCfg878396();desaDocsCfg878396({emissor:{...(c.emissor||{}),nif}})}}catch{}}
@@ -24407,7 +24493,7 @@ const CSS_CAP878396=C=>`.cd396,.cd396 *{-webkit-print-color-adjust:exact;print-c
 .cd396.cd-D .k3h{display:grid;grid-template-columns:5mm 1fr auto;gap:6mm;align-items:stretch}.cd396.cd-D .k3bar{background:${C};border-radius:3px}.cd396.cd-D .k3l{display:flex;gap:5mm;align-items:center}.cd396.cd-D .k3t{text-align:right;display:flex;flex-direction:column;justify-content:space-between}.cd396.cd-D .k3t h1{font-size:25px;color:#0f172a}.cd396.cd-D .k3meta{justify-content:flex-end;gap:4mm;margin-top:3mm}.cd396.cd-D .k3f{padding-top:4mm;border-top:1px solid #e2e8f0;margin-top:6mm}.cd396.cd-D .k3box{background:transparent;padding:0}.cd396.cd-D .k3box small{color:${C}}
 .cd396.cd-E .k3h{text-align:center;padding-bottom:4mm;border-bottom:2px solid ${C}}.cd396.cd-E .k3h .k3lg{display:inline-block}.cd396.cd-E .k3emp{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 8px;margin-top:2mm}.cd396.cd-E .k3emp b{width:100%}.cd396.cd-E .k3t{display:flex;justify-content:space-between;align-items:flex-end;margin-top:5mm}.cd396.cd-E .k3meta{gap:6mm}
 .cd396.cd-F .k3h{display:flex;align-items:center;gap:5mm;padding-bottom:3mm;border-bottom:2px solid ${C}}.cd396.cd-F .k3h .k3lg{height:15mm}.cd396.cd-F .k3emp{flex:1;font-size:9.5px}.cd396.cd-F .k3emp b{font-size:11px}.cd396.cd-F .k3t{text-align:right}.cd396.cd-F .k3t h1{font-size:16px}.cd396.cd-F .k3t span{color:#475569}.cd396.cd-F .k3f{margin-top:3mm}.cd396.cd-F .k3box{background:transparent;padding:0}
-.cd396.cd-G .k3h{display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center}.cd396.cd-G .k3h .k3lg{height:26mm}.cd396.cd-G .k3l h1{color:#0f172a;font-size:23px;margin-bottom:2mm}.cd396.cd-G .k3l h1:after{content:"";display:block;width:22mm;height:3px;background:${C};margin-top:2mm;border-radius:2px}.cd396.cd-G .k3meta{margin-top:3mm}.cd396.cd-G .k3meta div{border-left:3px solid ${C};padding:1px 7px}.cd396.cd-G .k3box{background:#f8fafc;border:1px solid #e2e8f0}`;
+.cd396.cd-G .k3h{display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center}.cd396.cd-G .k3h .k3lg{height:38mm;max-width:95mm}.cd396.cd-G .k3l h1{color:#0f172a;font-size:23px;margin-bottom:2mm}.cd396.cd-G .k3l h1:after{content:"";display:block;width:22mm;height:3px;background:${C};margin-top:2mm;border-radius:2px}.cd396.cd-G .k3meta{margin-top:3mm}.cd396.cd-G .k3meta div{border-left:3px solid ${C};padding:1px 7px}.cd396.cd-G .k3box{background:#f8fafc;border:1px solid #e2e8f0}`;
 // l'encapçalament: o = {D, em (emissor), recLabel, recHtml (el client, en HTML), titol, meta [[etiqueta, valor]], obraLabel, obraTitol, obraLinia,
 // estil, color}. Torna l'HTML amb el seu <style> (classes «cd396», que no topen amb les de les plantilles)
 function capDoc878396(o={}){
@@ -25227,7 +25313,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.692",
+    app_version:"87.693",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -26274,7 +26360,7 @@ function HonorarisGeneral({obres,odata,setOdata,openObra,openObraTab,clientsList
   return <div className="stack finance-general-v8743 finance-general-v8745 finance-v8776 finance-v8777 pressupostos-v878316">
     {preview&&<QuotePreview8743 type="pressupost" doc={preview.doc} obra={preview.obra} close={()=>setPreview(null)}/>}
     {newOpen&&<NewGlobalPressupost8778 obres={obres} onSave={createPressupostGlobal8778} close={()=>setNewOpen(false)}/>}
-    {calcOpen&&<Modal title={i18nT("Calculadora d’honoraris tècnics")} close={()=>setCalcOpen(false)}><HonorarisCalculator8790 obres={obres} onCreatePressupost={(payload)=>{createPressupostGlobal8778(payload);setCalcOpen(false)}}/></Modal>}
+    {calcOpen&&<Modal title={i18nT("Calculadora d’honoraris tècnics")} close={()=>setCalcOpen(false)}><HonorarisCalculator8790 obres={obres} odataTot={odata} onCreatePressupost={(payload)=>{createPressupostGlobal8778(payload);setCalcOpen(false)}}/></Modal>}
     {editDoc&&<Modal title={i18nT("Gestionar pressupost")} close={()=>setEditDoc(null)}>
       <div className="budget-manage-v8777">
         <div className="budget-manage-head-v8777"><span className="exp-code-v8739">{expedientCode8739(editDoc.obra)}</span><h3>{editDoc.displayNumero} · {editDoc.concepte?i18nT(editDoc.concepte):i18nT("Pressupost")}</h3><p>{editDoc.clientNom} · {editDoc.obra.nom}</p></div>

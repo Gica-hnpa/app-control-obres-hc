@@ -1,0 +1,49 @@
+/* V87.693 · Calculadora d'honoraris amb diversos treballs (cada un en una targeta, amb el seu preu) i «Les meves tarifes». */
+
+/* ── Treballs ── */
+html:root:root body .hc-v878693 .hc-linies-v878693{display:flex;flex-direction:column;gap:12px}
+html:root:root body .hc-v878693 .hc-linia-v878693{border:1px solid var(--co-line,#D5DCE4);border-radius:8px;background:#fff;padding:10px 12px 12px;min-width:0}
+html:root:root body .hc-v878693 .hc-cap-v878693{display:flex;align-items:center;gap:10px;min-height:36px}
+html:root:root body .hc-v878693 .hc-cap-v878693>b{margin-right:auto;font-family:var(--co-display);font-size:16px;font-weight:700;color:var(--co-ink,#16263D)}
+html:root:root body .hc-v878693 .hc-preu-v878693{font-family:var(--co-display);font-size:19px;font-weight:700;color:var(--co-ink,#16263D);white-space:nowrap}
+html:root:root body .hc-treu-v878693{flex:0 0 auto;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--co-line,#D5DCE4);border-radius:8px;background:#fff;color:var(--co-ink-2,#3B4A5E);cursor:pointer}
+html:root:root body .hc-treu-v878693:hover{border-color:#B91C1C;color:#B91C1C}
+html:root:root body .hc-v878693 .honor-calc-grid-v8790{padding-left:0!important;padding-right:0!important}
+html:root:root body .hc-v878693 .hc-linia-v878693 .honor-calc-grid-v8790{padding-top:6px!important;padding-bottom:0!important;margin:0}
+html:root:root body .hc-v878693 .hc-accions-v878693>button.link{min-height:40px;padding:0 4px;border:0;background:none;box-shadow:none;color:var(--co-accent,#1D4ED8);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html:root:root body .hc-v878693 .hc-linia-v878693 .honor-calc-grid-v8790>label{min-width:0}
+html:root:root body .hc-hint-v878693{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--co-ink-3,#5B6878)}
+html:root:root body .hc-v878693 .hc-accions-v878693{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+html:root:root body .hc-v878693 .hc-accions-v878693>button.secondary{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+
+/* ── Les meves tarifes ── */
+html:root:root body .tarifes-v878693{display:flex;flex-direction:column;gap:12px}
+html:root:root body .tarifes-v878693>.hc-hint-v878693{margin:0}
+html:root:root body .tarifes-v878693>button.secondary{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+html:root:root body .tarifa-v878693{border:1px solid var(--co-line,#D5DCE4);border-radius:8px;background:#fff;padding:10px 12px}
+html:root:root body .tf-cap-v878693{display:flex;align-items:center;gap:8px}
+html:root:root body .tf-cap-v878693>input{flex:1 1 auto;min-width:0;font-weight:700}
+html:root:root body .tf-trams-v878693{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px;margin-top:8px}
+html:root:root body .tf-trams-v878693>label{display:flex;flex-direction:column;gap:4px;margin:0;min-width:0}
+html:root:root body .tf-trams-v878693>label>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:32px;font-size:12.5px;color:var(--co-ink-2,#3B4A5E)}
+html:root:root body .tf-trams-v878693 input.tf-m2-v878693{width:64px!important;min-width:0;min-height:32px!important;padding:4px 6px!important}
+html:root:root body .tf-inclou-v878693{display:flex;flex-direction:column;gap:4px;margin:0}
+html:root:root body .tf-inclou-v878693>span{font-size:12.5px;color:var(--co-ink-2,#3B4A5E)}
+html:root:root body .tf-inclou-v878693>textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.4}
+
+@media (max-width:600px){
+  html:root:root body .tf-trams-v878693{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html:root:root body .hc-v878693 .hc-linia-v878693 .honor-calc-grid-v8790>label.hc-nom-v878693{grid-column:1/-1}
+}
+
+/* ── Pressupost al mòbil: la unitat i l'etiqueta («Fora de pressupost», «+3,22 m2», «Canviada»…) anaven al mateix lloc de la fila i es
+   trepitjaven (repàs del mòbil, Cala Rovira editant). Amb una etiqueta, la unitat no hi surt: ja és a sota («25,28 m2 × 16,38 €»). ── */
+@media (max-width:700px){
+  html body .budget-card-v878248 .cartes-v878426 .budget-partida-mobile-summary-v87196>span:first-child>em.ut-v878560:has(~em){display:none!important}
+}
+/* i una etiqueta llarga («Fora de pressupost · cert. 8») feia més ample el nom de la partida, que trepitjava l'import: ara l'etiqueta
+   s'encongeix amb «…» (el nom sencer és a la fitxa de la partida) */
+@media (max-width:700px){
+  html body .budget-card-v878248 .cartes-v878426 .budget-partida-mobile-summary-v87196>span:first-child{grid-template-columns:auto minmax(0,1fr)!important}
+  html body .budget-card-v878248 .cartes-v878426 .budget-partida-mobile-summary-v87196>span:first-child>em{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

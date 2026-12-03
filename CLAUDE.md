@@ -167,10 +167,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.692 a Render):**
-- **Pressupost clar, 2a tanda** (V87.677): barra «＋ Afegir · PDF · Enviar · ⋯», «Afegir» en una finestra, «D’on ve el preu»; ofertes trobades per la partida. Marca `barra-prova-v878677`
-  a les proves d’abans; el repàs mira l’app sense marques. V87.678: pressupost més net (un avís, «Revisar», partida curta; marca partida-curta-prova-v878678). V87.679: «Demanar preu» (Excel per a l’industrial). Revisió a fons (https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs) feta a les V87.680–682 (no la franja de l’obra plegada).
-- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora».
+**Estat (publicada la V87.693 a Render):**
+- **Pressupost clar, 2a tanda** (V87.677–679): barra «＋ Afegir · PDF · Enviar · ⋯», «D’on ve el preu», pressupost més net, «Demanar preu» (Excel per a l’industrial). Revisió a fons
+  (https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs) a les V87.680–682 (no la franja de l’obra plegada). Les proves d’abans porten marques (`barra-prova-v878677`…); el repàs, sense.
+- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes» (les de l’Héctor, 2025 + IPC), logo de la constructora a l’obra compartida.
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, Gualta de Brava): capítol des d’una oferta, «Adjudicar i passar-ho al pressupost»,
   mà d’obra de l’empresa al banc.
 - **Al mòbil, res trepitjat** (V87.676.1): `repas411.mjs` mira els textos trepitjats i el que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
