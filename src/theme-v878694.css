@@ -12,7 +12,7 @@
   html:root:root body .app-shell.nav-collapsed .sidebar .grup-v878663{justify-content:center!important;padding-left:0!important;padding-right:0!important;gap:0!important;margin-left:0!important;width:100%!important}
   html:root:root body .app-shell.nav-collapsed .sidebar .menu-btn>span,
   html:root:root body .app-shell.nav-collapsed .sidebar .grup-v878663>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
-  html:root:root body .app-shell.nav-collapsed .sidebar .grup-v878663>.chev{display:none!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .grup-v878663>.chev,html:root:root body .app-shell.nav-collapsed .sidebar .compta-cap-v878658>.chev{display:none!important}
   html:root:root body .app-shell.nav-collapsed .sidebar .compta-sub-v878658{margin-left:0!important;padding-left:0!important;border-left:0!important}
   html:root:root body .app-shell.nav-collapsed .sidebar .nav-version-v878264{display:none!important}
   /* l'usuari i «Sortir» (a la tauleta amb ratolí una regla de la V87.639 els tornava a posar i sortien lletra per lletra) */

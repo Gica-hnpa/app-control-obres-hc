@@ -1,0 +1,22 @@
+/* V87.695 · Repàs del bloc del tècnic (l'Héctor, 4/12/2026: «fes-los tots»). */
+
+/* 1 · Encàrrec › «Pressupostos d'honoraris» / «Factures honoraris»: el títol ja és a la targeta; a dins, fora el segon «Pressupostos» /
+   «Factures» (els botons es queden) */
+html:root:root body .honoraris-exp-v8778 .quote-module-v8743>.card>.card-head>h2{display:none!important}
+html:root:root body .honoraris-exp-v8778 .quote-module-v8743>.card>.card-head{justify-content:flex-start!important}
+
+/* 2 · «⋯» en lloc del desplegable gris «Opcions» de cada pressupost i factura d'honoraris (al mòbil; a l'ordinador, els botons de sempre) */
+@media (max-width:900px){
+  html:root:root body details.quote-mes-v878695{display:inline-block!important;width:auto!important;border:0!important;padding:0!important;background:none!important;align-self:flex-end;justify-self:end;position:relative}
+  html:root:root body details.quote-mes-v878695>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;border:1px solid var(--co-line,#D5DCE4);border-radius:8px;background:#fff;color:var(--co-ink,#16263D);cursor:pointer}
+  html:root:root body details.quote-mes-v878695>summary::-webkit-details-marker{display:none}
+  html:root:root body details.quote-mes-v878695 .action-menu-panel-v87213{right:0;left:auto}
+}
+
+/* 5 · Facturació al mòbil: primer «＋ Nova factura» (abans quedava sola a la segona fila) */
+@media (max-width:700px){
+  html:root:root body .fe-head-acc-v878395>button.primary{order:-1}
+}
+
+/* 8 · Pressupostos › «Informes i gràfics»: fora la fletxeta «▸» d'abans (la targeta ja porta la seva) */
+html:root:root body .pressupostos-v878316 .informes-v878317>summary span::before{content:none!important}

@@ -5832,3 +5832,25 @@ V87.694 · Menú plegat, Certificacions (repàs), la foto del Resum i forats de 
   - Proves: nova `v694test` (11); posades al dia `v411test` («fora de pressupost» a la targeta, V87.675) i `v428test` («Capítol des de
     l'oferta d'un industrial» a «Afegir», V87.676.2). Eines noves: `tools/proves/miracert693.mjs` (captures de Certificacions sense marques)
     i `tools/proves/mirapc693.mjs` (captura de la pantalla tal com es veu, menú plegat).
+  - Després de publicar-la, posades al dia `constructor336test` (l'Inici d'ara, `IniciB878536`: «Obres en curs» o «Obres obertes» en targetes,
+    sense l'última certificació) i `v475test` (des de la V87.664 la constructora no fa actes: ara amb el compte de gestió total i la
+    «Reforma habitatge C/ Nou 5»); fallaven igual amb la V87.692. Proves d'atac sobre la còpia: 99 de 99 (atacnuvol 54, seguretat645 25,
+    vigilancia646 20). Informe de seguretat de Claude Docs amb la secció «Repàs del 4/12/2026» i les 4 tasques de l'Héctor.
+
+V87.695 · Repàs del bloc del tècnic (4/12/2026)
+  - Captures del compte de prova del tècnic (`tools/proves/miratecnic694.mjs`, ordinador i mòbil, sense marques) i llista de 9 punts; l'Héctor:
+    «fes-los tots».
+    1. Encàrrec › «Pressupostos d'honoraris» i «Factures honoraris»: fora el segon títol de dins («Pressupostos», «Factures»); els botons es queden.
+    2. Cada pressupost i factura d'honoraris, al mòbil: «⋯» (`ActionMenu87213`, `quote-mes-v878695`) en lloc del desplegable gris «Opcions».
+    3. Les seves dates, dd/mm/aaaa (abans 2026-11-22).
+    4. Facturació (tècnic i empresa): «Factures (n)» sense l'import (ja és a la rajola «Totes»; sortia 4 vegades). Canvia el que es va decidir a
+       les V87.518/560 («amb quantes i el total»).
+    5. Facturació al mòbil: «＋ Nova factura» primer (abans quedava sola a la segona fila).
+    6. «Pendent de facturar» › «Veure-ho», sense número (comptava línies i al costat deia «3 expedients»).
+    7. Pressupostos: els «Facturat en part» (`p.parcial420`) compten a «Facturats», no a «Acceptats» (sortia «Facturats 0»); la xapa continua
+       dient «Facturat en part».
+    8. «Informes i gràfics»: fora la «▸» d'una regla de la V87.317 (la targeta ja porta la seva fletxa).
+    9. **No fet:** la fletxa «›» de la rajola «Encàrrec» és volguda (un sol apartat, hi va directe; les altres obren una llista amb «⌄»).
+  - Menú plegat (V87.694): el nom (`title`) també als grups «Pressupostos» i «Comptabilitat» i als seus apartats, i sense la fletxeta del grup.
+  - Estils `src/theme-v878695.css`. Prova nova `v695test` (12); posades al dia `v369test` («Veure-ho»), `v518test` i `v560test` («Factures (n)»
+    sense import) i `v590test` (el «⋯»).

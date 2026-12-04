@@ -6818,4 +6818,6 @@ export default {
   "Afegir una tarifa": "Añadir una tarifa",
   "Què inclouen els certificats (va al pressupost)": "Qué incluyen los certificados (va en el presupuesto)",
   "Preus del {a} posats al dia amb l’IPC (+{p} %).": "Precios de {a} actualizados con el IPC (+{p} %).",
+  // V87.695
+  "Veure-ho": "Verlo",
 };
