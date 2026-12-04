@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.695";
+const APP_VERSION878264="87.696";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -10335,12 +10335,14 @@ function HomeCharts878251({obres=[],clients=[],setScreen,obrirPaquet}){
 // V87.336 · Inici de la constructora (l'Héctor, 21/10/2026: «el resum d'expedients no sé si serveix de gaire, el resum ja el tenim
 // a dalt»): les obres en execució amb el % certificat sobre el pressupost (sense imports) i la data de l'última certificació.
 // Compten els pressupostos que tenen alguna certificació (un pressupost inicial copiat i sense certificar no fa baixar el %).
+if(typeof window!=="undefined")window.__acoCertObra878336=d=>certObra878336(d);// per a les proves (v696test)
+// V87.696 · de la fase triada (l'Héctor, 4/12/2026: les fases no se sumen mai si no ho demana; abans sumava les que tenien certificacions)
 function certObra878336(d={}){
-  const ms=ensureBudgetGroups8786(d).groups.map(g=>budgetMetric8789(d,g));
-  const amb=ms.filter(m=>m.certificat>0.005);
-  const press=(amb.length?amb:ms.filter(m=>m.id===(d.activeBudgetIdObra||"principal"))).reduce((s,m)=>s+(m.pressupost||0),0);
-  const cert=amb.reduce((s,m)=>s+(m.certificat||0),0);
-  const certs=(d.certificacions||[]).filter(c=>c&&c.data).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const gs=ensureBudgetGroups8786(d).groups;const act=d.activeBudgetIdObra||"principal";const g=gs.find(x=>x.id===act)||gs.find(x=>x.id==="principal")||gs[0];
+  const m=g?budgetMetric8789(d,g):{pressupost:0,certificat:0};
+  const press=m.pressupost||0;
+  const cert=m.certificat||0;
+  const certs=(d.certificacions||[]).filter(c=>c&&c.data&&(!g||(c.budgetId||"principal")===g.id)).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
   return {pct:press>0.005?cert/press*100:null,ult:certs[0]||null};
 }
 // V87.347 · obres que comparteix un altre compte (l'Héctor, 22/10/2026, amb Socoterm: «he borrat fins a 3 vegades una obra… i torna a
@@ -13403,7 +13405,7 @@ function RendimentEmpresa878343({obres=[],odata={},openObraTab}){
 // Rendiment); a Despeses i Rendiment també hi ha «Tota l'obra». Les despeses i les hores del personal tenen `budgetId` (la fase); les
 // d'abans, la de la seva partida o capítol, i amb una sola fase, aquella. DGE i BI previst: `data.rendiment878342 = {dge, bi}` (%), i
 // els de l'empresa per defecte (`aco_empresa_v878259.dge878342` / `bi878342`).
-const ECON_FASES878342=["Amidaments obra","Pressupost","Certificacions","Facturació","Seguiment econòmic","Albarans"];
+const ECON_FASES878342=["Amidaments obra","Pressupost","Certificacions","Facturació","Seguiment econòmic","Albarans","Partes obra"];/* V87.696 · i als partes (la feina feta és de la fase triada) */
 // V87.531 · les fases arxivades (un pressupost sobrant desat a Documents) no surten enlloc ni sumen; es recuperen des de «Fases»
 function arxIds878531(d={}){return new Set((d?.budgetGroups||[]).filter(g=>g&&g.arxivat878531&&g.id!=="principal").map(g=>g.id))}
 function fasesObra878342(d={}){const ax=arxIds878531(d);return ensureBudgetGroups8786(d||{}).groups.filter(g=>!ax.has(g.id))}
@@ -14397,7 +14399,7 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
     {!readOnly&&obra?.compartida&&permisTab878626(activeTab,cfgObra878626(obra))==="l"&&<div className="lectura-v878626" role="note"><Eye size={16} aria-hidden="true"/><span>{t("Només lectura: el que hi canviïs no arribarà a {nom}.",{nom:obra.compartida.ownerNom||t("qui l’ha compartida")})}</span></div>}
     {!readOnly&&obra?.compartida&&permisTab878626(activeTab,cfgObra878626(obra))==="v"&&<div className="lectura-v878626 valida-v878627" role="note"><BadgeCheck size={16} aria-hidden="true"/><span>{t("Pots validar les certificacions o tornar-les amb un comentari; no les pots canviar.")}</span></div>}
     {activeTab==="Resum"&&!readOnly&&<AvisosObra878360 obra={obra} data={data} setTab={setTab}/>}
-    {activeTab==="Resum"&&<ObraHero878252 obra={obra} client={client} data={data} scope={directBudgetData878214} tabs={navigationTabs} setTab={setTab} uploadImage={uploadImage}/>}
+    {activeTab==="Resum"&&<ObraHero878252 fases696={navigationTabs.includes("Pressupost")?fases673():null} obra={obra} client={client} data={data} scope={directBudgetData878214} tabs={navigationTabs} setTab={setTab} uploadImage={uploadImage}/>}
     {activeTab==="Resum"&&<EncarrecTecnic878306 obra={obra} client={client} data={data} setData={setData} readOnly={readOnly}/>}
     {activeTab==="Gantt"&&<GanttObraVisual878253 data={directBudgetData878214} setData={strictClientReadOnly878242||esTreballador878326()?undefined:setDirectBudgetData878214} industrials={industrialsObra878341(agentsLib878301||[],clients||[])}/>}
     {activeTab==="Dades"&&<FitxaDadesTab8769 obra={obra} client={client} clients={clients} setClients={setClients} data={data} save={updateObraFitxa8721} allAgents={uniqAgents8768([...(allAgents||[]),...(data.agents||[])])} setData={setData} openAgent={openAgent} keepAgent878303={keepAgent878303} agentsLib878301={agentsLib878301}/>} 
@@ -14745,11 +14747,13 @@ function partesFets878359(){return new Set(lsJson8779("aco_partes_despeses_v8783
 function marcaParteFet878359(id){const s=partesFets878359();if(s.has(id))return;lsSet8779("aco_partes_despeses_v878359",JSON.stringify([...s,id].slice(-3000)))}
 function teDespesesParte878359(p){return (p.hores||[]).some(h=>parseNum8770(h.hores)>0)||(p.material||[]).length>0||(p.noves||[]).some(n=>n.ambHores&&((n.hores||[]).length||(n.material||[]).length))}
 // l'import de la feina d'un parte (el que s'ha fet aquell dia, a preu del pressupost, i les partides fora de pressupost)
-function importParte878349(d={},part={}){
+// V87.696 · `bid`: només la feina d'aquella fase (les partides noves del parte, a la fase de les seves partides o a la principal)
+function importParte878349(d={},part={},bid=null){
   const prev=previ878349(d,part),ps=pidsObra878349(d);
   const perPid=new Map(ps.map(x=>[x.pid,x]));
-  const linies=(part.linies||[]).reduce((s,l)=>{const x=perPid.get(l.pid);if(!x||(part.noves||[]).some(n=>n.pidCreat===l.pid))return s;return s+((+l.feta||0)-(prev[l.pid]||0))*(parseNum8770(x.r.pu)||0)},0);
-  return linies+(part.noves||[]).reduce((s,n)=>s+preuEf878352(d,n),0);
+  const bidParte=bid?((part.linies||[]).map(l=>perPid.get(l.pid)).find(Boolean)?.bid||"principal"):null;
+  const linies=(part.linies||[]).reduce((s,l)=>{const x=perPid.get(l.pid);if(!x||(part.noves||[]).some(n=>n.pidCreat===l.pid))return s;if(bid&&x.bid!==bid)return s;return s+((+l.feta||0)-(prev[l.pid]||0))*(parseNum8770(x.r.pu)||0)},0);
+  return linies+(part.noves||[]).reduce((s,n)=>s+(bid&&(n.budgetId||bidParte)!==bid?0:preuEf878352(d,n)),0);
 }
 // «Està bé»: les partides fora de pressupost passen al pressupost (al seu capítol) i la feina feta, a la propera certificació de cada
 // pressupost (fase). Si l'última certificació la va fer un parte i encara no té factura, s'hi afegeix; si no, se'n fa una de nova.
@@ -14853,9 +14857,9 @@ function FeinaFeta878664({totalFet=0,totalPres=0,mesos=[]}){
     <p className="ff-nota-v878664">{t("Cada mes, el que s’ha certificat i la feina dels partes.")}</p>
   </details>;
 }
-function fetMesos878664(d={},partes=[]){const m={};const add=(k,v)=>{if(!/^\d{4}-\d{2}$/.test(k)||!(v>0.005))return;m[k]=(m[k]||0)+v};const ps=pidsObra878349(d);
-  (d.certificacions||[]).forEach(c=>{if(c.dePartes878349)return;const n=+c.numero||0;if(!(n>0))return;const bid=c.budgetId||"principal";add(String(c.data||"").slice(0,7),ps.filter(x=>x.bid===bid).reduce((s,x)=>s+(certQty8783(x.r,n)||0)*(parseNum8770(x.r.pu)||0),0))});
-  partes.forEach(p=>add(String(p.data||"").slice(0,7),importParte878349(d,p)));
+function fetMesos878664(d={},partes=[],bidF=null){const m={};const add=(k,v)=>{if(!/^\d{4}-\d{2}$/.test(k)||!(v>0.005))return;m[k]=(m[k]||0)+v};const ps=pidsObra878349(d);
+  (d.certificacions||[]).forEach(c=>{if(c.dePartes878349)return;const n=+c.numero||0;if(!(n>0))return;const bid=c.budgetId||"principal";if(bidF&&bid!==bidF)return;add(String(c.data||"").slice(0,7),ps.filter(x=>x.bid===bid).reduce((s,x)=>s+(certQty8783(x.r,n)||0)*(parseNum8770(x.r.pu)||0),0))});
+  partes.forEach(p=>add(String(p.data||"").slice(0,7),importParte878349(d,p,bidF)));
   return Object.keys(m).sort().map(k=>({k,imp:m[k]}))}
 function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
   const treb=esTreballador878326();
@@ -14871,7 +14875,8 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
   useEffect(()=>{if(!window.__acoValidaPartes878660||window.__acoValidaPartes878660!==obra?.id)return;window.__acoValidaPartes878660="";
     const pend=partesOrdenats878349(data).filter(p=>p.estat!=="certificat");if(pend.length>1)setSel572(new Set(pend.map(p=>p.id)));else if(pend.length===1)setVistaId?.(pend[0].id)},[]);
   const[llistat622,setLlistat622]=useState(false);
-  const ps=pidsObra878349(data);
+  const fs696=fasesObra878342(data),bid696=fs696.length>1?(fs696.some(g=>g.id===data.activeBudgetIdObra)?data.activeBudgetIdObra:"principal"):null;
+  const ps=pidsObra878349(data).filter(x=>!bid696||x.bid===bid696);/* V87.696 · de la fase triada: les fases no se sumen mai */
   const ara=fetaAra878349(data);
   const totalPres=ps.reduce((s,x)=>s+(parseNum8770(x.r.q)||0)*(parseNum8770(x.r.pu)||0),0);
   const totalFet=ps.reduce((s,x)=>s+(ara[x.pid]||0)*(parseNum8770(x.r.pu)||0),0);
@@ -14961,7 +14966,7 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
             <em className={`estat ${p.estat==="certificat"?"ok":"pend"}`}>{p.estat==="certificat"?(nomCerts(p.cert)?t("Certificació {n}",{n:nomCerts(p.cert)}):t("Revisat")):t("Per validar")}</em>
           </button>})}</div>}
       </section>})}
-    {!treb&&totalPres>0.005&&<FeinaFeta878664 totalFet={totalFet} totalPres={totalPres} mesos={fetMesos878664(data,partes).map(m=>({...m,nom:nomMes(m.k)}))}/>}
+    {!treb&&totalPres>0.005&&<FeinaFeta878664 totalFet={totalFet} totalPres={totalPres} mesos={fetMesos878664(data,partes,bid696).map(m=>({...m,nom:nomMes(m.k)}))}/>}
     {modalPreus}
     {dies572&&<PartesDies878572 data={data} onCrea={creaDies} close={()=>setDies572(false)}/>}
     {llistat622&&<LlistatPartes878622 obra={obra} data={data} close={()=>setLlistat622(false)}/>}
@@ -15875,7 +15880,7 @@ async function fotoCadastre878356(rc){
   if(!b||b.size<500||!/^image\//.test(b.type||"image/jpeg"))throw new Error(i18nT("El Cadastre no té foto de la façana d’aquesta referència."));
   return b;
 }
-function ObraHero878252({obra={},client={},data={},scope={},tabs=[],setTab,uploadImage}){
+function ObraHero878252({obra={},client={},data={},scope={},tabs=[],setTab,uploadImage,fases696=null}){
   const[cadastre878356,setCadastre878356]=useState("");
   const mob878386=useMobil878363();
   const s=useMemo(()=>economicSummary878252(scope),[scope]);
@@ -15906,6 +15911,7 @@ function ObraHero878252({obra={},client={},data={},scope={},tabs=[],setTab,uploa
       </div>
       <ShareObra878259 obra={obra}/>
     </div>
+    {fases696/* V87.696 · amb 2 fases o més, es tria aquí quina es mira (les xifres són d'aquella fase; mai sumades) */}
     {hasBudget?<div className="obra-hero-progress-v878252">
           <div className="lbl"><span>{s.lastN?t("Certificat a origen · C-{n}",{n:s.lastN}):t("Pressupost preparat, sense certificacions")}</span><b>{pct878252(exe456)}</b></div>
           <div className="track"><i style={{width:`${Math.min(100,exe456)}%`}}/></div>
@@ -24945,8 +24951,8 @@ function docFolder(d){return d.folder||"01_DOCUMENTACIO_PREVIA"}
 function saveCfg(){saveStorageCfg(cfg);setStatus(isStorageReady(cfg)?"Storage configurat. Prova pujar un document.":"Falten dades de configuració.")}
 async function add(e,fld=folder){let f=e.target.files?.[0];if(!f)return;if(!confirmBigDocument878263(f)){e.target.value="";return}let id=`doc-${obra?.id||"exp"}-${Date.now()}`,tipus=f.name.split(".").pop()?.toUpperCase()||"DOC",now=new Date().toISOString();let baseMeta={id,obraId:obra?.id,nom:f.name,tipus,folder:fld,data:new Date().toLocaleDateString("ca-ES"),createdAt:now,updatedAt:now,size:f.size};try{if(isStorageReady(cfg)){setStatus("Pujant document a Supabase Storage...");let up=await uploadToSupabaseStorage(f,{id,obraId:obra?.id||"expedient",folder:fld});setDocs(p=>[{...baseMeta,storage:"supabase",path:up.path,url:up.publicUrl,hasFile:true},...p]);setStatus("Document pujat a Supabase Storage.");return;}await saveDocFile(id,f,obra?.id);setDocs(p=>[{...baseMeta,storage:"indexeddb",hasFile:true},...p]);setStatus(`Document guardat a ${folders.find(x=>x.id===fld)?.label||"Documents"}.`);}catch(err){try{await saveDocFile(id,f,obra?.id);setDocs(p=>[{...baseMeta,storage:"indexeddb",hasFile:true,error:String(err?.message||err)},...p]);setStatus("No s’ha pogut pujar a Supabase. S’ha guardat localment en aquest navegador.");}catch(e2){setDocs(p=>[{...baseMeta,storage:"registre",hasFile:false,error:String(err?.message||err)},...p]);setStatus("No s’ha pogut guardar l’original. Revisa Storage o mida del fitxer.")}}finally{if(e?.target)e.target.value=""}}
 function budgetDocFromCurrent878189(d){
-  const rows=Array.isArray(data?.partides)?data.partides:[];
-  const total=rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  // V87.696 · només la fase del document (o la triada): les fases no se sumen
+  const {rows,total}=budgetRowsForDocument878245({...(d||{}),budgetId:d?.sourceBudgetId878245||d?.budgetId||data?.activeBudgetIdObra||"principal"});
   return {type:"pressupostobra",marges878378:margesDoc878378(data),ivaDte878580:ivaDteDoc878580(data),signatura878403:sigPres878403(data,data?.activeBudgetIdObra),title:"PRESSUPOST D’OBRA",numeroPressupost:numPres878528(data,data?.activeBudgetIdObra)||data?.pressupostRapidNumero||d?.nom||"",referencia:data?.pressupostRapidReferencia||obra?.nom||"",dataPressupost:data?.pressupostRapidData||todayISO8743(),versioPressupost:versioDoc878601(data,data?.activeBudgetIdObra),obraAdreca:data?.pressupostRapidObraAdreca||[obra?.adreca,obra?.codiPostal,obra?.poblacio].filter(Boolean).join(" · "),...tercerPres878601(data,obra,{}),...resumPres878603(data,setData),realitzadorPressupost:"",subtitle:`${rows.length} partides · ${money(total)}`,rows,total,data:d?.data||new Date().toLocaleDateString("ca-ES"),observacions:d?.observacions||data?.pressupostRapidObservacions||"",formaPagament:d?.formaPagament||data?.pressupostRapidFormaPagament||""};
 }
 function linkedDocumentData878193(d){
@@ -25016,7 +25022,7 @@ function sizeTxt(n){return n?((n/1024/1024).toFixed(2)+" MB"):"—"}
 function storageLabel(d){if(d.storage==="generat")return "Document generat dins l’app"; if(d.storage==="supabase")return "Original a Supabase Storage"; if(d.storage==="indexeddb")return "Original local IndexedDB"; if(d.hasFile)return "Original local disponible"; return "Registre sense original";}
 const generatedDocs878148Raw=[
   ...((data.pressupostos||[]).filter(p=>/\.(xlsx?|xlsm|csv)$/i.test(String(p?.nom||""))||/importat.*excel|importaci[oó].*excel/i.test(String(p?.estat||""))).map(p=>({id:`auto-excel-pressupost-${p.id||p.budgetId||Date.now()}`,auto878148:true,createdAt:p.createdAt,sourceId878193:p.id,sourceBudgetId878245:p.budgetId||"principal",folder:"03_AMIDAMENTS_PRESSUPOST_OBRA",nom:`Excel d’origen · ${p.nom||"Pressupost importat"}`,tipus:"EXCEL PRESSUPOST",data:p.data||"—",size:0,import:+p.import||0,origen:"Importació de pressupost",storage:"registre",hasFile:false,originalAvailable:false,note:"L’Excel original es començarà a conservar automàticament en les importacions noves. Aquesta entrada permet exportar una còpia actual del pressupost."})) ),
-  ...((data.certificacions||[]).map(c=>{const n=+c.numero||0,prev=Math.max(n-1,0);const rows=sortPartides878132(data.partides||[]).map(r=>{let qOrigen=0;for(let i=1;i<=n;i++)qOrigen+=certQty8783(r,i);return {...r,qPrev:prev?certQty8783(r,prev):0,qAct:certQty8783(r,n),qOrigen,impPrev:certAmount878223(r,prev),impActual:certAmount878223(r,n),impOrigen:certOriginAmount878223(r,n),mesures:(r.certMesuresByNum||{})[String(n)]||[]}});const imp=rows.reduce((sum,r)=>sum+(+r.impActual||0),0)||(teQuantCert878364(data.partides,n)?0:(+c.import||0));const totalOrigen=rows.reduce((sum,r)=>sum+(+r.impOrigen||0),0);return {id:`auto-cert-${c.id||c.numero||n}`,auto878148:true,createdAt:c.createdAt,folder:"07_CERTIFICACIONS_FACTURACIO_OBRA",nom:`Certificació ${c.numero||""}`,tipus:"CERTIFICACIÓ",data:c.data||c.date||c.fecha||"—",size:0,import:imp,origen:"Certificacions d’obra",docData:{type:"certificacio",title:`CERTIFICACIÓ ${n}`,subtitle:`Import: ${money(imp)}`,certNum:n,prevNum:prev,includeMesures:false,agents:data.agents||[],rows,totalActual:imp,totalOrigen,data:fmtDate8714(c.data||c.date||c.fecha)}}})),
+  ...((data.certificacions||[]).map(c=>{const n=+c.numero||0,prev=Math.max(n-1,0);const rows=sortPartides878132((data.partides||[]).filter(r=>(r.budgetId||"principal")===(c.budgetId||"principal"))/* V87.696 · només la seva fase */).map(r=>{let qOrigen=0;for(let i=1;i<=n;i++)qOrigen+=certQty8783(r,i);return {...r,qPrev:prev?certQty8783(r,prev):0,qAct:certQty8783(r,n),qOrigen,impPrev:certAmount878223(r,prev),impActual:certAmount878223(r,n),impOrigen:certOriginAmount878223(r,n),mesures:(r.certMesuresByNum||{})[String(n)]||[]}});const imp=rows.reduce((sum,r)=>sum+(+r.impActual||0),0)||(teQuantCert878364(data.partides,n)?0:(+c.import||0));const totalOrigen=rows.reduce((sum,r)=>sum+(+r.impOrigen||0),0);return {id:`auto-cert-${c.id||c.numero||n}`,auto878148:true,createdAt:c.createdAt,folder:"07_CERTIFICACIONS_FACTURACIO_OBRA",nom:`Certificació ${c.numero||""}`,tipus:"CERTIFICACIÓ",data:c.data||c.date||c.fecha||"—",size:0,import:imp,origen:"Certificacions d’obra",docData:{type:"certificacio",title:`CERTIFICACIÓ ${n}`,subtitle:`Import: ${money(imp)}`,certNum:n,prevNum:prev,includeMesures:false,agents:data.agents||[],rows,totalActual:imp,totalOrigen,data:fmtDate8714(c.data||c.date||c.fecha)}}})),
   ...((data.factures||[]).map(f=>{const base=+f.base||+f.total||0,ded=+f.ded||+f.descompte||0,iva=ivaNum878472(f.iva),ret=+f.ret||+f.retencio||0,baseImposable=base*(1-ded/100),ivaImp=baseImposable*iva/100,retImp=baseImposable*ret/100,total=+f.total||baseImposable+ivaImp-retImp;return {id:`auto-fac-obra-${f.id||f.numero||Date.now()}`,auto878148:true,createdAt:f.createdAt,folder:"07_CERTIFICACIONS_FACTURACIO_OBRA",nom:`${f.tipus||"Factura / proforma obra"} ${f.numero||""}`.trim(),tipus:String(f.tipus||"FACTURA").toUpperCase(),data:f.data||f.date||f.fecha||"—",size:0,import:total,origen:"Facturació d’obra",docData:{type:"proforma",title:`Proforma ${f.numero||""}`,subtitle:f.data||"",proforma:f,agents:data.agents||[],iva,ret,ded,total,base:baseImposable,ivaImp,retImp}}})),
   ...((data.pressupostosTecnic||[]).map(p=>({id:`auto-pres-tec-${p.id||p.numero||Date.now()}`,auto878148:true,createdAt:p.createdAt,sourceId878193:p.id,folder:"00_DESPATX_TECNIC",nom:`Pressupost honoraris ${p.numero||""}`.trim(),tipus:"PRESSUPOST HONORARIS",data:p.data||"—",size:0,import:baseIva8743(p),origen:"Honoraris tècnics",docData:{...p,type:"pressuposttecnic",title:`PRESSUPOST D’HONORARIS${p.numero?` · ${p.numero}`:""}`}}))),
   ...((data.facturesTecnic||[]).map(f=>({id:`auto-fac-tec-${f.id||f.numero||Date.now()}`,auto878148:true,createdAt:f.createdAt,sourceId878193:f.id,folder:"00_DESPATX_TECNIC",nom:`${f.tipus||"Factura / proforma honoraris"} ${f.numero||""}`.trim(),tipus:String(f.tipus||"HONORARIS").toUpperCase(),data:f.data||f.date||f.fecha||"—",size:0,import:totalFactura878120(f),origen:"Honoraris tècnics",docData:{...f,type:"facturatecnica",title:`FACTURA${f.numero?` · ${f.numero}`:""}`}})))
@@ -25313,7 +25319,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.695",
+    app_version:"87.696",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

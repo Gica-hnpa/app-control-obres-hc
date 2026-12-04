@@ -5854,3 +5854,29 @@ V87.695 · Repàs del bloc del tècnic (4/12/2026)
   - Menú plegat (V87.694): el nom (`title`) també als grups «Pressupostos» i «Comptabilitat» i als seus apartats, i sense la fletxeta del grup.
   - Estils `src/theme-v878695.css`. Prova nova `v695test` (12); posades al dia `v369test` («Veure-ho»), `v518test` i `v560test` («Factures (n)»
     sense import) i `v590test` (el «⋯»).
+
+V87.696 · Les fases no se sumen mai (4/12/2026)
+  - L'Héctor (mòbil, obra Gualta de Brava): al Resum «per què surt una de les dues fases… si vull veure l'altra com ho he de fer?» i, als partes,
+    «Feina feta 0,00 € de 51.630,23 €» (la suma de les dues fases): «**aquí i enlloc ha de sumar preus de les fases si no ho dic expressament,
+    perquè a vegades no tenen res a veure**». Norma per a tota l'app: cada xifra d'obra és de la fase triada (`activeBudgetIdObra`); només
+    «Σ Tota l'obra» (botó explícit de Seguiment econòmic i Despeses) les suma.
+  - **Resum:** la barra de fases (només per triar; amb una sola fase no surt) sota la foto i «Compartir», abans de les xifres (`fases696` a
+    `ObraHero878252`); les xifres ja eren de la fase activa.
+  - **Partes:** la barra de fases a dalt (`ECON_FASES878342` + «Partes obra») i «Feina feta … de» el total de la fase triada; els mesos
+    (`fetMesos878664`) i l'import de cada parte per fase (`importParte878349(d,p,bid)`: les partides noves del parte van a la fase de les
+    seves partides o a la principal).
+  - **Inici (constructora):** el «% certificat» i l'última certificació de cada obra, de la seva fase triada (`certObra878336`; abans sumava
+    les fases amb alguna certificació).
+  - **Documents › 07:** cada «Certificació N» (i el seu PDF) només amb les partides de la seva fase; el PDF del pressupost generat, només la
+    fase del document o la triada (`budgetDocFromCurrent878189` → `budgetRowsForDocument878245`).
+  - Revisió del codi (agent): **queden per decidir amb l'Héctor** l'import de cada parte quan barreja fases (avui un sol import), «Pendent de
+    tancar» › «Per cobrar» (factures de totes les fases), el Rendiment de l'empresa i les xifres de la pantalla Pressupostos (sumen obres i
+    fases), i el portal intern del client (Facturació obra i pressupost ràpid). Codi mort que suma fases, sense tocar.
+  - Proves: nova `v696test` (7, Verbania: barra al Resum, xifres per fase, «Feina feta» de la fase, % per fase). Arreglades dues de velles que
+    fallaven igual amb la V87.692: `v590test` (al mòbil surt primer «Entrar amb l'empremta», V87.665, i el «⋯» de la V87.695) i `revisio1test`
+    (el logo del client es posa amb «Editar» de la capçalera i, en desar, l'app torna a la llista).
+  - També posades al dia (fallaven igual amb la V87.695): `v366test` i `v528test` (les opcions de la fase ja no són a la barra de fases des de
+    les V87.673–675) i `v483test` (el resum del parte diu «Treballadors»). `v494test` va fallar un cop a la tanda i després 24/24 (entorn).
+    En verd: v696 7, partes350 31, partes352 24, v622 8, v660 14, v664 33, fases342 27, constructor336 24, documents 25, v366 27, v410 26,
+    v464 11, v483 20, v489 27, v494 24, v528 13, v6762 38, v672 23, v678 12, v690 12, obratest 35, revisio1 28, v590 7, v695 12; repàs del
+    mòbil (hector, demo-constructor) sense problemes.
