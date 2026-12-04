@@ -5960,3 +5960,15 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v702test` (7: dues versions compilades, un servidor que fa lenta la pàgina o s'apaga, mòbil amb la A guardada). Sobre la
     V87.701 en fallaven 3 (avís, «Actualitzar» i sense cobertura: sempre la A); amb la 702, 7 de 7. `v699test` es pot passar al mòbil
     (`MOBIL=1`): 12 de 12. En verd: offline 10, v614 29, i18n.
+
+- **V87.703 · Calendari del mes a Hores del tècnic** (4/12/2026). Del repàs de la constructora, punts 31, 36 i 37 a «Per fer també als altres
+  perfils» (el tècnic és una sola persona: només el calendari, sense la taula Setmana · Mes). L'Héctor, 4/12: «Ves per ordre i penja-ho».
+  - Hores (`GestioTemps878255`): la targeta plegable **«Calendari»**, la primera, amb el mes sencer (‹ ›) i, a cada dia, les hores i a quin
+    expedient (a l'ordinador el nom, al mòbil les inicials), com el Calendari del Control horari (V87.664). La xifra de la targeta: el mes i
+    les hores. Segueix els filtres de client i d'expedient i «Oberts / Tots», no el període.
+  - Tocant un dia: els apunts d'aquell dia (expedient, feina, hora i hores; cada apunt obre l'expedient) i **«Afegir hores»** amb la data del
+    dia posada. Els festius del calendari de l'empresa, si n'hi ha, de color.
+  - Component nou `CalHores878703` (fa servir la graella `mes-g-v878515` / `dia-v878515` / `hh-v878664`); estils `src/theme-v878703.css`.
+  - Proves: nova `v703test` (17: ordinador, afegir hores a un dia buit i recarregar, mòbil de 360 px, castellà). Posades al dia: `v525test`
+    (al mòbil «+ Afegir hores» i «+ Despesa» a la mateixa fila, V87.657) i `pantallestest` («Veure-ho» sense número, V87.695). En verd:
+    tempstest 14, v525 15, pantalles 13, i18n.

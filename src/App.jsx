@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.702";
+const APP_VERSION878264="87.703";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -25348,7 +25348,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.702",
+    app_version:"87.703",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -25816,6 +25816,8 @@ function GestioTemps878255({obres=[],clients=[],odata={},openObra,updateStatus})
       <div><small>{i18nT("Mitjana per dia")}</small><b>{fmtH(worked?Object.values(dayMap).reduce((s,h)=>s+h,0)/worked:0)}</b><span>{i18nT("objectiu {h}",{h:fmtH(goalN)})}</span></div>
     </div>
     {qSel>0&&<p className="temps-quota-v878291">{period==="mes"?i18nT("Quota fixa d’aquest client: {q} al mes. Les hores d’aquest mes valen {v} ({dif}).",{q:money(qSel),v:money(value),dif:value>qSel?i18nT("{x} més que la quota",{x:money(value-qSel)}):i18nT("{x} menys que la quota",{x:money(qSel-value)})}):i18nT("Quota fixa d’aquest client: {q} al mes. Les hores del període valen {v}.",{q:money(qSel),v:money(value)})}</p>}
+    {/* V87.703 · el calendari del mes: a cada dia, les hores i a quin expedient */}
+    <CalHores878703 rows={all.filter(r=>(!clientF||r._obra.client===clientF)&&(!obraF||r._obra.id===obraF))} openObra={openObra} onAfegir={d=>{openManual();setManual(m=>({...m,data:d}))}}/>
     <CartaLlista878518 className="temps-card-v878518" icona={FolderOpen} title={i18nT("Per expedient")} xifra={groups.length?fmtH(groups.reduce((x,g)=>x+g.h,0)):null}><section className="temps-list-v878255">
       <div className="ch-head"><span>{i18nT("Preu per hora per defecte")} <input className="rate" value={rate} onChange={e=>saveRate(e.target.value)} aria-label={i18nT("Preu per hora per defecte")}/> €</span></div>
       {groups.length===0?<Empty text="No hi ha hores en aquest període."/>:groups.map(g=><div key={g.o.id} className="grp">
@@ -25876,6 +25878,47 @@ function RepartHores878525({rows=[],cName=()=>""}){
       <ul className="lleg-v878517">{files.map(x=><li key={x.k}><i style={{background:x.c}} aria-hidden="true"/><span className="n">{x.k}</span><b>{fh878340(x.h)}</b><span className="p">{Math.round(x.h/tot*100)} %</span></li>)}</ul>
     </>}
   </div>;
+}
+// V87.703 · el calendari del mes a Hores del tècnic (repàs de la constructora, punts 31, 36 i 37 «per fer també als altres perfils»: el tècnic
+// és una sola persona, només el calendari, sense la taula Setmana · Mes). A cada dia, les hores i a quin expedient (al mòbil les inicials, a
+// l'ordinador el nom), com el Calendari del Control horari. Tocant un dia: els apunts d'aquell dia (obren l'expedient) i «+ Afegir hores».
+function CalHores878703({rows=[],openObra,onAfegir}){
+  const pc=usePC878428();
+  const avui=isoDay878255(new Date());
+  const[mes,setMes]=useState(avui.slice(0,7));
+  const[sel,setSel]=useState(avui);
+  const fm=useMemo(()=>{try{return festMap878515(calendariEmpresa878393())}catch{return {}}},[]);
+  const perDia=useMemo(()=>{const m={};rows.forEach(r=>{if(r._alb||!r._d||!isHoursRow878255(r))return;if(!(timeHours878120(r)>0))return;const k=isoDay878255(r._d);(m[k]=m[k]||[]).push(r)});return m},[rows]);
+  const y=+mes.slice(0,4),m=+mes.slice(5,7)-1;
+  const DIES=Array.from({length:7},(_,i)=>new Date(2024,0,1+i).toLocaleDateString(loc878272(),{weekday:"narrow"}));
+  const nomMes=new Date(y,m,15).toLocaleDateString(loc878272(),{month:"long"});const nomMesC=nomMes.charAt(0).toUpperCase()+nomMes.slice(1);
+  const hDe=iso=>(perDia[iso]||[]).reduce((x,r)=>x+timeHours878120(r),0);
+  const obresDe=iso=>{const v=new Map();(perDia[iso]||[]).forEach(r=>{if(r._obra&&!v.has(r._obra.id))v.set(r._obra.id,r._obra)});return [...v.values()]};
+  const totMes=Object.keys(perDia).filter(k=>k.startsWith(mes)).reduce((x,k)=>x+hDe(k),0);
+  const mouMes=n=>{const d=new Date(y,m+n,1);const k=isoDay878255(d).slice(0,7);setMes(k);if(sel.slice(0,7)!==k)setSel(k===avui.slice(0,7)?avui:k+"-01")};
+  const tria=iso=>{setSel(iso);if(!pc)requestAnimationFrame(()=>{try{document.querySelector(".cal-hores-v878703 .dia-info-v878515")?.scrollIntoView({block:"nearest",behavior:"smooth"})}catch{}})};
+  const cel=d=>{const iso=isoD878515(y,m,d);const dow=new Date(y,m,d,12).getDay();const f=fm[iso];const cs=dow===0||dow===6;const hT=hDe(iso);const obD=obresDe(iso);
+    const k=f?"f-"+f.tipus:cs?"cs":"lab";
+    const lab=[new Date(y,m,d,12).toLocaleDateString(loc878272(),{weekday:"long",day:"numeric",month:"long"}),f?etFest878515(f.tipus)+(f.motiu?" · "+f.motiu:""):"",hT>0?fh878340(hT)+" · "+obD.map(o=>o.nom).join(", "):""].filter(Boolean).join(" · ");
+    return <button key={iso} data-d={iso} type="button" className={`dia-v878515 ${k}${iso===avui?" avui":""}${iso===sel?" sel":""}${hT>0?" amb-h-v878664":""}`} aria-label={lab} title={lab} aria-pressed={iso===sel} onClick={()=>tria(iso)}>
+      <span className="n">{d}</span>
+      {hT>0&&<span className="hh-v878664" aria-hidden="true"><b>{String(Math.round(hT*10)/10).replace(".",",")} h</b>{obD.slice(0,2).map(o=><small key={o.id}><span className="ini">{iniObra878664(o.nom)}</span><span className="nm">{o.nom}</span></small>)}{obD.length>2&&<small>+{obD.length-2}</small>}</span>}</button>};
+  const off=(new Date(y,m,1,12).getDay()+6)%7;const nd=new Date(y,m+1,0).getDate();
+  const sD=new Date(sel+"T12:00:00");const fS=fm[sel];
+  const hS=[...(perDia[sel]||[])].sort((a,b)=>String(a.inici||"").localeCompare(String(b.inici||"")));const hTot=hDe(sel);
+  const feina=r=>i18nT(r.tipusRegistre&&r.tipusRegistre!=="Honoraris"?r.tipusRegistre:(r.tipusFeina||r.tipus||r.tasca||"Hores"));
+  return <CartaLlista878518 className="cal-hores-v878703" icona={CalendarDays} title={t("Calendari")} xifra={totMes>0?nomMes+" · "+fh878340(totMes):null}>
+    <div className="cal-barra-v878515"><div className="mes-nav-v878515"><button type="button" className="secondary" onClick={()=>mouMes(-1)} aria-label={t("Mes anterior")}>‹</button><b>{nomMesC} {y}</b><button type="button" className="secondary" onClick={()=>mouMes(1)} aria-label={t("Mes següent")}>›</button></div></div>
+    <div className="cal-cos-v878515 mes">
+      <div className="mes-g-v878515">{DIES.map((x,i)=><span key={"h"+i} className={"cap"+(i>=5?" cs":"")} aria-hidden="true">{x}</span>)}{Array.from({length:off},(_,i)=><span key={"b"+i} className="buit" aria-hidden="true"/>)}{Array.from({length:nd},(_,i)=>cel(i+1))}</div>
+      <aside className="dia-info-v878515" aria-live="polite">
+        <h4>{sD.toLocaleDateString(loc878272(),{weekday:"long",day:"numeric",month:"long"})}{hTot>0?<span className="tot-v878703">{fh878340(hTot)}</span>:null}</h4>
+        {fS&&<span className={"est-v878515 f-"+fS.tipus}>{etFest878515(fS.tipus)+(fS.motiu?" · "+fS.motiu:"")}</span>}
+        {hS.length?<ul className="apunts-v878703">{hS.map(r=><li key={r.id}><button type="button" onClick={()=>openObra?.(r._obra.id)}><b>{r._obra.nom}</b><span>{feina(r)}{r.inici?" · "+r.inici+"–"+(r.final||""):""}</span><em>{fh878340(timeHours878120(r))}</em></button></li>)}</ul>:<p className="buit">{t("Cap hora apuntada.")}</p>}
+        <div className="acc-v878515"><button type="button" className="secondary small" onClick={()=>onAfegir?.(sel)}><Plus size={16} aria-hidden="true"/> {t("Afegir hores")}</button></div>
+      </aside>
+    </div>
+  </CartaLlista878518>;
 }
 function TracaGeneral({obres,odata,openObra}){
   const now=new Date();

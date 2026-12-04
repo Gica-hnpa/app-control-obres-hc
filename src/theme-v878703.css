@@ -1,0 +1,12 @@
+/* V87.703 · el calendari del mes a Hores del tècnic (CalHores878703): fa servir la graella del Calendari del Control horari */
+html body .cal-hores-v878703>.cos{display:flex;flex-direction:column;gap:12px}
+html body .cal-hores-v878703 .dia-info-v878515 h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+html body .cal-hores-v878703 .tot-v878703{font-size:15px;font-weight:800;white-space:nowrap}
+html body .apunts-v878703{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+html body .apunts-v878703 button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #E2E8F0}
+html body .apunts-v878703 button b{font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+html body .apunts-v878703 button span{grid-column:1;font-size:13px;color:var(--co-ink-3,#5F7075);min-width:0;overflow-wrap:anywhere}
+html body .apunts-v878703 button em{grid-column:2;grid-row:1 / span 2;font-style:normal;font-weight:800;font-size:14.5px;white-space:nowrap}
+html body .apunts-v878703 button:hover{border-color:#93C5FD}
+html body .apunts-v878703 button:focus-visible{outline:2px solid #1D4ED8;outline-offset:1px}
+html body .cal-hores-v878703 .dia-info-v878515 p.buit{color:var(--co-ink-3,#5F7075)}
