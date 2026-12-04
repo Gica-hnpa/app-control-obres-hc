@@ -1,0 +1,20 @@
+/* V87.697 · Llibreria de preus: dues pestanyes, «Les meves partides» i el banc (Girona 2023). */
+html:root:root body .lib-pest-v878697{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
+html:root:root body .lib-pest-v878697>button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 14px;border:1px solid var(--co-line,#D5DCE4);border-radius:8px;background:#fff;color:var(--co-ink,#16263D);text-align:left;cursor:pointer;min-width:0}
+html:root:root body .lib-pest-v878697>button b{font-family:var(--co-display);font-size:16px;font-weight:700;line-height:1.2}
+html:root:root body .lib-pest-v878697>button small{font-size:12.5px;color:var(--co-ink-3,#5B6878)}
+html:root:root body .lib-pest-v878697>button.on{background:var(--co-accent,#1D4ED8);border-color:var(--co-accent,#1D4ED8)}
+html:root:root body .lib-pest-v878697>button.on b,html:root:root body .lib-pest-v878697>button.on small{color:#fff}
+/* a la pestanya del banc només es veu el banc (i les finestres que s'hi obrin) */
+html:root:root body .library-page-v87196.pest-banc-v878697>*:not(.library-hero-v87196):not(.lib-pest-v878697):not(.banc-bloc-v878465):not(.modal-backdrop){display:none!important}
+/* l'import d'un parte amb feina de diverses fases: una línia per fase (el nom petit i l'import) */
+html:root:root body .imp-fases-v878697{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:normal}
+html:root:root body .imp-fases-v878697>span{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;white-space:nowrap}
+html:root:root body .imp-fases-v878697>span small{font:400 12.5px var(--app-font,inherit);color:var(--co-ink-3,#5B6878);overflow:visible}
+html:root:root body .imp-fases-v878697>span em{font-style:normal}
+html:root:root body .parte-resum-v878349 .pr-total{align-items:flex-start}
+@media (max-width:760px){
+  html:root:root body .parte-v878349.multi-v878697{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"dia estat" "que que" "imp imp"}
+  html:root:root body .parte-v878349.multi-v878697 .imp{justify-self:stretch;align-items:stretch}
+  html:root:root body .parte-v878349.multi-v878697 .imp>span{justify-content:space-between}
+}

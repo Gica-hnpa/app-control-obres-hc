@@ -5880,3 +5880,22 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     En verd: v696 7, partes350 31, partes352 24, v622 8, v660 14, v664 33, fases342 27, constructor336 24, documents 25, v366 27, v410 26,
     v464 11, v483 20, v489 27, v494 24, v528 13, v6762 38, v672 23, v678 12, v690 12, obratest 35, revisio1 28, v590 7, v695 12; repàs del
     mòbil (hector, demo-constructor) sense problemes.
+
+- **V87.697 · Llibreria en dues pestanyes i l'import del parte per fase** (4/12/2026). L'Héctor: «aquesta llibreria de qui és? … crec que és
+  dels pressupostos fets i no la de Girona; hauria de poder veure la bona de Girona o la creada en funció de les partides fetes per mi», i
+  «aquí i enlloc ha de sumar preus de les fases si no ho dic expressament» (sí a separar l'import del parte per fase; «Per cobrar» i les
+  xifres de l'empresa, com estan).
+  - **Llibreria de preus:** amb un banc de preus posat, dues pestanyes a dalt: «Les meves partides» (la llibreria pròpia, «La meva base» i la
+    resta d'eines) i «Banc de Girona 2023» (només el banc, obert, amb el cercador), cadascuna amb quantes partides té. Sense banc, com abans
+    (el bloc per importar-lo). En importar-lo, es passa a la seva pestanya; la pestanya triada es recorda mentre dura la sessió
+    (`lib-pest-v878697`). El nom curt surt del banc (`etBancCurt878697`: «Banc de Girona» si el nom diu Girona, si no «Banc de preus», i
+    l'any). La pàgina es posa al dia quan el banc arriba del núvol o s'importa/treu (avís `aco-banc-v878697`). Estils a `theme-v878697.css`.
+  - **Partes:** a les obres amb diverses fases, l'import de cada parte surt per fase, una línia per fase (el nom petit i l'import; només
+    les fases amb feina): a la llista (al mòbil, a sota, a tota l'amplada: en una sola línia trepitjava la data), a «Feina feta del dia» del
+    parte (`ImpFases878697`) i, en una línia, al peu de l'editor (`impFasesParte878697`). Al llistat
+    (PDF i Excel), una columna «Feina feta · <fase>» per fase en lloc d'una de sola.
+  - Proves: nova `v697test` (12: sense banc com abans, en posar-lo dues pestanyes i es queda al banc, res més a la pestanya del banc, es
+    recorda en recarregar, «Les meves partides» sense el banc; parte de prova a Verbania amb feina a les dues fases: llista, resum i llistat
+    per fase, sense trepitjar la data al mòbil; `MOBIL=1` i `OUT=` per a captures). `v533` (també el compte de demostració que rep el banc comú), `v534`, `v535` i `v537` obren la pestanya del banc abans de
+    buscar-lo. En verd: v697 12, v533 16, v534 29, v535 41, v537 17, v562 18, v672 23, v696 7, v572 14, v622 8, v664 33, partes359 20,
+    v565 12, i18n.

@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.696";
+const APP_VERSION878264="87.697";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -8416,6 +8416,9 @@ function BaseCerca878554({q=""}){
   </section>;
 }
 function PartidesLibraryGeneral87196({items=[],setItems,clients=[],obres=[],odata={},readOnly=false}){
+  // V87.697 · dues pestanyes (l'Héctor, 4/12/2026: «crec que és dels pressupostos fets i no la de Girona»): les meves partides i el banc
+  const [pest697,setPest697]=useState(()=>{try{return sessionStorage.getItem("lib-pest-v878697")||"meves"}catch{return "meves"}});
+  const triaPest697=k=>{setPest697(k);try{sessionStorage.setItem("lib-pest-v878697",k)}catch{}};
   const[clientFilter,setClientFilter]=useState("");
   const[search,setSearch]=useState("");
   const[capFilter,setCapFilter]=useState("");
@@ -8884,14 +8887,17 @@ function PartidesLibraryGeneral87196({items=[],setItems,clients=[],obres=[],odat
       <div className="modal-actions"><button type="button" className="danger" onClick={()=>removeItem(item.id)}>{t("Eliminar partida")}</button><button type="button" className="primary" onClick={()=>setLibraryItemModal87208("")}>{t("Tancar i tornar")}</button></div>
     </div></Modal>;
   }
-  return <div className={`library-page-v87196 stack ${readOnly?"library-readonly-v878246":""}`}>
+  const [banc697,setBanc697]=useState(()=>readOnly?null:bancPreus878368());const ambPest697=!!banc697;
+  useEffect(()=>{if(readOnly)return;const f=e=>{const nou=bancPreus878368();setBanc697(nou);if(e?.type==="aco-banc-v878697"&&e.detail?.importat&&nou)triaPest697("banc")};f();window.addEventListener("aco-banc-comu",f);window.addEventListener("aco-banc-v878697",f);return()=>{window.removeEventListener("aco-banc-comu",f);window.removeEventListener("aco-banc-v878697",f)}},[readOnly]);
+  return <div className={`library-page-v87196 stack ${readOnly?"library-readonly-v878246":""}${ambPest697&&pest697==="banc"?" pest-banc-v878697":""}`}>
     {readOnly&&<div className="module-note-v8738 library-readonly-note-v878246"><b>{t("Llibreria validada del client")}</b><span>{t("Aquí pots consultar les partides que el despatx ha relacionat amb aquest client. Les altes, canvis i classificació les fa l’usuari tècnic.")}</span></div>}
     {chapterActionModal87208&&(()=>{const ch=managedChapterStats.find(entry=>entry.cap===chapterActionModal87208)||{cap:chapterActionModal87208,total:rows.filter(item=>libText87196(item.cap||"General")===chapterActionModal87208).length};return <Modal title={`${i18nT("Opcions del capítol")} · ${ch.cap}`} close={()=>setChapterActionModal87208("")}><div className="library-chapter-modal-v87208"><section><div><b>{t("Renombrar el capítol")}</b><span>{t("Les partides continuaran vinculades a aquest capítol.")}</span></div><label><span>{t("Nom nou")}</span><input value={capDrafts[ch.cap]??ch.cap} onChange={e=>setCapDrafts(prev=>({...prev,[ch.cap]:e.target.value}))}/></label><button type="button" className="primary" onClick={()=>renameChapter87197(ch.cap,capDrafts[ch.cap]??ch.cap)}>{t("Guardar nom")}</button></section><section><div><b>{t("Fusionar amb un altre")}</b><span>{t("Mou totes les partides al capítol que conserves.")}</span></div><label><span>{t("Capítol que vols conservar")}</span><select value={capMergeTargets[ch.cap]||""} onChange={e=>setCapMergeTargets(prev=>({...prev,[ch.cap]:e.target.value}))}><option value="">{t("Selecciona el destí...")}</option>{caps.filter(cap=>cap!==ch.cap).map(cap=><option key={cap} value={cap}>{i18nT(cap)}</option>)}</select></label><button type="button" className="secondary" disabled={!capMergeTargets[ch.cap]} onClick={()=>renameChapter87197(ch.cap,capMergeTargets[ch.cap])}>{t("Fusionar")}</button></section><section className="library-chapter-danger-v87206"><div><b>{t("Eliminar")}</b><span>{ch.total?i18nT("Envia el capítol i {n} partida/es a la paperera.",{n:ch.total}):t("El capítol és buit.")}</span></div><span></span><button type="button" className="danger" onClick={()=>ch.total?deleteChapterAndItems87203(ch.cap):deleteEmptyChapter87201(ch.cap)}>{ch.total?i18nT("Eliminar capítol i {n} partides",{n:ch.total}):t("Eliminar capítol buit")}</button></section></div><div className="modal-actions"><button type="button" className="primary" onClick={()=>setChapterActionModal87208("")}>{t("Tancar i tornar")}</button></div></Modal>})()}
     {libraryItemModal87208&&(()=>{const item=rows.find(entry=>String(entry.id)===String(libraryItemModal87208));return item?renderLibraryItemModal87208(item):null})()}
     {draft&&<Modal title={`Nova partida${draft.cap?` · ${draft.cap}`:""}`} close={()=>setDraft(null)}><div className="library-new-modal-v87208"><div className="library-new-code-note-v87199">{t("Codi curt editable: prefix del capítol + paraula clau + número correlatiu. Exemple:")} <b>{t("MA_BAST_001")}</b>.</div><div className="library-editor-grid-v87196"><label><span>{t("Concepte *")}</span><input autoFocus value={draft.concepte} onChange={e=>setDraft({...draft,concepte:e.target.value})}/></label><label><span>{t("Unitat")}</span><input value={draft.ut} onChange={e=>setDraft({...draft,ut:e.target.value})}/></label><label><span>{t("Capítol de la llibreria")}</span><select value={draft.cap} onChange={e=>changeDraftChapter87201(e.target.value)}><option value="">{t("Selecciona un capítol...")}</option>{caps.map(cap=><option key={cap} value={cap}>{i18nT(cap)}</option>)}<option value="__new__">{t("+ Crear capítol nou")}</option></select></label><label><span>{t("Prefix del codi")}</span><input maxLength="4" value={draft.codiPrefix} onChange={e=>setDraft({...draft,codiPrefix:e.target.value})} placeholder={libChapterInitials87199(draft.cap)}/></label><label><span>{t("Paraula clau del codi")}</span><input maxLength="6" value={draft.codiParaula} onChange={e=>setDraft({...draft,codiParaula:e.target.value})} placeholder={libConceptKeyword87199(draft.concepte)}/></label><label><span>{t("Preu unitari")}</span><NumIn878584 inputMode="decimal" value={draft.pu} onChange={e=>setDraft({...draft,pu:e.target.value})}/></label><label><span>{t("Tipologia de feina")}</span><select value={draft.tipologia||""} onChange={e=>setDraft({...draft,tipologia:e.target.value})}><option value="">{t("Sense tipologia")}</option>{LIBRARY_WORK_CATEGORIES878240.map(type=><option key={type} value={type}>{i18nT(type)}</option>)}</select></label><label className="span-all"><span>{t("Paraules clau / sinònims")}</span><input value={draft.paraulesClau||""} onChange={e=>setDraft({...draft,paraulesClau:e.target.value})} placeholder={t("Ex.: antifissures, reparació esquerdes")}/></label><label className="span-all"><span>{t("Descripció llarga")}</span><textarea value={draft.desc} onChange={e=>setDraft({...draft,desc:e.target.value})}/></label>{clients.length>0&&<label><span>{t("Client relacionat (opcional)")}</span><select value={draft.clientIds?.[0]||""} onChange={e=>setDraft({...draft,clientIds:e.target.value?[e.target.value]:[]})}><option value="">{t("Sense client concret")}</option>{clients.map(c=><option key={c.id} value={c.id}>{c.nom||c.rao}</option>)}</select></label>}</div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setDraft(null)}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={saveNew}>{t("Guardar a la llibreria")}</button></div></div></Modal>}
     <section className="library-hero-v87196 lib-cap-v878465"><div><h2>{t("Llibreria de preus")}</h2></div><div className="actions-inline"><button type="button" className="primary" onClick={()=>startNew()}><Plus/> {t("Nova partida")}</button><ActionMenu87213 label="⋯" fletxa={false} titol={t("Més opcions")}><button type="button" onClick={createStandaloneChapter87201}><Plus size={15} aria-hidden="true"/> {t("Nou capítol")}</button></ActionMenu87213></div></section>
+    {ambPest697&&<div className="lib-pest-v878697" role="tablist" aria-label={t("Llibreria de preus")}>{[["meves",t("Les meves partides"),rows.length],["banc",etBancCurt878697(banc697),banc697?.partides?.length||0]].map(([k,l,n])=><button type="button" role="tab" key={k} aria-selected={pest697===k} className={pest697===k?"on":""} onClick={()=>triaPest697(k)}><b>{l}</b><small>{n===1?t("1 partida"):t("{n} partides",{n:n.toLocaleString(loc878272())})}</small></button>)}</div>}
     {!readOnly&&<MevaBaseBloc878537/>}
-    {!readOnly&&<BancBloc878465/>}
+    {!readOnly&&(!ambPest697?<BancBloc878465/>:pest697==="banc"?<BancBloc878465 obert/>:null)}
     {(rows.length>0||caps.length>0||!!bancPreus878368()||mevaBase878537().partides.length>0)&&<div className="library-primary-filters-v87230 library-primary-filters-v878240"><label><span>{t("Quines partides vols veure?")}</span><select value={clientFilter} onChange={e=>{setClientFilter(e.target.value);setSelectedIds([]);setOpenLibraryChapter("")}}><option value="">{t("Tota la llibreria validada (")}{rows.length})</option><option value="__none__">{t("Ús general / sense client (")}{unlinkedCount})</option>{clients.map(client=><option key={client.id} value={client.id}>{t("Habituals de")} {client.nom||client.rao}</option>)}</select></label><label><span>{t("Cercar")}</span><input value={managerSearch} onChange={e=>setManagerSearch(e.target.value)} placeholder={t("Concepte, descripció, codi o unitat...")}/></label><label><span>{t("Tipologia de feina")}</span><select value={tipologiaFilter878240} onChange={e=>{setTipologiaFilter878240(e.target.value);setOpenLibraryChapter("")}}><option value="">{t("Totes les tipologies")}</option>{libraryTypologies878240.map(type=><option key={type} value={type}>{i18nT(type)}</option>)}</select></label><label><span>{t("Paraula clau")}</span><select value={keywordFilter878246} onChange={e=>{setKeywordFilter878246(e.target.value);setOpenLibraryChapter("")}}><option value="">{t("Totes les paraules clau")}</option>{libraryKeywordOptions878246.map(keyword=><option key={keyword} value={keyword}>{i18nT(keyword)}</option>)}</select></label><label><span>{t("Agrupar la llibreria per")}</span><select value={groupBy878240} onChange={e=>{setGroupBy878240(e.target.value);setOpenLibraryChapter("")}}><option value="capitol">{t("Capítol")}</option><option value="tipologia">{t("Tipologia de feina")}</option></select></label><div><small>{t("Resultats")}</small><b>{visibleCuratedRows878230.length} {t("partides")}</b></div></div>}
     {String(managerSearch||"").trim().length>=2&&<BaseCerca878554 q={managerSearch}/>}
     {(rows.length>0||caps.length>0)&&<div className="library-stats-v87196 library-stats-v87201"><div><small>{t("Partides validades")}</small><b>{rows.length}</b></div><div><small>{t("Capítols")}</small><b>{caps.length}</b></div><div><small>{t("Relacionades amb clients")}</small><b>{linkedCount}</b></div><div><small>{t("Ús general")}</small><b>{unlinkedCount}</b></div><button type="button" className="secondary" onClick={()=>setShowLibraryTools878230(value=>!value)}>{showLibraryTools878230?t("Tancar eines"):t("Eines opcionals")}</button></div>}
@@ -14747,6 +14753,12 @@ function partesFets878359(){return new Set(lsJson8779("aco_partes_despeses_v8783
 function marcaParteFet878359(id){const s=partesFets878359();if(s.has(id))return;lsSet8779("aco_partes_despeses_v878359",JSON.stringify([...s,id].slice(-3000)))}
 function teDespesesParte878359(p){return (p.hores||[]).some(h=>parseNum8770(h.hores)>0)||(p.material||[]).length>0||(p.noves||[]).some(n=>n.ambHores&&((n.hores||[]).length||(n.material||[]).length))}
 // l'import de la feina d'un parte (el que s'ha fet aquell dia, a preu del pressupost, i les partides fora de pressupost)
+// V87.697 · l'import d'un parte per fase (l'Héctor, 4/12/2026: «separar per fase l'import del parte»): [{bid, nom, imp}] de les fases amb feina;
+// amb una sola fase a l'obra, un de sol (sense nom)
+function impFasesParte878697(d={},part={}){const gs=fasesObra878342(d);if(gs.length<2)return [{bid:null,nom:"",imp:importParte878349(d,part)}];const out=gs.map(g=>({bid:g.id,nom:budgetName878273(g),imp:importParte878349(d,part,g.id)})).filter(x=>Math.abs(x.imp)>0.005);return out.length?out:[{bid:null,nom:"",imp:0}]}
+// una línia per fase: el nom (petit) i l'import
+function ImpFases878697({xs=[],className="imp"}){return xs.length>1?<b className={(className?className+" ":"")+"imp-fases-v878697"}>{xs.map(x=><span key={x.bid||x.nom}><small>{x.nom}</small> <em>{money(x.imp)}</em></span>)}</b>:<b className={className||undefined}>{money(xs[0]?.imp||0)}</b>}
+const txtImpParte878697=xs=>xs.length>1?xs.map(x=>`${x.nom} ${money(x.imp)}`).join(" · "):money(xs[0]?.imp||0);
 // V87.696 · `bid`: només la feina d'aquella fase (les partides noves del parte, a la fase de les seves partides o a la principal)
 function importParte878349(d={},part={},bid=null){
   const prev=previ878349(d,part),ps=pidsObra878349(d);
@@ -14954,15 +14966,15 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
     {mesos.map((m,i)=>{const ob=sel572?m.partes.some(p=>p.estat!=="certificat"):(i===0?!mesosOberts.has(m.k):mesosOberts.has(m.k));const pend=m.partes.filter(p=>p.estat!=="certificat").length;
       return <section key={m.k} className={`partes-mes-v878349 ${ob?"obert":""}`}>
         <button type="button" className="mes-cap" aria-expanded={ob} onClick={()=>setMesosOberts(s=>{const n=new Set(s);if(n.has(m.k))n.delete(m.k);else n.add(m.k);return n})}><ChevronRight size={18} className="chev" aria-hidden="true"/><b>{nomMes(m.k)}</b><span>{m.partes.length===1?t("1 parte"):t("{n} partes",{n:m.partes.length})}{pend?<em>{t("{n} per validar",{n:pend})}</em>:null}</span></button>
-        {ob&&<div className="partes-llista-v878349">{m.partes.map(p=>{const nL=(p.linies||[]).filter(l=>!(p.noves||[]).some(n=>n.pidCreat===l.pid)).length,nN=(p.noves||[]).length,imp=importParte878349(data,p),hh=horesParte878352(p);
+        {ob&&<div className="partes-llista-v878349">{m.partes.map(p=>{const nL=(p.linies||[]).filter(l=>!(p.noves||[]).some(n=>n.pidCreat===l.pid)).length,nN=(p.noves||[]).length,imp=importParte878349(data,p),hh=horesParte878352(p),xf697=treb?[]:impFasesParte878697(data,p);
           const que=[nL||(!nN&&!hh&&!(p.material||[]).length)?(nL===1?t("1 partida"):t("{n} partides",{n:nL})):"",nN?(nN===1?t("1 fora de pressupost"):t("{n} fora de pressupost",{n:nN})):"",hh?fhMa878348(hh):"",(p.material||[]).length?((p.material||[]).length===1?t("1 material"):t("{n} materials",{n:(p.material||[]).length})):""].filter(Boolean).join(" · ");
           const potSel=!!sel572&&p.estat!=="certificat",on=potSel&&sel572.has(p.id);
-          return <button type="button" key={p.id} className={"parte-v878349"+(potSel?" sel-v878572":"")+(on?" on-v878572":"")} aria-pressed={potSel?on:undefined} onClick={()=>{if(sel572){if(!potSel)return;setSel572(x=>{const n=new Set(x);if(n.has(p.id))n.delete(p.id);else n.add(p.id);return n});return}setAvis("");setVistaId(p.id)}}>
+          return <button type="button" key={p.id} className={"parte-v878349"+(xf697.length>1?" multi-v878697":"")+(potSel?" sel-v878572":"")+(on?" on-v878572":"")} aria-pressed={potSel?on:undefined} onClick={()=>{if(sel572){if(!potSel)return;setSel572(x=>{const n=new Set(x);if(n.has(p.id))n.delete(p.id);else n.add(p.id);return n});return}setAvis("");setVistaId(p.id)}}>
             {potSel&&<input type="checkbox" className="chk-v878572" checked={on} readOnly tabIndex={-1} aria-hidden="true"/>}
             <span className="dia"><b>{p.data?new Date(p.data+"T12:00:00").toLocaleDateString(loc878272(),{weekday:"short",day:"numeric",month:"short"}):"—"}</b><small>{p.qui||""}</small></span>
             {/* V87.622 · un indicador per a cada cosa del parte (abans una línia de text) */}
             <span className="que xips-v878622">{nL>0&&<span className="xp-v878622 k-p"><ListChecks size={13} aria-hidden="true"/> {nL===1?t("1 partida"):t("{n} partides",{n:nL})}</span>}{nN>0&&<span className="xp-v878622 k-n"><Plus size={13} aria-hidden="true"/> {nN===1?t("1 fora de pressupost"):t("{n} fora de pressupost",{n:nN})}</span>}{hh>0&&<span className="xp-v878622 k-h"><Clock size={13} aria-hidden="true"/> {fhMa878348(hh)}</span>}{(p.material||[]).length>0&&<span className="xp-v878622 k-m"><Package size={13} aria-hidden="true"/> {(p.material||[]).length===1?t("1 material"):t("{n} materials",{n:(p.material||[]).length})}</span>}{!nL&&!nN&&!hh&&!(p.material||[]).length&&<span className="xp-v878622 k-0">{t("Res marcat")}</span>}</span>
-            {!treb&&<b className="imp">{money(imp)}</b>}
+            {!treb&&<ImpFases878697 xs={xf697}/>}
             <em className={`estat ${p.estat==="certificat"?"ok":"pend"}`}>{p.estat==="certificat"?(nomCerts(p.cert)?t("Certificació {n}",{n:nomCerts(p.cert)}):t("Revisat")):t("Per validar")}</em>
           </button>})}</div>}
       </section>})}
@@ -14975,15 +14987,16 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
 // V87.622 · Llistat dels partes de l'obra (l'Héctor, 16/11/2026: «a banda de les hores hi ha materials o parts del pressupost o partides noves
 // marcades com a fetes, com ho veiem?… fes els indicadors i el llistat dels partes»): què porta cada parte i els imports, amb filtres, PDF i Excel
 function LlistatPartes878622({obra,data={},close}){
+  const gs697=fasesObra878342(data),multi697=gs697.length>1;
   const files=partesOrdenats878349(data).reverse().map(p=>{
     const creades=new Set((p.noves||[]).map(n=>n.pidCreat).filter(Boolean));
     const mat=(p.material||[]).filter(m=>String(m.concepte||"").trim()||parseNum8770(m.import)>0);
     let cost=0;try{cost=despesesParte878352(obra?.id,data,p).reduce((s,a)=>s+(parseNum8770(a.base)||0),0)}catch{}
     return {_k:p.id,data:p.data||"",qui:p.qui||"",partides:(p.linies||[]).filter(l=>!creades.has(l.pid)).length,noves:(p.noves||[]).length,hores:horesParte878352(p),
-      material:mat.length,impMat:mat.reduce((s,m)=>s+(parseNum8770(m.import)||0),0),feina:importParte878349(data,p),cost,estat:p.estat==="certificat"?t("Revisat"):t("Per validar"),nota:String(p.nota||"").trim()}});
+      material:mat.length,impMat:mat.reduce((s,m)=>s+(parseNum8770(m.import)||0),0),feina:importParte878349(data,p),...(multi697?Object.fromEntries(gs697.map(g=>["feina_"+g.id,importParte878349(data,p,g.id)])):{}),cost,estat:p.estat==="certificat"?t("Revisat"):t("Per validar"),nota:String(p.nota||"").trim()}});
   const cols=[{k:"data",l:t("Data"),tipus:"data"},{k:"qui",l:t("Qui")},{k:"partides",l:t("Partides"),tipus:"num",suma:true},{k:"noves",l:t("Fora de pressupost"),tipus:"num",suma:true},
     {k:"hores",l:t("Hores"),tipus:"hores",suma:true},{k:"material",l:t("Material"),tipus:"num",suma:true},{k:"impMat",l:t("Import del material"),tipus:"diners",suma:true,def:false},
-    {k:"feina",l:t("Feina feta"),tipus:"diners",suma:true},{k:"cost",l:t("Cost del dia"),tipus:"diners",suma:true},{k:"estat",l:t("Estat")},{k:"nota",l:t("Nota"),def:false}];
+    ...(multi697?gs697.map(g=>({k:"feina_"+g.id,l:t("Feina feta")+" · "+budgetName878273(g),tipus:"diners",suma:true})):[{k:"feina",l:t("Feina feta"),tipus:"diners",suma:true}]),{k:"cost",l:t("Cost del dia"),tipus:"diners",suma:true},{k:"estat",l:t("Estat")},{k:"nota",l:t("Nota"),def:false}];
   return <Llistat878501 titol={[t("Partes d’obra"),obra?.nom].filter(Boolean).join(" · ")} nom="partes" close={close} dates={[{k:"data",l:t("Data")}]} filtres={[{k:"estat",l:t("Estat")},{k:"qui",l:t("Qui")}]} cols={cols} files={files}/>;
 }
 function horesParte878352(p={}){return (p.hores||[]).reduce((s,h)=>s+(parseNum8770(h.hores)||0),0)+(p.noves||[]).reduce((s,n)=>s+(n.ambHores?(n.hores||[]).reduce((a,h)=>a+(parseNum8770(h.hores)||0),0):0),0)}
@@ -15022,7 +15035,7 @@ function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCe
       return <div key={n.id} className="pr-p fp"><span className="txt"><b>{n.concepte||t("Sense concepte")}</b><small>{[n.cap,hh?fhMa878348(hh):""].filter(Boolean).join(" · ")}</small></span><span className="avui"><b>{fq878349(n.q)} {n.ut}</b>{!treb?<small>{pr>0?money(pr):t("Sense preu")}</small>:null}</span></div>})}</section>}
     {(part.noves||[]).length>0&&(sigC||onSigna)&&<section className="pr-cap pr-sig-v878403"><h4>{t("Conforme del client")}</h4>{sigC?<SignaturaVista878403 sig={sigC} onTorna={onSigna?()=>setSigna(true):null}/>:<button type="button" className="secondary signa-parte-v878403" onClick={()=>setSigna(true)}><Signature size={16} aria-hidden="true"/> {t("Signatura del client")}</button>}</section>}
     {signa&&onSigna&&<SignaturaPad878403 titol={t("Conforme del client")} sub={[t("Feina fora de pressupost"),part.data?new Date(part.data+"T12:00:00").toLocaleDateString(loc878272()):""].filter(Boolean).join(" · ")} nom={String(data?.obra?.propietat||"").replace(/^pendent$/i,"")} onDesa={onSigna} close={()=>setSigna(false)}/>}
-    {!treb&&(fets.length>0||(part.noves||[]).length>0)&&<div className="pr-total"><span>{t("Feina feta del dia")}</span><b>{money(imp)}</b></div>}
+    {!treb&&(fets.length>0||(part.noves||[]).length>0)&&<div className="pr-total"><span>{t("Feina feta del dia")}</span><ImpFases878697 xs={impFasesParte878697(data,part)} className=""/></div>}
     {material.length>0&&<section className="pr-cap pr-mat"><h4>{t("Material")}</h4>{material.map(m=><div key={m.id} className="pr-p"><span className="txt"><b>{m.altra878555?[i18nT(m.cat878555||"Altres"),m.concepte].filter(Boolean).join(": "):(m.concepte||t("Material"))}</b><small>{[parseNum8770(m.q)?`${fq878349(parseNum8770(m.q))} ${m.ut||""}`.trim():"",m.proveidor].filter(Boolean).join(" · ")}</small></span><span className="avui">{!treb?<b>{parseNum8770(m.import)>0?money(parseNum8770(m.import)):t("Sense import")}</b>:null}</span></div>)}</section>}
     {!treb&&cost>0.004&&<div className="pr-total cost"><span>{t("Cost del dia (a Despeses)")}</span><b>{money(cost)}</b></div>}
     {bloquejat&&<p className="pr-bloq">{t("La certificació ja té factura: aquest parte ja no es pot canviar.")}</p>}
@@ -15312,7 +15325,7 @@ function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,on
     {fpN494&&<FPPantalla878494 n={fpN494} d={data} gs={gs} treb={treb} treballadors={treballadors} posa={patch=>posaNova(fpN494.id,patch)} treu={()=>{treuNova(fpN494.id);setFpObert(null)}} onPreus={onPreus} onTorna={()=>setFpObert(null)}/>}
 
     <div className="pe-peu">
-      <span className="resum">{res?<>{t("Avui:")} <b>{[nMarcades?(nMarcades===1?t("1 partida"):t("{n} partides",{n:nMarcades})):"",nNoves?t("{n} fora de pressupost",{n:nNoves}):"",hTot?fhMa878348(hTot):"",nMat?(nMat===1?t("1 material"):t("{n} materials",{n:nMat})):"",String(part.nota||"").trim()?t("nota"):"",nFotos?(nFotos===1?t("1 foto"):t("{n} fotos",{n:nFotos})):""].filter(Boolean).join(" · ")}</b>{!treb&&imp?<b> · {money(imp)}</b>:null}</>:t("Encara no has posat res.")}</span>
+      <span className="resum">{res?<>{t("Avui:")} <b>{[nMarcades?(nMarcades===1?t("1 partida"):t("{n} partides",{n:nMarcades})):"",nNoves?t("{n} fora de pressupost",{n:nNoves}):"",hTot?fhMa878348(hTot):"",nMat?(nMat===1?t("1 material"):t("{n} materials",{n:nMat})):"",String(part.nota||"").trim()?t("nota"):"",nFotos?(nFotos===1?t("1 foto"):t("{n} fotos",{n:nFotos})):""].filter(Boolean).join(" · ")}</b>{!treb&&imp?<b> · {txtImpParte878697(impFasesParte878697(data,part))}</b>:null}</>:t("Encara no has posat res.")}</span>
       <div className="bts">
         <button type="button" className="secondary cancel" onClick={onTanca}><b>{t("Cancel·lar")}</b></button>
         {certificat?<button type="button" className="primary ok" onClick={onCertifica}><b>{t("Guardar canvis")}</b><small>{t("I posar al dia la certificació")}</small></button>:<>
@@ -17467,6 +17480,8 @@ async function syncBancComu878460(){
   if(bancPropi878460())return;
   try{const r=await nv.baixa();const partides=Array.isArray(r)?r:r?.partides,caps=Array.isArray(r)?{}:(r?.caps||{});if(Array.isArray(partides)&&partides.length)desaBancComu878460({nom:cap.nom,any:cap.any_preus,pct:Number(cap.pct)||0,versio:cap.versio,partides,caps})}catch{}
 }
+// V87.697 · el nom curt del banc (per a la pestanya de la Llibreria): «Banc de Girona 2023» o «Banc de preus 2023»
+function etBancCurt878697(b){if(!b)return t("Banc de preus");const any=String(b.any||(String(b.nom||"").match(/20\d\d/)||[""])[0]||"");return (/girona/i.test(String(b.nom||""))?t("Banc de Girona"):t("Banc de preus"))+(any?" "+any:"")}
 function bancPreus878368(){return bancPropi878460()||bancComu878460()}
 // V87.537 · «La meva base» (l'Héctor, 6/11/2026: «la base pròpia la vull a 0 i l'aniré creant a mesura que guardi partides… si modifico alguna cosa
 // de la partida (descripció, preu o rendiments) que en guardar els canvis em posi un avís per desar-la al banc de preus propi… amb el capítol original
@@ -17609,12 +17624,12 @@ function CompartirBanc878460({b}){
   </div>;
 }
 // V87.465 · a Preus, el banc és una targeta plegada com les altres
-function BancBloc878465(){
+function BancBloc878465({obert=false}={}){
   const[b,setB]=useState(()=>bancPreus878368());
   // V87.552 · el banc comú arriba després d'obrir la pantalla: la xifra de dalt deia «Cap» mentre a dins ja hi era (Socoterm, 10/11/2026)
   useEffect(()=>{const f=()=>setB(bancPreus878368());window.addEventListener("aco-banc-comu",f);f();return()=>window.removeEventListener("aco-banc-comu",f)},[]);
   const n=b?.partides?.length||0;
-  return <details className="card bloc-v878426 banc-bloc-v878465"><summary><BookOpen size={18} aria-hidden="true"/><span className="t"><b>{t("Banc de preus")}</b></span><span className="xifra">{n?t("{n} partides",{n:n.toLocaleString(loc878272())}):t("Cap")}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos"><BancPreus878368 onCanvi={x=>setB(x||bancPreus878368())}/></div><Recollir878432/></details>;
+  return <details className="card bloc-v878426 banc-bloc-v878465" open={obert||undefined}><summary><BookOpen size={18} aria-hidden="true"/><span className="t"><b>{t("Banc de preus")}</b></span><span className="xifra">{n?t("{n} partides",{n:n.toLocaleString(loc878272())}):t("Cap")}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos"><BancPreus878368 onCanvi={x=>setB(x||bancPreus878368())}/></div><Recollir878432/></details>;
 }
 // V87.533 · la base per capítols i un cercador, amb el preu ja posat al dia (IPC); en tocar una partida, la descripció i el descompost
 const nrm878533=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -17667,11 +17682,11 @@ function BancPreus878368({compacte=false,onCanvi}){
       const nou={nom:r.nom||file.name.replace(/\.bc3$/i,""),arxiu:file.name,data:new Date().toISOString(),any:r.any||null,pct:0,pctMa:false,caps:r.caps||{},partides:r.partides.map(x=>({...x,desc:String(x.desc||"").slice(0,300)}))};
       const txt=JSON.stringify(nou);
       if(txt.length>12e6){setErr(t("El banc és massa gran ({mb} MB): exporta’n només els capítols que facis servir.",{mb:Math.round(txt.length/1e5)/10}));setLlegint(false);return}
-      lsSet8779(BANC_KEY878368,txt);setB(nou);onCanvi?.(nou);
+      lsSet8779(BANC_KEY878368,txt);setB(nou);onCanvi?.(nou);try{window.dispatchEvent(new CustomEvent("aco-banc-v878697",{detail:{importat:true}}))}catch{}
     }catch(e){setErr(t("No s’ha pogut llegir l’arxiu: {e}",{e:String(e?.message||e)}))}
     setLlegint(false);
   }
-  function treu(){if(!b||b.comu||!confirm(t("Treure el banc de preus «{n}»?",{n:b.nom})))return;lsSet8779(BANC_KEY878368,"");setB(bancComu878460());onCanvi?.(null);syncBancComu878460().catch(()=>{})}
+  function treu(){if(!b||b.comu||!confirm(t("Treure el banc de preus «{n}»?",{n:b.nom})))return;lsSet8779(BANC_KEY878368,"");setB(bancComu878460());onCanvi?.(null);try{window.dispatchEvent(new CustomEvent("aco-banc-v878697",{detail:{}}))}catch{}syncBancComu878460().catch(()=>{})}
   // V87.372 · l'any dels preus i el % d'actualització (IPC de l'INE): s'aplica en posar el preu, no toca el banc
   const posa878372=patch=>{const nou={...b,...patch};try{lsSet8779(BANC_KEY878368,JSON.stringify(nou))}catch{}setB(nou);onCanvi?.(nou)};
   const anyAra878372=new Date().getFullYear();
@@ -25319,7 +25334,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.696",
+    app_version:"87.697",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

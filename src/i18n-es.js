@@ -6820,4 +6820,7 @@ export default {
   "Preus del {a} posats al dia amb l’IPC (+{p} %).": "Precios de {a} actualizados con el IPC (+{p} %).",
   // V87.695
   "Veure-ho": "Verlo",
+  // V87.697
+  "Les meves partides": "Mis partidas",
+  "Banc de Girona": "Banco de Girona",
 };
