@@ -5899,3 +5899,20 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     per fase, sense trepitjar la data al mòbil; `MOBIL=1` i `OUT=` per a captures). `v533` (també el compte de demostració que rep el banc comú), `v534`, `v535` i `v537` obren la pestanya del banc abans de
     buscar-lo. En verd: v697 12, v533 16, v534 29, v535 41, v537 17, v562 18, v672 23, v696 7, v572 14, v622 8, v664 33, partes359 20,
     v565 12, i18n.
+
+- **V87.698 · Fotos de les notes més grans al PDF, fotos en gran en tocar-les i diversos arxius alhora a Documents** (4/12/2026). L'Héctor:
+  «fer una mica més grans les fotos de les notes en treure el PDF i, per veure-ho a l'ordinador o a qualsevol altre aparell, si toco una foto
+  poder-la veure en gran. I adjuntar més d'un arxiu d'una vegada a Documents, com quan vull deixar fotos a l'app, per no fer-ho una a una».
+  - **PDF de la nota:** com a molt tres fotos per fila i cap fila de menys de 60 mm d'alt (abans fins a cinc, de 44 mm); l'última, si queda
+    sola, va al mig sense passar de 95 mm; una foto sola a la nota, com abans (gran). `OPC_FOTOS_NOTA878698` i l'opció nova `capaSola` de
+    `filesFotos878636` (una foto sola a la fila es compta amb l'alçada que tindrà de debò). Les actes, igual que abans.
+  - **Fotos en gran:** tocant una foto de les notes, de Fotografies de l'expedient o de la carpeta de fotos (encàrrecs) s'obre a tota la
+    pantalla, sobre fons fosc (`FotosGrans878698`, global com el visor d'arxius; `obreFotos878698(llista,i)` i `FotoGran878698`). Amb
+    diverses: «1 / 3», ‹ ›, les fletxes del teclat o fent lliscar el dit. Es tanca amb ✕, Esc (només la foto: no la nota ni la pestanya) o
+    tocant fora de la foto. La foto omple l'espai (també les petites). Estils a `theme-v878698.css`.
+  - **Documents:** «Adjuntar» deixa triar diversos arxius alhora (a la llista de carpetes i a les carpetes dels encàrrecs); cadascun amb el
+    seu identificador i, en acabar, «3 documents guardats a …».
+  - Proves: nova `v698test` (16: botó a les fotos de la nota, a tota la pantalla, fletxes i ›, Esc sense tancar la nota, tocar fora; PDF:
+    files de 60 mm o més i tres com a molt, tres horitzontals 2 + 1, una sola com abans; Documents amb tres arxius de cop; mòbil: tocar i
+    lliscar, ✕). `__acoDocs878283.nota` per a les proves. En verd: v698 16, notes 16, plus 18, v365 20, v4291 12, v441 19, v625 17,
+    v631 5, v690 12, documents 25, fotos636unit 17, v637 25, i18n.

@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.697";
+const APP_VERSION878264="87.698";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -2636,7 +2636,7 @@ function docTitle878283(obra,s){
   }).join(" · ");
 }
 // Per a les proves (tools/proves/documentstest.mjs): les plantilles dels documents
-if(typeof window!=="undefined")window.__acoDocs878283={docLang:docLang878283,docTitle:docTitle878283,quote:(...x)=>quotePrintHtml8745(...x),cert:(...x)=>certPrintHtmlV8772(...x),proforma:(...x)=>proformaPrintHtml8783(...x),pressupost:(...x)=>pressupostObraPrintHtml878153(...x)};
+if(typeof window!=="undefined")window.__acoDocs878283={docLang:docLang878283,docTitle:docTitle878283,quote:(...x)=>quotePrintHtml8745(...x),cert:(...x)=>certPrintHtmlV8772(...x),proforma:(...x)=>proformaPrintHtml8783(...x),pressupost:(...x)=>pressupostObraPrintHtml878153(...x),nota:(...x)=>notaPrintHtml878616(...x)};
 function quotePrintHtml8745(type,doc,obra){
   const D=(s,v)=>tl(docLang878283(obra),s,v);
   const isFactura=type==="factura", title=isFactura?D("FACTURA"):D("PRESSUPOST");
@@ -3444,7 +3444,7 @@ function Fotografies8761({data,setData}){
     <small className="file-note-v878261">{t("Les fotos es pugen al núvol i arriben als altres aparells. Sense cobertura, es pugen soles quan torna la connexió.")}</small>
     <div className="photo-grid-v8761">
       {fotos.length===0&&<div className="empty-v8761">{t("Encara no hi ha fotografies adjuntades.")}</div>}
-      {fotos.map(f=><div className="photo-card-v8761" key={f.id}><FileImg878261 src={f.src}/><div><b>{f.nom}</b><span>{fmtDate8761(f.data)}{f.createdAt?<> {t("· Creat:")} {fmtCreationDate878233(f.createdAt)}</>:null}</span></div></div>)}
+      {fotos.map((f,ix)=><div className="photo-card-v8761" key={f.id}><FotoGran878698 llista={fotos.map(x=>({src:x.src,nom:x.nom}))} i={ix}/><div><b>{f.nom}</b><span>{fmtDate8761(f.data)}{f.createdAt?<> {t("· Creat:")} {fmtCreationDate878233(f.createdAt)}</>:null}</span></div></div>)}
     </div>
   </Card>
 }
@@ -4391,7 +4391,7 @@ function Notes878278({obra={},data={},setData,readOnly=false,start=null,nomesFit
       </div>
       <div className="notes-files-v878278 sec-v878620">
         <div className="notes-files-head-v878278"><b>{t("Fotos")}</b>{!readOnly&&<span><label className="primary file-btn-v8761">{t("Fer foto")}<input type="file" accept="image/*" capture="environment" onChange={e=>{addNotePhotos878278(e.target.files,setDraft);e.target.value=""}}/></label><label className="secondary file-btn-v8761">{t("Afegir fotos")}<input type="file" accept="image/*" multiple onChange={e=>{addNotePhotos878278(e.target.files,setDraft);e.target.value=""}}/></label></span>}</div>
-        {(draft.fotos||[]).length>0?<div className="notes-photos-v878278">{draft.fotos.map(p=><div key={p.id} className="notes-photo-v878278"><FileImg878261 src={p.src}/>{!readOnly&&<button type="button" aria-label={t("Treure la foto")} onClick={()=>set("fotos",draft.fotos.filter(x=>x.id!==p.id))}><X size={14}/></button>}</div>)}</div>:<small>{t("Encara no hi ha fotos.")}</small>}
+        {(draft.fotos||[]).length>0?<div className="notes-photos-v878278">{draft.fotos.map((p,ix)=><div key={p.id} className="notes-photo-v878278"><FotoGran878698 llista={draft.fotos.map(x=>({src:x.src}))} i={ix}/>{!readOnly&&<button type="button" aria-label={t("Treure la foto")} onClick={()=>set("fotos",draft.fotos.filter(x=>x.id!==p.id))}><X size={14}/></button>}</div>)}</div>:<small>{t("Encara no hi ha fotos.")}</small>}
       </div>
       <div className="notes-files-v878278 sec-v878620">
         <div className="notes-files-head-v878278"><b>{t("Documents")}</b>{!readOnly&&<label className="secondary file-btn-v8761">{t("Adjuntar document")}<input type="file" multiple onChange={e=>{addActaDocFiles8764(e.target.files,setDraft);e.target.value=""}}/></label>}</div>
@@ -4896,6 +4896,9 @@ function actaPrintHtml878405(doc,obra,client){
 // V87.616 · el document d'una nota (l'Héctor, 16/11/2026: «si només vull desar o imprimir i enviar una d'elles no hi ha aquestes opcions com
 // a la resta de pantalles»): la mateixa capçalera que l'acta, el text, les fotos i la llista de documents. Es veu, s'imprimeix, es baixa i
 // s'envia com la resta (DocViewer, BotonsDoc878412, enviaDoc878407).
+// V87.698 · l'Héctor (4/12/2026): «fer una mica més grans les fotos de les notes en treure el PDF». Abans hi cabien fins a cinc fotos per
+// fila (44 mm d'alt); ara tres com a molt i cap fila de menys de 60 mm. L'última, si queda sola, va al mig sense fer-se enorme.
+const OPC_FOTOS_NOTA878698={H0:80,Hmin:60,maxFila:3,HmaxSola:95,capaSola:true};
 function notaPrintHtml878616(doc,obra,client){
   const D=(s,v)=>tl(docLang878283(obra),s,v);const esc=escHtmlV8772;const nota=doc.nota||{};
   const em=emissorTecnic878396();const C=colorDocs878396();
@@ -4908,7 +4911,7 @@ function notaPrintHtml878616(doc,obra,client){
   const css=`@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11px;margin:0;background:#fff}.page{width:182mm;margin:0 auto;padding:6mm 0}.s{margin:0 0 5mm}.s h3{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:${C};margin:0 0 2mm;padding-bottom:1mm;border-bottom:1px solid #e2e8f0}.s p.tx{white-space:pre-wrap;line-height:1.5;margin:0;font-size:11.5px}.fotos{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.fotos.una{grid-template-columns:1fr}figure{margin:0;break-inside:avoid}figure img{display:block;width:100%;height:62mm;object-fit:cover;border-radius:4px;border:1px solid #e2e8f0}.fotos.una figure img{height:auto;max-height:120mm;object-fit:contain}ul{margin:0;padding-left:5mm}`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.title||D("Nota núm.")+" "+(nota.numero||""))}</title><style>${css}${CSS_FOTOS878636}</style></head><body><div class="page">${cap}
     ${sec(D("Nota"),`<p class="tx">${esc(String(nota.text||"").trim()||"—")}</p>`)}
-    ${fotos.length?sec(D("Fotos"),fotosHtml878636(fotos.map(x=>({src:x.src})),esc)):""}
+    ${fotos.length?sec(D("Fotos"),fotosHtml878636(fotos.map(x=>({src:x.src})),esc,fotos.length>1?OPC_FOTOS_NOTA878698:{})):""}
     ${docs.length?sec(D("Documents adjunts"),`<ul>${docs.map(d=>`<li>${esc(d.nom||"")}</li>`).join("")}</ul>`):""}
     ${doc.perSignar878408?caixesSig878408(D,rolsNota878664(obra),{perSignar:true}):""}
     ${peuDoc878396()}
@@ -7406,7 +7409,7 @@ return <><div className="user-global-badge-v8782"><span>{currentAccount878233.di
   <button type="button" className="plegar" onClick={()=>setTimerObert878264(false)} aria-label="Plegar el comptador">✕</button>
 </div>}
 {fiTemps878463&&<DesarTemps878463 fi={fiTemps878463} obres={viewObres878233} clients={viewClients878233} odata={viewOdata878233} close={()=>setFiTemps878463(null)} acaba={row=>acabaTemps878463(fiTemps878463,row)}/>}
-{email&&<EmailModal draft={email} setDraft={setEmail} close={()=>setEmail(null)}/>} {doc&&<DocViewer doc={doc} obra={obra} client={client} close={()=>setDoc(null)} email={emailDraft}/>}<VisorArxiuGlobal8784291/><CopiaAuto878520 clients={clients} obres={obres} odata={odata}/>{!esTreballador878326()&&<DespatxAuto878625 obres={obres} odata={odata} setOdata={setOdata}/>}{!esTreballador878326()&&<TancaEnllacos878629 obres={obres}/>}{!esTreballador878326()&&<PaquetGestoriaGlobal878522 obres={viewObres878233} odata={viewOdata878233} clients={viewClients878233}/>}</main><BackTop878301/><BottomNav878268 screen={screen} role={currentAccount878233.role} perfil={PERFIL878304} nav={nav} onMore={()=>setMenuOpen(true)} onAccio={(k,files)=>{if(k==="veu"){window.__acoVeuAgenda878330=true;nav("Agenda");return}
+{email&&<EmailModal draft={email} setDraft={setEmail} close={()=>setEmail(null)}/>} {doc&&<DocViewer doc={doc} obra={obra} client={client} close={()=>setDoc(null)} email={emailDraft}/>}<VisorArxiuGlobal8784291/><FotosGransGlobal878698/><CopiaAuto878520 clients={clients} obres={obres} odata={odata}/>{!esTreballador878326()&&<DespatxAuto878625 obres={obres} odata={odata} setOdata={setOdata}/>}{!esTreballador878326()&&<TancaEnllacos878629 obres={obres}/>}{!esTreballador878326()&&<PaquetGestoriaGlobal878522 obres={viewObres878233} odata={viewOdata878233} clients={viewClients878233}/>}</main><BackTop878301/><BottomNav878268 screen={screen} role={currentAccount878233.role} perfil={PERFIL878304} nav={nav} onMore={()=>setMenuOpen(true)} onAccio={(k,files)=>{if(k==="veu"){window.__acoVeuAgenda878330=true;nav("Agenda");return}
   const meva508=k==="despesa"&&!modeObra878484(currentAccount878233.role,PERFIL878304);
   if(screen==="Obra"&&obraId){if(meva508){window.__acoStartAlb878484={files,token:Date.now(),obraId};nav("Albarans");return}try{window.dispatchEvent(new CustomEvent("aco-accio-484",{detail:{k,files}}))}catch{}return}setAccio878484({k,files,meva508})}}/>{accio878484&&<TriaObraAccio878484 accio={accio878484} obres={viewObres878233} clients={viewClients878233} close={()=>setAccio878484(null)} tria={id=>{if(!id){window.__acoStartAlb878484={files:accio878484.files,token:Date.now(),senseObra:true};setAccio878484(null);nav("Albarans");return}
   if(accio878484.meva508){window.__acoStartAlb878484={files:accio878484.files,token:Date.now(),obraId:id};setAccio878484(null);nav("Albarans");return}window.__acoStart878484={obraId:id,k:accio878484.k,files:accio878484.files};setAccio878484(null);openObra(id)}}/>}</div></>
@@ -24964,7 +24967,9 @@ const activeFolder=folders.find(f=>f.id===folder)||folders[0];
 function setDocs(updater){setData(d=>{const current=dedupeDocumentRecords878246(d.documents||[]);const next=typeof updater==="function"?updater(current):updater;return {...d,documents:dedupeDocumentRecords878246(next)};});}
 function docFolder(d){return d.folder||"01_DOCUMENTACIO_PREVIA"}
 function saveCfg(){saveStorageCfg(cfg);setStatus(isStorageReady(cfg)?"Storage configurat. Prova pujar un document.":"Falten dades de configuració.")}
-async function add(e,fld=folder){let f=e.target.files?.[0];if(!f)return;if(!confirmBigDocument878263(f)){e.target.value="";return}let id=`doc-${obra?.id||"exp"}-${Date.now()}`,tipus=f.name.split(".").pop()?.toUpperCase()||"DOC",now=new Date().toISOString();let baseMeta={id,obraId:obra?.id,nom:f.name,tipus,folder:fld,data:new Date().toLocaleDateString("ca-ES"),createdAt:now,updatedAt:now,size:f.size};try{if(isStorageReady(cfg)){setStatus("Pujant document a Supabase Storage...");let up=await uploadToSupabaseStorage(f,{id,obraId:obra?.id||"expedient",folder:fld});setDocs(p=>[{...baseMeta,storage:"supabase",path:up.path,url:up.publicUrl,hasFile:true},...p]);setStatus("Document pujat a Supabase Storage.");return;}await saveDocFile(id,f,obra?.id);setDocs(p=>[{...baseMeta,storage:"indexeddb",hasFile:true},...p]);setStatus(`Document guardat a ${folders.find(x=>x.id===fld)?.label||"Documents"}.`);}catch(err){try{await saveDocFile(id,f,obra?.id);setDocs(p=>[{...baseMeta,storage:"indexeddb",hasFile:true,error:String(err?.message||err)},...p]);setStatus("No s’ha pogut pujar a Supabase. S’ha guardat localment en aquest navegador.");}catch(e2){setDocs(p=>[{...baseMeta,storage:"registre",hasFile:false,error:String(err?.message||err)},...p]);setStatus("No s’ha pogut guardar l’original. Revisa Storage o mida del fitxer.")}}finally{if(e?.target)e.target.value=""}}
+// V87.698 · diversos arxius d'una vegada (l'Héctor, 4/12/2026: «adjuntar més d'un arxiu d'una vegada a Documents… per no haver de fer-ho una a una»)
+async function add(e,fld=folder){const fs0=[...(e?.target?.files||[])];if(e?.target)e.target.value="";const ok=fs0.filter(f=>confirmBigDocument878263(f));for(let k=0;k<ok.length;k++)await add1_878698(ok[k],fld,k);if(ok.length>1)setStatus(t("{n} documents guardats a {c}.",{n:ok.length,c:folders.find(x=>x.id===fld)?.label||t("Documents")}))}
+async function add1_878698(f,fld,k=0){let id=`doc-${obra?.id||"exp"}-${Date.now()}${k?"-"+k:""}`,tipus=f.name.split(".").pop()?.toUpperCase()||"DOC",now=new Date().toISOString();let baseMeta={id,obraId:obra?.id,nom:f.name,tipus,folder:fld,data:new Date().toLocaleDateString("ca-ES"),createdAt:now,updatedAt:now,size:f.size};try{if(isStorageReady(cfg)){setStatus("Pujant document a Supabase Storage...");let up=await uploadToSupabaseStorage(f,{id,obraId:obra?.id||"expedient",folder:fld});setDocs(p=>[{...baseMeta,storage:"supabase",path:up.path,url:up.publicUrl,hasFile:true},...p]);setStatus("Document pujat a Supabase Storage.");return;}await saveDocFile(id,f,obra?.id);setDocs(p=>[{...baseMeta,storage:"indexeddb",hasFile:true},...p]);setStatus(`Document guardat a ${folders.find(x=>x.id===fld)?.label||"Documents"}.`);}catch(err){try{await saveDocFile(id,f,obra?.id);setDocs(p=>[{...baseMeta,storage:"indexeddb",hasFile:true,error:String(err?.message||err)},...p]);setStatus("No s’ha pogut pujar a Supabase. S’ha guardat localment en aquest navegador.");}catch(e2){setDocs(p=>[{...baseMeta,storage:"registre",hasFile:false,error:String(err?.message||err)},...p]);setStatus("No s’ha pogut guardar l’original. Revisa Storage o mida del fitxer.")}}}
 function budgetDocFromCurrent878189(d){
   // V87.696 · només la fase del document (o la triada): les fases no se sumen
   const {rows,total}=budgetRowsForDocument878245({...(d||{}),budgetId:d?.sourceBudgetId878245||d?.budgetId||data?.activeBudgetIdObra||"principal"});
@@ -25063,13 +25068,13 @@ if(folders.encarrec878441)return <div className="docs-enc-v878441">
   {folders.map(c=>{const sh=docs.filter(d=>docFolder(d)===c.id),gn=generatedDocs878148.filter(d=>docFolder(d)===c.id),fotos=c.fotos?(data.fotos||[]):[],n=sh.length+gn.length+fotos.length;const Ic=c.fotos?Camera:c.finals?PackageCheck:c.id==="01_TRAMITS_AJUNTAMENT"?Send:FolderOpen;
     return <details key={c.id} className="card bloc-v878426 doc-carpeta-v878441"><summary><Ic size={18} aria-hidden="true"/><span className="t"><b>{c.label}</b></span><span className="xifra">{n}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary>
       <div className="cos">
-        {!esTreballador878326()&&<div className="acc">{c.fotos?<><label className="secondary file-btn-v8761"><Upload size={16} aria-hidden="true"/> {t("Adjuntar fotos")}<input type="file" accept="image/*" multiple onChange={e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)addPhotoFiles8761(fs,setData)}}/></label><label className="primary file-btn-v8761"><Camera size={16} aria-hidden="true"/> {t("Fer foto")}<input type="file" accept="image/*" capture="environment" onChange={e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)addPhotoFiles8761(fs,setData)}}/></label></>:<label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" onChange={e=>add(e,c.id)}/></label>}</div>}
-        {fotos.length>0&&<div className="photo-grid-v8761">{fotos.map(x=><div className="photo-card-v8761" key={x.id}><FileImg878261 src={x.src}/><div><b>{x.nom}</b><span>{fmtDate8761(x.data)}</span></div>{!esTreballador878326()&&<button type="button" className="treu-foto-v878441" aria-label={t("Treure la foto")} onClick={()=>treuFoto878441(x)}><Trash2 size={15} aria-hidden="true"/></button>}</div>)}</div>}
+        {!esTreballador878326()&&<div className="acc">{c.fotos?<><label className="secondary file-btn-v8761"><Upload size={16} aria-hidden="true"/> {t("Adjuntar fotos")}<input type="file" accept="image/*" multiple onChange={e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)addPhotoFiles8761(fs,setData)}}/></label><label className="primary file-btn-v8761"><Camera size={16} aria-hidden="true"/> {t("Fer foto")}<input type="file" accept="image/*" capture="environment" onChange={e=>{const fs=[...(e.target.files||[])];e.target.value="";if(fs.length)addPhotoFiles8761(fs,setData)}}/></label></>:<label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" multiple onChange={e=>add(e,c.id)}/></label>}</div>}
+        {fotos.length>0&&<div className="photo-grid-v8761">{fotos.map((x,ix)=><div className="photo-card-v8761" key={x.id}><FotoGran878698 llista={fotos.map(y=>({src:y.src,nom:y.nom}))} i={ix}/><div><b>{x.nom}</b><span>{fmtDate8761(x.data)}</span></div>{!esTreballador878326()&&<button type="button" className="treu-foto-v878441" aria-label={t("Treure la foto")} onClick={()=>treuFoto878441(x)}><Trash2 size={15} aria-hidden="true"/></button>}</div>)}</div>}
         {sh.length+gn.length>0&&<div className="doc-list-v38">{gn.map(filaGen878441)}{sh.map(filaDoc878441)}</div>}
         {n===0&&<Empty text="Aquesta carpeta encara no té documents."/>}
       </div><Recollir878432/></details>})}
 </div>;
-return <Card title={t("Documents")} action={esTreballador878326()?null:<div className="actions-inline"><label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" onChange={add}/></label></div>}>{!esTreballador878326()&&<CarpetaObra6900 obra={obra}/>}
+return <Card title={t("Documents")} action={esTreballador878326()?null:<div className="actions-inline"><label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" multiple onChange={add}/></label></div>}>{!esTreballador878326()&&<CarpetaObra6900 obra={obra}/>}
   {showCfg&&<div className="storage-config"><b>{t("Configuració opcional Supabase Storage")}</b><p>{t("Si no configures Storage, els originals es guarden en local IndexedDB d’aquest navegador. Cada document queda vinculat a l’expedient i a una carpeta documental.")}</p><div className="form-grid no-pad"><label><span>{t("URL Supabase")}</span><input value={cfg.url} onChange={e=>setCfg({...cfg,url:e.target.value})}/></label><label><span>{t("Anon key")}</span><input value={cfg.key} onChange={e=>setCfg({...cfg,key:e.target.value})}/></label><label><span>{t("Bucket")}</span><input value={cfg.bucket} onChange={e=>setCfg({...cfg,bucket:e.target.value})}/></label></div><button className="primary" onClick={saveCfg}>{t("Guardar configuració")}</button></div>}
   {status&&<div className="doc-status-v38">{status}</div>}
   <div className={"documents-pro-v87152 docs-md-v878365"+(obert878365?" amb-sel":"")}>
@@ -25334,7 +25339,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.697",
+    app_version:"87.698",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -27121,6 +27126,29 @@ function descarregaBlob878405(blob,nom){const url=URL.createObjectURL(blob);cons
 // s'obre al moment una finestra de l'app: el PDF s'hi dibuixa pàgina a pàgina (pdf.js, en imatges perquè el mòbil no es quedi sense
 // memòria), les imatges tal com són i la resta es descarrega. «Compartir» al mòbil, «Descarregar» i, a l'ordinador, «Obrir en una pestanya».
 const MAX_PAG8784291=120;
+// V87.698 · Fotos en gran (l'Héctor, 4/12/2026: «a l'ordinador o a qualsevol altre aparell, si toco una foto, poder-la veure en gran»):
+// en tocar una foto de les notes, de Fotografies o de la carpeta de fotos, s'obre a tota la pantalla; amb diverses, ‹ › (o les fletxes del
+// teclat, o fent lliscar el dit) per passar d'una a l'altra. Es tanca amb ✕, Esc o tocant fora de la foto.
+function obreFotos878698(fotos,i=0){const l=(fotos||[]).filter(x=>x&&x.src);if(!l.length)return;try{window.dispatchEvent(new CustomEvent("aco-fotos-grans",{detail:{fotos:l,i:Math.max(0,Math.min(i,l.length-1)),at:Date.now()}}))}catch{}}
+function FotosGransGlobal878698(){const[v,setV]=useState(null);useEffect(()=>{const h=e=>setV(e.detail||null);window.addEventListener("aco-fotos-grans",h);return()=>window.removeEventListener("aco-fotos-grans",h)},[]);return v?<FotosGrans878698 key={v.at} fotos={v.fotos} inici={v.i} close={()=>setV(null)}/>:null}
+function FotosGrans878698({fotos=[],inici=0,close}){
+  const[i,setI]=useState(inici);const n=fotos.length;const f=fotos[i]||{};
+  const ves=d=>setI(x=>(x+d+n)%n);const tancaRef=useRef(null);const toc=useRef(null);
+  useEffect(()=>{const k=e=>{const atura=()=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()};if(e.key==="Escape"){atura();close()}else if(e.key==="ArrowRight"&&n>1){atura();ves(1)}else if(e.key==="ArrowLeft"&&n>1){atura();ves(-1)}};
+    window.addEventListener("keydown",k,true);const de=document.documentElement,ov=document.body.style.overflow,ovH=de.style.overflow;document.body.style.overflow="hidden";de.style.overflow="hidden";const abans=document.activeElement;tancaRef.current?.focus();
+    return()=>{window.removeEventListener("keydown",k,true);document.body.style.overflow=ov;de.style.overflow=ovH;try{abans?.focus?.()}catch{}}},[n]);
+  // la imatge omple el marc (object-fit: contain): un toc a la franja buida del costat és «fora de la foto»
+  const foraFoto=e=>{const im=e.target;if(im?.tagName!=="IMG"||!im.naturalWidth)return false;const r=im.getBoundingClientRect(),k=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,x0=r.left+(r.width-w)/2,y0=r.top+(r.height-h)/2;return e.clientX<x0||e.clientX>x0+w||e.clientY<y0||e.clientY>y0+h};
+  const ini=e=>{toc.current={x:e.clientX,y:e.clientY}};
+  const fi=e=>{const st=toc.current;toc.current=null;if(!st||n<2)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)ves(dx<0?1:-1)};
+  return createPortal(<div className="fotos-grans-v878698" role="dialog" aria-modal="true" aria-label={t("Foto en gran")} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+    <div className="dalt"><span className="n">{n>1?`${i+1} / ${n}`:""}{f.nom?<small>{f.nom}</small>:null}</span><button ref={tancaRef} type="button" className="tanca" onClick={close} aria-label={t("Tancar")}><X size={22} aria-hidden="true"/></button></div>
+    <div className="marc" onPointerDown={ini} onPointerUp={fi} onClick={e=>{if(e.target===e.currentTarget||foraFoto(e))close()}}><img src={f.src} alt={f.nom||t("Foto")} draggable={false}/></div>
+    {n>1&&<><button type="button" className="ant" onClick={()=>ves(-1)} aria-label={t("Foto anterior")}><ChevronLeft size={28} aria-hidden="true"/></button><button type="button" className="seg" onClick={()=>ves(1)} aria-label={t("Foto següent")}><ChevronRight size={28} aria-hidden="true"/></button></>}
+  </div>,document.body);
+}
+// una foto que s'obre en gran en tocar-la (si no és en aquest aparell, l'avís de sempre)
+function FotoGran878698({llista=[],i=0}){const x=llista[i];if(!x?.src)return <FileImg878261 src={x?.src}/>;return <button type="button" className="foto-gran-btn-v878698" onClick={()=>obreFotos878698(llista,i)} aria-label={t("Veure la foto en gran")}><FileImg878261 src={x.src}/></button>}
 function obreVisor8784291(nom,carrega){try{window.dispatchEvent(new CustomEvent("aco-visor-arxiu",{detail:{nom,carrega,at:Date.now()}}))}catch{}}
 function blobDeDataUrl8784291(u){try{const s=String(u||"");if(!s.startsWith("data:"))return null;const i=s.indexOf(",");const h=s.slice(0,i),b=s.slice(i+1);const mime=(h.match(/data:([^;,]+)/)||[])[1]||"application/octet-stream";let bytes;if(/;base64/i.test(h)){const bin=atob(b);bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k)}else bytes=new TextEncoder().encode(decodeURIComponent(b));return new Blob([bytes],{type:mime})}catch{return null}}
 function obreDataUrl8784291(nom,u){obreVisor8784291(nom,async()=>{const s=String(u||"");if(!s)return null;if(s.startsWith("data:"))return blobDeDataUrl8784291(s);const r=await fetch(s);return r.ok?await r.blob():null})}

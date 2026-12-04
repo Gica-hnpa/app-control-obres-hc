@@ -77,7 +77,8 @@ function girExif(bin, t) {
 // Programació dinàmica: es tria la manera de tallar les files que s'allunya menys de H0 (i mai més de 5 fotos per fila).
 // Torna [{i, j, h, w}]: les fotos i..j-1, l'alçada de la fila i l'amplada que ocupa (W, o menys si la fila hauria de fer més de Hmax d'alt:
 // una sola foto vertical, per exemple, no fa tota la pàgina d'alt: va al mig).
-export function filesFotos878636(rs, { W = 182, g = 4, H0 = 66, Hmin = 40, Hmax = 125, HmaxSola = 140, maxFila = 5 } = {}) {
+// V87.698 · `capaSola`: una foto sola a la fila es compta amb l'alçada que tindrà (HmaxSola, al mig), no amb la que tindria omplint l'amplada.
+export function filesFotos878636(rs, { W = 182, g = 4, H0 = 66, Hmin = 40, Hmax = 125, HmaxSola = 140, maxFila = 5, capaSola = false } = {}) {
   const n = rs.length;
   if (!n) return [];
   const cost = new Array(n + 1).fill(Infinity), prev = new Array(n + 1).fill(-1);
@@ -86,7 +87,9 @@ export function filesFotos878636(rs, { W = 182, g = 4, H0 = 66, Hmin = 40, Hmax 
     let sum = 0;
     for (let i = j - 1; i >= 0 && j - i <= maxFila; i--) {
       sum += rs[i];
-      const k = j - i, h = (W - (k - 1) * g) / sum;
+      const k = j - i;
+      let h = (W - (k - 1) * g) / sum;
+      if (capaSola && k === 1 && h > HmaxSola) h = HmaxSola;
       let c = h < H0 ? 2 * (H0 - h) * (H0 - h) : (h - H0) * (h - H0); // més petites que H0 compten el doble: millor fotos grans
       const hm = k === 1 ? HmaxSola : Hmax; // una foto sola a la fila pot ser més alta (una horitzontal ocupa tota l'amplada)
       if (h > hm) c += (h - hm) * (h - hm) * 30;

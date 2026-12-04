@@ -1,0 +1,20 @@
+/* V87.698 · Fotos en gran: en tocar una foto (notes, Fotografies, carpeta de fotos) s'obre a tota la pantalla. */
+html:root:root body .foto-gran-btn-v878698{all:unset;box-sizing:border-box;display:block;position:relative;width:100%;height:100%;cursor:zoom-in;border-radius:inherit;overflow:hidden}
+html:root:root body .foto-gran-btn-v878698 img{display:block;width:100%}
+html:root:root body .notes-photo-v878278 .foto-gran-btn-v878698 img{height:100%;object-fit:cover}
+html:root:root body .foto-gran-btn-v878698:focus-visible{outline:2px solid var(--co-accent,#1D4ED8);outline-offset:-2px}
+html:root:root body .fotos-grans-v878698{position:fixed;inset:0;z-index:100000;background:#0A111E;display:flex;flex-direction:column;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+html:root:root body .fotos-grans-v878698 .dalt{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 16px}
+html:root:root body .fotos-grans-v878698 .dalt .n{display:flex;align-items:baseline;gap:10px;min-width:0;font-size:15px;font-weight:600;color:#fff}
+html:root:root body .fotos-grans-v878698 .dalt .n small{font-size:13px;font-weight:400;color:rgba(255,255,255,.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root:root body .fotos-grans-v878698 button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;color:#fff;border-radius:50%;background:rgba(255,255,255,.14)}
+html:root:root body .fotos-grans-v878698 button:hover{background:rgba(255,255,255,.26)}
+html:root:root body .fotos-grans-v878698 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+html:root:root body .fotos-grans-v878698 button svg{color:#fff;stroke:#fff}
+html:root:root body .fotos-grans-v878698 .tanca{width:44px;height:44px;flex:0 0 auto}
+html:root:root body .fotos-grans-v878698 .marc{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px))}
+html:root:root body .fotos-grans-v878698 .marc img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;-webkit-user-drag:none;background:none;border:0;box-shadow:none}
+html:root:root body .fotos-grans-v878698 .ant,html:root:root body .fotos-grans-v878698 .seg{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;background:rgba(8,14,26,.55)}
+html:root:root body .fotos-grans-v878698 .ant{left:10px}
+html:root:root body .fotos-grans-v878698 .seg{right:10px}
+@media (min-width:900px){html:root:root body .fotos-grans-v878698 .marc{padding:0 76px 24px}html:root:root body .fotos-grans-v878698 .ant{left:16px}html:root:root body .fotos-grans-v878698 .seg{right:16px}}

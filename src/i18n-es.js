@@ -6823,4 +6823,10 @@ export default {
   // V87.697
   "Les meves partides": "Mis partidas",
   "Banc de Girona": "Banco de Girona",
+  // V87.698
+  "Foto en gran": "Foto en grande",
+  "Veure la foto en gran": "Ver la foto en grande",
+  "Foto anterior": "Foto anterior",
+  "Foto següent": "Foto siguiente",
+  "{n} documents guardats a {c}.": "{n} documentos guardados en {c}.",
 };
