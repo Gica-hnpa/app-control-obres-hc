@@ -5916,3 +5916,13 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     files de 60 mm o més i tres com a molt, tres horitzontals 2 + 1, una sola com abans; Documents amb tres arxius de cop; mòbil: tocar i
     lliscar, ✕). `__acoDocs878283.nota` per a les proves. En verd: v698 16, notes 16, plus 18, v365 20, v4291 12, v441 19, v625 17,
     v631 5, v690 12, documents 25, fotos636unit 17, v637 25, i18n.
+
+- **V87.699 · Les fotos de les actes i dels partes, com les de les notes** (4/12/2026). L'Héctor: «lo de les fotos també hauria de ser a
+  actes, no?».
+  - **PDF de l'acta:** el «Reportatge fotogràfic» amb les mateixes mides que les notes (com a molt tres per fila, cap fila de menys de
+    60 mm; una foto sola, com abans).
+  - **Fotos en gran:** a l'acta, les miniatures de «Fotos que sortiran a l'acta» (tocar la foto l'obre; la casella continua triant-la) i, a
+    la vista de l'acta, el croquis i les fotos del reportatge. Als partes, les fotos del resum (abans s'obrien d'una en una al visor
+    d'arxius) i les de l'editor. Totes amb «1 / N», ‹ › i Esc (Esc tanca només la foto, no l'acta ni el parte).
+    `zoomImg878699(llista,i)` per a una `<img>`; `FotoGran878698` compta la posició entre les fotos que tenen imatge.
+  - Proves: nova `v699test` (12). `__acoDocs878283.acta` per a les proves.

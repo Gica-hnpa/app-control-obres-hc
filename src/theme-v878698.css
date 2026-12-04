@@ -18,3 +18,8 @@ html:root:root body .fotos-grans-v878698 .ant,html:root:root body .fotos-grans-v
 html:root:root body .fotos-grans-v878698 .ant{left:10px}
 html:root:root body .fotos-grans-v878698 .seg{right:10px}
 @media (min-width:900px){html:root:root body .fotos-grans-v878698 .marc{padding:0 76px 24px}html:root:root body .fotos-grans-v878698 .ant{left:16px}html:root:root body .fotos-grans-v878698 .seg{right:16px}}
+/* V87.699 · actes i partes: la miniatura de l'acta (48 × 36) i les fotos que s'obren en gran */
+html:root:root body .photo-mini-grid-v8761 .foto-gran-btn-v878698{width:48px;height:36px;border-radius:6px}
+html:root:root body .photo-mini-grid-v8761 .foto-gran-btn-v878698 img{width:48px;height:36px;object-fit:cover;border-radius:6px}
+html:root:root body .zoom-v878699{cursor:zoom-in}
+html:root:root body .zoom-v878699:focus-visible{outline:2px solid var(--co-accent,#1D4ED8);outline-offset:2px}

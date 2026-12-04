@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.698";
+const APP_VERSION878264="87.699";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -2636,7 +2636,7 @@ function docTitle878283(obra,s){
   }).join(" · ");
 }
 // Per a les proves (tools/proves/documentstest.mjs): les plantilles dels documents
-if(typeof window!=="undefined")window.__acoDocs878283={docLang:docLang878283,docTitle:docTitle878283,quote:(...x)=>quotePrintHtml8745(...x),cert:(...x)=>certPrintHtmlV8772(...x),proforma:(...x)=>proformaPrintHtml8783(...x),pressupost:(...x)=>pressupostObraPrintHtml878153(...x),nota:(...x)=>notaPrintHtml878616(...x)};
+if(typeof window!=="undefined")window.__acoDocs878283={docLang:docLang878283,docTitle:docTitle878283,quote:(...x)=>quotePrintHtml8745(...x),cert:(...x)=>certPrintHtmlV8772(...x),proforma:(...x)=>proformaPrintHtml8783(...x),pressupost:(...x)=>pressupostObraPrintHtml878153(...x),nota:(...x)=>notaPrintHtml878616(...x),acta:(...x)=>actaPrintHtml878405(...x)};
 function quotePrintHtml8745(type,doc,obra){
   const D=(s,v)=>tl(docLang878283(obra),s,v);
   const isFactura=type==="factura", title=isFactura?D("FACTURA"):D("PRESSUPOST");
@@ -4774,7 +4774,7 @@ function Actes8761({obra,client,data,setData,openEmail,openDoc,allAgents=[],star
             {canDeleteFotos878267&&fotos.some(f=>!f.src)&&<button type="button" className="secondary photo-del-lost-v878265" onClick={deleteLost878265}>{t("Treure les")} {fotos.filter(f=>!f.src).length} {t("fotos sense imatge")}</button>}
             <div className="photo-mini-grid-v8761">
               {fotos.length===0&&<span>{t("No hi ha fotos a l’expedient.")}</span>}
-              {fotos.map(f=><label key={f.id} className={(draft.fotoIds||[]).includes(f.id)?"selected":""}><input type="checkbox" checked={(draft.fotoIds||[]).includes(f.id)} onChange={()=>toggleFoto(f.id)}/><FileImg878261 src={f.src}/><span>{f.nom}</span>{canDeleteFotos878267&&<button type="button" className="photo-del-v878265" title={f.src?"Esborrar aquesta foto":"Treure aquesta foto (no té imatge)"} aria-label={f.src?"Esborrar la foto":"Treure la foto sense imatge"} onClick={e=>{e.preventDefault();e.stopPropagation();deleteFoto878265(f)}}>🗑</button>}</label>)}
+              {fotos.map((f,ix)=><label key={f.id} className={(draft.fotoIds||[]).includes(f.id)?"selected":""}><input type="checkbox" checked={(draft.fotoIds||[]).includes(f.id)} onChange={()=>toggleFoto(f.id)}/><FotoGran878698 llista={fotos.map(x=>({src:x.src,nom:x.nom}))} i={ix}/><span>{f.nom}</span>{canDeleteFotos878267&&<button type="button" className="photo-del-v878265" title={f.src?"Esborrar aquesta foto":"Treure aquesta foto (no té imatge)"} aria-label={f.src?"Esborrar la foto":"Treure la foto sense imatge"} onClick={e=>{e.preventDefault();e.stopPropagation();deleteFoto878265(f)}}>🗑</button>}</label>)}
             </div>
           </div>}
 
@@ -4846,8 +4846,8 @@ function ActaFormalPreview8768({obra,client,acta,agents=[],fotos=[],docs=[],croq
     <div className="preview-section-v8764 acta-a4-section-v8766">
       <h3>{D("Documents adjunts")}</h3>{docs.length===0?<p>{D("Sense documents adjunts.")}</p>:<ul>{docs.map(d=><li key={d.id}>{d.nom}</li>)}</ul>}
     </div>
-    {(croquis.length>0||(acta?.croquis||[]).length>0)&&<div className="preview-section-v8764 acta-a4-section-v8766"><h3>{D("Plànols marcats i croquis d’obra")}</h3><div className="acta-photo-preview-v8761">{[...croquis,...(acta?.croquis||[])].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).filter(c=>c.src).map(c=><figure key={c.id}><img src={c.src}/><figcaption>{c.nom}{c.origen?` · ${D("Base:")} ${c.origen}`:""}</figcaption></figure>)}</div></div>}
-    {fotos.length>0&&<div className="preview-section-v8764 acta-a4-section-v8766"><h3>{D("Reportatge fotogràfic")}</h3><div className="acta-photo-preview-v8761">{fotos.filter(f=>f.src||f.url).map(f=><figure key={f.id}><img src={f.src||f.url}/><figcaption>{f.nom}</figcaption></figure>)}</div></div>}
+    {(croquis.length>0||(acta?.croquis||[]).length>0)&&<div className="preview-section-v8764 acta-a4-section-v8766"><h3>{D("Plànols marcats i croquis d’obra")}</h3><div className="acta-photo-preview-v8761">{[...croquis,...(acta?.croquis||[])].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).filter(c=>c.src).map((c,ix,cs)=><figure key={c.id}><img src={c.src} alt={c.nom||""} {...zoomImg878699(cs.map(y=>({src:y.src,nom:y.nom})),ix)}/><figcaption>{c.nom}{c.origen?` · ${D("Base:")} ${c.origen}`:""}</figcaption></figure>)}</div></div>}
+    {fotos.length>0&&<div className="preview-section-v8764 acta-a4-section-v8766"><h3>{D("Reportatge fotogràfic")}</h3><div className="acta-photo-preview-v8761">{fotos.filter(f=>f.src||f.url).map((f,ix,fs699)=><figure key={f.id}><img src={f.src||f.url} alt={f.nom||""} {...zoomImg878699(fs699.map(y=>({src:y.src||y.url,nom:y.nom})),ix)}/><figcaption>{f.nom}</figcaption></figure>)}</div></div>}
     <div className="preview-section-v8764 acta-a4-section-v8766"><h3>{D("Signatures electròniques")}</h3><div className="signature-grid-v8768">{ROLS_SIG878403.map(([k,lab])=>{const sg=(acta?.signatures878403||[]).find(x=>x.rol===k);return <span key={k} className={sg?"signat-v878403":""}>{D(lab)}<br/>{sg?<>{sg.src?<img className="sig-img-v878403" src={sg.src} alt=""/>:null}<small className="sig-qui-v878403">{[sg.nom,sg.dni,sg.at?new Date(sg.at).toLocaleString(docLocale878403(D),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):""].filter(Boolean).join(" · ")}</small></>:D("Nom i signatura")}</span>})}</div></div>
   </div></FitBox878290>
 }
@@ -4887,7 +4887,7 @@ function actaPrintHtml878405(doc,obra,client){
     ${sec(D("Agents intervinents / assistents"),assist.length?`<table><thead><tr><th>${esc(D("Nom"))}</th><th>${esc(D("Rol"))}</th><th>${esc(D("Empresa"))}</th></tr></thead><tbody>${assist.map(a=>`<tr><td>${esc(a.nom||"—")}</td><td>${esc(a.rol?D(a.rol):"—")}</td><td>${esc(a.empresa&&a.empresa!==a.nom?a.empresa:"—")}</td></tr>`).join("")}</tbody></table>`:`<p>${esc(D("Sense agents seleccionats."))}</p>`)}
     ${sec(D("Contingut de l’acta"),`<p class="tx">${esc(acta.text||D("Text pendent..."))}</p>`)}
     ${croquis.length?sec(D("Plànols marcats i croquis d’obra"),`<div class="fotos una">${croquis.map(c=>fig(c.src,[c.nom,c.origen?D("Base:")+" "+c.origen:""].filter(Boolean).join(" · "))).join("")}</div>`):""}
-    ${fotos.length?sec(D("Reportatge fotogràfic"),fotosHtml878636(fotos.map(f=>({src:f.src||f.url,peu:f.nom||""})),esc)):""}
+    ${fotos.length?sec(D("Reportatge fotogràfic"),fotosHtml878636(fotos.map(f=>({src:f.src||f.url,peu:f.nom||""})),esc,fotos.length>1?OPC_FOTOS_NOTA878698:{})):""}
     ${docs.length?sec(D("Documents adjunts"),`<ul>${docs.map(d=>`<li>${esc(d.nom||"")}</li>`).join("")}</ul>`):""}
     ${sec(D("Signatures electròniques"),`<div class="sigs">${sigs}</div>`)}
     ${peuDoc878396()}
@@ -4896,7 +4896,7 @@ function actaPrintHtml878405(doc,obra,client){
 // V87.616 · el document d'una nota (l'Héctor, 16/11/2026: «si només vull desar o imprimir i enviar una d'elles no hi ha aquestes opcions com
 // a la resta de pantalles»): la mateixa capçalera que l'acta, el text, les fotos i la llista de documents. Es veu, s'imprimeix, es baixa i
 // s'envia com la resta (DocViewer, BotonsDoc878412, enviaDoc878407).
-// V87.698 · l'Héctor (4/12/2026): «fer una mica més grans les fotos de les notes en treure el PDF». Abans hi cabien fins a cinc fotos per
+// V87.698 · l'Héctor (4/12/2026): «fer una mica més grans les fotos de les notes en treure el PDF» (V87.699: també a les actes). Abans hi cabien fins a cinc fotos per
 // fila (44 mm d'alt); ara tres com a molt i cap fila de menys de 60 mm. L'última, si queda sola, va al mig sense fer-se enorme.
 const OPC_FOTOS_NOTA878698={H0:80,Hmin:60,maxFila:3,HmaxSola:95,capaSola:true};
 function notaPrintHtml878616(doc,obra,client){
@@ -15028,7 +15028,7 @@ function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCe
         26/11/2026: «un requadre de les observacions a l'esquerra i a la dreta el llistat dels treballadors») */}
     <div className={"pr-dos-v878664"+(hores.length?" amb-h":"")}>
     <section className="pr-cap pr-obs-v878664"><h4>{t("Observacions")}</h4><div className="pr-dia"><b>{part.data?new Date(part.data+"T12:00:00").toLocaleDateString(loc878272(),{weekday:"long",day:"numeric",month:"long"}):"—"}</b>{part.qui?<span>{part.qui}</span>:null}{part.nota?<p>{part.nota}</p>:<p className="buit">{t("Sense observacions.")}</p>}</div>
-    {(part.fotos||[]).some(f=>f.src)&&<div className="pr-fotos-v878483">{(part.fotos||[]).filter(f=>f.src).map(f=><img key={f.id} src={f.src} alt={f.nom||t("Foto")} onClick={()=>obreDataUrl8784291(f.nom||t("Foto"),f.src)}/>)}</div>}</section>
+    {(part.fotos||[]).some(f=>f.src)&&<div className="pr-fotos-v878483">{(part.fotos||[]).filter(f=>f.src).map((f,ix,fs699)=><img key={f.id} src={f.src} alt={f.nom||t("Foto")} {...zoomImg878699(fs699.map(y=>({src:y.src,nom:y.nom})),ix)}/>)}</div>}</section>
     {hores.length>0&&<section className="pr-cap pr-hores"><h4>{t("Treballadors")} · {fhMa878348(hores.reduce((s,h)=>s+(parseNum8770(h.hores)||0),0))}</h4>{hores.map(h=><div key={h.id} className="pr-p"><span className="txt"><b>{h.nom||t("Sense nom")}</b><small>{catDe878352(h,treballadors)||"—"}</small></span><span className="avui"><b>{fhMa878348(parseNum8770(h.hores))}</b>{!treb?<small>{money(costH(h))}</small>:null}</span></div>)}</section>}
     </div>
     {!res&&<div className="partes-buit-v878349"><b>{t("Aquest parte no té res marcat.")}</b></div>}
@@ -15257,7 +15257,7 @@ function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,on
   const secNota=<section className="pe-bloc-v878483 pe-nota-v878483"><h4><NotebookPen size={18} aria-hidden="true"/>{t("Nota i fotos")}</h4>
       <textarea rows={3} value={part.nota||""} onChange={e=>setPart(p=>({...p,nota:e.target.value}))} placeholder={t("Què s’ha fet avui…")} aria-label={t("Nota del dia")}/>
       {!readOnly&&<DictatActa878263 value={part.nota||""} onChange={v=>setPart(p=>({...p,nota:v}))}/>}
-      {(part.fotos||[]).length>0&&<div className="fotos-v878483">{(part.fotos||[]).map(f=><span key={f.id} className="foto">{f.src?<img src={f.src} alt={f.nom||t("Foto")}/>:<em>{t("Foto")}</em>}<button type="button" className="x" onClick={()=>setPart(p=>({...p,fotos:(p.fotos||[]).filter(y=>y.id!==f.id)}))} aria-label={t("Treure la foto")}>×</button></span>)}</div>}
+      {(part.fotos||[]).length>0&&<div className="fotos-v878483">{(part.fotos||[]).map(f=><span key={f.id} className="foto">{f.src?<img src={f.src} alt={f.nom||t("Foto")} {...zoomImg878699((part.fotos||[]).filter(y=>y.src).map(y=>({src:y.src,nom:y.nom})),(part.fotos||[]).filter(y=>y.src).indexOf(f))}/>:<em>{t("Foto")}</em>}<button type="button" className="x" onClick={()=>setPart(p=>({...p,fotos:(p.fotos||[]).filter(y=>y.id!==f.id)}))} aria-label={t("Treure la foto")}>×</button></span>)}</div>}
       <label className="secondary fotos-btn-v878483"><ImagePlus size={16} aria-hidden="true"/> {t("Fotos")}<input type="file" accept="image/*" multiple hidden onChange={e=>{const fs0=[...(e.target.files||[])];e.target.value="";addNotePhotos878278(fs0,setPart)}}/></label>
     </section>;
   const presFeina=<>
@@ -25339,7 +25339,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.698",
+    app_version:"87.699",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -27148,7 +27148,9 @@ function FotosGrans878698({fotos=[],inici=0,close}){
   </div>,document.body);
 }
 // una foto que s'obre en gran en tocar-la (si no és en aquest aparell, l'avís de sempre)
-function FotoGran878698({llista=[],i=0}){const x=llista[i];if(!x?.src)return <FileImg878261 src={x?.src}/>;return <button type="button" className="foto-gran-btn-v878698" onClick={()=>obreFotos878698(llista,i)} aria-label={t("Veure la foto en gran")}><FileImg878261 src={x.src}/></button>}
+function FotoGran878698({llista=[],i=0}){const x=llista[i];if(!x?.src)return <FileImg878261 src={x?.src}/>;return <button type="button" className="foto-gran-btn-v878698" onClick={e=>{e.preventDefault();e.stopPropagation();const l=llista.filter(y=>y&&y.src);obreFotos878698(l,l.indexOf(x))}} aria-label={t("Veure la foto en gran")}><FileImg878261 src={x.src}/></button>}
+// V87.699 · una <img> que s'obre en gran (vista de l'acta, partes): llista [{src, nom}] i la posició
+function zoomImg878699(llista,i){const obre=()=>obreFotos878698(llista,i);return {className:"zoom-v878699",role:"button",tabIndex:0,title:t("Veure la foto en gran"),onClick:e=>{e.stopPropagation();obre()},onKeyDown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();obre()}}}}
 function obreVisor8784291(nom,carrega){try{window.dispatchEvent(new CustomEvent("aco-visor-arxiu",{detail:{nom,carrega,at:Date.now()}}))}catch{}}
 function blobDeDataUrl8784291(u){try{const s=String(u||"");if(!s.startsWith("data:"))return null;const i=s.indexOf(",");const h=s.slice(0,i),b=s.slice(i+1);const mime=(h.match(/data:([^;,]+)/)||[])[1]||"application/octet-stream";let bytes;if(/;base64/i.test(h)){const bin=atob(b);bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k)}else bytes=new TextEncoder().encode(decodeURIComponent(b));return new Blob([bytes],{type:mime})}catch{return null}}
 function obreDataUrl8784291(nom,u){obreVisor8784291(nom,async()=>{const s=String(u||"");if(!s)return null;if(s.startsWith("data:"))return blobDeDataUrl8784291(s);const r=await fetch(s);return r.ok?await r.blob():null})}
