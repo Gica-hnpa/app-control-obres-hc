@@ -5926,3 +5926,14 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     d'arxius) i les de l'editor. Totes amb «1 / N», ‹ › i Esc (Esc tanca només la foto, no l'acta ni el parte).
     `zoomImg878699(llista,i)` per a una `<img>`; `FotoGran878698` compta la posició entre les fotos que tenen imatge.
   - Proves: nova `v699test` (12). `__acoDocs878283.acta` per a les proves.
+
+- **V87.700 · «Tornar» de dalt al mòbil només dins d'una obra i el Resum amb les xifres primer** (4/12/2026). Els dos punts que quedaven de la
+  revisió de disseny del 23–24/11 (`docs/Propostes de disseny 2026-11-24.pdf`, aprovada el 24/11 a la nit: «fes ara ja… els canvis q hi havia
+  pendents»); l'Héctor, 4/12: «continua amb les millores q queden».
+  - **Mòbil i iPad:** a les pantalles del menú (Obres, Agenda, Contactes, Hores, Pressupostos, Comptabilitat, Empresa, Ajustos…) la barra de dalt
+    porta el ☰ i el logo, com l'Inici (a baix ja hi ha «Inici»). «Tornar» queda dins d'una obra (torna a la llista) i a la fitxa d'un client
+    (torna a Contactes). La Llibreria ja no s'obre des d'Ajustos (és al menú), així que `tornaA878562` sempre torna «Inici».
+  - **Resum de l'obra:** a dalt, només la foto (amb «Foto del Cadastre» i «Canviar foto» a sota, com a la V87.694) i, en una obra d'un altre
+    compte, «Obra compartida per…». Sense foto, «Afegir foto de l'obra» (i «Foto del Cadastre») van al final del Resum, amb «Només la veus tu ·
+    Compartir» (`.peu-resum-v878700`, `theme-v878700.css`).
+  - Proves: nova `v700test` (12). Posades al dia: `v464test` i `v475test` («Compartir» al final).

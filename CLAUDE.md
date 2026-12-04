@@ -167,10 +167,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.699 a Render):**
+**Estat (publicada la V87.700 a Render):**
 - **Pressupost clar, 2a tanda** (V87.677–679): barra «＋ Afegir · PDF · Enviar · ⋯», «D’on ve el preu», pressupost més net, «Demanar preu» (Excel per a l’industrial). Revisió a fons
   (https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs) a les V87.680–682 (no la franja de l’obra plegada). Les proves d’abans porten marques (`barra-prova-v878677`…).
-- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes», logo de la constructora a l’obra compartida. 4/12: 694 menú plegat, Certificacions, foto del Resum i forats de seguretat (vigilància 646: SQL sense executar); 695 repàs del tècnic (8 de 9 punts); 696 les fases no se sumen mai (memòria «fases-mai-sumades»); 697 Llibreria en dues pestanyes, parte per fase; 698 fotos en gran i diversos arxius alhora a Documents; 699 fotos en gran a les actes i els partes.
+- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes», logo de la constructora a l’obra compartida. 4/12: 694 menú plegat, Certificacions, foto del Resum i forats de seguretat (vigilància 646: SQL sense executar); 695 repàs del tècnic (8 de 9 punts); 696 les fases no se sumen mai (memòria «fases-mai-sumades»); 697 Llibreria en dues pestanyes, parte per fase; 698 fotos en gran i diversos arxius alhora a Documents; 699 fotos en gran a les actes i els partes; 700 «Tornar» del mòbil només dins d’una obra i «Compartir» al final del Resum.
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, Gualta de Brava): capítol des d’una oferta, «Adjudicar i passar-ho al pressupost»,
   mà d’obra de l’empresa al banc.
 - **Al mòbil, res trepitjat** (V87.676.1): `repas411.mjs` mira els textos trepitjats i el que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
@@ -195,8 +195,7 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
   del mòbil, pantalla d’entrar, pestanya i icones). Amb logo d’empresa: el seu a dalt del menú i a la salutació de l’Inici; G3C a la barra i al peu.
   Botó ☰ al mòbil; «Comptabilitat» del menú només s’obre; l’avís de partes obre «Validar de cop» amb tots triats; «Validar» si no hi ha partides.
 - **Blau nit** (V87.659, `src/theme-v878659.css`): blau nit, Inter i Barlow Condensed, 8 px sense ombres; etiqueta git `abans-blau-nit` = V87.656.
-- **Revisió de disseny** (V87.655–658, 23–24/11/2026, `theme-v878655`–`658.css`). Queden: «Tornar» de dalt al mòbil a les pantalles del menú,
-  «Afegir foto» / «Compartir» del Resum abans de les xifres.
+- **Revisió de disseny** (V87.655–658, 23–24/11/2026, `theme-v878655`–`658.css`). Tot fet (els dos últims punts, a la V87.700).
 - **Comptabilitat** (V87.658, `theme-v878658.css`): Facturació, Despeses, Caixa i bancs i Rendiment en un sol apartat del menú, amb pestanyes;
   rajoles del mòbil Pendent · Expedients/Obres · Agenda · Contactes · Hores · Pressupostos · Comptabilitat · El temps (fora «Encàrrecs»: els
   tràmits per presentar, a Pendent); despeses del tècnic amb «Col·laboradors», «Despatx» i «Material i aparells»; «Vencen més tard».

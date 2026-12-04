@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.699";
+const APP_VERSION878264="87.700";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -7388,7 +7388,7 @@ PERFIL878304=perfilEfectiu878653(empresa878259?.perfil);
 GRUPS_CONTACTE878315[0][1]=PERFIL878304==="finques"?"Comunitats":"Promotors";
 const titolPant878664=screen==="Obra"?((obres.find(o=>o.id===obraId)||{}).nom||t("Obra")):comptaItems878658().length>1&&esCompta878658(screen)?t("Comptabilitat"):t((screen==="Treballs / Expedients"?etObres878304():screen==="Traça"?etHores878515():screen==="Pressupostos obra"?etPresObra878562():SCREEN_TITLE878268[screen])||screen);
 return <><div className="user-global-badge-v8782"><span>{currentAccount878233.displayName||"USUARI ACTIU"}</span><b>{authUser8779}</b></div><div className={`app-shell ${collapsed?"nav-collapsed":""}`}>{menuOpen&&<div className="overlay" onClick={()=>setMenuOpen(false)}/>}<aside className={`sidebar ${menuOpen?"open":""}`}><G3CDalt878662/><div className="sidebar-head"><MarcaApp878351 nom={empresa878259?.nom||""}/><div className="active-user-v8780">{t("Usuari:")} <b>{empresa878259?.nom||window.__acoEmpresa?.username||authUser8779}</b></div><button className="logout-mini-v8778" title={t("Sortir")} onClick={()=>{if(window.__acoEmpresa&&window.__acoCloud){window.__acoCloud.logout();return}sessionStorage.removeItem("aco_current_user8779");setClients([]);setObres([]);setOdata({});setPartidaLibrary([]);setAuthUser8779("")}}>{t("Sortir")}</button><button className="collapse-btn" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?t("Desplegar el menú"):t("Plegar el menú")} title={collapsed?t("Desplegar el menú"):t("Plegar el menú")}><Menu size={20} aria-hidden="true"/></button><button className="close-menu" onClick={()=>setMenuOpen(false)} aria-label={t("Tancar el menú")}><X aria-hidden="true"/></button></div><nav className="side-nav"><MB a={screen==="Inici"} i={<Building2/>} l={t("Inici")} on={()=>nav("Inici")}/>{currentAccount878233.role==="admin"&&!esTreballador878326()&&<><MB a={screen==="Clients"||screen==="Fitxa client"||screen==="Agents"} i={<Users/>} l={t("Contactes")} on={()=>nav("Clients")}/></>}<MB a={screen==="Treballs / Expedients"||screen==="Obra"} i={<FolderOpen/>} l={t(etObres878304())} on={()=>nav("Treballs / Expedients")}/>{/* V87.663 · ordre del menú (l'Héctor, 25/11/2026): Inici · Contactes · Obres · Pressupostos · Agenda · Control horari · Comptabilitat · Empresa · Ajustos; Control horari i Empresa, desplegables com Comptabilitat */}{currentAccount878233.role==="admin"&&<><MenuPres878672 screen={screen} nav={nav} MB={MB}/><MB a={screen==="Agenda"} i={<CalendarDays/>} l={t("Agenda")} on={()=>nav("Agenda")}/>{paqHores878653()&&<MenuGrup878663 k="Traça" ic={<Clock/>} l={etHores878515()} items={chItems878663()} screen={screen} nav={nav}/>}{!esTreballador878326()&&<ComptaGrup878658 screen={screen} nav={nav}/>}{menuEmpresa878607()&&<MenuGrup878663 k="Empresa" ic={<Briefcase/>} l="Empresa" items={empItems878663()} screen={screen} nav={nav}/>}</>}{currentAccount878233.role==="client"&&<><MB a={screen==="Llibreria"} i={<BookOpen/>} l={t("Llibreria de preus")} on={()=>nav("Llibreria")}/><MB a={screen==="Rendiments"} i={<ReceiptText/>} l={t("Rendiments")} on={()=>nav("Rendiments")}/><MB a={screen==="Agenda"} i={<CalendarDays/>} l={t("Agenda")} on={()=>nav("Agenda")}/></>}<MB a={screen==="Configuració"} i={<Settings/>} l={t("Ajustos")} on={()=>nav("Configuració")}/><PeuMenu878660/></nav></aside><main className="main">{!["Inici","Obra"].includes(screen)&&<CapPc878664 title={titolPant878664}/>}{/* V87.657 · a l'ordinador, «‹ Inici» no surt (l'Héctor, 24/11/2026, revisió de disseny, tanda D: el menú de l'esquerra ja hi porta); sí el
-  «‹ Ajustos» de la Llibreria */}{iniciRajoles878508()&&!["Inici","Obra","Fitxa client"].includes(screen)&&tornaA878562(screen)[0]!=="Inici"&&<button type="button" className="torna-inici-v878495 pc-v878495" onClick={()=>nav(tornaA878562(screen)[0])}><ChevronLeft size={20} aria-hidden="true"/> {t(tornaA878562(screen)[1])}</button>}<AppHead878268 title={titolPant878664} onBack={screen==="Inici"?null:()=>{if(screen==="Obra")nav("Treballs / Expedients");else if(screen==="Fitxa client")nav("Clients");else nav(tornaA878562(screen)[0])}} onMenu={()=>setMenuOpen(true)} icona={screen==="Obra"||screen==="Inici"?null:iconaPantalla878507(screen)}/><ComptaTabs878658 screen={screen} nav={nav}/>
+  «‹ Ajustos» de la Llibreria */}{iniciRajoles878508()&&!["Inici","Obra","Fitxa client"].includes(screen)&&tornaA878562(screen)[0]!=="Inici"&&<button type="button" className="torna-inici-v878495 pc-v878495" onClick={()=>nav(tornaA878562(screen)[0])}><ChevronLeft size={20} aria-hidden="true"/> {t(tornaA878562(screen)[1])}</button>}<AppHead878268 title={titolPant878664} onBack={/* V87.700 · l'Héctor (proposta del 24/11): «Tornar» de dalt només dins d'una obra o d'un apartat; a les pantalles del menú, ☰ i el logo (a baix ja hi ha «Inici») */!["Obra","Fitxa client"].includes(screen)&&tornaA878562(screen)[0]==="Inici"?null:()=>{if(screen==="Obra")nav("Treballs / Expedients");else if(screen==="Fitxa client")nav("Clients");else nav(tornaA878562(screen)[0])}} onMenu={()=>setMenuOpen(true)} icona={screen==="Obra"||screen==="Inici"?null:iconaPantalla878507(screen)}/><ComptaTabs878658 screen={screen} nav={nav}/>
 
 {screen==="Inici"&&<Inici obreMenu={()=>setMenuOpen(true)} obrirPaquet={(pk,st="")=>{setOs(st?t(st):"");setOc("");setOy("");setOt("");setOst("");setOpk(pk);nav("Treballs / Expedients")}} clients={viewClients878233} setClients={setClients} obres={viewObres878233} setObres={setObres} odata={viewOdata878233} setOdata={setOdata} events={[...Object.values(viewOdata878233).flatMap(d=>d.events||[])]} setScreen={nav} openObra={openObra} openObraTab={openObraTab} newObra={currentAccount878233.canCreateProject?()=>setModal("obra"):undefined}/>}
 {(screen==="Clients"||screen==="Agents")&&<SafeRenderBoundary878108><Contactes878315 clients={clients} setClients={setClients} obres={obres} setObres={setObres} odata={odata} setOdata={setOdata} openClient={openClient}/></SafeRenderBoundary878108>}
@@ -15915,18 +15915,21 @@ function ObraHero878252({obra={},client={},data={},scope={},tabs=[],setTab,uploa
   if(top.length>5)slices.push({label:t("Resta ({n} capítols)",{n:top.length-5}),value:top.slice(5).reduce((a,c)=>a+c.budget,0),color:"var(--co-s0)"});
   const arcs=donutArcs878251(slices);
   const initials=String(obra.nom||"?").replace(/^obra\s+/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  const foto700=obraFoto878259(obra);
+  const fotoBtns700=<>
+    {/* V87.669 · també amb una foto posada (l'Héctor, 27/11/2026: «si poso canviar foto puc tornar a clicar a veure si em busca la del cadastre?») */}{uploadImage&&rcNet878305(obra.rc).length>=14&&<button type="button" className="cadastre-v878356" disabled={cadastre878356==="..."} onClick={async()=>{setCadastre878356("...");try{const b=await fotoCadastre878356(obra.rc);await uploadImage(b);setCadastre878356("")}catch(e){setCadastre878356(e?.message||String(e))}}}>{cadastre878356==="..."?t("Buscant la foto…"):t("Foto del Cadastre")}</button>}
+    {cadastre878356&&cadastre878356!=="..."&&<small className="cadastre-err-v878356" role="status">{cadastre878356}</small>}
+    {uploadImage&&<><button type="button" onClick={()=>fileRef.current?.click()}>{foto700?t("Canviar foto"):t("Afegir foto de l’obra")}</button><input ref={fileRef} type="file" accept="image/*" hidden onChange={e=>{const f=e.target.files?.[0];if(f)uploadImage(f);e.target.value=""}}/></>}
+  </>;
   // V87.464 · primer el que es mira (les xifres); la resta, plegat, a tots els aparells (l’Héctor, 1/11/2026: «continua havent pantalles desplegades quan entres»)
   return <section className="obra-hero-v878252 net-v878464">
     {/* V87.475 · la foto i «Compartir», a la vista: a la V87.464 havien quedat dins de la targeta plegada i no es trobaven */}
-    <div className="cap-resum-v878475">
-      <div className={`obra-hero-photo-v878252 ${obraFoto878259(obra)?"":"sense-foto-v878354"}`}>
-        {obraFoto878259(obra)?<img src={obraFoto878259(obra)} alt={`Foto de ${obra.nom||"l’obra"}`}/>:null}
-        {/* V87.669 · també amb una foto posada (l'Héctor, 27/11/2026: «si poso canviar foto puc tornar a clicar a veure si em busca la del cadastre?») */}{uploadImage&&rcNet878305(obra.rc).length>=14&&<button type="button" className="cadastre-v878356" disabled={cadastre878356==="..."} onClick={async()=>{setCadastre878356("...");try{const b=await fotoCadastre878356(obra.rc);await uploadImage(b);setCadastre878356("")}catch(e){setCadastre878356(e?.message||String(e))}}}>{cadastre878356==="..."?t("Buscant la foto…"):t("Foto del Cadastre")}</button>}
-        {cadastre878356&&cadastre878356!=="..."&&<small className="cadastre-err-v878356" role="status">{cadastre878356}</small>}
-        {uploadImage&&<><button type="button" onClick={()=>fileRef.current?.click()}>{obraFoto878259(obra)?t("Canviar foto"):t("Afegir foto de l’obra")}</button><input ref={fileRef} type="file" accept="image/*" hidden onChange={e=>{const f=e.target.files?.[0];if(f)uploadImage(f);e.target.value=""}}/></>}
-      </div>
-      <ShareObra878259 obra={obra}/>
-    </div>
+    {/* V87.700 · proposta del 24/11 (aprovada): primer les xifres; a dalt, només la foto (amb «Foto del Cadastre» i «Canviar foto» a sota, V87.694)
+        i «Obra compartida per…»; sense foto, «Afegir foto de l’obra» i «Només la veus tu · Compartir» van al final del Resum */}
+    {(foto700||obra.compartida)&&<div className="cap-resum-v878475">
+      {foto700&&<div className="obra-hero-photo-v878252"><img src={foto700} alt={`Foto de ${obra.nom||"l’obra"}`}/>{fotoBtns700}</div>}
+      {obra.compartida&&<ShareObra878259 obra={obra}/>}
+    </div>}
     {fases696/* V87.696 · amb 2 fases o més, es tria aquí quina es mira (les xifres són d'aquella fase; mai sumades) */}
     {hasBudget?<div className="obra-hero-progress-v878252">
           <div className="lbl"><span>{s.lastN?t("Certificat a origen · C-{n}",{n:s.lastN}):t("Pressupost preparat, sense certificacions")}</span><b>{pct878252(exe456)}</b></div>
@@ -15952,6 +15955,10 @@ function ObraHero878252({obra={},client={},data={},scope={},tabs=[],setTab,uploa
         </div>
       </div>
     </div>;return mob878386?<details className="card bloc-v878426 plega-v878369 pes-v878386"><summary><Layers size={18} aria-hidden="true"/><span className="t"><b>{t("Pes per capítol")}</b></span><span className="xifra">{s.caps.length}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos">{ch}</div><Recollir878432/></details>:ch})()}
+    <div className="peu-resum-v878700">
+      {!foto700&&uploadImage&&<div className="obra-hero-photo-v878252 sense-foto-v878354">{fotoBtns700}</div>}
+      {!obra.compartida&&<ShareObra878259 obra={obra}/>}
+    </div>
   </section>;
 }
 function ObraFollowUp878253({data={},tabs=[],go}){
@@ -25339,7 +25346,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.699",
+    app_version:"87.700",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

@@ -1,0 +1,9 @@
+/* V87.700 · Resum de l'obra: «Afegir foto de l'obra» (sense foto) i «Només la veus tu · Compartir», al final, després de les xifres */
+html:root:root body .peu-resum-v878700{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
+html:root:root body .peu-resum-v878700:empty{display:none}
+html:root:root body .peu-resum-v878700 .obra-hero-photo-v878252.sense-foto-v878354{flex:0 1 auto;order:0;max-width:none;margin:0}
+html:root:root body .peu-resum-v878700 .share-bar-v878259{flex:1 1 260px;min-width:0;margin:0}
+@media (max-width:640px){
+  html:root:root body .peu-resum-v878700 .share-bar-v878259{flex:1 1 100%}
+  html:root:root body .peu-resum-v878700 .obra-hero-photo-v878252.sense-foto-v878354{flex:1 1 100%}
+}
