@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.693";
+const APP_VERSION878264="87.694";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -9027,7 +9027,7 @@ function MenuGrup878663({k,ic,l,items=[],screen,nav}){
   if(items.length<2)return <MB a={dins} i={ic} l={t(l)} on={()=>nav(k)}/>;
   const tria=v=>{window[VAR_VISTA878663[k]]=v;nav(k);try{window.dispatchEvent(new CustomEvent("aco-menu-vista-v878663",{detail:{k,v}}))}catch{}};
   return <>
-    <button type="button" className={"menu-btn compta-cap-v878658 grup-v878663"+(dins?" dins":"")} aria-expanded={ob} onClick={()=>setOb(o=>!o)}>{ic}<span>{t(l)}</span><ChevronDown size={16} className="chev" aria-hidden="true"/></button>
+    <button type="button" className={"menu-btn compta-cap-v878658 grup-v878663"+(dins?" dins":"")} aria-expanded={ob} title={t(l)} onClick={()=>setOb(o=>!o)}>{ic}<span>{t(l)}</span><ChevronDown size={16} className="chev" aria-hidden="true"/></button>
     {items.map(([v,lb,Ic],i)=><button type="button" key={v} className={"menu-btn compta-sub-v878658 sub-v878663"+(ob?" obert":"")+(dins&&act===v?" active":"")+(i===items.length-1?" darrer":"")} onClick={()=>tria(v)}><Ic/><span>{t(lb)}</span></button>)}
   </>;
 }
@@ -9062,7 +9062,7 @@ function ComptaTabs878658({screen,nav}){
   const its=comptaItems878658();if(its.length<2||!its.some(x=>x[0]===screen))return null;
   return <div className="compta-tabs-v878658" role="tablist" aria-label={t("Comptabilitat")}>{its.map(([k,ic,l])=><button type="button" role="tab" key={k} aria-selected={screen===k} className={screen===k?"on":""} data-curt={k==="Bancs"?t("Caixa"):undefined} onClick={()=>nav(k)}>{ic}<span className={k==="Bancs"?"llarg-v878658":undefined}>{t(l)}</span></button>)}</div>;
 }
-function MB({a,i,l,on}){return <button className={`menu-btn ${a?"active":""}`} onClick={on}>{i}<span>{l}</span></button>}
+function MB({a,i,l,on}){return <button className={`menu-btn ${a?"active":""}`} title={l} onClick={on}>{i}<span>{l}</span></button>}/* V87.694 · `title`: el nom, amb el menú plegat */
 function Card({title,children,action,className=""}){return <div className={`card ${className}`.trim()}><div className="card-head"><h2>{title}</h2>{action}</div>{children}</div>}
 // V87.369 · al mòbil, la targeta és una línia plegada (el títol, quants i el primer) i es desplega en tocar-la (l'Héctor: «tot recollit»)
 // V87.432 · l'Héctor (29/10/2026): «remarcar més les targetes principals i anar a menys amb les secundàries… quan desplegues no es
@@ -21919,7 +21919,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
         <div/><div className="pc">{pcCap878429(capCurrent)}</div><div className="imp act fb">{money(capCurrent)}</div>
         <div/><div className="pc">{pcCap878429(capOrigin)}</div><div className="imp ori">{money(capOrigin)}</div>
       </div>
-      <button type="button" className={"cert-cap-v69 cert-cap-toggle-v879 cap-m-v878429"+(isOpen?" obert":"")} onClick={giraCap878429}><span className="nom"><i className="gl">{isOpen?"▾":"▸"} </i>{cap}</span><span className="cert-cap-totals-v87223"><b>{i18nT("Cert.")} {certNum}: {money(capCurrent)}</b><strong>{i18nT("A origen:")} {money(capOrigin)}</strong></span><ChevronRight size={16} className="chev" aria-hidden="true"/></button>
+      <button type="button" className={"cert-cap-v69 cert-cap-toggle-v879 cap-m-v878429"+(isOpen?" obert":"")} onClick={giraCap878429}><span className="nom"><i className="gl">{isOpen?"▾":"▸"} </i>{cap}</span><span className="cert-cap-totals-v87223"><b>{i18nT("Cert.")} {certNum}: {money(capCurrent)}</b>{prevNum?<strong>{i18nT("A origen:")} {money(capOrigin)}</strong>:null/* V87.694 · a la primera, «a origen» és el mateix import */}</span><ChevronRight size={16} className="chev" aria-hidden="true"/></button>
       {isOpen&&items.map((r,rowIdx)=>{
         let qp=qFor(r,prevNum), qa=qDraft(r), ip=certAmount878223(r,prevNum), ia=certAmount878223(r,certNum,qa), qo=qOrigin(r), io=certOriginAmount878223(r,certNum,qa);
         return <div className={`cert-grid-v69 row${qFinal878423(r)!==null?" noexec-v878423":esFora878410(r)?" fora-row-v878411":puja878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)?" puja-v878413":""}`} key={r.id||`${cap}-${rowIdx}`}>
@@ -21932,7 +21932,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
       })}
       {isOpen&&!readOnly&&!clientMode&&!bloq878364&&!contrast878424&&<div className="cert-cap-afegir-v878582"><button type="button" className="secondary small" onClick={()=>afegirAlCap878582(cap)}><Plus size={14} aria-hidden="true"/> {i18nT("Afegir feina en aquest capítol")}</button></div>}
     </div>})}
-    <div className="cert-grid-v69 total">
+    <div className={"cert-grid-v69 total"+(prevNum?"":" sense-ant-v878694")}>
       <div className="total-label">{i18nT("TOTAL CERTIFICACIÓ")} {prevNum||"ANTERIOR"}</div><div>{money(certTotal(prevNum))}</div>
       <div className="total-label2">{i18nT("TOTAL CERTIFICACIÓ")} {certNum}</div><div>{money(certTotal(certNum))}</div>
       <div className="total-label3">{i18nT("TOTAL A ORIGEN")}</div><div>{money(totalOrigin())}</div>
@@ -24479,7 +24479,7 @@ function adrDe878396(c={}){if(c.carrer)return [c.carrer,[c.codiPostal,c.poblacio
 // 16/11/2026: «quan jo faig un pressupost o factura amb gestió total d'una obra d'un client meu com Brava o Socoterm, el format ha de ser
 // l'escollit per ell i no pas el meu… tot i que estigui al meu perfil»)
 function formatClient878621(c){return c&&c.id!=="empresa"&&c.docs878621&&c.docs878621.actiu?c.docs878621:null}
-function emissorDocs878396(client){const sh=docsObraAra6890;if(sh)return {nom:sh.nom,nif:String(sh.nif||""),adr:String(sh.adr||""),tel:String(sh.tel||""),mail:String(sh.mail||""),logo:String(sh.logo||(String(sh.lg6930||"").startsWith("image/")?"data:"+sh.lg6930:""))/* V87.693 · el logo ve sense «data:» */,estil:String(sh.estil||""),color:String(sh.color||""),peu:String(sh.peu||"")};const c=emissorDoc878337(client)||{};const fc=formatClient878621(c);return {nom:issuerFiscalName87100(client),nif:String(c.nif||"").trim(),adr:adrDe878396(c),tel:c.telefon||c.mobil||"",mail:c.email||"",logo:logoClient878315(c),...(fc?{estil:String(fc.estil||""),color:String(fc.color||""),peu:String(fc.peu||"")}:{})}}
+function emissorDocs878396(client){const sh=docsObraAra6890;if(sh)return {nom:sh.nom,nif:String(sh.nif||""),adr:String(sh.adr||""),tel:String(sh.tel||""),mail:String(sh.mail||""),logo:String((/^data:image\//i.test(String(sh.logo||""))?sh.logo:"")||(String(sh.lg6930||"").startsWith("image/")?"data:"+sh.lg6930:""))/* V87.693 · el logo ve sense «data:» */,estil:String(sh.estil||""),color:String(sh.color||""),peu:String(sh.peu||"")};const c=emissorDoc878337(client)||{};const fc=formatClient878621(c);return {nom:issuerFiscalName87100(client),nif:String(c.nif||"").trim(),adr:adrDe878396(c),tel:c.telefon||c.mobil||"",mail:c.email||"",logo:logoClient878315(c),...(fc?{estil:String(fc.estil||""),color:String(fc.color||""),peu:String(fc.peu||"")}:{})}}
 // V87.651 · desa el NIF de qui fa les factures del tècnic on el llegeix emissorTecnic878396: a les dades de l'empresa (comptes d'empresa) o a
 // Ajustos › Documents (el compte de l'Héctor)
 function desaNifEmissor878651(nif){try{if(emissorEmpresa878337()){const cur=empresaInfo878259()||{};lsSet8779("aco_empresa_v878259",JSON.stringify({...cur,nif}))}else{const c=docsCfg878396();desaDocsCfg878396({emissor:{...(c.emissor||{}),nif}})}}catch{}}
@@ -24689,14 +24689,14 @@ function facturaVFPrintHtml878285(doc,obra){
   const esc=escHtmlV8772;
   const dataF=f.data?`${String(f.data).slice(8,10)}/${String(f.data).slice(5,7)}/${String(f.data).slice(0,4)}`:"—";
   const linies=[`<tr><td>${esc(f.descripcio||"")}</td><td class="num">${money(f.baseBruta??f.base)}</td></tr>`,
-    f.ded?`<tr><td>${D("Deducció provisió/descompte")} ${f.ded}%</td><td class="num">-${money((f.baseBruta||0)-(f.base||0))}</td></tr>`:""].join("");
+    f.ded?`<tr><td>${D("Deducció provisió/descompte")} ${escHtmlV8772(f.ded)}%</td><td class="num">-${money((f.baseBruta||0)-(f.base||0))}</td></tr>`:""].join("");
   const prova=f.entorn==="test"?`<div class="prova">${D("Factura de PROVA (entorn de proves de l’AEAT): no té validesa.")}</div>`:"";
   return `<!doctype html><html><head><meta charset="utf-8"><title>${D("Factura")} ${esc(f.numSerie||"")}</title><style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111827;font-size:12px;margin:0;background:#fff}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12mm;border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:14px}h1{margin:0 0 4px;font-size:24px}.qr{text-align:center;font-size:9px;color:#111827;width:40mm}.qr img{width:36mm;height:36mm;display:block;margin:2px auto}.parties{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-bottom:12px}.box{border:1px solid #cbd5e1;border-radius:6px;padding:9px}.box h3{margin:0 0 6px;font-size:11px;color:#64748b;text-transform:uppercase}.box b,.box span{display:block;margin-top:3px}.exp{border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;padding:9px;margin-bottom:12px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:8px;vertical-align:top;text-align:left}th{background:#f1f5f9}.num{text-align:right;white-space:nowrap;width:34mm}.totals{width:86mm;margin-left:auto;margin-top:16px}.totals div{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding:6px 0}.totals .total{border-top:2px solid #111827;border-bottom:0;font-size:17px;margin-top:5px;padding-top:9px}.nota{margin-top:14px;color:#334155}.prova{margin:0 0 12px;padding:8px;border:2px dashed #dc2626;color:#b91c1c;font-weight:700;text-align:center}.foot{margin-top:22px;border-top:1px solid #e5e7eb;padding-top:8px;color:#64748b;font-size:10px}</style></head><body>
   ${prova}<div class="top"><div><h1>${D("FACTURA")}</h1><b>${esc(f.numSerie||"")}</b><br><span>${D("Data:")} ${esc(dataF)}</span></div>${f.qr?`<div class="qr">QR tributario:<img src="${esc(f.qr)}" alt="QR"/>VERI*FACTU</div>`:""}</div>
   <div class="parties"><div class="box"><h3>${D("Emissor")}</h3><b>${esc(e.nom||"")}</b><span>NIF: ${esc(e.nif||"")}</span><span>${esc(e.adreca||"")}</span><span>${esc([e.cp,e.poblacio].filter(Boolean).join(" "))}</span></div><div class="box"><h3>${D("Client")}</h3><b>${esc(dst.nom||"")}</b><span>NIF: ${esc(dst.nif||"")}</span><span>${esc(dst.adreca||"")}</span></div></div>
   <div class="exp"><b>${D("Obra")}</b><br>${esc(typeof codiDoc878589==="function"?codiDoc878589(obra):"")} · ${esc(obra?.nom||"")}${obra?.adreca?`<br><small>${esc(obra.adreca)}${obra?.poblacio?` · ${esc(obra.poblacio)}`:""}</small>`:""}</div>
   <table><thead><tr><th>${D("Concepte")}</th><th class="num">${D("Import")}</th></tr></thead><tbody>${linies}</tbody></table>
-  <div class="totals"><div><span>${D("Base imposable")}</span><b>${money(f.base)}</b></div><div><span>IVA ${f.qualificacio==="S2"?"0":f.iva}%</span><b>${money(f.quota)}</b></div><div class="total"><span>${D("Total factura")}</span><b>${money(f.total)}</b></div>${f.retImp?`<div><span>${D("Retenció")} ${f.ret}%</span><b>-${money(f.retImp)}</b></div><div><span>${D("A cobrar")}</span><b>${money(f.totalCobrar)}</b></div>`:""}</div>
+  <div class="totals"><div><span>${D("Base imposable")}</span><b>${money(f.base)}</b></div><div><span>IVA ${f.qualificacio==="S2"?"0":escHtmlV8772(f.iva)}%</span><b>${money(f.quota)}</b></div><div class="total"><span>${D("Total factura")}</span><b>${money(f.total)}</b></div>${f.retImp?`<div><span>${D("Retenció")} ${escHtmlV8772(f.ret)}%</span><b>-${money(f.retImp)}</b></div><div><span>${D("A cobrar")}</span><b>${money(f.totalCobrar)}</b></div>`:""}</div>
   ${f.qualificacio==="S2"?`<p class="nota">${D("Operació amb inversió del subjecte passiu (art. 84.1.2n f de la Llei 37/1992 de l’IVA).")}</p>`:""}
   <div class="foot">${D("Factura emesa amb VERI*FACTU. Es pot comprovar a la seu electrònica de l’AEAT amb el codi QR.")}</div>
   </body></html>`;
@@ -24985,7 +24985,7 @@ async function openExcelPreview878245(d){
     openDoc?.({type:"excel",title:d.nom||"Excel del pressupost",subtitle:`Excel original · ${d.budgetName||"Pressupost d’obra"} · ${excelSheets.length} full/s`,excelSheets,originalFile:file});
   }catch(error){
     const remoteUrl=d?.url||publicStorageDocumentUrl878245(d);
-    if(remoteUrl){window.open(remoteUrl,"_blank");return;}
+    if(remoteUrl){if(urlSegura878694(remoteUrl))window.open(remoteUrl,"_blank","noopener");return;}
     openDoc?.({type:"document",title:d.nom,subtitle:`L’Excel està registrat, però no s’ha pogut obrir en aquest dispositiu. ${String(error?.message||error)}`});
   }
 }
@@ -25005,7 +25005,7 @@ async function openOriginal(d){
   if(isExcelDocument878245(d)){await openExcelPreview878245(d);return}
   if(d?.storage==="generat"&&String(d?.tipus||"").toUpperCase().includes("PRESSUPOST")){openDoc?.(budgetDocFromCurrent878189(d));return}
   const remoteUrl=d?.url||publicStorageDocumentUrl878245(d);
-  if(d?.storage==="supabase"&&remoteUrl){window.open(remoteUrl,"_blank");return}
+  if(d?.storage==="supabase"&&remoteUrl){if(urlSegura878694(remoteUrl))window.open(remoteUrl,"_blank","noopener");return}
   // V87.429.1 · al visor de l'app (abans una pestanya nova després d'esperar l'arxiu: l'iPhone i l'iPad no l'obrien)
   if(d?.hasFile){obreVisor8784291(d.nom,()=>getDocFile(d.id,d.obraId||obra?.id));return}
   openDoc?.({type:"document",title:d.nom,subtitle:"Document registrat. L’original no està disponible."});
@@ -25313,7 +25313,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.693",
+    app_version:"87.694",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -26833,6 +26833,9 @@ return <div className="cert-print-v8718 cert-print-v8771">
 }
 
 
+// V87.694 · adreça que es pot obrir en una finestra nova: només https: i blob: (una «javascript:» d'una obra compartida s'executaria a l'app)
+function urlSegura878694(u){return /^(https:|blob:)/i.test(String(u||"").trim())}
+if(typeof window!=="undefined")window.__acoUrlSegura878694=urlSegura878694;// per a les proves (tools/proves/v694test.mjs)
 function escHtmlV8772(v){return String(v??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
 function normalizeText87101(v){return String(v||"").trim().toUpperCase().replace(/[\s.-]/g,"")}
 function taxIdLike87101(v){const x=normalizeText87101(v);return /^[A-Z]?[0-9]{7,8}[A-Z0-9]$/.test(x)||/^[A-Z][0-9]{8}$/.test(x)}
@@ -27285,7 +27288,7 @@ function proformaPrintHtml8783(doc,obra,client){entraDocsObra6890(obra);
 function ivaDteDoc878580(d){const s=String(d?.ivaPres878580??"").trim();const dte=parseNum8770(d?.dtePres878580)||0;return {iva:s===""?null:(parseNum8770(s)||0),dte:dte>0&&dte<100?dte:0}}
 function baseDocPres878580(doc,total){const mg=doc?.marges878378;return mg&&mg.mode==="resum"&&(mg.dge>0||mg.bi>0)?total+Math.round(total*(mg.dge||0))/100+Math.round(total*(mg.bi||0))/100:total}
 function totalsIvaDte878580(doc,total,D){const x=doc?.ivaDte878580;if(!x||(!x.dte&&x.iva==null))return "";
-  const b=baseDocPres878580(doc,total),dt=Math.round(b*x.dte)/100,bi=Math.round((b-dt)*100)/100,iv=x.iva!=null?Math.round(bi*x.iva)/100:0,pc=v=>String(v).replace(".",",");
+  const b=baseDocPres878580(doc,total),dt=Math.round(b*x.dte)/100,bi=Math.round((b-dt)*100)/100,iv=x.iva!=null?Math.round(bi*x.iva)/100:0,pc=v=>escHtmlV8772(String(v).replace(".",","));/* V87.694 · escapat */
   return `<div class="totals totals-iva-v878580">${x.dte?`<div><span>${D("Descompte pactat")} (${pc(x.dte)} %)</span><b>−${money(dt)}</b></div><div${x.iva==null?' class="pec"':""}><span>${D(x.iva!=null?"Base imposable":"TOTAL AMB EL DESCOMPTE")}</span><b>${money(bi)}</b></div>`:""}${x.iva!=null?`<div><span>${D("IVA")} (${pc(x.iva)} %)</span><b>${money(iv)}</b></div><div class="pec"><span>${D("TOTAL AMB IVA")}</span><b>${money(bi+iv)}</b></div>`:""}</div>`}
 
 function pressupostObraPrintHtml878153(doc,obra,client){entraDocsObra6890(obra);

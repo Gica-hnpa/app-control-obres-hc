@@ -10,7 +10,7 @@ import { t } from "./i18n.js";
 import { merge3, conflictLabels, diffLabels } from "./merge3.js";
 import { cfgObra878626, filtraDades878626, ajuntaDades878626, ajuntaObra878626, mesEstricta878633, teApartatsNo878633, permis878626, apartatDe878626 } from "./compartir878626.js";
 
-const VERSION = "V87.693";
+const VERSION = "V87.694";
 const APP_KEY = /^aco_/;
 // Claus que són pròpies de cada aparell i no s'han de compartir.
 const EXCLUDE = /(auto_timer|agenda_view|_sync_tick|aco_supabase)/;
@@ -698,6 +698,7 @@ function paint(state, text) {
   // V87.268 · al mòbil i l'iPad el rètol és un punt petit a la capçalera amb una paraula
   badge.dataset.short = state === "busy" ? "…" : state === "offline" ? t("Sense connexió") : state === "error" ? t("Error") : state === "remote" ? t("Actualitzar") : state === "login" ? t("Entrar") : "";
   badge.setAttribute("aria-label", badge.textContent);
+  badge.title = badge.textContent; // V87.694 · amb el menú plegat només es veu el punt: el text, en passar-hi el ratolí
   badge.title = lastErr || (session ? t("Connectat com {correu}", { correu: session.email }) : "");
 }
 

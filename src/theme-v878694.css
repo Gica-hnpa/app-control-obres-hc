@@ -1,0 +1,45 @@
+/* V87.694 · «Plegar el menú» a l'ordinador. Una regla vella (V87.73, `.nav-collapsed .sidebar{width:280px!important}` a partir de 901 px)
+   deixava el menú de 280 px i només hi amagava el nom G3C, l'usuari i «Sortir». Ara es plega de debò on el menú és fix (≥1281 px, o de 900 a 1280 amb ratolí): 76 px,
+   només les icones (el nom, en passar-hi el ratolí) i els avisos del núvol i del disc, només el punt de color (no tapen la pantalla). */
+@media (min-width:1281px) and (hover:hover),(min-width:1281px) and (pointer:fine),(min-width:900px) and (hover:hover) and (pointer:fine){
+  html:root:root body .app-shell.nav-collapsed .sidebar{width:76px!important;min-width:76px!important;padding-left:10px!important;padding-right:10px!important;overflow-x:hidden!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .sidebar-head{display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important}
+  /* el logo de G3C sí (V87.662: «amb el menú plegat, només el logo»); el de l'empresa, no (ja és a la franja G3C de dalt) */
+  html:root:root body .app-shell.nav-collapsed .sidebar .sidebar-head>.brand.amb-logo-v878351{display:none!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .sidebar-head>.brand{margin:0!important;justify-content:center!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .sidebar-head>.collapse-btn{margin:0!important;align-self:center!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .menu-btn,
+  html:root:root body .app-shell.nav-collapsed .sidebar .grup-v878663{justify-content:center!important;padding-left:0!important;padding-right:0!important;gap:0!important;margin-left:0!important;width:100%!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .menu-btn>span,
+  html:root:root body .app-shell.nav-collapsed .sidebar .grup-v878663>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .grup-v878663>.chev{display:none!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .compta-sub-v878658{margin-left:0!important;padding-left:0!important;border-left:0!important}
+  html:root:root body .app-shell.nav-collapsed .sidebar .nav-version-v878264{display:none!important}
+  /* l'usuari i «Sortir» (a la tauleta amb ratolí una regla de la V87.639 els tornava a posar i sortien lletra per lletra) */
+  html:root:root body .app-shell.nav-collapsed .sidebar .sidebar-head>.active-user-v8780,html:root:root body .app-shell.nav-collapsed .sidebar .sidebar-head>.logout-mini-v8778{display:none!important}
+  html:root:root body:has(.app-shell.nav-collapsed) .cloud-badge-v878257,
+  html:root:root body:has(.app-shell.nav-collapsed) .local-save-badge-v878252{font-size:0!important;gap:0!important;padding:6px!important;left:27px!important}
+}
+
+/* ── Certificacions (repàs, V87.694) ── */
+/* la primera certificació al mòbil: sense la ratlla «Total certificació anterior 0,00 €» (no n'hi ha cap) */
+@media (max-width:700px){
+  html:root:root body .cert-grid-v69.total.sense-ant-v878694>.total-label,
+  html:root:root body .cert-grid-v69.total.sense-ant-v878694>.total-label+div{display:none!important}
+}
+/* «Afegir feina» i «Omplir-la des d'un Excel», de la mateixa alçada */
+html:root:root body .cert-eines-v878527{align-items:stretch}
+html:root:root body .cert-eines-v878527>button.secondary,html:root:root body .cert-eines-v878527>.excel-v878527{justify-content:center}
+
+/* ── Resum de l'obra: la foto neta i «Foto del Cadastre» / «Canviar foto» a sota (l'Héctor, 4/12/2026: «pot quedar neta la foto i posar a
+   sota o en un costat de la foto cadastre i canviar foto?»). Sense foto, com fins ara. ── */
+html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354){display:flex!important;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:8px;aspect-ratio:auto!important;height:auto!important;background:none!important;overflow:visible!important;border-radius:0!important;position:relative}
+html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354)>img{flex:1 1 100%;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:8px;display:block}
+html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354)>button,
+html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354)>.cadastre-v878356{position:static!important;left:auto!important;bottom:auto!important;margin:0!important;flex:1 1 auto;justify-content:center;background:#fff!important}
+html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354)>.cadastre-err-v878356{flex:1 1 100%;margin:0}
+@media (max-width:700px){
+  html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354)>img{aspect-ratio:auto;height:170px}
+  html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354)>button,
+  html:root:root body .cap-resum-v878475 .obra-hero-photo-v878252:not(.sense-foto-v878354)>.cadastre-v878356{flex:1 1 0;min-width:0}
+}

@@ -5802,3 +5802,33 @@ V87.693 · Calculadora d'honoraris amb diversos treballs, les tarifes de l'Héct
     (el pressupost sempre obert de la V87.673 i «Descarregar» a la capçalera): fallaven igual amb la V87.692 (`D:/aco-tmp/wt692`).
   - En verd: v693 24, v693logo 5, honoraris332 20, v477 27, v410 26, v431 25, simple354 14, v686 7, v688 9, v689 7, v692 7, docs396 14,
     marca351 20, documents 25, fusio 22, alhora 43, sync 11, v626 22, v560 17, v413 24, v427 17, v449 (42 punts), i18n.
+
+V87.694 · Menú plegat, Certificacions (repàs), la foto del Resum i forats de seguretat (4/12/2026)
+  - L'Héctor (des del mòbil, fora 4 dies): «comença pel que pots fer tu i, sobretot, quan acabis penja-ho tot; després repàs de seguretat i prova
+    els possibles atacs»; «pot quedar neta la foto i posar a sota o en un costat “Foto del Cadastre” i “Canviar foto”?»; «sobretot repassa
+    sempre superbé els paràmetres de seguretat que vam fer un dia».
+  - **Plegar el menú (ordinador):** una regla vella (V87.73, `.nav-collapsed .sidebar{width:280px!important}` a partir de 901 px) deixava el menú
+    de 280 px i només s'hi amagaven el nom G3C, l'usuari i «Sortir». Ara (`src/theme-v878694.css`, on el menú és fix: ≥1281 px o 900–1280 amb
+    ratolí) fa 76 px: el logo de G3C, el ☰ i les icones (el nom en passar-hi el ratolí: `title` a `MB` i als grups); els avisos del núvol i del
+    disc, només el punt (amb el text al `title`). Desplegat, com abans.
+  - **Certificacions (repàs amb captures, `tools/proves/miracert693.mjs`):** a la primera certificació, el capítol diu només «Cert. 1: …» (fora
+    «A origen», que és el mateix import) i al mòbil fora la ratlla «Total certificació anterior 0,00 €»; «Afegir feina» i «Omplir-la des d'un
+    Excel» de la mateixa alçada. La resta de la pantalla es manté (ja validada al repàs del pressupost).
+  - **Resum de l'obra:** la foto neta; «Foto del Cadastre» i «Canviar foto» a sota, en una fila (abans, a sobre de la foto). Sense foto, com abans.
+  - **Seguretat (revisió de les plantilles HTML i de l'accés des de fora):**
+    - PDF del pressupost: el descompte pactat i l'IVA (`totalsIvaDte878580`) i, a la factura de VeriFactu, la deducció, l'IVA i la retenció
+      ara s'escapen (un compte editor d'una obra compartida hi podia posar codi a mà amb l'API).
+    - Obrir un document de l'obra: només adreces `https:` o `blob:` i amb `noopener` (`urlSegura878694`); una «javascript:» no s'obre.
+    - Correu (`googleMail.js` › `mime`): només adreces de correu de debò al «To:» (un correu d'agent amb un salt de línia podia afegir una
+      còpia amagada «Bcc:» amb el PDF).
+    - El logo d'una altra empresa (obra compartida) només com a imatge `data:image/` (una adreça de fora diria qui mira el document).
+    - `dompurify` (dins de jsPDF) 3.4.17 → 3.5.1: `npm audit` 0 vulnerabilitats.
+    - Comprovat des de fora (només llegir): capçaleres de Render (5 regles + HSTS) i CSP de l'app; anon denegat a totes les taules i funcions,
+      arxius privats, registre tancat, aco-ia 401/403, enllaç del client fals rebutjat; cap secret als fitxers de Git; `/__dades-locals`
+      amb clau i origen. **L'SQL de paquets (V87.653) ja és executat** al núvol; el de **vigilància (V87.646) encara no** (no hi ha
+      `aco_errors`, `aco_estat_nuvol` ni `aco_ping`).
+    - Queda per a més endavant (cal provar-ho a l'iPhone): dibuixar les impressions en un iframe amb `sandbox` (ara al servidor de
+      l'ordinador, sense CSP, un text amb codi d'una obra compartida s'executaria en imprimir si quedés algun forat).
+  - Proves: nova `v694test` (11); posades al dia `v411test` («fora de pressupost» a la targeta, V87.675) i `v428test` («Capítol des de
+    l'oferta d'un industrial» a «Afegir», V87.676.2). Eines noves: `tools/proves/miracert693.mjs` (captures de Certificacions sense marques)
+    i `tools/proves/mirapc693.mjs` (captura de la pantalla tal com es veu, menú plegat).

@@ -73,7 +73,11 @@ export function htmlCos(text) {
 const alternativa = (text, fa) => [`Content-Type: multipart/alternative; boundary="${fa}"`, "", `--${fa}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", linies(b64Text(text)), `--${fa}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", linies(b64Text(htmlCos(text))), `--${fa}--`];
 export async function mime({ to = [], subject = "", text = "", adjunts = [] }) {
   const fr = "aco" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), fa = "alt" + fr;
-  const cap = [`To: ${to.join(", ")}`, `Subject: ${capcalera(subject)}`, "MIME-Version: 1.0"];
+  // V87.694 · només adreces de correu de debò: un correu d'agent amb un salt de línia (posat per un altre compte en una obra compartida)
+  // podia afegir una capçalera nova al missatge (p. ex. «Bcc:», una còpia amagada amb el PDF)
+  const dest = to.map(x => String(x ?? "").trim()).filter(x => /^[^\s@,;<>"()\\]+@[^\s@,;<>"()\\]+\.[^\s@,;<>"()\\]+$/.test(x));
+  if (!dest.length) throw new Error("Cap adreça de correu vàlida.");
+  const cap = [`To: ${dest.join(", ")}`, `Subject: ${capcalera(subject)}`, "MIME-Version: 1.0"];
   if (!adjunts.length) return [...cap, ...alternativa(text, fa)].join("\r\n");
   const parts = [`--${fr}`, ...alternativa(text, fa)];
   for (const a of adjunts) {

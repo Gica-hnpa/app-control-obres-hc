@@ -67,7 +67,7 @@ i 2 tècnics (Oriol Borràs, Martí Sais), cadascun amb el seu compte al núvol.
     Ajustos › «Estat del núvol» i `aco_ping()` per a UptimeRobot): **l'Héctor l'ha d'executar**, i després posar el mínim de contrasenya a 10
     a Supabase i crear els dos avisos d'UptimeRobot (passos a l'informe de seguretat de Claude Docs).
   - **Paquets (V87.653):** SQL `aco_paquets_v878653.sql` (taula `aco_paquets` sense permisos directes; `aco_paquets_meus()` i, només per a
-    l'administrador, `aco_paquets_llista/posa/treu`): **l'Héctor l'ha d'executar**. Sense l'SQL, tothom té tots els paquets del seu perfil.
+    l'administrador, `aco_paquets_llista/posa/treu`): **executat** (comprovat des de fora el 4/12/2026).
   - Funció `aco_espai()` (V87.263, `supabase/aco_espai_v87263.sql`): mida de la base de dades i dels arxius per a
     Configuració → «Espai al núvol» (només l’Héctor; els comptes d’empresa reben null). És «security definer»: el
     Security Advisor la marca com a avís, i és d’esperar.
@@ -167,10 +167,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.693 a Render):**
+**Estat (publicada la V87.694 a Render):**
 - **Pressupost clar, 2a tanda** (V87.677–679): barra «＋ Afegir · PDF · Enviar · ⋯», «D’on ve el preu», pressupost més net, «Demanar preu» (Excel per a l’industrial). Revisió a fons
   (https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs) a les V87.680–682 (no la franja de l’obra plegada). Les proves d’abans porten marques (`barra-prova-v878677`…); el repàs, sense.
-- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes» (les de l’Héctor, 2025 + IPC), logo de la constructora a l’obra compartida.
+- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes» (les de l’Héctor, 2025 + IPC), logo de la constructora a l’obra compartida. 4/12: 694 menú plegat, Certificacions, foto del Resum i forats de seguretat (vigilància 646: SQL sense executar).
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, Gualta de Brava): capítol des d’una oferta, «Adjudicar i passar-ho al pressupost»,
   mà d’obra de l’empresa al banc.
 - **Al mòbil, res trepitjat** (V87.676.1): `repas411.mjs` mira els textos trepitjats i el que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
@@ -285,9 +285,6 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
     i a Ajustos no hi ha cap botó per activar-lo. Preguntar a l’Héctor si s’activa sol per als constructors (prova pilot).
     `auditoria.mjs` (20/10/2026): ja fa lliscar els menús llargs abans de mirar si una opció és tapada (amb 16-17 opcions,
     «Accions» del pressupost sortia com a tapat); 0 problemes a les 180 pantalles de l’Héctor ni a les de Brava i Oriol.
-  - **Comptador automàtic de temps**: compta com a feina el temps que només es consulta una obra (l’Héctor, 19/10/2026: «no pot
-    ser que entri a consultar i em compti com a feina executada»). Replantejar-lo a la versió següent (p. ex. que comenci quan
-    s’escriu o es fa alguna cosa, o preguntar en sortir).
   - ~~Llegir un pressupost en PDF~~: fet a la V87.305. (Abans: d’un client i passar-lo a un pressupost de l’app; el text dels PDF
     ja es llegeix per files a `albaraFromPdf878259`).
   - **Google Drive dins de l’app** (botó «Des de Google Drive», Google Picker): cal que l’Héctor creï una clau d’API al seu
