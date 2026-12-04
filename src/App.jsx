@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.703";
+const APP_VERSION878264="87.704";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -3155,7 +3155,13 @@ function QuickExpedientForm878254({clients=[],onSubmit,allAgents=[],fixedClientI
     for(const c of clients||[])posa(clientAsAgent878192(c),c);
     return {tecnic:[...m.tecnic],constructora:[...m.constructora],promotor:[...m.promotor]}},[allAgents,clients]);
   const promotorNames=[...new Set([...(clients||[]).map(c=>c.nom),...(allAgents||[]).filter(a=>agentMatchesField878188(a,"promotor")).map(a=>a.nom)].filter(Boolean))];
+  // V87.704 · la carpeta de l'obra al teu ordinador, ja en crear-la (si hi ha la carpeta de la feina triada a Ajustos)
+  const[feina704,setFeina704]=useState(false);
+  const[carp704,setCarp704]=useState(()=>{try{return localStorage.getItem("aco_carpeta_nova_v878704")||"nova"}catch{return "nova"}});
+  useEffect(()=>{const u=currentAppUser8779();if(!u||!(potCopia878520()||window.__acoTriaCarpetaObra6900))return;despatxRec878625(u).then(r=>setFeina704(!!r?.dir)).catch(()=>{})},[]);
+  const cc704=Array.isArray(selClient?.carpeta6900)?selClient.carpeta6900:null;
   function submit(e){
+    try{if(feina704)localStorage.setItem("aco_carpeta_nova_v878704",carp704)}catch{}
     try{localStorage.setItem("aco_last_worktype_v878254",tipus);if(client&&client!=="__new__")localStorage.setItem("aco_last_client_v878254",client)}catch{}
     onSubmit?.(e);
   }
@@ -3198,6 +3204,11 @@ function QuickExpedientForm878254({clients=[],onSubmit,allAgents=[],fixedClientI
         <label><span>{i18nT("Població")}</span><input name="poblacio" list="poblacio-list-v8773" value={poblacio} onChange={e=>{const v=e.target.value;setPoblacio(v);const c=cpForPoblacio8773(v);if(c)setCp(c)}} placeholder={i18nT("Palamós")}/></label>
       </div>
     </fieldset>
+    {feina704&&<fieldset className="quick-exp-box-v878304 carpeta-nova-v878704"><legend>{i18nT("Carpeta al teu ordinador")}</legend>
+      <input type="hidden" name="carpeta6900" value={carp704}/>
+      <div className="seg-v878515" role="group" aria-label={i18nT("Carpeta al teu ordinador")}>{[["nova","Crear-ne una de nova"],["enllaca","Enllaçar amb una que ja tinc"],["no","Ara no"]].map(([k,l])=><button type="button" key={k} aria-pressed={carp704===k} onClick={()=>setCarp704(k)}>{i18nT(l)}</button>)}</div>
+      {carp704==="nova"&&cc704&&<small className="on-v878704">{i18nT("A {cami}",{cami:cc704.join(" › ")})}</small>}
+    </fieldset>}
     <details className="quick-exp-more-v878254">
       <summary>{i18nT("Més dades ara")} <em>{i18nT("opcional")}</em></summary>
       <div className="quick-exp-grid-v878254">
@@ -4103,6 +4114,54 @@ const nomesLocal6900=f=>/\.(dwg|dxf|dwl2?|rvt|rfa|skp|ifc|pln|3dm|max|psd|bak|zi
 async function camina6900(root,path){let d=root;for(const n of path||[]){try{d=await d.getDirectoryHandle(n)}catch{return null}}return d}
 // tria una carpeta (les proves hi posen window.__acoTriaCarpetaObra6900)
 async function triaCarpeta6900(rec){return window.__acoTriaCarpetaObra6900?window.__acoTriaCarpetaObra6900():window.showDirectoryPicker({mode:"readwrite",id:"aco-carpeta-obra",startIn:rec?.dir})}
+// la carpeta nova d'una obra dins de «pare», amb les subcarpetes de les obres del costat (la que en té més) com a plantilla
+async function creaCarpetaObra6900(pare,obra){
+  let model=[];for await(const [,h] of pare.entries()){if(h.kind!=="directory")continue;const s=[];for await(const [n2,h2] of h.entries())if(h2.kind==="directory"&&!ignora878625(n2))s.push(n2);if(s.length>model.length)model=s}
+  const nom=nomObraDir878625(obra);let nomF=nom,i=2;while(true){let ja=null;try{ja=await pare.getDirectoryHandle(nomF)}catch{}if(!ja)break;nomF=`${nom} (${i++})`}
+  const nova=await pare.getDirectoryHandle(nomF,{create:true});for(const n2 of model.sort())await nova.getDirectoryHandle(n2,{create:true});
+  return nova;
+}
+// V87.704 · en crear l'obra (l'Héctor, 29/11/2026, punt 69, pas 2: «en crear l'obra i a Documents: Crear-ne una de nova… dins la carpeta del
+// client, que es posa a la seva fitxa, o Enllaçar amb una que ja tinc»). «nova»: a la carpeta del client (la de la seva fitxa de Contactes); si
+// no en té, es tria i es desa a la fitxa. «enllaca»: es tria la carpeta de l'obra i, si el client no en tenia, la de sobre queda com la seva.
+// Primer el selector (que dona permís a la carpeta triada); el permís de la carpeta de la feina només es demana si no cal triar res.
+async function carpetaObraNova6900(obra,client,mode,setClients){
+  const user=currentAppUser8779();const r0=user?await despatxRec878625(user):null;if(!r0?.dir)return {error:"carpeta"};
+  const posaClient=p=>{if(client?.id&&setClients&&Array.isArray(p))setClients(ps=>(ps||[]).map(c=>c.id===client.id?{...c,carpeta6900:p}:c))};
+  const tria=async()=>{try{return await triaCarpeta6900(r0)}catch(e){throw Object.assign(new Error(String(e?.message||e)),{codi:String(e?.name)==="AbortError"?"cancel":"carpeta-no"})}};
+  try{
+    let h;
+    if(mode==="enllaca")h=await tria();
+    else{
+      const cc=Array.isArray(client?.carpeta6900)?client.carpeta6900:null;
+      let pare=null;
+      if(cc){try{let q=await r0.dir.queryPermission?.({mode:"readwrite"});if(q&&q!=="granted")q=await r0.dir.requestPermission({mode:"readwrite"});if(q&&q!=="granted")return {error:"permis"}}catch{}pare=await camina6900(r0.dir,cc)}
+      if(!pare){pare=await tria();let pp=null;try{pp=await r0.dir.resolve(pare)}catch{}if(!pp)return {error:"fora"};posaClient(pp)}
+      h=await creaCarpetaObra6900(pare,obra);
+    }
+    let p=null;try{p=await r0.dir.resolve(h)}catch{}if(!p||!p.length)return {error:"fora"};
+    if(mode==="enllaca"&&!Array.isArray(client?.carpeta6900))posaClient(p.slice(0,-1));
+    const r1=(await despatxRec878625(user))||r0;await desaDespatxRec878625(user,{...r1,obres:{...(r1.obres||{}),[obra.id]:p}});
+    return {ok:true,cami:p};
+  }catch(e){return {error:e?.codi||"carpeta-no",msg:String(e?.message||"")}}
+}
+// V87.704 · la carpeta de les obres d'un client, a la seva fitxa de Contactes (ordinador amb Chrome o Edge i la carpeta de la feina triada)
+function CarpetaClient6900({client,setClients}){
+  const user=currentAppUser8779();
+  const[rec,setRec]=useState(undefined);const[msg,setMsg]=useState("");
+  useEffect(()=>{if(!user)return;const ll=()=>despatxRec878625(user).then(r=>setRec(r||null)).catch(()=>setRec(null));ll();window.addEventListener("aco-despatx-878625",ll);return()=>window.removeEventListener("aco-despatx-878625",ll)},[]);// eslint-disable-line react-hooks/exhaustive-deps
+  if(!setClients||!client?.id||client.compartida||!rec?.dir||!(potCopia878520()||window.__acoTriaCarpetaObra6900))return null;
+  const cc=Array.isArray(client.carpeta6900)?client.carpeta6900:null;
+  const posa=p=>setClients(ps=>(ps||[]).map(c=>c.id===client.id?(p?{...c,carpeta6900:p}:(({carpeta6900,...x})=>x)(c)):c));
+  const tria=async()=>{setMsg("");let h;try{h=await triaCarpeta6900(rec)}catch(e){if(String(e?.name)!=="AbortError")setMsg(t("No s’ha pogut fer servir la carpeta: {m}",{m:String(e?.message||e||"")}));return}
+    let p=null;try{p=await rec.dir.resolve(h)}catch{}if(!p){setMsg(t("Ha de ser una carpeta de dins de «{c}».",{c:rec.nom||""}));return}posa(p)};
+  return <div className={"carpeta-obra-v878690 carpeta-client-v878704"+(cc?" enllacada":"")}>
+    <FolderSync size={18} aria-hidden="true"/>
+    <span className="t">{cc?<><small>{t("Carpeta de les seves obres")}</small><b title={(cc.length?cc:[rec.nom]).join(" › ")}>{(cc.length?cc:[rec.nom]).join(" › ")}</b></>:<b>{t("Carpeta de les seves obres")}</b>}</span>
+    <span className="bts"><button type="button" className="secondary" onClick={tria}>{cc?t("Canviar"):t("Triar la carpeta")}</button>{cc&&<button type="button" className="link" onClick={()=>{setMsg("");posa(null)}}>{t("Treure")}</button>}</span>
+    {msg&&<p className="msg" role="status">{msg}</p>}
+  </div>;
+}
 function CarpetaObra6900({obra}){
   const user=currentAppUser8779();
   const[rec,setRec]=useState(undefined);const[fent,setFent]=useState(false);const[msg,setMsg]=useState("");
@@ -4119,13 +4178,11 @@ function CarpetaObra6900({obra}){
   const enllaca=async h=>{const r0=await despatxRec878625(user);if(!r0?.dir)return {error:"carpeta"};let p=null;try{p=await r0.dir.resolve(h)}catch{}if(!p||!p.length)return {error:"fora"};
     await desaDespatxRec878625(user,{...r0,obres:{...(r0.obres||{}),[obra.id]:p}});return sincro()};
   const enllacaUna=()=>fes(async()=>{const r0=await arrel();let h;try{h=await triaCarpeta6900(r0)}catch(e){if(String(e?.name)==="AbortError")return {error:"cancel"};throw e}return enllaca(h)});
-  const creaNova=()=>fes(async()=>{const r0=await arrel();let pare;try{pare=await triaCarpeta6900(r0)}catch(e){if(String(e?.name)==="AbortError")return {error:"cancel"};throw e}
+  // V87.704 · si el client té la carpeta de les seves obres (la seva fitxa de Contactes), s'hi crea sense preguntar on
+  const creaNova=()=>fes(async()=>{const cl704=clientsAra878434().find(c=>c.id===obra.client);if(Array.isArray(cl704?.carpeta6900)){await arrel();const r=await carpetaObraNova6900(obra,cl704,"nova",null);return r?.ok?sincro():r}
+    const r0=await arrel();let pare;try{pare=await triaCarpeta6900(r0)}catch(e){if(String(e?.name)==="AbortError")return {error:"cancel"};throw e}
     let p=null;try{p=await r0.dir.resolve(pare)}catch{}if(!p)return {error:"fora"};
-    // les subcarpetes de les obres del costat (la que en té més), com a plantilla
-    let model=[];for await(const [,h] of pare.entries()){if(h.kind!=="directory")continue;const s=[];for await(const [n2,h2] of h.entries())if(h2.kind==="directory"&&!ignora878625(n2))s.push(n2);if(s.length>model.length)model=s}
-    const nom=nomObraDir878625(obra);let nomF=nom,i=2;while(true){let ja=null;try{ja=await pare.getDirectoryHandle(nomF)}catch{}if(!ja)break;nomF=`${nom} (${i++})`}
-    const nova=await pare.getDirectoryHandle(nomF,{create:true});for(const n2 of model.sort())await nova.getDirectoryHandle(n2,{create:true});
-    return enllaca(nova)});
+    return enllaca(await creaCarpetaObra6900(pare,obra))});
   const treu=async()=>{if(!confirm(t("Deixar d’enllaçar aquesta obra amb la seva carpeta? No s’esborra res, ni de la carpeta ni de l’app.")))return;const r0=await despatxRec878625(user);if(!r0)return;const ob={...(r0.obres||{})};delete ob[obra.id];await desaDespatxRec878625(user,{...r0,obres:ob});setMsg("")};
   return <div className={"carpeta-obra-v878690"+(cami?" enllacada":"")}>
     <FolderSync size={18} aria-hidden="true"/>
@@ -7332,6 +7389,9 @@ function addObra(e){
   setClientId(clientFinal.id);
   setTab("Resum");
   nav("Obra");
+  // V87.704 · la carpeta de l'obra al teu ordinador (dins del clic de «Crear», perquè el navegador deixi triar la carpeta)
+  const carp704=String(f.get("carpeta6900")||"");
+  if(carp704==="nova"||carp704==="enllaca")carpetaObraNova6900(obraNew,clientFinal,carp704,setClients).then(r=>{if(r?.error&&r.error!=="cancel")alert(r.error==="fora"?t("Ha de ser una carpeta de dins de la carpeta de la feina."):r.error==="permis"?t("Cal el permís del navegador per fer servir la carpeta. Torna-ho a provar i digues que sí."):t("No s’ha pogut fer servir la carpeta: {m}",{m:String(r.msg||r.error)}))}).catch(()=>{});
 }
 function addEvent(e){e.preventDefault();let f=new FormData(e.currentTarget);
   const data=String(f.get("data")||"").trim();
@@ -11332,7 +11392,7 @@ function FitxaClient({client,obres,odata={},partidaLibrary=[],setPartidaLibrary,
   function changeCp(v){setForm(f=>{const pob=poblacioForCp8773(v);return {...f,codiPostal:v,poblacio:pob||f.poblacio,provincia:provinciaForCp8773(v)||f.provincia}})}
   function changePoblacio(v){setForm(f=>{const cp=cpForPoblacio8773(v);return {...f,poblacio:v,codiPostal:cp||f.codiPostal,provincia:provinciaForCp8773(cp)||provinciaForPoblacio8773(v)||f.provincia}})}
   function save(){
-    const fixed={...form};
+    const fixed={...form};delete fixed.carpeta6900;
     // V87.434 · la quota, el preu per hora i l'acord es desen a la seva targeta («Acord amb el client»)
     delete fixed.quotaFixa;delete fixed.preuHoraQuota;delete fixed.acord878434;
     if(fixed.rao && fixed.nif && sameFiscalValue87101(fixed.rao,fixed.nif)) fixed.rao=fixed.nom||fixed.rao;
@@ -11358,6 +11418,7 @@ function FitxaClient({client,obres,odata={},partidaLibrary=[],setPartidaLibrary,
   return <div className="stack client-fitxa-v8773"><button className="secondary" onClick={back}>{i18nT("← Tornar")}</button><Card title={form.nom||client.nom} action={<div className="actions-inline">{estret663&&!edit&&<button className="secondary" onClick={()=>setShowDetails(v=>!v)}>{showDetails?i18nT("Amagar dades"):i18nT("Veure dades")}</button>}<button className="secondary editar-v878663" onClick={()=>{setShowDetails(true);setEdit(!edit)}}>{edit?i18nT("Tancar edició"):i18nT("Editar")}</button>{edit&&setClients&&<button className="danger" onClick={eliminar}>{i18nT("Eliminar")}</button>}{edit&&<button className="primary" onClick={save}>{i18nT("Guardar client")}</button>}</div>}>
     <DatalistCP8773/>
     <div className="client-profile-v8773"><div className="client-logo big">{logo?<img src={logo} alt=""/>:inicials878315(form.nom||"CL")}</div><div><h2>{form.nom||i18nT("Client")}</h2><p>{form.rao||i18nT("Raó social pendent")}</p><span>{i18nT(form.tipus||"Client")}</span><TelsContacte878315 items={[[form.telefon,""],[form.mobil,""],...contactesDe878315(form).map(p=>[p.mobil,p.nom])]}/>{/@/.test(form.email||"")&&<a className="mail-v878315" href={"mailto:"+String(form.email).trim()}>{String(form.email).trim()}</a>}</div>{edit&&<span className="logo-acts-v878315"><label className="upload-label secondary">{logo?i18nT("Canviar el logo"):i18nT("Posar logo")}<input type="file" accept="image/*" onChange={e=>{const fl=e.target.files?.[0];e.target.value="";if(fl)redueixLogo878315(fl).then(setLogo).catch(er=>alert(er.message))}}/></label>{logo&&<button type="button" className="link" onClick={()=>setLogo("")}>{i18nT("Treure el logo")}</button>}</span>}</div>
+    <CarpetaClient6900 client={client} setClients={setClients}/>
     {showDetails&&<div className="form-grid client-details-collapsible-v87106">
       <label><span>{i18nT("Nom visible / raó social *")}</span><input list="clients-mem" value={form.nom||""} onChange={e=>set("nom",e.target.value)} disabled={!edit}/><datalist id="clients-mem"><option value="SOCOTERM">{i18nT("SOCOTERM")}</option><option value="BRAVA CONSTRUCCIONS">{i18nT("BRAVA CONSTRUCCIONS")}</option><option value="RICARDO · COPROCAT">{i18nT("RICARDO · COPROCAT")}</option></datalist></label>
       <label><span>{i18nT("Nom fiscal alternatiu")}</span><input value={form.rao||""} onChange={e=>set("rao",e.target.value)} disabled={!edit} placeholder={i18nT("Nom fiscal si és diferent del nom visible")}/></label>
@@ -25348,7 +25409,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.703",
+    app_version:"87.704",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

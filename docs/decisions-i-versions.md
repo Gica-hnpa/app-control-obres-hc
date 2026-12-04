@@ -5972,3 +5972,17 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v703test` (17: ordinador, afegir hores a un dia buit i recarregar, mòbil de 360 px, castellà). Posades al dia: `v525test`
     (al mòbil «+ Afegir hores» i «+ Despesa» a la mateixa fila, V87.657) i `pantallestest` («Veure-ho» sense número, V87.695). En verd:
     tempstest 14, v525 15, pantalles 13, i18n.
+
+- **V87.704 · La carpeta de l'obra en crear-la** (4/12/2026). Pas 3 de «Ves per ordre i penja-ho» (V87.690 deixava enllaçar la carpeta des
+  de Documents, però només després de crear l'obra).
+  - «Nova obra» (només a l'ordinador i amb la carpeta de la feina triada a Ajustos): **«Carpeta al teu ordinador»** amb «Crear-ne una de
+    nova» (de sortida) · «Enllaçar amb una que ja tinc» · «Ara no». La finestra recorda l'última tria. Si el client ja té carpeta, diu
+    «A 01_CLIENT › …» i la crea allà sense preguntar; si no, la primera vegada es tria on i aquella carpeta queda com la del client.
+  - La carpeta nova porta el nom de l'obra (el codi d'expedient si en té) i les mateixes subcarpetes que l'obra del costat que en té més
+    (`creaCarpetaObra6900`, també a Documents › «Crear-ne una de nova», que ara també fa servir la carpeta del client).
+    «Enllaçar»: la carpeta de sobre queda com la del client si no en tenia. Mai s'esborra res del disc.
+  - Contactes › fitxa del client: **«Carpeta de les seves obres»** amb el camí, «Canviar» i «Treure» (o «Triar la carpeta»)
+    (`CarpetaClient6900`, camp `carpeta6900` del client). «Guardar client» no la trepitja (es treu del formulari en desar).
+  - Funció comuna `carpetaObraNova6900(obra, client, mode)`; estils `src/theme-v878704.css`.
+  - Proves: nova `v704test` (18: sense carpeta de la feina, client nou, mateix client sense preguntar, enllaçar, «Ara no», Documents, fitxa
+    del client, desar la fitxa, treure, recarregar), amb una carpeta de l'OPFS en lloc del disc.

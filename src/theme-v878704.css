@@ -1,0 +1,11 @@
+/* V87.704 · la carpeta de l'obra en crear-la i la carpeta del client a la seva fitxa */
+html body .carpeta-nova-v878704{display:flex;flex-direction:column;gap:8px}
+html body .carpeta-nova-v878704 .seg-v878515{flex-wrap:wrap;align-self:flex-start;border-radius:10px}
+html body .carpeta-nova-v878704 .seg-v878515>button{border-radius:8px}
+html body .carpeta-nova-v878704 .on-v878704{font-size:13px;color:var(--co-ink-3,#5F7075);overflow-wrap:anywhere}
+html body .carpeta-client-v878704{margin:4px 0 10px}
+html body .carpeta-client-v878704 .t small{display:block}
+html body .carpeta-client-v878704 .t b{overflow-wrap:anywhere}
+/* «Treure» i «Desenllaçar»: enllaç de text, no una caixa grisa */
+html:root:root body .carpeta-obra-v878690>.bts>button.link{border:0;background:none;box-shadow:none;color:var(--co-accent,#1D4ED8);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0 6px;cursor:pointer}
+html:root:root body .carpeta-obra-v878690>.bts>button.link:focus-visible{outline:2px solid var(--co-accent,#1D4ED8);outline-offset:2px}
