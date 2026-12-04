@@ -10,6 +10,8 @@ const ara = () => new Date().toISOString();
 const CLIENTS = {
   marta: { id: "client-demo-marta", nom: "Marta Puig Serra", rao: "", tipus: "Particular", contacte: "Marta Puig", telefon: "600 000 001", email: "marta.puig@exemple.test", adreca: "C/ Nou, 5, 3r 1a", codiPostal: "17230", poblacio: "Palamós", nif: "00000001R", color: "blue", logo: "" },
   comunitat: { id: "client-demo-comunitat", nom: "Comunitat de Propietaris C/ Major 12", rao: "Comunitat de Propietaris C/ Major 12", tipus: "Promotor", contacte: "Anna Ferrer (administradora)", telefon: "600 000 002", email: "administracio@exemple.test", adreca: "C/ Major, 12", codiPostal: "17220", poblacio: "Sant Feliu de Guíxols", nif: "H00000002", color: "green", logo: "" },
+  // V87.701 · una segona comunitat per a l'administrador de finques
+  comunitat2: { id: "client-demo-comunitat2", nom: "Comunitat de Propietaris Av. del Mar 23", rao: "Comunitat de Propietaris Av. del Mar 23", tipus: "Promotor", contacte: "Pere Prova (president)", telefon: "600 000 009", email: "avmar23@exemple.test", adreca: "Av. del Mar, 23", codiPostal: "17220", poblacio: "Sant Feliu de Guíxols", nif: "H00000009", color: "orange", logo: "" },
   immo: { id: "client-demo-immo", nom: "Immobiliària Costa Prova", rao: "Immobiliària Costa Prova SL", tipus: "Immobiliària / agència", contacte: "Laia Soler", telefon: "600 000 003", email: "laia@exemple.test", adreca: "Av. de Castell d’Aro, 40", codiPostal: "17250", poblacio: "Platja d’Aro", nif: "B00000003", color: "orange", logo: "" },
   jordi: { id: "client-demo-jordi", nom: "Jordi Vila Roca", rao: "", tipus: "Particular", contacte: "Jordi Vila", telefon: "600 000 004", email: "jordi.vila@exemple.test", adreca: "Mas Roca, s/n", codiPostal: "17251", poblacio: "Calonge", nif: "00000004W", color: "purple", logo: "" },
   promo: { id: "client-demo-promo", nom: "Promocions Empordà Prova", rao: "Promocions Empordà Prova SL", tipus: "Promotor", contacte: "Xavier Pons", telefon: "600 000 005", email: "xavier.pons@exemple.test", adreca: "C/ de la Riera, 20", codiPostal: "17001", poblacio: "Girona", nif: "B00000005", color: "teal", logo: "" },
@@ -201,6 +203,24 @@ function obres(perfil, inici = false) {
       horesK: [["f1", -2, 8, "Oficial", { treballador: true, observacions: "Sanejat de fissures" }]] } }),
     o("coberta", "Coberta magatzem Mas Roca", "Gestió integral d’obra", CLIENTS.jordi, "Pressupostat", "Mas Roca, s/n", "Calonge", "17251", { dades: { partides: partides(COBERTA), tasques: [tasca("cob1", 4, "Demanar pressupost de retirada a l’empresa RERA")] } }),
   ];
+  // V87.701 · l'administrador de finques: dues obres de comunitats. La façana, en curs (pressupost de la constructora, una certificació,
+  // planning, una acta i la junta); la coberta, per adjudicar (dues ofertes d'impermeabilització per comparar). Sense hores ni despeses.
+  const finques = [
+    o("facana", "Façana Comunitat C/ Major 12", "Gestió integral d’obra", CLIENTS.comunitat, "En curs / Actiu", "C/ Major, 12", "Sant Feliu de Guíxols", "17220", { constructor: "Construccions Prova SL", dades: {
+      partides: partides(FACANA), certificacions: certificacions(FACANA, [-6]), ganttConfig87217: planning(FACANA, -12, [5, 15, 10]),
+      agents: [agent("fac-constr", "Xavier Prova", "Constructora / contractista", "Construccions Prova SL"), agent("fac-pres", "Anna Ferrer", "Promotor", "Comunitat de Propietaris C/ Major 12")],
+      actes: [acta("fac1", 1, -10, "Visita d’obra: bastida i sanejat", "Bastida muntada a les dues façanes, amb la xarxa i la senyalització de la vorera.\nS’han començat a sanejar les fissures de la façana principal.\nEs recorda als veïns que no s’han d’obrir les finestres que donen a la bastida mentre s’hi treballa.", "Signada", ["ag-demo-fac-constr", "ag-demo-fac-pres"], { promotor: "Comunitat de Propietaris C/ Major 12", constructor: "Construccions Prova SL" })],
+      notes: [nota(1, -3, "Un veí del 3r 2a avisa d’una taca d’humitat a l’habitació que dona a la façana. La constructora la mirarà en sanejar aquell tram.")],
+      tasques: [tasca("fac1", 1, "Revisar els ancoratges de la bastida", "Alta"), tasca("fac2", 5, "Enviar la certificació 1 als propietaris")],
+      citaK: [["fac", 1, "07:30", "Inici de la reparació de façana", "Obra"], ["facj", 8, "19:00", "Junta de propietaris: seguiment de l’obra", "Visita"]] } }),
+    o("coberta-com", "Coberta Comunitat Av. del Mar 23", "Gestió integral d’obra", CLIENTS.comunitat2, "Pendent de resposta", "Av. del Mar, 23", "Sant Feliu de Guíxols", "17220", { dades: {
+      industrials878608: [
+        { id: "of-demo-imp1", industrial: "Impermeabilitzacions Prova", capitol: "01 COBERTA", import: "", data: iso(-6), estat: "rebuda", notes: "Termini: 3 setmanes. Garantia de 10 anys.", fitxer: { nom: "Oferta impermeabilització.pdf" }, linies: [{ codi: "01.01", cap: "01 COBERTA", ut: "m2", concepte: "Retirada de la impermeabilització vella i neteja", q: 180, pu: 9.5 }, { codi: "01.02", cap: "01 COBERTA", ut: "m2", concepte: "Impermeabilització amb làmina de PVC", q: 180, pu: 31 }, { codi: "01.03", cap: "01 COBERTA", ut: "ut", concepte: "Bunyols i baixants nous", q: 4, pu: 140 }], createdAt: ara(), updatedAt: ara() },
+        { id: "of-demo-imp2", industrial: "Cobertes Costa Prova", capitol: "01 COBERTA", import: "", data: iso(-2), estat: "rebuda", notes: "Termini: 5 setmanes. Garantia de 15 anys.", fitxer: { nom: "Pressupost coberta.pdf" }, linies: [{ codi: "01.01", cap: "01 COBERTA", ut: "m2", concepte: "Retirada de la impermeabilització vella i neteja", q: 180, pu: 8 }, { codi: "01.02", cap: "01 COBERTA", ut: "m2", concepte: "Impermeabilització amb làmina de PVC", q: 180, pu: 34.5 }, { codi: "01.03", cap: "01 COBERTA", ut: "ut", concepte: "Bunyols i baixants nous", q: 4, pu: 120 }], createdAt: ara(), updatedAt: ara() },
+      ],
+      tasques: [tasca("cc1", 4, "Presentar les dues ofertes a la junta")],
+      citaK: [["cc", 4, "19:30", "Junta de propietaris: obra de la coberta", "Visita"]] } }),
+  ];
   // V87.605 · «Exemples per començar» dels comptes de debò (l'Héctor, 12/11/2026: per ensenyar l'app als de la prova pilot; després es
   // treuen i s'hi entra un expedient seu): pocs i variats. El tècnic sense el mòdul d'obra no veu certificacions: la casa, només a Gestió total.
   if (inici && perfil === "tecnic") return [direccio, aixecament, tecnic[0], tecnic[1]];
@@ -209,12 +229,13 @@ function obres(perfil, inici = false) {
   if (perfil === "constructor") return constructora;
   if (perfil === "complet") return [casa, direccio, aixecament, tecnic[0], tecnic[1]];
   if (perfil === "treballador") return constructora.slice(0, 2);
+  if (perfil === "finques") return finques;
   return [];
 }
 
 // Despeses: les de l'obra (albarans, factura que els inclou, subcontracta) i les pròpies del tècnic
 function despeses(perfil, inici = false) {
-  const obra = perfil === "tecnic" || perfil === "complet" ? "" : "obra-demo-reforma";
+  const obra = perfil === "tecnic" || perfil === "complet" || perfil === "finques" ? "" : "obra-demo-reforma";
   const out = [];
   if (obra && perfil !== "treballador") {
     out.push({ id: "alb-demo-1", data: iso(-35), obraId: obra, tipus: "Albarà", proveidor: "Materials Costa Prova", numero: "A-1021", base: "186.40", iva: "21", total: "225.54", linies: [{ concepte: "Ciment gris (sacs de 25 kg)", quantitat: "12", unitat: "ut", preu: "8.20", import: 98.4 }, { concepte: "Sorra rentada (big bag)", quantitat: "2", unitat: "ut", preu: "44", import: 88 }], notes: "", facturatClient: false, capitol: "02 PALETERIA", createdAt: ara(), updatedAt: ara() });

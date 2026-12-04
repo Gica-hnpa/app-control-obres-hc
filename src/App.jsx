@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.700";
+const APP_VERSION878264="87.701";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -11686,7 +11686,9 @@ let clientNom=o=>nomClientObra878347(o,clients)||"—";
 // V87.289 · Promotor: el client del client (on factura el client). Si és el mateix client o no se sap, «—».
 const promotorNom878289=o=>{const p=String(o.propietat||"").trim();return p&&!/^pendent$/i.test(p)&&normalizeSearch878191(p)!==normalizeSearch878191(clientNom(o))?p:""};
 // V87.664 · si el client i el promotor són la mateixa persona, només una vegada, a Promotor (l'Héctor, 26/11/2026)
-const mateixProm878664=o=>{const p=String(o.propietat||"").trim();return !!p&&!/^pendent$/i.test(p)&&normalizeSearch878191(p)===normalizeSearch878191(clientNom(o))};
+// V87.701 · a l'administrador de finques, a la columna «Comunitat» (la comunitat és el client i el promotor alhora; a «Promotor», «—»)
+const mateixProm878664=o=>!esFinques878652()&&mateixP878701(o);
+const mateixP878701=o=>{const p=String(o.propietat||"").trim();return !!p&&!/^pendent$/i.test(p)&&normalizeSearch878191(p)===normalizeSearch878191(clientNom(o))};
 const textSort878192=v=>String(v??"").trim();
 const compareText878192=(a,b)=>textSort878192(a).localeCompare(textSort878192(b),"ca",{numeric:true,sensitivity:"base"});
 const compareExpedients878192=(a,b)=>{
@@ -25346,7 +25348,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.700",
+    app_version:"87.701",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

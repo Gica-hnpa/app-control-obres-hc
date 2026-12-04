@@ -167,10 +167,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.700 a Render):**
+**Estat (publicada la V87.701 a Render):**
 - **Pressupost clar, 2a tanda** (V87.677–679): barra «＋ Afegir · PDF · Enviar · ⋯», «D’on ve el preu», pressupost més net, «Demanar preu» (Excel per a l’industrial). Revisió a fons
   (https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs) a les V87.680–682 (no la franja de l’obra plegada). Les proves d’abans porten marques (`barra-prova-v878677`…).
-- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes», logo de la constructora a l’obra compartida. 4/12: 694 menú plegat, Certificacions, foto del Resum i forats de seguretat (vigilància 646: SQL sense executar); 695 repàs del tècnic (8 de 9 punts); 696 les fases no se sumen mai (memòria «fases-mai-sumades»); 697 Llibreria en dues pestanyes, parte per fase; 698 fotos en gran i diversos arxius alhora a Documents; 699 fotos en gran a les actes i els partes; 700 «Tornar» del mòbil només dins d’una obra i «Compartir» al final del Resum.
+- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes», logo de la constructora a l’obra compartida. 4/12: 694 menú plegat, Certificacions, foto del Resum i forats de seguretat (vigilància 646: SQL sense executar); 695 repàs del tècnic (8 de 9 punts); 696 les fases no se sumen mai (memòria «fases-mai-sumades»); 697 Llibreria en dues pestanyes, parte per fase; 698 fotos en gran i diversos arxius alhora a Documents; 699 fotos en gran a les actes i els partes; 700 «Tornar» del mòbil només dins d’una obra i «Compartir» al final del Resum; 701 exemples de finques.
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, Gualta de Brava): capítol des d’una oferta, «Adjudicar i passar-ho al pressupost»,
   mà d’obra de l’empresa al banc.
 - **Al mòbil, res trepitjat** (V87.676.1): `repas411.mjs` mira els textos trepitjats i el que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
@@ -180,7 +180,7 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
   el que ha de ser «molt i molt clar»: **passar les dades, modificar-les i adjudicar**, i fer-lo **a mà o des de les ofertes** (amb marge o sense).
   Fet: aparellar les línies de l’oferta (segures, per mirar, noves; `aparellaOferta` a `src/industrials.js`), ofertes dins del capítol, pressupost buit
   Importar · Des de les ofertes · A mà, «quadra / no quadra» en llegir un PDF. **Següent (V87.677):** barra de 4 botons, «Afegir» en una finestra,
-  d’on ve el preu, «Demanar preu» (Excel per a l’industrial i tornar-lo pel codi). Mirar l’oferta de DEU a Gualta (Brava) a la còpia del núvol de l’1/12.
+  d’on ve el preu, «Demanar preu» (Excel per a l’industrial i tornar-lo pel codi).
 - **Repàs del Pressupost de l’obra** (V87.672–675, 29–30/11/2026; detall a `docs/decisions-i-versions.md`). **Norma:** el que tenen diversos
   perfils, a tots alhora (o a «Per fer també als altres perfils» del repàs). Següent: Certificacions.
 - **Comparatiu d'industrials** (V87.669 per capítols; V87.671): resum a dalt, «Partida per partida» (pressupost), «Peça per peça entre les ofertes»
@@ -203,7 +203,7 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
   Factures); els posa l'Héctor a Ajustos › Comptes del núvol (cal l'SQL `aco_paquets_v878653.sql`). Detall a `docs/decisions-i-versions.md`.
 - **Administrador de finques** (V87.652, perfil `finques`): només les obres de les comunitats (ofertes, pressupost, certificacions sense
   factura, actes i documents); «Comunitat» en lloc de «Client». Perfils i paquets (preus per decidir) a «Perfils i paquets de l'app» (Claude
-  Docs i `docs/Perfils i paquets 2026-11-20.pdf`). Següent: exemples de comunitats i el convidat gratuït a una obra.
+  Docs i `docs/Perfils i paquets 2026-11-20.pdf`). Exemples de comunitats: V87.701. Següent: el convidat gratuït a una obra.
 - **Tècnic** (l’Héctor i `oriol`, `marti`): expedients amb paquets i filtres, encàrrecs tècnics (cèdula, CEE, ITE, amiant: passos, documents
   i enllaços), honoraris (calculadora, pressupostos i factures), Hores, Les meves despeses (per apartats, gestoria), Facturació (estats,
   cobraments, gestoria, gràfiques per comparar anys), Rendiment, Contactes, Agenda amb Google Calendar i nota de veu, Visites (actes i notes), Documents.

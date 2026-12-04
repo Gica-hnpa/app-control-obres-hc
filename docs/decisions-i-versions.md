@@ -5937,3 +5937,14 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     compte, «Obra compartida per…». Sense foto, «Afegir foto de l'obra» (i «Foto del Cadastre») van al final del Resum, amb «Només la veus tu ·
     Compartir» (`.peu-resum-v878700`, `theme-v878700.css`).
   - Proves: nova `v700test` (12). Posades al dia: `v464test` i `v475test` («Compartir» al final).
+
+- **V87.701 · Exemples per a l'administrador de finques** (4/12/2026; CLAUDE.md: «Següent: exemples de comunitats»). Fins ara, un compte de finques
+  amb «Omplir-lo amb dades d'exemple» o «Afegir els exemples» quedava buit (`obres()` de `src/dadesDemo.js` tornava `[]` per a «finques») i les
+  despeses d'exemple anaven a una obra que no hi era.
+  - Dues obres de comunitats: **Façana Comunitat C/ Major 12** (en curs: pressupost de la constructora, una certificació, planning, una acta
+    signada, una nota d'un veí, tasques i la junta a l'agenda) i **Coberta Comunitat Av. del Mar 23** (pendent de resposta: dues ofertes
+    d'impermeabilització de tres partides cadascuna per comparar, i la junta per presentar-les). Una segona comunitat a Contactes. Sense hores ni despeses.
+  - Llista d'obres de finques: la comunitat (client i promotor alhora) surt a la columna «Comunitat» i «—» a «Promotor» (amb la regla de la
+    V87.664, sortia a «Promotor» i la columna «Comunitat» quedava buida). A la resta de perfils, igual que abans.
+  - Proves: nova `v701test` (12). Posada al dia `perfils326test` (del 26/11: «Comparatiu d’industrials», la Llibreria al menú, xips de la llista d’obres i
+    l’ordre del menú del treballador; fallava en 4 punts des d’abans). En verd: v652 23, v653 37, perfils326 36, v605 13, v664 33, expcols 15.
