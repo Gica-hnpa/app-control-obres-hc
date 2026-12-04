@@ -167,10 +167,10 @@ L’SQL de la **V87.409** (enllaç per signar) ja és executat (el 27/10 a la ni
 sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gmail.googleapis.com › projecte «Control d’obres» › Habilitar.
 **AutoFirma:** «No s’ha pogut obrir» era l’app que tallava la connexió (V87.411); falta que l’Héctor ho torni a provar.
 
-**Estat (publicada la V87.701 a Render):**
+**Estat (publicada la V87.702 a Render):**
 - **Pressupost clar, 2a tanda** (V87.677–679): barra «＋ Afegir · PDF · Enviar · ⋯», «D’on ve el preu», pressupost més net, «Demanar preu» (Excel per a l’industrial). Revisió a fons
   (https://claude.ai/artifact/KvzmhgEFRi3grdTh4w2GHs) a les V87.680–682 (no la franja de l’obra plegada). Les proves d’abans porten marques (`barra-prova-v878677`…).
-- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes», logo de la constructora a l’obra compartida. 4/12: 694 menú plegat, Certificacions, foto del Resum i forats de seguretat (vigilància 646: SQL sense executar); 695 repàs del tècnic (8 de 9 punts); 696 les fases no se sumen mai (memòria «fases-mai-sumades»); 697 Llibreria en dues pestanyes, parte per fase; 698 fotos en gran i diversos arxius alhora a Documents; 699 fotos en gran a les actes i els partes; 700 «Tornar» del mòbil només dins d’una obra i «Compartir» al final del Resum; 701 exemples de finques.
+- **2/12 nit:** V87.683 moure a una altra fase; 684 sèries de factures d’honoraris; 685 CEE anteriors, promotor, calendari conveni Girona (`CONVENI_GI6870`: afegir-hi cada any nou). 686 encàrrecs combinats; 687 magatzem i descans del fitxatge; 688 llista única dels encàrrecs; 689 PDF d’obra compartida amb el format de la constructora; 690 carpeta de cada obra (Documents). 3/12: 691 «Nova factura» compta per al pressupost d’honoraris; 692 el format de l’empresa no fa sortir «Canvis alhora»; 693 calculadora d’honoraris amb diversos treballs i «Les meves tarifes», logo de la constructora a l’obra compartida. 4/12: 694 menú plegat, Certificacions, foto del Resum i forats de seguretat (vigilància 646: SQL sense executar); 695 repàs del tècnic (8 de 9 punts); 696 les fases no se sumen mai (memòria «fases-mai-sumades»); 697 Llibreria en dues pestanyes, parte per fase; 698 fotos en gran i diversos arxius alhora a Documents; 699 fotos en gran a les actes i els partes; 700 «Tornar» del mòbil només dins d’una obra i «Compartir» al final del Resum; 701 exemples de finques; 702 el mòbil agafa sempre la versió nova (`v702test`).
 - **Ofertes al pressupost i mà d’obra de l’empresa** (V87.676.2–3, Gualta de Brava): capítol des d’una oferta, «Adjudicar i passar-ho al pressupost»,
   mà d’obra de l’empresa al banc.
 - **Al mòbil, res trepitjat** (V87.676.1): `repas411.mjs` mira els textos trepitjats i el que surt dels botons. **Abans de publicar un canvi de pantalla:** `bash D:/aco-tmp/repas6761.sh 360 es <comptes>`
@@ -311,8 +311,8 @@ sortia «falta activar la Gmail API»: console.cloud.google.com/apis/library/gma
 - **Auditoria de seguretat (10/10/2026)**: `docs/auditoria-seguretat.md`, ordenada per urgència. Resolts el
   13/10/2026: domini `controlobres.app` registrat i registre de comptes tancat a Supabase. Còpies del núvol actives
   des del 13/10/2026. Contrasenyes `0000`/`1919`/`socoterm` fora del codi i compte `pol` esborrat a la V87.260.
-- **App sense cobertura: fet a la V87.271**; provat per l’Héctor al mòbil i a l’iPad en mode avió el 16/10/2026 (falta el flux
-  d’actualització quan es puja una versió nova a Render).
+- **App sense cobertura: fet a la V87.271**; provat per l’Héctor al mòbil i a l’iPad en mode avió el 16/10/2026; l’actualització
+  amb poca cobertura, arreglada a la V87.702.
 - **Esborrar de l’historial de GitHub la còpia de dades de juliol**
   (`DADES_REPARADES/app-control-obres-hector-backup-reparat-v87-211-2026-07-22.json`, dades reals de clients).
   Es va treure del repositori a la V87.259.2, però continua als commits antics. Cal reescriure l’historial

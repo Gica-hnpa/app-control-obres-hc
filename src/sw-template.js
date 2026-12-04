@@ -49,13 +49,19 @@ self.addEventListener("fetch", event => {
   if (url.pathname.includes("/__dades-locals")) return;       // desat a l'ordinador: directe
   if (url.searchParams.has("vn")) return;                     // V87.614 · comprovar si hi ha versió nova: sempre la xarxa, sense guardar-la
   if (req.mode === "navigate") {
+    // V87.702 · l'Héctor, 4/12/2026, fora de casa: «no ho veig al mòbil». Amb poca cobertura (la pàgina tarda més de 3 s) l'app
+    // s'obria amb la còpia guardada, i «caches.match» busca primer a la còpia MÉS VELLA (es guarden dues versions): el mòbil es
+    // quedava amb la versió d'abans, també després de tocar «Actualitzar». Ara: (1) primer la còpia d'aquesta versió; (2) la
+    // pàgina que arriba tard de la xarxa també es guarda, per a la vegada següent.
+    let copia = null;
+    const net = fetch(req).then(res => { if (res && res.ok) copia = res.clone(); return res; });
+    event.waitUntil(net.then(() => copia && caches.open(CACHE).then(c => c.put("./index.html", copia))).catch(() => {}));
     event.respondWith((async () => {
       try {
-        const res = await Promise.race([fetch(req), timeout(3000)]);
-        if (res && res.ok) { const c = await caches.open(CACHE); c.put("./index.html", res.clone()).catch(() => {}); }
-        return res;
+        return await Promise.race([net, timeout(3000)]);
       } catch {
-        return (await caches.match("./index.html", MATCH)) || (await caches.match(req, MATCH)) || Response.error();
+        const meva = await caches.open(CACHE).then(c => c.match("./index.html", MATCH)).catch(() => null);
+        return meva || (await caches.match("./index.html", MATCH)) || (await caches.match(req, MATCH)) || Response.error();
       }
     })());
     return;

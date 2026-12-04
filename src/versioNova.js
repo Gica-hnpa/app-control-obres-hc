@@ -46,7 +46,13 @@ function avisa() {
   b.type = "button";
   b.className = "primary";
   b.textContent = t("Actualitzar");
-  b.addEventListener("click", () => { try { location.reload(); } catch {} });
+  // V87.702 · abans de tornar a carregar, que el mòbil acabi de guardar la versió nova (si no, amb poca cobertura tornava a obrir la vella)
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    b.textContent = t("Actualitzant…");
+    try { await esperaVersioGuardada(); } catch {}
+    try { location.reload(); } catch {}
+  });
   const x = document.createElement("button");
   x.type = "button";
   x.className = "tanca";
@@ -58,7 +64,26 @@ function avisa() {
   document.body.appendChild(d);
 }
 
+// V87.702 · demana al navegador el sw.js nou i espera (15 s com a molt) que hagi guardat la versió nova i en sigui el responsable
+async function esperaVersioGuardada() {
+  const sw = typeof navigator !== "undefined" ? navigator.serviceWorker : null;
+  if (!sw?.getRegistration) return;
+  const r = await sw.getRegistration();
+  if (!r) return;
+  await Promise.race([r.update().catch(() => {}), new Promise(res => setTimeout(res, 8000))]);
+  const w = r.installing || r.waiting;
+  if (!w) return;
+  await new Promise(res => {
+    const fi = () => { if (w.state === "activated" || w.state === "redundant") res(); };
+    w.addEventListener("statechange", fi);
+    setTimeout(res, 15000);
+    fi();
+  });
+}
+
 export function startVersioNova() {
+  // V87.702 · també en obrir l'app (abans, només en tornar-hi des d'una altra app o cada 10 minuts)
+  setTimeout(() => { comprova(true); }, 8000);
   setInterval(() => { comprova(); }, 10 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") comprova(); });
   window.addEventListener("online", () => { comprova(); });

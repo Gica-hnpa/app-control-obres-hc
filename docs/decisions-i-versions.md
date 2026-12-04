@@ -5948,3 +5948,15 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     V87.664, sortia a «Promotor» i la columna «Comunitat» quedava buida). A la resta de perfils, igual que abans.
   - Proves: nova `v701test` (12). Posada al dia `perfils326test` (del 26/11: «Comparatiu d’industrials», la Llibreria al menú, xips de la llista d’obres i
     l’ordre del menú del treballador; fallava en 4 punts des d’abans). En verd: v652 23, v653 37, perfils326 36, v605 13, v664 33, expcols 15.
+
+- **V87.702 · El mòbil agafa sempre la versió nova** (4/12/2026). L'Héctor, fora de casa i des del mòbil, després de la V87.701: «no ho veig al
+  mòbil». Render servia bé la 701, però amb poca cobertura el mòbil es quedava amb la versió d'abans:
+  - Si la pàgina tardava més de 3 s, l'app s'obria amb la còpia guardada, i `caches.match` la buscava primer a la còpia **més vella** (es
+    guarden dues versions): el mòbil obria la d'abans, també després de tocar «Actualitzar», i fins i tot **sense cobertura** obria la vella
+    tenint la nova guardada. Ara (`src/sw-template.js`) primer la còpia d'aquesta versió, i la pàgina que arriba tard de la xarxa també es
+    guarda per a la vegada següent.
+  - L'avís «Hi ha una versió nova» només sortia en tornar a l'app des d'una altra o al cap de 10 minuts: ara també en obrir-la (8 s després).
+    «Actualitzar» («Actualitzant…») espera que el mòbil hagi guardat la versió nova abans de tornar a carregar (`src/versioNova.js`).
+  - Proves: nova `v702test` (7: dues versions compilades, un servidor que fa lenta la pàgina o s'apaga, mòbil amb la A guardada). Sobre la
+    V87.701 en fallaven 3 (avís, «Actualitzar» i sense cobertura: sempre la A); amb la 702, 7 de 7. `v699test` es pot passar al mòbil
+    (`MOBIL=1`): 12 de 12. En verd: offline 10, v614 29, i18n.
