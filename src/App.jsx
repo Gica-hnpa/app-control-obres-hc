@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.704";
+const APP_VERSION878264="87.705";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -25409,7 +25409,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.704",
+    app_version:"87.705",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -28873,7 +28873,7 @@ function readAlbaraText878259(text){
 async function readAlbaraAI878259(a){
   if(!iaCridable()||!await iaActiva())return null;
   const arxiu=arxiuDeDataUrl(a.pdf||a.foto);if(!arxiu&&!a.pdfText)return null;
-  try{return despesaDeIa(await iaCrida("despesa",{arxius:arxiu?[arxiu]:[],text:String(a.pdfText||"").slice(0,8000)}))}
+  try{return despesaDeIa(await iaCrida("despesa",{arxius:arxiu?[arxiu]:[],text:String(a.pdfText||"").slice(0,8000)}),a.pdfText)}
   catch(e){if(e.offline||e.status===404)return null;throw e}
 }
 function fillAlbara878259(x,p){

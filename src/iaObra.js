@@ -124,9 +124,35 @@ export async function pressupostDeIa(file, text, onPas) {
   return partidesDeIa(resp);
 }
 
+// V87.705 · Les dates dels documents d'aquí són dia-mes-any. L'Héctor, 10/12/2026 (factura de MARBRES TRAMUNTANA amb «Fecha 25-11-26»):
+// la IA l'havia llegit com any-mes-dia (2025-11-26). Si el text del document porta la data, es mira quina és: si la IA l'ha girada, la del text.
+const DATA_TXT = /(?<!\d)(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?!\d)/g;
+const isoOk = (y, m, d) => {
+  const Y = +y, M = +m, D = +d;
+  if (!(M >= 1 && M <= 12 && D >= 1 && D <= 31)) return "";
+  const dt = new Date(Date.UTC(Y, M - 1, D));
+  return dt.getUTCMonth() === M - 1 ? `${String(Y).padStart(4, "0")}-${String(M).padStart(2, "0")}-${String(D).padStart(2, "0")}` : "";
+};
+export function dataDelText(iso, text) {
+  const v = String(iso || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || !text) return iso;
+  const dmy = [], girades = [];
+  for (const m of String(text).matchAll(DATA_TXT)) {
+    const any = m[3].length === 2 ? "20" + m[3] : m[3];
+    const bona = isoOk(any, m[2], m[1]);
+    if (!bona) continue;
+    dmy.push(bona);
+    // la mateixa data llegida al revés: «25-11-26» → 2025-11-26
+    if (m[3].length === 2 && m[1].length === 2) { const g = isoOk("20" + m[1], m[2], m[3]); if (g) girades.push([g, bona]); }
+  }
+  if (dmy.includes(v)) return iso;
+  const g = girades.find(([x]) => x === v);
+  return g ? g[1] : iso;
+}
 // Resposta de «despesa» → el que espera fillAlbara878259, amb el tipus de despesa de l'app
-export function despesaDeIa(r) {
-  return { ...r, tipusApp: r?.tipus === "factura" ? "Material" : r?.tipus === "albara" ? "Albarà" : "" };
+export function despesaDeIa(r, text) {
+  const dates = r && text ? { data: dataDelText(r.data, text), venciment: dataDelText(r.venciment, text) } : {};
+  return { ...r, ...dates, tipusApp: r?.tipus === "factura" ? "Material" : r?.tipus === "albara" ? "Albarà" : "" };
 }
 // Els albarans que una factura diu que inclou (la seva llista d'albarans de la mateixa obra sense factura): pel número, sense espais ni guions
 export function albaransDeFactura(nums, candidats) {

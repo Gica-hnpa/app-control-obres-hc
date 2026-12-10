@@ -60,8 +60,9 @@ const SYS_DESPESA = `Llegeixes albarans, factures i tiquets de compra d'empreses
 - nif: el NIF o CIF del proveïdor (mai el del client). adreca: el carrer i el número de l'adreça fiscal del proveïdor; cp: el seu codi postal;
   poblacio: la seva població. telefon i email: els del proveïdor. Si no hi surten, buits.
 - numero: el número del document.
-- data: la data del document en format AAAA-MM-DD.
-- venciment: la data de venciment o de pagament que diu la factura, en format AAAA-MM-DD; si no n'hi ha, buit.
+- data: la data del document en format AAAA-MM-DD. Aquí les dates s'escriuen sempre dia-mes-any: «25-11-26» o «25/11/26» és el
+  25 de novembre de 2026 (2026-11-25), mai el 26 de novembre de 2025.
+- venciment: la data de venciment o de pagament que diu la factura, en format AAAA-MM-DD (també dia-mes-any); si no n'hi ha, buit.
 - base: import sense IVA. iva: el percentatge d'IVA (el principal, si n'hi ha més d'un). total: import amb IVA.
 - isp: true si diu inversió del subjecte passiu.
 - albarans: en una factura, els números dels albarans que inclou.

@@ -5986,3 +5986,14 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Funció comuna `carpetaObraNova6900(obra, client, mode)`; estils `src/theme-v878704.css`.
   - Proves: nova `v704test` (18: sense carpeta de la feina, client nou, mateix client sense preguntar, enllaçar, «Ara no», Documents, fitxa
     del client, desar la fitxa, treure, recarregar), amb una carpeta de l'OPFS en lloc del disc.
+
+- **V87.705 · La data de les factures llegides amb IA, sempre dia-mes-any** (10/12/2026). L'Héctor: «perquè llegeix malament la data de
+  factura???» (MARBRES TRAMUNTANA, factura 664, «Fecha 25-11-26»: a l'app, 26/11/2025 i «Vençuda · 26/12/2025»). La IA l'havia llegit com
+  any-mes-dia.
+  - A l'app (`dataDelText` i `despesaDeIa(r, text)` a `src/iaObra.js`): si el PDF porta text, la data i el venciment que diu la IA es miren
+    amb les dates escrites al document; si la IA l'ha girada («25-11-26» → 2025-11-26), es posa la del text (2026-11-25). Si ja coincideix amb
+    alguna data del document, o el document no porta text (foto, PDF escanejat), no es toca.
+  - Funció `aco-ia` (`supabase/functions/aco-ia/index.ts`): a les instruccions, «aquí les dates s'escriuen sempre dia-mes-any». Per a les fotos i
+    els PDF escanejats; **l'Héctor l'ha de tornar a enganxar** (Edge Functions › aco-ia › Code › enganxar › Deploy). La resta de la funció és la
+    de la V87.645.
+  - Proves: nova `v705test` (14: 10 sense navegador i 3 amb l'app i la IA simulada: la factura de Marbres, una data ja bona, una del 2025 de debò).
