@@ -5997,3 +5997,16 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     els PDF escanejats; **l'Héctor l'ha de tornar a enganxar** (Edge Functions › aco-ia › Code › enganxar › Deploy). La resta de la funció és la
     de la V87.645.
   - Proves: nova `v705test` (14: 10 sense navegador i 3 amb l'app i la IA simulada: la factura de Marbres, una data ja bona, una del 2025 de debò).
+
+- **V87.706 · Els filtres dels llistats amb caselles, i decimals a «Materials»** (10/12/2026). L'Héctor: «quan faig llistar despeses… m'ha de
+  donar l'oportunitat de clicar si són tots els que vull o marcar quins vull, perquè per a la gestoria li envio tots excepte la mà d'obra… i igual
+  per la resta» i «no deixa posar decimals a materials».
+  - Tots els llistats (`Llistat878501`: despeses, factures, certificacions, rendiment, hores, partes, actes…): cada filtre (Grup, Proveïdor, Obra,
+    Pagament, Estat…) és una llista amb caselles («Tots» i cada opció) en lloc d'un desplegable d'un de sol (`MultiFiltre878706`). El botó diu
+    «Tots», «Cap», el triat, «Tots menys Mà d'obra» o «3 de 7», i el mateix surt a dalt del PDF. Les línies sense aquella dada, «(en blanc)».
+    Esc o clicar fora tanca la llista (Esc ja no tanca tot el llistat). Al mòbil, la llista oberta ocupa tota la fila. «Any» continua d'un sol any.
+  - Certificació › «Hores i materials» (`AdminMonthlyCostModal878127`): la casella «Materials» ensenyava el número ja calculat i en escriure la
+    coma la treia; ara ensenya el que s'escriu (amb el desglossament, la suma com abans).
+  - Proves: nova `v706test` (17: despeses amb «tots menys la mà d'obra», un, dos, cap, Esc, clicar fora, «Treure els filtres», Rendiment, mòbil de
+    360 px i «1746,5» a Materials → 1.746,50). Posades al dia `v501test`, `v517test` i `v578test` (triaven amb el desplegable). En verd: v501 14,
+    v517 15, v578 13, pantalles 13, i18n, i el repàs del mòbil.

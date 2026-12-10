@@ -1,0 +1,19 @@
+/* V87.706 · els filtres dels llistats amb caselles («Tots» o els que es marquin) */
+html body .llistat-v878501 .ll-multi-v878706{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0}
+html body .llistat-v878501 .ll-multi-v878706>.nom{font-size:12.5px;font-weight:700;color:var(--co-ink-2,#334155)}
+html body .llistat-v878501 .ll-multi-v878706>.tria{display:flex;align-items:center;justify-content:space-between;gap:6px;box-sizing:border-box;width:100%;min-height:42px;padding:8px 10px;border:1.5px solid #C3CED6;border-radius:10px;background:#fff;color:var(--co-ink,#152328);font:500 15px var(--app-font);text-align:left;cursor:pointer;box-shadow:none}
+html body .llistat-v878501 .ll-multi-v878706>.tria .res{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .llistat-v878501 .ll-multi-v878706>.tria svg{flex:none;transition:transform .15s}
+html body .llistat-v878501 .ll-multi-v878706.obert>.tria{border-color:var(--co-accent,#1D4ED8)}
+html body .llistat-v878501 .ll-multi-v878706.obert>.tria svg{transform:rotate(180deg)}
+html body .llistat-v878501 .ll-multi-v878706>.tria:focus-visible{outline:2px solid var(--co-accent,#1D4ED8);outline-offset:2px}
+html body .llistat-v878501 .ll-multi-v878706>.ops{position:absolute;z-index:30;top:100%;left:0;margin-top:4px;min-width:100%;width:max-content;max-width:min(360px,90vw);max-height:320px;overflow:auto;padding:6px;background:#fff;border:1.5px solid #C3CED6;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.16);display:flex;flex-direction:column;gap:2px}
+html body .llistat-v878501 .ll-multi-v878706>.ops label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:40px;padding:6px 8px;border-radius:8px;font-size:15px;font-weight:500;color:var(--co-ink,#152328);cursor:pointer;overflow-wrap:anywhere}
+html body .llistat-v878501 .ll-multi-v878706>.ops label.tots{font-weight:700;border-bottom:1px solid #E2E8F0;border-radius:8px 8px 0 0}
+html body .llistat-v878501 .ll-multi-v878706>.ops input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--co-accent,#1D4ED8)}
+@media (hover:hover){html body .llistat-v878501 .ll-multi-v878706>.ops label:hover{background:#EFF6FF}}
+/* al mòbil: en obrir-lo, ocupa tota la fila i la llista va a sota (no surt de la pantalla) */
+@media (max-width:700px){
+  html body .llistat-v878501 .ll-multi-v878706.obert{grid-column:1/-1}
+  html body .llistat-v878501 .ll-multi-v878706>.ops{position:static;width:auto;max-width:none;box-shadow:none}
+}

@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.705";
+const APP_VERSION878264="87.706";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -15121,7 +15121,7 @@ function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCe
 function PantallaSencera878489({titol,sub,onTorna,children,peu=null,senseFet=false,className=""}){
   const ref=useRef(onTorna);ref.current=onTorna;const el494=useRef(null);
   useEffect(()=>{
-    const k=e=>{if(e.key!=="Escape"||document.querySelector(".modal-backdrop"))return;const totes=[...document.querySelectorAll(".pantalla-v878489")];if(el494.current&&totes[totes.length-1]!==el494.current)return;e.stopImmediatePropagation();e.preventDefault();ref.current?.()};
+    const k=e=>{if(e.key!=="Escape"||document.querySelector(".modal-backdrop,.ll-multi-v878706.obert"))return;const totes=[...document.querySelectorAll(".pantalla-v878489")];if(el494.current&&totes[totes.length-1]!==el494.current)return;e.stopImmediatePropagation();e.preventDefault();ref.current?.()};
     window.addEventListener("keydown",k,true);
     return()=>window.removeEventListener("keydown",k,true)},[]);
   return createPortal(<div ref={el494} className={"pantalla-v878489 "+className} role="dialog" aria-modal="true" aria-label={titol} onMouseDown={e=>{if(e.target===e.currentTarget)ref.current?.()}}>
@@ -21121,7 +21121,7 @@ function AdminMonthlyCostModal878127({certNum,initial={},close,save,split,capOpt
       <datalist id={conceptDatalistId878131}>{conceptHistory878131.map(c=><option key={c} value={c}/>)}</datalist>
       <datalist id={materialDatalistId878131}>{materialConceptHistory878131.map(c=><option key={c} value={c}/>)}</datalist>
       <div className="table-wrap"><table className="admin-monthly-table-v878127 admin-monthly-table-v878131 admin-split-table-v87223"><thead><tr><th className="admin-split-check-v87223">{splitOpen87223?t("Moure"):""}</th><th>{t("Concepte feina")}</th><th>{t("Dia")}</th><th>{t("Oficial (h)")}</th><th>{t("Ajudant / peó (h)")}</th><th>{t("Materials")}</th><th>{t("Total línia")}</th><th></th></tr></thead><tbody>
-        {lines.map(l=><tr key={l.id} className={splitSelected87223.includes(l.id)?"admin-split-selected-v87223":""}><td className="admin-split-check-v87223">{splitOpen87223&&<input type="checkbox" checked={splitSelected87223.includes(l.id)} onChange={()=>toggleSplitLine87223(l.id)} aria-label={`Moure ${l.concepte||"feina"}`}/>}</td><td><input list={conceptDatalistId878131} value={l.concepte||""} onChange={e=>upd(l.id,"concepte",e.target.value)} placeholder={t("Ex: estintolament cuina - terrassa")}/></td><td><input type="date" value={toInputDate8743(l.data||todayISO8743())} onChange={e=>upd(l.id,"data",e.target.value)}/></td><td><NumIn878584 inputMode="decimal" value={l.horesOficial||""} onChange={e=>upd(l.id,"horesOficial",e.target.value)}/></td><td><NumIn878584 inputMode="decimal" value={l.horesAjudant||""} onChange={e=>upd(l.id,"horesAjudant",e.target.value)}/></td><td><div className="admin-material-cell-v878131"><NumIn878584 inputMode="decimal" value={String(materialTotalLine878131(l)||"")} onChange={e=>upd(l.id,"material",e.target.value)} disabled={(l.materials||[]).length>0}/><button type="button" className="secondary small" onClick={()=>{setMaterialEditId878131(l.id);if(!(l.materials||[]).length)addMaterial878131(l.id)}}>{(l.materials||[]).length?`${(l.materials||[]).length} materials`:t("Desglossar")}</button></div></td><td><b>{money(lineTotal(l))}</b></td><td><button type="button" className="danger small" onClick={()=>del(l.id)}>{t("Eliminar")}</button></td></tr>)}
+        {lines.map(l=><tr key={l.id} className={splitSelected87223.includes(l.id)?"admin-split-selected-v87223":""}><td className="admin-split-check-v87223">{splitOpen87223&&<input type="checkbox" checked={splitSelected87223.includes(l.id)} onChange={()=>toggleSplitLine87223(l.id)} aria-label={`Moure ${l.concepte||"feina"}`}/>}</td><td><input list={conceptDatalistId878131} value={l.concepte||""} onChange={e=>upd(l.id,"concepte",e.target.value)} placeholder={t("Ex: estintolament cuina - terrassa")}/></td><td><input type="date" value={toInputDate8743(l.data||todayISO8743())} onChange={e=>upd(l.id,"data",e.target.value)}/></td><td><NumIn878584 inputMode="decimal" value={l.horesOficial||""} onChange={e=>upd(l.id,"horesOficial",e.target.value)}/></td><td><NumIn878584 inputMode="decimal" value={l.horesAjudant||""} onChange={e=>upd(l.id,"horesAjudant",e.target.value)}/></td><td><div className="admin-material-cell-v878131"><NumIn878584 inputMode="decimal" value={(l.materials||[]).length?String(materialTotalLine878131(l)||""):(String(l.material??"")==="0"?"":String(l.material??""))} onChange={e=>upd(l.id,"material",e.target.value)} disabled={(l.materials||[]).length>0}/><button type="button" className="secondary small" onClick={()=>{setMaterialEditId878131(l.id);if(!(l.materials||[]).length)addMaterial878131(l.id)}}>{(l.materials||[]).length?`${(l.materials||[]).length} materials`:t("Desglossar")}</button></div></td><td><b>{money(lineTotal(l))}</b></td><td><button type="button" className="danger small" onClick={()=>del(l.id)}>{t("Eliminar")}</button></td></tr>)}
       </tbody><tfoot><tr><th colSpan="3">{t("TOTALS")}</th><th>{qty2(totalOficial)} h</th><th>{qty2(totalAjudant)} h</th><th>{money(totalMaterial)}</th><th>{money(total)}</th><th></th></tr></tfoot></table></div>
       {splitOpen87223&&<div className="admin-split-panel-v87223"><div><b>{t("Crear una altra partida amb les feines marcades")}</b><span>{t("Les línies seleccionades es mouran a la partida nova. Les altres continuaran aquí; no hauràs de reintroduir res.")}</span></div><label><span>{t("Capítol")}</span><select value={splitDraft87223.cap} onChange={e=>setSplitDraft87223(d=>({...d,cap:e.target.value}))}>{capList.map(cap=><option key={cap} value={cap}>{i18nT(cap)}</option>)}</select></label><label><span>{t("Codi partida nova")}</span><input value={splitDraft87223.codi} onChange={e=>setSplitDraft87223(d=>({...d,codi:e.target.value}))}/></label><label className="wide"><span>{t("Nom partida nova")}</span><input value={splitDraft87223.concepte} onChange={e=>setSplitDraft87223(d=>({...d,concepte:e.target.value}))}/></label><div className="admin-split-actions-v87223"><button type="button" className="secondary" onClick={()=>{setSplitOpen87223(false);setSplitSelected87223([])}}>{t("Cancel·lar divisió")}</button><button type="button" className="primary" onClick={confirmSplit87223}>{t("Crear partida amb")} {splitSelected87223.length} {t("línia/es")}</button></div></div>}
       {materialLine878131&&<div className="admin-material-panel-v878131"><div className="admin-material-panel-head-v878131"><b>{t("Materials de:")} {materialLine878131.concepte||t("línia sense concepte")}</b><button type="button" className="secondary small" onClick={()=>setMaterialEditId878131(null)}>{t("Tancar materials")}</button></div><table><thead><tr><th>{t("Concepte material")}</th><th>{t("Import")}</th><th></th></tr></thead><tbody>{materialRows878131(materialLine878131.id).map(m=><tr key={m.id}><td><input list={materialDatalistId878131} value={m.concepte||""} onChange={e=>updMaterial878131(materialLine878131.id,m.id,"concepte",e.target.value)} placeholder={t("Ex: sacs morter, lloguer, runa...")}/></td><td><NumIn878584 inputMode="decimal" value={m.import||""} onChange={e=>updMaterial878131(materialLine878131.id,m.id,"import",e.target.value)}/></td><td><button type="button" className="danger small" onClick={()=>delMaterial878131(materialLine878131.id,m.id)}>{t("Eliminar")}</button></td></tr>)}</tbody><tfoot><tr><th>{t("Total materials")}</th><th>{money(materialTotalLine878131(materialLine878131))}</th><th></th></tr></tfoot></table><button type="button" className="secondary small" onClick={()=>addMaterial878131(materialLine878131.id)}>{t("+ Afegir material")}</button></div>}
@@ -25409,7 +25409,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.705",
+    app_version:"87.706",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -27571,6 +27571,35 @@ tr.st td{font-weight:700;background:#fff!important;border-bottom:1.5px solid #CB
 <div class="peu"><span>${esc(nom)}</span><span>${esc(t("Fet el {d}",{d:fmtAppDate8748(todayISO8743())}))}</span></div></body></html>`;
 }
 try{if(typeof window!=="undefined")window.__acoInforme878505=informeHtml878505}catch{}
+// V87.706 · L'Héctor, 10/12/2026: «m'ha de donar l'oportunitat de clicar si són tots els que vull o marcar quins vull… per a la gestoria li envio
+// tots excepte la mà d'obra». Cada filtre dels llistats, amb caselles: «Tots» o els que es marquin. sel = null (tots) o la llista dels triats;
+// "" = les línies sense aquella dada («(en blanc)»).
+function resumMulti878706(op,sel){
+  const nm=v=>v===""?t("(en blanc)"):v;
+  if(!Array.isArray(sel))return t("Tots");
+  if(!sel.length)return t("Cap");
+  if(sel.length===1)return nm(sel[0]);
+  const fora=op.filter(v=>!sel.includes(v));
+  if(fora.length&&fora.length<=2&&fora.length<sel.length)return t("Tots menys {x}",{x:fora.map(nm).join(", ")});
+  return sel.length<=3?sel.map(nm).join(", "):t("{n} de {m}",{n:sel.length,m:op.length});
+}
+function MultiFiltre878706({l,op,sel,onChange}){
+  const[obert,setObert]=useState(false);const ref=useRef(null);
+  useEffect(()=>{if(!obert)return;const fora=e=>{if(ref.current&&!ref.current.contains(e.target))setObert(false)};const esc=e=>{if(e.key==="Escape")setObert(false)};
+    document.addEventListener("mousedown",fora);document.addEventListener("touchstart",fora);document.addEventListener("keydown",esc);
+    return()=>{document.removeEventListener("mousedown",fora);document.removeEventListener("touchstart",fora);document.removeEventListener("keydown",esc)}},[obert]);
+  const tots=!Array.isArray(sel);const te=v=>tots||sel.includes(v);
+  const posa=n=>onChange(n.length===op.length&&op.every(v=>n.includes(v))?null:n);
+  const canvia=v=>{const ara=tots?[...op]:[...sel];posa(te(v)?ara.filter(x=>x!==v):[...ara,v])};
+  return <div ref={ref} className={"ll-multi-v878706"+(obert?" obert":"")}>
+    <span className="nom">{l}</span>
+    <button type="button" className="tria" aria-expanded={obert} title={resumMulti878706(op,sel)} onClick={()=>setObert(o=>!o)}><span className="res">{resumMulti878706(op,sel)}</span><ChevronDown size={16} aria-hidden="true"/></button>
+    {obert&&<div className="ops" role="group" aria-label={l}>
+      <label className="tots"><input type="checkbox" checked={tots} onChange={()=>onChange(tots?[]:null)}/>{t("Tots")}</label>
+      {op.map(v=><label key={v||"_buit"} className={te(v)?"on":""}><input type="checkbox" checked={te(v)} onChange={()=>canvia(v)}/>{v===""?t("(en blanc)"):v}</label>)}
+    </div>}
+  </div>;
+}
 function Llistat878501({titol,files=[],cols=[],dates=[],filtres=[],close,nom="llistat"}){
   const[campData,setCampData]=useState(dates[0]?.k||"");
   const[des,setDes]=useState("");const[fins,setFins]=useState("");
@@ -27583,11 +27612,11 @@ function Llistat878501({titol,files=[],cols=[],dates=[],filtres=[],close,nom="ll
   const[ocupat,setOcupat]=useState(false);
   const anyDe=r=>campData?String(dataIso878470(r[campData])||"").slice(0,4):String(r.any||"");
   const anys=[...new Set(files.map(anyDe).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
-  const opcions=f=>[...new Set(files.map(r=>String(r[f.k]??"")).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ca",{numeric:true}));
+  const opcions=f=>{const tots=files.map(r=>String(r[f.k]??""));const o=[...new Set(tots.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ca",{numeric:true}));return o.length&&tots.some(v=>!v)?[...o,""]:o};
   const ambNum=cols.some(c=>c.k==="num");
   const nn=v=>{const m=String(v||"").match(/(\d+)(?!.*\d)/);return m?+m[1]:NaN};
   const ok=r=>{const d=campData?dataIso878470(r[campData]):"";if(des&&(!d||d<des))return false;if(fins&&(!d||d>fins))return false;if(any&&anyDe(r)!==any)return false;
-    for(const f of filtres){const v=fv[f.k];if(v&&String(r[f.k]??"")!==v)return false}
+    for(const f of filtres){const v=fv[f.k];if(Array.isArray(v)&&!v.includes(String(r[f.k]??"")))return false}
     if(ambNum&&(numDes||numFins)){const n=nn(r.num);if(numDes&&!(n>=+numDes))return false;if(numFins&&!(n<=+numFins))return false}
     return cercaOk878470(q,cols.map(c=>r[c.k]),d)};
   const colO=cols.find(c=>c.k===ordre.k);
@@ -27595,7 +27624,7 @@ function Llistat878501({titol,files=[],cols=[],dates=[],filtres=[],close,nom="ll
   const ll=files.filter(ok).sort(cmp);
   const cv=cols.filter(c=>vis.has(c.k));
   const tot=c=>ll.reduce((s,r)=>s+(+r[c.k]||0),0);
-  const resumF=[campData&&(des||fins)?`${dates.find(d=>d.k===campData)?.l||""}: ${des?fmtAppDate8748(des):"…"} – ${fins?fmtAppDate8748(fins):"…"}`:"",any?t("Any {a}",{a:any}):"",...filtres.filter(f=>fv[f.k]).map(f=>`${f.l}: ${fv[f.k]}`),numDes||numFins?t("Números {a} – {b}",{a:numDes||"…",b:numFins||"…"}):"",q.trim()?`«${q.trim()}»`:""].filter(Boolean).join(" · ");
+  const resumF=[campData&&(des||fins)?`${dates.find(d=>d.k===campData)?.l||""}: ${des?fmtAppDate8748(des):"…"} – ${fins?fmtAppDate8748(fins):"…"}`:"",any?t("Any {a}",{a:any}):"",...filtres.filter(f=>Array.isArray(fv[f.k])).map(f=>`${f.l}: ${resumMulti878706(opcions(f),fv[f.k]).replace(/^Tots menys|^Todos menos/,m=>m.toLowerCase())}`),numDes||numFins?t("Números {a} – {b}",{a:numDes||"…",b:numFins||"…"}):"",q.trim()?`«${q.trim()}»`:""].filter(Boolean).join(" · ");
   const html=()=>informeHtml878505({titol,sub:[resumF||t("Sense filtres"),ll.length===1?t("1 línia"):t("{n} línies",{n:ll.length})].join(" · "),horitzontal:cv.length>7,cols:cv.map(c=>({l:c.l,n:["diners","num","pct","hores"].includes(c.tipus)})),files:ll.map(r=>cv.map(c=>{const v=valLl878501(c,r[c.k]);const s=v==null?"":String(v);return c.tipus==="pag"&&s?{t:s,c:"pag-"+(r._pag||"")}:s})),peu:cv.map((c,i)=>c.suma?sumLl878517(c,tot(c)):i===0?t("Total · {n}",{n:ll.length}):"")});
   const nomArx=`${nom}${any?"-"+any:""}`;
   async function pdf(){if(!ll.length||ocupat)return;setOcupat(true);
@@ -27612,7 +27641,7 @@ function Llistat878501({titol,files=[],cols=[],dates=[],filtres=[],close,nom="ll
       {dates.length>1&&<label><span>{t("Data")}</span><select value={campData} onChange={e=>setCampData(e.target.value)}>{dates.map(d=><option key={d.k} value={d.k}>{d.l}</option>)}</select></label>}
       {campData&&<><label><span>{t("Des de")}</span><input type="date" value={des} onChange={e=>setDes(e.target.value)}/></label><label><span>{t("Fins a")}</span><input type="date" value={fins} onChange={e=>setFins(e.target.value)}/></label></>}
       {anys.length>0&&<label><span>{t("Any")}</span><select value={any} onChange={e=>setAny(e.target.value)}><option value="">{t("Tots")}</option>{anys.map(a=><option key={a} value={a}>{a}</option>)}</select></label>}
-      {filtres.map(f=>{const op=opcions(f);return op.length>0&&<label key={f.k}><span>{f.l}</span><select value={fv[f.k]||""} onChange={e=>setFv(x=>({...x,[f.k]:e.target.value}))}><option value="">{t("Tots")}</option>{op.map(v=><option key={v} value={v}>{v}</option>)}</select></label>})}
+      {filtres.map(f=>{const op=opcions(f);return op.length>0&&<MultiFiltre878706 key={f.k} l={f.l} op={op} sel={fv[f.k]} onChange={n=>setFv(x=>({...x,[f.k]:n}))}/>})}
       {ambNum&&<label className="nums"><span>{t("Número")}</span><span className="dos"><input inputMode="numeric" value={numDes} onChange={e=>setNumDes(e.target.value.replace(/[^\d]/g,""))} placeholder={t("des de")} aria-label={t("Número des de")}/><input inputMode="numeric" value={numFins} onChange={e=>setNumFins(e.target.value.replace(/[^\d]/g,""))} placeholder={t("fins a")} aria-label={t("Número fins a")}/></span></label>}
       <label className="cerca"><span>{t("Buscar")}</span><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder={t("Número, nom, concepte…")}/></label>
       <button type="button" className="link net-v878501" onClick={net}>{t("Treure els filtres")}</button>

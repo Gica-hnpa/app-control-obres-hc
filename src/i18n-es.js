@@ -6835,4 +6835,7 @@ export default {
   "Foto anterior": "Foto anterior",
   "Foto següent": "Foto siguiente",
   "{n} documents guardats a {c}.": "{n} documentos guardados en {c}.",
+  // V87.706
+  "(en blanc)": "(en blanco)",
+  "Tots menys {x}": "Todos menos {x}",
 };
