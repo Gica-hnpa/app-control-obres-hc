@@ -1,0 +1,26 @@
+/* V87.707 · partes: el parte d'abans i el de després dins la fitxa */
+html body .parte-resum-v878349 .pe-cap{flex-wrap:wrap;gap:8px 12px}
+html body .nav-partes-v878707{display:flex;gap:6px;margin-left:auto}
+html body .parte-resum-v878349 .pe-cap .nav-partes-v878707+.estat{margin-left:0}
+html body .nav-partes-v878707>button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 10px;white-space:nowrap;font-weight:600}
+html body .nav-partes-v878707>button:disabled{opacity:.4;cursor:default}
+html body .nav-partes-v878707>button:focus-visible{outline:2px solid var(--co-accent,#1D4ED8);outline-offset:2px}
+@media (max-width:700px){
+  html body .nav-partes-v878707{order:3;flex-basis:100%;margin-left:0}
+  html body .nav-partes-v878707>button{flex:1 1 0;justify-content:center;min-width:0}
+  html body .nav-partes-v878707>button span{overflow:hidden;text-overflow:ellipsis}
+}
+
+/* V87.707 · Certificacions: la barra de la certificació (Editar · Imprimir · Opcions, o Cancel·lar · Guardar) fixa a dalt en baixar, com al
+   pressupost (ordinador i iPad; al mòbil, Guardar ja és a baix). La barra fosca «Fer la certificació» ja no es queda fixa: els títols de les
+   columnes van just a sota de la barra de la certificació */
+@media (min-width:768px){
+  html body .obra-page-v87105 .stack>.cert-detall-v878426{display:contents}
+  html body .obra-page-v87105 .stack>.cert-detall-v878426>*{margin-bottom:0}
+  html body .obra-page-v87105 .cert-cap-v878426{position:sticky;top:var(--cap-obra-v878451,0px);z-index:62;background:#fff!important;box-shadow:0 4px 10px rgba(16,24,40,.08)}
+  html body .obra-page-v87105 .cert-cap-v878426:has(details[open]){z-index:95}
+  html body .obra-page-v87105 details.card.bloc-v878426.cert-partides-v878426[open]>summary{position:static}
+}
+@media (min-width:1101px){
+  html body .obra-page-v87105 .cert-grid-wrap-v69>.cert-cols-v878582{top:calc(var(--cap-obra-v878451,0px) + var(--cert-cap-h-v878707,0px))}
+}

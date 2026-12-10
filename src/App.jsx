@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.706";
+const APP_VERSION878264="87.707";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -9603,6 +9603,11 @@ function adminPayloadTotal87224(payload){
 // (el seu preu és la suma de les hores) de les partides del pressupost que només
 // tenen hores d'administració en alguna certificació (el preu el decideix el pressupost).
 function isAdminBornRow878253(r={}){
+  // V87.707 · l'Héctor, 10/12/2026: «edito aquesta partida fora de pressupost i em torna al que ja tinc». En desar l'obra, el preu d'aquestes
+  // partides es tornava a posar sol (1 p.a. × la suma de les hores). Si al pressupost s'hi ha canviat la quantitat, la unitat o el preu
+  // (preuPressupost878707), mana el pressupost, com a les partides del pressupost amb hores d'administració: les hores i el material de
+  // cada certificació es queden igual.
+  if(r.preuPressupost878707)return false;
   return !!(r.noPressupost||r.createdFromCert||/administraci/i.test(String(r.tipus||"")));
 }
 // V87.582 · la descripció que l'usuari escriu a una partida d'hores i materials (o a la fitxa) es manté: abans, cada vegada que es desaven les hores,
@@ -15010,7 +15015,9 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
   const potPreus=!treb&&!readOnly&&!obra?.compartida;
   if(esb)return <><ParteEditor878349 data={data} obraId={obra?.id} part={esb} setPart={setEsb} treb={treb} readOnly={readOnly} onDesar={()=>desa(esb)} onCertifica={()=>certifica(esb)} onTanca={()=>{setEsb(null)}} onPreus={potPreus?()=>setPreus(true):null}/>{modalPreus}</>;
   if(vista){const bloq=parteBloquejat878352(data,vista);const cert=vista.estat==="certificat";
+    const ord707=partesOrdenats878349(data),i707=ord707.findIndex(p=>p.id===vista.id);
     return <ParteResum878349 data={data} obraId={obra?.id} part={vista} treb={treb} readOnly={readOnly} avis={avis} treuAvis={()=>setAvis("")} nomCerts={nomCerts} bloquejat={bloq}
+      ant707={i707>0?ord707[i707-1]:null} seg707={i707>=0&&i707<ord707.length-1?ord707[i707+1]:null} onVes707={id=>{setAvis("");setVistaId(id)}}
       onEdita={!readOnly&&(!cert||(!treb&&!bloq))?()=>{setAvis("");setEsb({...vista,hores:vista.hores||[],material:vista.material||[]})}:null} onCertifica={!cert&&!readOnly&&!treb?()=>certifica(vista):null}
       onElimina={!readOnly&&!treb&&!bloq?()=>elimina(vista):null} onDesfes={cert&&nomCerts(vista.cert)&&!readOnly&&!treb&&!bloq?()=>desfes(vista):null} onTanca={()=>{setVistaId("");setAvis("")}}
       onSigna={!readOnly?sg=>setData?.(d=>({...d,partes878349:(d.partes878349||[]).map(x=>x.id===vista.id?{...x,signatures878403:[{...sg,rol:"client"}]}:x),updatedAt:new Date().toISOString()})):null}/>}
@@ -15067,7 +15074,23 @@ function LlistatPartes878622({obra,data={},close}){
 }
 function horesParte878352(p={}){return (p.hores||[]).reduce((s,h)=>s+(parseNum8770(h.hores)||0),0)+(p.noves||[]).reduce((s,n)=>s+(n.ambHores?(n.hores||[]).reduce((a,h)=>a+(parseNum8770(h.hores)||0),0):0),0)}
 // el resum d'un dia: només el que s'hi ha fet (feina, i les hores i el material que van a Despeses)
-function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCerts,bloquejat,onEdita,onCertifica,onElimina,onDesfes,onTanca,onSigna}){
+// V87.707 · l'Héctor, 10/12/2026: «quan miro els partes i entro en un dia, dins aquesta fitxa he de poder tornar o mirar el següent sense haver de
+// sortir i tornar a entrar». ‹ el parte d'abans · el de després › (per data), també amb les fletxes del teclat.
+function NavPartes878707({ant,seg,onVes}){
+  useEffect(()=>{const k=e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const tg=e.target;if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;if(document.querySelector(".modal-backdrop,.fotos-grans-v878698"))return;
+      if(e.key==="ArrowLeft"&&ant){e.preventDefault();onVes(ant.id)}else if(e.key==="ArrowRight"&&seg){e.preventDefault();onVes(seg.id)}};
+    window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k)},[ant?.id,seg?.id]);
+  const dia=p=>p?.data?new Date(p.data+"T12:00:00").toLocaleDateString(loc878272(),{weekday:"short",day:"numeric",month:"short"}):"—";
+  if(!ant&&!seg)return null;
+  return <nav className="nav-partes-v878707" aria-label={t("Altres partes")}>
+    <button type="button" className="secondary" disabled={!ant} onClick={()=>ant&&onVes(ant.id)} aria-label={ant?t("Parte anterior: {d}",{d:dia(ant)}):t("Parte anterior")}><ChevronLeft size={18} aria-hidden="true"/><span>{ant?dia(ant):t("Anterior")}</span></button>
+    <button type="button" className="secondary" disabled={!seg} onClick={()=>seg&&onVes(seg.id)} aria-label={seg?t("Parte següent: {d}",{d:dia(seg)}):t("Parte següent")}><span>{seg?dia(seg):t("Següent")}</span><ChevronRight size={18} aria-hidden="true"/></button>
+  </nav>;
+}
+function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCerts,bloquejat,onEdita,onCertifica,onElimina,onDesfes,onTanca,onSigna,ant707=null,seg707=null,onVes707=null}){
+  // V87.707 · en passar a un altre parte, es torna a dalt de la fitxa
+  const dalt707=useRef(null);const pid707=useRef(part.id);
+  useEffect(()=>{if(pid707.current===part.id)return;pid707.current=part.id;const el=dalt707.current;if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.5)el.scrollIntoView({block:"start"})}},[part.id]);
   // V87.403 · la feina fora de pressupost, conforme del client (signatura a la pantalla)
   const[signa,setSigna]=useState(false);const sigC=(part.signatures878403||[]).find(x=>x.rol==="client")||null;
   const prev=previ878349(data,part),ps=pidsObra878349(data);
@@ -15083,8 +15106,9 @@ function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCe
   const material=(part.material||[]).filter(m=>String(m.concepte||"").trim()||parseNum8770(m.import)>0);
   const costH=h=>{const w=h.treballadorId?treballadors.find(x=>x.id===h.treballadorId):null;return (parseNum8770(h.hores)||0)*costHoraA878340(obraId,w,h)};
   const res=fets.length||(part.noves||[]).length||hores.length||material.length||String(part.nota||"").trim()||(part.fotos||[]).length;
-  return <div className="parte-resum-v878349">
+  return <div className="parte-resum-v878349" ref={dalt707}>
     <div className="pe-cap"><button type="button" className="link tornar" onClick={onTanca}><ChevronLeft size={18} aria-hidden="true"/> {t("Partes d’obra")}</button>
+      {onVes707&&<NavPartes878707 ant={ant707} seg={seg707} onVes={onVes707}/>}
       <em className={`estat ${part.estat==="certificat"?"ok":"pend"}`}>{part.estat==="certificat"?(nomCerts(part.cert)?t("Certificació {n}",{n:nomCerts(part.cert)}):t("Revisat")):t("Per validar")}</em></div>
     {avis&&<div className="partes-avis-v878349" role="status"><span>{avis}</span><button type="button" className="link" onClick={treuAvis}>{t("D’acord")}</button></div>}
     {/* V87.664 · a dalt, «Observacions» amb el títol en gris (el dia, qui l'ha fet, la nota i les fotos) i, al costat, els treballadors (l'Héctor,
@@ -19763,7 +19787,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     setCaps(p=>{
       const n={...p};
       n[cap]=[...(n[cap]||[])];
-      n[cap][i]={...n[cap][i],[k]:v,...(k==="q"?{qFromPressupostMesures:false}:{})};
+      const r0=n[cap][i]||{};
+      n[cap][i]={...r0,[k]:v,...(k==="q"?{qFromPressupostMesures:false}:{}),...(/^(q|pu|ut)$/.test(k)&&isAdminBornRow878253(r0)?{preuPressupost878707:true}:{})};
       return n;
     });
   }
@@ -19773,7 +19798,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     setCaps(p=>{
       const arr=[...(p[target.cap]||[])];
       if(!arr[target.i])return p;
-      arr[target.i]={...arr[target.i],pressupostMesures:lines,q:qty2(total),qFromPressupostMesures:true};
+      arr[target.i]={...arr[target.i],pressupostMesures:lines,q:qty2(total),qFromPressupostMesures:true,...(isAdminBornRow878253(arr[target.i])?{preuPressupost878707:true}:{})};
       return {...p,[target.cap]:arr};
     });
     setBudgetMeasureTarget878194(null);
@@ -21249,6 +21274,12 @@ const[extraDraft878125,setExtraDraft878125]=useState({tipus:"modificacio",cap:""
 // V87.582 · els títols de les columnes queden fixos sota la barra «Fer la certificació» mentre s'omple (l'Héctor, 11/11/2026: «per què queda així
 // mentre la faig?»): l'alçada de la barra, per posar-los just a sota
 const colsRef878582=useRef(null);
+// V87.707 · l'Héctor, 10/12/2026: «a Pressupost es manté a dalt Editar i demés, i a Certificacions no». L'alçada de la barra fixa, perquè
+// els títols de les columnes quedin just a sota
+const capRef878707=useRef(null);
+useEffect(()=>{const el=capRef878707.current;if(!el)return;const st=el.closest(".stack")||el.parentElement;if(!st)return;
+  const posa=()=>st.style.setProperty("--cert-cap-h-v878707",Math.round(el.getBoundingClientRect().height)+"px");posa();
+  const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(posa):null;ro?.observe(el);return()=>ro?.disconnect()});
 useEffect(()=>{const el=colsRef878582.current;if(!el)return;const s=el.closest("details")?.querySelector(":scope>summary");if(!s)return;
   const posa=()=>el.style.setProperty("--sum-h-v878582",Math.round(s.getBoundingClientRect().height)+"px");posa();
   const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(posa):null;ro?.observe(s);return()=>ro?.disconnect()});
@@ -21929,7 +21960,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     setCert={fn=>(setObraData||setData)?.(d=>({...d,certificacions:(d.certificacions||[]).map(x=>String(x?.id)===String(cert.id)?fn(x):x)}))}
     correu={openEmail?()=>openEmail(`${i18nT("Certificació")} ${certNum} · ${i18nT("per validar")}`,{doc:certPdfDoc878407("origen")}):null}
     obraId={obra?.id} signa={valida878627&&af878408.potSignar()?()=>setSigCert408("valida"):null}/>}
-  <div className="card cert-cap-v878426">
+  <div className="card cert-cap-v878426" ref={capRef878707}>
     <div className="esq"><b>{contrast878424?i18nT("La meva certificació {n}",{n:certNum}):i18nT("Certificació {n}",{n:certNum})}</b><small>{fmtAppDate8748(dateVal8721(cert)||"")}{faCert878337?<em className="fa">{i18nT("Factura {n}",{n:faCert878337.numero})}</em>:vfCert878337?<em className="fa">{vfCert878337.numSerie}</em>:null}</small></div>
     <b className="tot">{money(editing?certTotal(certNum):certListTotal878215(cert))}</b>
     <div className="botons cert-barra-v878364">
@@ -25409,7 +25440,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.706",
+    app_version:"87.707",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

@@ -6838,4 +6838,10 @@ export default {
   // V87.706
   "(en blanc)": "(en blanco)",
   "Tots menys {x}": "Todos menos {x}",
+  // V87.707
+  "Altres partes": "Otros partes",
+  "Parte anterior: {d}": "Parte anterior: {d}",
+  "Parte anterior": "Parte anterior",
+  "Parte següent: {d}": "Parte siguiente: {d}",
+  "Parte següent": "Parte siguiente",
 };

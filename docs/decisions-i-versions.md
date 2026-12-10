@@ -6010,3 +6010,20 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v706test` (17: despeses amb «tots menys la mà d'obra», un, dos, cap, Esc, clicar fora, «Treure els filtres», Rendiment, mòbil de
     360 px i «1746,5» a Materials → 1.746,50). Posades al dia `v501test`, `v517test` i `v578test` (triaven amb el desplegable). En verd: v501 14,
     v517 15, v578 13, pantalles 13, i18n, i el repàs del mòbil.
+
+- **V87.707 · Partes: el dia d'abans i el de després; partida per administració que es queda; barra de la certificació fixa** (10/12/2026).
+  - Partes (l'Héctor: «quan miro els partes i entro en un dia, dins aquesta fitxa he de poder tornar o mirar el següent sense haver de sortir i
+    tornar a entrar»): a la fitxa del parte, al costat de l'estat, «‹ dt., 1 de des.» i «dj., 3 de des. ›» (el parte d'abans i el de després, per
+    data; apagats al primer i a l'últim), també amb les fletxes ← → del teclat (`NavPartes878707`). Al mòbil, en una fila sencera. «Editar» edita el
+    parte que es mira.
+  - Partida «Per administració» (o «A compte») editada al pressupost (l'Héctor: «edito aquesta partida fora de pressupost i em torna al que ja
+    tinc»): en desar l'obra, `normalizeAdministrationRows87224` hi tornava a posar 1 p.a. × la suma de les hores. Ara, si al pressupost se'n
+    canvia la quantitat, la unitat o el preu (o l'amidament), la partida porta `preuPressupost878707` i mana el pressupost
+    (`isAdminBornRow878253` la tracta com una partida del pressupost amb hores d'administració): les hores i el material de cada certificació
+    no canvien i continua amb l'etiqueta «Per administració».
+  - Certificacions (l'Héctor: «a Pressupost es manté a dalt Editar i demés, i a Certificacions no»): a l'ordinador i l'iPad, la barra de la
+    certificació (Editar · Imprimir · Opcions, o Cancel·lar · Guardar canvis · Afegir feina) es queda fixa sota la barra de l'obra en baixar;
+    la barra fosca «Fer la certificació» ja no, i els títols de les columnes queden just a sota (`--cert-cap-h-v878707`). Al mòbil, com abans.
+  - Proves: nova `v707test` (18: partes amb ‹ › i fletxes, primer apagat, «Editar» del que es mira, mòbil de 360 px; partida per administració
+    2 × 500 que es queda després de tornar a obrir l'app, amb les hores iguals; barra fixa editant i sense editar, títols no tapats). Sobre la
+    V87.706 en fallen 11 (la partida tornava a 1 × 316).
