@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.708";
+const APP_VERSION878264="87.709";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -4418,7 +4418,7 @@ function Notes878278({obra={},data={},setData,readOnly=false,start=null,nomesFit
   function obrir(n){setDraft({...n,fotos:[...(n.fotos||[])],docs:[...(n.docs||[])]})}
   const set=(k,v)=>setDraft(d=>({...d,[k]:v}));
   function desar(){
-    if(!String(draft.text||"").trim()&&!(draft.fotos||[]).length&&!(draft.docs||[]).length){alert(t("Escriu alguna cosa o afegeix una foto o un document."));return}
+    if(!String(draft.text||"").trim()&&!String(draft.titol||"").trim()&&!(draft.fotos||[]).length&&!(draft.docs||[]).length){alert(t("Escriu alguna cosa o afegeix una foto o un document."));return}
     const now=new Date().toISOString();const{isNew,...n}={...draft,updatedAt:now};
     setData(d=>{const list=d.notes||[];
       // si s'ha fet una altra nota amb el mateix número en un altre aparell, aquesta passa a la següent
@@ -4437,11 +4437,13 @@ function Notes878278({obra={},data={},setData,readOnly=false,start=null,nomesFit
     <button type="button" className="opcio" onClick={()=>{setEnviar664("");envia616()}}><Mail size={20} aria-hidden="true"/> {t("Enviar la nota")}</button>
     {obra?.id&&<button type="button" className="opcio" onClick={()=>setEnviar664("signa")}><Signature size={20} aria-hidden="true"/> {t("Enviar-la perquè la tornin signada")}<small>{t("La direcció de l’obra la signa com a vista i conforme")}</small></button>}
   </div></Modal>:draft&&enviar664==="signa"?<SignaturaCert878408 autoEnvia obra={obra} tipus="nota" refId={draft.id} titol={`${t("Nota {n}",{n:draft.numero})} · ${obra?.nom||""}`} rols={rolsNota878664(obra)} fesHtml={()=>htmlDoc878405({...docNota878616(draft,obra),perSignar878408:true},obra,null)} clau={()=>JSON.stringify([draft.numero,draft.data,draft.text,(draft.fotos||[]).length])} close={()=>setEnviar664("")}/>:null;
-  if(draft)return <Card className="notes-edit-v878278" title={draft.isNew?t("Nota nova · {n}",{n:draft.numero}):t("Nota {n}",{n:draft.numero})} action={null}>
+  // V87.709 · l'Héctor (11/12/2026): «he de poder tancar o guardar des de dalt… s'ha de quedar bloquejada la línia d'opcions en fer scroll»
+  if(draft)return <Card className="notes-edit-v878278 fitxa-barra-v878709" title={draft.isNew?t("Nota nova · {n}",{n:draft.numero}):t("Nota {n}",{n:draft.numero})} action={<div className="barra-v878709">{accions664}<button type="button" className="secondary" onClick={tanca}>{t(!readOnly&&draft.isNew?"Cancel·lar":"Tancar")}</button>{!readOnly&&<button type="button" className="primary" onClick={desar}>{t("Desar la nota")}</button>}</div>}>
     {/* V87.620 · cada apartat en una targeta blanca amb vora sobre la safata (l'Héctor, 16/11/2026: «remarca els bordes de cada apartat com en
         d'altres pantalles… els espais entre on has d'escriure la nota, el si es dicta o no, documents… no es separen») */}
     <fieldset disabled={readOnly} className="notes-form-v878278 seccions-v878620">
       <label className="notes-date-v878278 sec-v878620 sec-fila-v878620"><b>{t("Dia")}</b><input type="date" value={draft.data||""} onChange={e=>set("data",e.target.value)}/></label>
+      <label className="notes-titol-v878709 sec-v878620 sec-fila-v878620"><b>{t("Títol")}</b><input value={draft.titol||""} maxLength={120} onChange={e=>set("titol",e.target.value)} placeholder={titolAuto878709(draft.text)||t("Opcional")}/></label>
       <div className="sec-v878620">
         <div className="sec-cap-v878620"><b>{t("Què has vist o què s’ha de fer")}</b>{!readOnly&&<DictatActa878263 value={draft.text||""} onChange={v=>set("text",v)}/>}</div>
         <label className="notes-text-v878278"><textarea rows={6} aria-label={t("Què has vist o què s’ha de fer")} value={draft.text||""} onChange={e=>set("text",e.target.value)} placeholder={t("Escriu o dicta la nota…")}/></label>
@@ -4455,8 +4457,7 @@ function Notes878278({obra={},data={},setData,readOnly=false,start=null,nomesFit
         {(draft.docs||[]).length>0?<ul className="notes-docs-v878278">{draft.docs.map(x=><li key={x.id}><Paperclip size={14}/><a href="#" role="button" className="obre-v8784291" onClick={e=>{e.preventDefault();obreDataUrl8784291(x.nom,x.url)}}>{x.nom}</a>{!readOnly&&<button type="button" aria-label={t("Treure el document")} onClick={()=>set("docs",draft.docs.filter(y=>y.id!==x.id))}><X size={14}/></button>}</li>)}</ul>:<small>{t("Encara no hi ha documents.")}</small>}
       </div>
     </fieldset>
-    {!readOnly?<div className="modal-actions notes-actions-v878278">{!draft.isNew&&canDelete&&<button type="button" className="danger" onClick={esborrar}>{t("Eliminar la nota")}</button>}<span className="acc-v878664">{accions664}</span><button type="button" className="secondary" onClick={tanca}>{t(draft.isNew?"Cancel·lar":"Tancar")}</button><button type="button" className="primary" onClick={desar}>{t("Desar la nota")}</button></div>
-      :<div className="modal-actions notes-actions-v878278"><span className="acc-v878664">{accions664}</span><button type="button" className="secondary" onClick={tanca}>{t("Tancar")}</button></div>}
+    {!readOnly&&!draft.isNew&&canDelete&&<div className="modal-actions notes-actions-v878278"><button type="button" className="danger" onClick={esborrar}>{t("Eliminar la nota")}</button></div>}
     {modalEnviar664}
   </Card>;
   if(nomesFitxa)return null;
@@ -4465,7 +4466,7 @@ function Notes878278({obra={},data={},setData,readOnly=false,start=null,nomesFit
     {notes.length===0?<Empty text="Encara no hi ha notes en aquesta obra."/>:<div className="notes-list-v878278">{notes.map(n=><button type="button" key={n.id} className="notes-row-v878278" onClick={()=>obrir(n)}>
       <span className="notes-num-v878278">{t("Nota {n}",{n:n.numero})}</span>
       <span className="notes-day-v878278">{fmtDate8761(n.data)}</span>
-      <span className="notes-txt-v878278">{resum(n)||<em>{t("Sense text")}</em>}</span>
+      <span className="notes-txt-v878278">{String(n.titol||"").trim()?<b className="ti-v878709">{n.titol}</b>:resum(n)||<em>{t("Sense text")}</em>}</span>
       <span className="notes-meta-v878278">{(n.fotos||[]).length>0&&<span><Camera size={14}/> {(n.fotos||[]).length}</span>}{(n.docs||[]).length>0&&<span><Paperclip size={14}/> {(n.docs||[]).length}</span>}</span>
     </button>)}</div>}
   </Card>;
@@ -4481,7 +4482,7 @@ function actaBuida878475(a){return !!a&&!a.updatedAt&&(a.estat||"Esborrany")==="
 function LlistatVisites878616({obra,data={},nomes="",close}){
   const files=[
     ...(nomes==="nota"?[]:data.actes||[]).filter(a=>!actaBuida878475(a)).map(a=>({_k:"a"+a.id,tipus:t("Acta"),num:String(a.numero||""),data:toInputDate8743(a.data)||"",text:String(a.titol||"").trim(),estat:t(a.estat||"Esborrany"),fotos:(a.fotoIds||[]).length,docs:(a.docs||[]).length})),
-    ...(nomes==="acta"?[]:data.notes||[]).map(n=>({_k:"n"+n.id,tipus:t("Nota"),num:String(n.numero||""),data:toInputDate8743(n.data)||"",text:String(n.text||"").trim(),estat:"",fotos:(n.fotos||[]).length,docs:(n.docs||[]).length}))
+    ...(nomes==="acta"?[]:data.notes||[]).map(n=>({_k:"n"+n.id,tipus:t("Nota"),num:String(n.numero||""),data:toInputDate8743(n.data)||"",text:[String(n.titol||"").trim(),String(n.text||"").trim()].filter(Boolean).join(" — "),estat:"",fotos:(n.fotos||[]).length,docs:(n.docs||[]).length}))
   ].sort((a,b)=>String(b.data).localeCompare(String(a.data))||(+b.num||0)-(+a.num||0));
   const nomT=nomes==="acta"?t("Actes"):nomes==="nota"?t("Notes"):t("Visites");
   const cols=[{k:"num",l:t("Núm.")},...(nomes?[]:[{k:"tipus",l:t("Tipus")}]),{k:"data",l:t("Data"),tipus:"data"},{k:"text",l:nomes==="acta"?t("Títol"):nomes==="nota"?t("Text"):t("Títol o text")},...(nomes==="nota"?[]:[{k:"estat",l:t("Estat")}]),{k:"fotos",l:t("Fotos"),tipus:"num",suma:true},{k:"docs",l:t("Documents"),tipus:"num",suma:true,def:false}];
@@ -4499,7 +4500,7 @@ function Visites878309({obra,client,data,setData,readOnly=false,openEmail,openDo
   if(obert?.tipus==="acta")return <Actes8761 obra={obra} client={client} data={data} setData={setData} openEmail={openEmail} openDoc={openDoc} allAgents={allAgents} nomesFitxa onTancar={tanca} start={{tab:"Actes",token:obert.token,obrir:obert.obrir}}/>;
   const items=[
     ...(nomes==="nota"?[]:data.actes||[]).map(a=>({tipus:"acta",id:a.id,num:a.numero,data:a.data,text:a.titol||"",fotos:(a.fotoIds||[]).length,docs:(a.docs||[]).length,agents:(a.agentIds||a.agents||[]).length,rebuda:a.rebuda878664?(a.docs||[])[0]||null:null})),
-    ...(nomes==="acta"?[]:data.notes||[]).map(n=>({tipus:"nota",id:n.id,num:n.numero,data:n.data,text:String(n.text||"").trim().split(/\n/)[0],fotos:(n.fotos||[]).length,docs:(n.docs||[]).length}))
+    ...(nomes==="acta"?[]:data.notes||[]).map(n=>({tipus:"nota",id:n.id,num:n.numero,data:n.data,text:String(n.titol||"").trim()||String(n.text||"").trim().split(/\n/)[0],fotos:(n.fotos||[]).length,docs:(n.docs||[]).length}))
   ].sort((a,b)=>String(b.data||"").localeCompare(String(a.data||""))||(+b.num||0)-(+a.num||0));
   const nou=tipus=>setObert({tipus,token:Date.now()});
   // V87.664 · la constructora no fa actes (les fan els tècnics), però en pot guardar una que li enviïn (l'Héctor, 26/11/2026: «si no n'hi ha,
@@ -4793,7 +4794,10 @@ function Actes8761({obra,client,data,setData,openEmail,openDoc,allAgents=[],star
   function signatActa878408(){const f=a=>({...a,estat:["","Esborrany","Enviada"].includes(a.estat||"")?"Signada":a.estat});const id=draft?.id;setDraft(d=>d?f(d):d);if(id)setData(d=>({...d,actes:(d.actes||[]).map(a=>a.id===id?f(a):a)}))}
 
   if(nomesFitxa&&!draft)return null;
-  return <Card title={nomesFitxa?t("Acta {n}",{n:draft?.numero||"—"}):t("Actes")} action={nomesFitxa?<button className="secondary" type="button" onClick={()=>{setDraft(null);setEditId(null);onTancar?.()}}>{t("Tancar")}</button>:<button className="primary" type="button" onClick={addActa}>{t("+ Nova acta")}</button>}>
+  function botonsActa878709(){return <>
+    <button type="button" className="secondary pdf-acta-v878412" onClick={()=>printableDoc&&openDoc?.(printableDoc)}><Printer size={15} aria-hidden="true"/> {t("PDF de l’acta")}</button>
+    <button type="button" className="secondary" onClick={()=>openEmail?.(t("Acta {n}",{n:draft.numero||""}).trim(),sigRec878408?{assistents:selectedAgents,pdf:{carrega:()=>getDocFile(sigRec878408.id,obra?.id),nom:sigRec878408.nom}}:{doc:printableDoc,assistents:selectedAgents})}><Mail size={15} aria-hidden="true"/> {t("Enviar")}</button></>}
+  return <Card className={nomesFitxa?"acta-fitxa-v878709 fitxa-barra-v878709":""} title={nomesFitxa?t("Acta {n}",{n:draft?.numero||"—"}):t("Actes")} action={nomesFitxa?<div className="barra-v878709">{draft&&botonsActa878709()}<button className="secondary" type="button" onClick={()=>{setDraft(null);setEditId(null);onTancar?.()}}>{t("Tancar")}</button>{draft&&<button type="button" className="primary" onClick={save}>{t("Guardar acta")}</button>}</div>:<button className="primary" type="button" onClick={addActa}>{t("+ Nova acta")}</button>}>
     <div className={`actes-layout-v8761 ${nomesFitxa?"nomes-fitxa-v878309":""}`}>
       {!nomesFitxa&&<div className="actes-list-v8761">
         {actes.length===0&&<div className="empty-v8761">{t("Encara no hi ha actes.")}</div>}
@@ -4853,14 +4857,13 @@ function Actes8761({obra,client,data,setData,openEmail,openDoc,allAgents=[],star
           </div>
           {signa878403&&<SignaturaPad878403 titol={t("Signatura")} sub={[t((ROLS_SIG878403.find(r=>r[0]===signa878403)||[])[1]||""),draft.titol].filter(Boolean).join(" · ")} nom={nomSig878403(draft,signa878403)} onDesa={sg=>posaSig878403(signa878403,sg)} close={()=>setSigna878403(null)}/>}
 
-          <div className="actions-inline">
+          {nomesFitxa?(!obra?.compartida&&actes.some(a=>a.id===draft.id)&&<div className="actions-inline peu-v878709"><button type="button" className="danger elimina-v878475" onClick={()=>del(draft.id)}><Trash2 size={15} aria-hidden="true"/> {t("Eliminar l’acta")}</button></div>):<div className="actions-inline">
             <button type="button" className="primary" onClick={save}>{t("Guardar acta")}</button>
             {/* V87.412 · un sol botó per veure, descarregar o imprimir l'acta (abans «Previsualitzar acta» i «Obrir acta formal / imprimir») */}
             <button type="button" className="secondary pdf-acta-v878412" onClick={()=>printableDoc&&openDoc?.(printableDoc)}><Printer size={15} aria-hidden="true"/> {t("PDF de l’acta")}</button>
             <button type="button" className="secondary" onClick={()=>openEmail?.(t("Acta {n}",{n:draft.numero||""}).trim(),sigRec878408?{assistents:selectedAgents,pdf:{carrega:()=>getDocFile(sigRec878408.id,obra?.id),nom:sigRec878408.nom}}:{doc:printableDoc,assistents:selectedAgents})}>{t("Enviar")}</button>
             <button type="button" className="secondary" onClick={()=>{setDraft(null);setEditId(null);onTancar?.()}}>{t("Cancel·lar")}</button>
-            {nomesFitxa&&!obra?.compartida&&actes.some(a=>a.id===draft.id)&&<button type="button" className="danger elimina-v878475" onClick={()=>del(draft.id)}><Trash2 size={15} aria-hidden="true"/> {t("Eliminar l’acta")}</button>}
-          </div>
+          </div>}
 
         </>}
       </div>
@@ -4965,9 +4968,9 @@ function notaPrintHtml878616(doc,obra,client){
   const cap=capDoc878396({D,em,titol:D("NOTA D’OBRA"),meta:[[D("Nota núm."),nota.numero],[D("Data"),fmtDate8761(nota.data)]],recLabel:D("Promotor / propietat"),recHtml:`<b>${esc(promotor||"—")}</b>`,obraLabel:D("Expedient / obra"),obraTitol:obra?.nom||"",obraLinia:[codi,[obra?.adreca,obra?.poblacio].filter(x=>x&&!/^pendent$/i.test(String(x).trim())).join(", ")].filter(Boolean).join(" · ")});
   const sec=(t,cos)=>`<section class="s"><h3>${esc(t)}</h3>${cos}</section>`;
   const fotos=(nota.fotos||[]).filter(x=>x&&x.src);const docs=(nota.docs||[]).filter(Boolean);
-  const css=`@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11px;margin:0;background:#fff}.page{width:182mm;margin:0 auto;padding:6mm 0}.s{margin:0 0 5mm}.s h3{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:${C};margin:0 0 2mm;padding-bottom:1mm;border-bottom:1px solid #e2e8f0}.s p.tx{white-space:pre-wrap;line-height:1.5;margin:0;font-size:11.5px}.fotos{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.fotos.una{grid-template-columns:1fr}figure{margin:0;break-inside:avoid}figure img{display:block;width:100%;height:62mm;object-fit:cover;border-radius:4px;border:1px solid #e2e8f0}.fotos.una figure img{height:auto;max-height:120mm;object-fit:contain}ul{margin:0;padding-left:5mm}`;
+  const css=`@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11px;margin:0;background:#fff}.page{width:182mm;margin:0 auto;padding:6mm 0}.s{margin:0 0 5mm}.s h3{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:${C};margin:0 0 2mm;padding-bottom:1mm;border-bottom:1px solid #e2e8f0}.s p.ti{margin:0 0 2mm;font-size:13px;font-weight:700}.s p.tx{white-space:pre-wrap;line-height:1.5;margin:0;font-size:11.5px}.fotos{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.fotos.una{grid-template-columns:1fr}figure{margin:0;break-inside:avoid}figure img{display:block;width:100%;height:62mm;object-fit:cover;border-radius:4px;border:1px solid #e2e8f0}.fotos.una figure img{height:auto;max-height:120mm;object-fit:contain}ul{margin:0;padding-left:5mm}`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.title||D("Nota núm.")+" "+(nota.numero||""))}</title><style>${css}${CSS_FOTOS878636}</style></head><body><div class="page">${cap}
-    ${sec(D("Nota"),`<p class="tx">${esc(String(nota.text||"").trim()||"—")}</p>`)}
+    ${sec(D("Nota"),`${nota.titol?`<p class="ti">${esc(nota.titol)}</p>`:""}<p class="tx">${esc(String(nota.text||"").trim()||"—")}</p>`)}
     ${fotos.length?sec(D("Fotos"),fotosHtml878636(fotos.map(x=>({src:x.src})),esc,fotos.length>1?OPC_FOTOS_NOTA878698:{})):""}
     ${docs.length?sec(D("Documents adjunts"),`<ul>${docs.map(d=>`<li>${esc(d.nom||"")}</li>`).join("")}</ul>`):""}
     ${doc.perSignar878408?caixesSig878408(D,rolsNota878664(obra),{perSignar:true}):""}
@@ -4976,7 +4979,9 @@ function notaPrintHtml878616(doc,obra,client){
 }
 // V87.664 · qui signa una nota enviada per signar: la direcció facultativa de l'obra (l'execució o, si no n'hi ha, la direcció d'obra)
 function rolsNota878664(obra){const nm=v=>{const x=String(v||"").trim();return /^pendent$/i.test(x)?"":x};return [{k:"df",label:"Vist i conforme · Direcció facultativa",nom:nm(obra?.deo)||nm(obra?.do)}]}
-function docNota878616(n,obra){return {type:"nota878616",autoPrint:false,title:[i18nT("Nota {n}",{n:n?.numero||""}),obra?.nom].filter(Boolean).join(" · "),nota:{numero:n?.numero,data:n?.data,text:n?.text||"",fotos:(n?.fotos||[]).map(x=>({src:x.src})),docs:(n?.docs||[]).map(x=>({nom:x.nom}))}}}
+// V87.709 · el títol de la nota (l'Héctor, 11/12/2026: «si vull posar títol a la nota… sinó agafa per defecte les primeres paraules»)
+function titolAuto878709(text){const x=String(text||"").trim().split(/\n/)[0].trim();return x.length>80?x.slice(0,80).trim()+"…":x}
+function docNota878616(n,obra){return {type:"nota878616",autoPrint:false,title:[i18nT("Nota {n}",{n:n?.numero||""}),String(n?.titol||"").trim(),obra?.nom].filter(Boolean).join(" · "),nota:{numero:n?.numero,data:n?.data,titol:String(n?.titol||"").trim(),text:n?.text||"",fotos:(n?.fotos||[]).map(x=>({src:x.src})),docs:(n?.docs||[]).map(x=>({nom:x.nom}))}}}
 // V87.405 · l'HTML exacte de qualsevol document que en té (vista, impressió i PDF per adjuntar)
 function htmlDoc878405(doc,obra,client){
   if(!doc)return null;
@@ -21614,11 +21619,12 @@ function botonsCap527(){
   </>;
 }
 // V87.526 · a dins de «Fer la certificació» (abans «Partides»): «Editar» (o, editant, «Cancel·lar» i «Guardar canvis») i el que és d'omplir-la
+// V87.709 · «Editar» i, editant, «Cancel·lar · Guardar canvis» van a la capçalera de la certificació, que es queda fixa en baixar
+function edita878709(){return <div className="edita-fix-v878452"><span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span><button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>}
 function einesCert527(){
   const pot=!readOnly&&!contrast878424&&!bloq878364;
+  if(!pot&&!(hiddenCount878132>0))return null;
   return <div className="cert-eines-v878527">
-    {!editing?(readOnly||bloq878364?null:<button type="button" className="primary editar-v878364" onClick={()=>{setEditing(true);setCertMode8711("emplenar")}}><PenLine size={16} aria-hidden="true"/> {i18nT("Editar")}</button>)
-      :<div className="edita-fix-v878452"><span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span><button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>}
     {pot&&<button type="button" className="secondary" onClick={()=>{setExtraOpen878125(true);setCertMode8711("emplenar")}}><Plus size={15} aria-hidden="true"/> {i18nT("Afegir feina")}</button>}
     {pot&&!clientMode&&<label className={`secondary excel-v878527${certImportBusy878231?" disabled":""}`} title={i18nT("Llegeix les quantitats d’aquesta certificació d’un Excel")}><Upload size={15} aria-hidden="true"/> {certImportBusy878231?i18nT("Llegint Excel..."):i18nT("Omplir-la des d’un Excel")}<input type="file" accept=".xlsx,.xls" disabled={certImportBusy878231} onChange={e=>{const file=e.target.files?.[0];readCertificationExcel878231(file);e.target.value=""}}/></label>}
     {hiddenCount878132>0&&<button type="button" className="secondary" onClick={()=>setShowHiddenCert878132(v=>!v)}>{showHiddenCert878132?i18nT("Amagar partides retirades"):i18nT("Mostrar partides retirades")} ({hiddenCount878132})</button>}
@@ -22063,7 +22069,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     </ActionMenu87213>}
     </>:<>
     {bloq878364&&<><span className="bloq-v878364" title={i18nT("Té factura: per canviar-la, cal eliminar la factura")}><Lock size={15} aria-hidden="true"/> {i18nT("Facturada")}</span>{(()=>{const fx=cert&&faDe878364(cert);return fx?.acord544&&+fx.acord544.imp>0?<span className="acord-barra-v878548" title={fx.acord544.motiu||""}>{i18nT("Factura {n} amb acord: −{imp}",{n:fx.numero,imp:money(fx.acord544.imp)})}{fx.acord544.motiu?` · ${fx.acord544.motiu}`:""}</span>:null})()}</>}
-    {!editing&&botonsCap527()}
+    {editing?edita878709():<>{!readOnly&&!bloq878364&&<button type="button" className="primary editar-v878364" onClick={()=>{setEditing(true);setCertMode8711("emplenar")}}><PenLine size={16} aria-hidden="true"/> {i18nT("Editar")}</button>}{botonsCap527()}</>}
     </>}
     </div>
   </div>
@@ -25521,7 +25527,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.708",
+    app_version:"87.709",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -27695,7 +27701,7 @@ function resumMulti878706(op,sel){
   if(fora.length&&fora.length<=2&&fora.length<sel.length)return t("Tots menys {x}",{x:fora.map(nm).join(", ")});
   return sel.length<=3?sel.map(nm).join(", "):t("{n} de {m}",{n:sel.length,m:op.length});
 }
-function MultiFiltre878706({l,op,sel,onChange}){
+function MultiFiltre878706({l,op,sel,onChange,quants}){
   const[obert,setObert]=useState(false);const ref=useRef(null);
   useEffect(()=>{if(!obert)return;const fora=e=>{if(ref.current&&!ref.current.contains(e.target))setObert(false)};const esc=e=>{if(e.key==="Escape")setObert(false)};
     document.addEventListener("mousedown",fora);document.addEventListener("touchstart",fora);document.addEventListener("keydown",esc);
@@ -27703,12 +27709,13 @@ function MultiFiltre878706({l,op,sel,onChange}){
   const tots=!Array.isArray(sel);const te=v=>tots||sel.includes(v);
   const posa=n=>onChange(n.length===op.length&&op.every(v=>n.includes(v))?null:n);
   const canvia=v=>{const ara=tots?[...op]:[...sel];posa(te(v)?ara.filter(x=>x!==v):[...ara,v])};
+  const nq=obert&&quants?quants():null;
   return <div ref={ref} className={"ll-multi-v878706"+(obert?" obert":"")}>
     <span className="nom">{l}</span>
     <button type="button" className="tria" aria-expanded={obert} title={resumMulti878706(op,sel)} onClick={()=>setObert(o=>!o)}><span className="res">{resumMulti878706(op,sel)}</span><ChevronDown size={16} aria-hidden="true"/></button>
     {obert&&<div className="ops" role="group" aria-label={l}>
       <label className="tots"><input type="checkbox" checked={tots} onChange={()=>onChange(tots?[]:null)}/>{t("Tots")}</label>
-      {op.map(v=><label key={v||"_buit"} className={te(v)?"on":""}><input type="checkbox" checked={te(v)} onChange={()=>canvia(v)}/>{v===""?t("(en blanc)"):v}</label>)}
+      {op.map(v=><label key={v||"_buit"} className={te(v)?"on":""} data-n={nq?String(nq[v]||0):undefined}><input type="checkbox" checked={te(v)} onChange={()=>canvia(v)}/>{v===""?t("(en blanc)"):v}</label>)}
     </div>}
   </div>;
 }
@@ -27727,13 +27734,14 @@ function Llistat878501({titol,files=[],cols=[],dates=[],filtres=[],close,nom="ll
   const opcions=f=>{const tots=files.map(r=>String(r[f.k]??""));const o=[...new Set(tots.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ca",{numeric:true}));return o.length&&tots.some(v=>!v)?[...o,""]:o};
   const ambNum=cols.some(c=>c.k==="num");
   const nn=v=>{const m=String(v||"").match(/(\d+)(?!.*\d)/);return m?+m[1]:NaN};
-  const ok=r=>{const d=campData?dataIso878470(r[campData]):"";if(des&&(!d||d<des))return false;if(fins&&(!d||d>fins))return false;if(any&&anyDe(r)!==any)return false;
-    for(const f of filtres){const v=fv[f.k];if(Array.isArray(v)&&!v.includes(String(r[f.k]??"")))return false}
+  const ok=(r,salta)=>{const d=campData?dataIso878470(r[campData]):"";if(des&&(!d||d<des))return false;if(fins&&(!d||d>fins))return false;if(any&&anyDe(r)!==any)return false;
+    for(const f of filtres){if(f.k===salta)continue;const v=fv[f.k];if(Array.isArray(v)&&!v.includes(String(r[f.k]??"")))return false}
     if(ambNum&&(numDes||numFins)){const n=nn(r.num);if(numDes&&!(n>=+numDes))return false;if(numFins&&!(n<=+numFins))return false}
     return cercaOk878470(q,cols.map(c=>r[c.k]),d)};
   const colO=cols.find(c=>c.k===ordre.k);
   const cmp=(a,b)=>{const x=a[ordre.k],y=b[ordre.k];let r=0;if(colO?.tipus==="pag")r=String(a._pag||"~").localeCompare(String(b._pag||"~"))||String(a._pagD||"").localeCompare(String(b._pagD||""));else if(colO?.tipus==="diners"||colO?.tipus==="num"||colO?.tipus==="pct"||colO?.tipus==="hores")r=(+x||0)-(+y||0);else if(colO?.tipus==="data"||dates.some(d=>d.k===ordre.k))r=String(dataIso878470(x)||"").localeCompare(String(dataIso878470(y)||""));else r=String(x??"").localeCompare(String(y??""),"ca",{numeric:true,sensitivity:"base"});return ordre.dir==="asc"?r:-r};
-  const ll=files.filter(ok).sort(cmp);
+  const ll=files.filter(r=>ok(r)).sort(cmp);
+  const compte878709=k=>{const m={};for(const r of files){if(!ok(r,k))continue;const v=String(r[k]??"");m[v]=(m[v]||0)+1}return m};
   const cv=cols.filter(c=>vis.has(c.k));
   const tot=c=>ll.reduce((s,r)=>s+(+r[c.k]||0),0);
   const resumF=[campData&&(des||fins)?`${dates.find(d=>d.k===campData)?.l||""}: ${des?fmtAppDate8748(des):"…"} – ${fins?fmtAppDate8748(fins):"…"}`:"",any?t("Any {a}",{a:any}):"",...filtres.filter(f=>Array.isArray(fv[f.k])).map(f=>`${f.l}: ${resumMulti878706(opcions(f),fv[f.k]).replace(/^Tots menys|^Todos menos/,m=>m.toLowerCase())}`),numDes||numFins?t("Números {a} – {b}",{a:numDes||"…",b:numFins||"…"}):"",q.trim()?`«${q.trim()}»`:""].filter(Boolean).join(" · ");
@@ -27753,7 +27761,7 @@ function Llistat878501({titol,files=[],cols=[],dates=[],filtres=[],close,nom="ll
       {dates.length>1&&<label><span>{t("Data")}</span><select value={campData} onChange={e=>setCampData(e.target.value)}>{dates.map(d=><option key={d.k} value={d.k}>{d.l}</option>)}</select></label>}
       {campData&&<><label><span>{t("Des de")}</span><input type="date" value={des} onChange={e=>setDes(e.target.value)}/></label><label><span>{t("Fins a")}</span><input type="date" value={fins} onChange={e=>setFins(e.target.value)}/></label></>}
       {anys.length>0&&<label><span>{t("Any")}</span><select value={any} onChange={e=>setAny(e.target.value)}><option value="">{t("Tots")}</option>{anys.map(a=><option key={a} value={a}>{a}</option>)}</select></label>}
-      {filtres.map(f=>{const op=opcions(f);return op.length>0&&<MultiFiltre878706 key={f.k} l={f.l} op={op} sel={fv[f.k]} onChange={n=>setFv(x=>({...x,[f.k]:n}))}/>})}
+      {filtres.map(f=>{const op=opcions(f);return op.length>0&&<MultiFiltre878706 key={f.k} l={f.l} op={op} sel={fv[f.k]} quants={()=>compte878709(f.k)} onChange={n=>setFv(x=>({...x,[f.k]:n}))}/>})}
       {ambNum&&<label className="nums"><span>{t("Número")}</span><span className="dos"><input inputMode="numeric" value={numDes} onChange={e=>setNumDes(e.target.value.replace(/[^\d]/g,""))} placeholder={t("des de")} aria-label={t("Número des de")}/><input inputMode="numeric" value={numFins} onChange={e=>setNumFins(e.target.value.replace(/[^\d]/g,""))} placeholder={t("fins a")} aria-label={t("Número fins a")}/></span></label>}
       <label className="cerca"><span>{t("Buscar")}</span><input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder={t("Número, nom, concepte…")}/></label>
       <button type="button" className="link net-v878501" onClick={net}>{t("Treure els filtres")}</button>

@@ -1,0 +1,36 @@
+/* V87.709 · Certificació: «Editar» i, editant, «Cancel·lar · Guardar canvis» a la capçalera de la certificació (fixa en baixar, V87.707) */
+@media (max-width:700px){
+  html body .cert-cap-v878426>.botons>.editar-v878364{flex:1 1 100%;min-height:44px;justify-content:center}
+}
+/* on «Cancel·lar · Guardar» van a la barra de baix (mòbil, iPad i ordinador petit), la capçalera no deixa cap fila buida */
+@media (max-width:1280px),(hover:none) and (pointer:coarse){
+  html body .cert-cap-v878426>.botons:has(>.edita-fix-v878452:only-child){display:contents}
+}
+
+/* V87.709 · Notes i actes: la barra de dalt (PDF · Enviar · Tancar · Desar) es queda fixa en baixar */
+html body .fitxa-barra-v878709{overflow:visible!important}
+html body .fitxa-barra-v878709>.card-head{position:sticky;top:var(--cap-obra-v878451,0px);z-index:60;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#fff!important;border-radius:14px 14px 0 0;box-shadow:0 4px 10px rgba(16,24,40,.06)}
+html body .fitxa-barra-v878709>.card-head>h2{flex:1 1 auto;min-width:0;margin:0}
+html body .barra-v878709{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto}
+html body .barra-v878709>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;margin:0;white-space:nowrap}
+html body .acta-fitxa-v878709 .peu-v878709{justify-content:flex-start}
+@media (max-width:700px){
+  html body .fitxa-barra-v878709>.card-head{padding:8px 10px!important;border-radius:12px 12px 0 0}
+  html body .barra-v878709{flex:1 1 100%;flex-wrap:nowrap;gap:6px}
+  html body .barra-v878709>button{flex:1 1 0;min-width:0;min-height:42px;padding:6px 6px!important}
+  html body .barra-v878709>button.primary{flex:1.5 1 0}
+  html body .barra-v878709>button svg{flex:none}
+}
+
+/* V87.709 · Notes: el títol (opcional) */
+html body .seccions-v878620 .notes-titol-v878709{flex-wrap:nowrap}
+html body .seccions-v878620 .notes-titol-v878709 input{flex:1 1 0;max-width:none!important;min-width:0}
+html body .notes-txt-v878278 .ti-v878709{font-weight:700}
+
+/* V87.709 · Despeses: «Entrar a mà» no surt dues vegades (a la vista a l'ordinador i dins d'«Opcions») */
+@media (min-width:1281px) and (hover:hover){
+  html:root:root body .albarans-v878259 .alb-head:has(.entrar-ma-pc-v878592) .accions-v878367>.action-menu-panel-v87213>button.entrar-ma-v878367{display:none!important}
+}
+
+/* V87.709 · filtres amb caselles: quantes línies té cada opció */
+html body .llistat-v878501 .ll-multi-v878706>.ops label[data-n]::after{content:attr(data-n);flex:none;margin-left:auto;padding-left:8px;padding:1px 8px;border-radius:999px;background:#EEF2F6;color:var(--co-ink-2,#334155);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}

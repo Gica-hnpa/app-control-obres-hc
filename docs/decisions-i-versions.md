@@ -6050,3 +6050,29 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     (`source:"Dies i material"`, les hores amb `ut:"h"`: surten a la mà d'obra del resum) i el que s'ha escrit (`preuFeina878708`): «Canviar els
     dies i el material» hi torna. També surt al costat d'«Editar el descompost» (si la partida ja en tenia un d'un altre origen, pregunta abans).
   - Proves: noves `v708test` (11) i `v708btest`; `pressupost361test` i `resum362test`, al càlcul nou.
+
+- **V87.709 · Certificació: Guardar a la capçalera fixa; títol de les notes; notes i actes amb la barra de dalt fixa; filtres amb el número de
+  línies** (11/12/2026). L'Héctor (Verbania, Brava): «continua sense quedar-se fix lo de editar en certificacions… a la que pujo scroll»; «a notes
+  he de poder posar títol a la nota… sinó agafa per defecte les primeres paraules»; «en totes aquestes pantalles he de poder tancar o guardar des
+  de dalt… s'ha de quedar bloquejada la línia d'opcions en fer scroll perquè sinó hi ha gent que no ho està desant»; «creus que anem bé que unes
+  opcions estiguin a fora i la resta a dins? … i això mateix passa a diverses pantalles»; «he provat lo dels filtres i no funciona: marco que es
+  vegin totes menys les despeses d'empresa i surt al contrari, les hores del personal».
+  - Certificació: la V87.707 va fixar la capçalera «Certificació N · total», però els botons d'editar eren a «Fer la certificació» (disposició de
+    la V87.526) i se n'anaven amunt. Les proves no ho van veure: el guió comú (`alhoratest.mjs`) posa la marca `cert-imprimir-prova-v878527`, que
+    torna a la disposició d'abans (amb els botons a la capçalera). Ara «Editar» i, editant, «Cancel·lar · Guardar canvis» (`edita878709`) són a la
+    capçalera de la certificació, que es queda fixa; a «Fer la certificació» queden «Afegir feina», «Omplir-la des d'un Excel» i les retirades.
+    Al mòbil, «Editar» d'amplada sencera a la capçalera; editant, «Cancel·lar · Guardar» continuen a la barra de baix (també a l'iPad i a
+    l'ordinador fins a 1.280 px).
+  - Notes: «Títol» (opcional, `titol`) sota el dia; si no se n'escriu, el quadre ensenya les primeres paraules (`titolAuto878709`) i a la llista
+    surten aquestes, com fins ara. El títol surt a la llista, al llistat (abans del text), al PDF i al nom del document. Una nota només amb títol
+    ja es pot desar.
+  - Notes i actes (fitxa): la barra de dalt (nota: PDF · Enviar · Tancar/Cancel·lar · Desar la nota; acta: PDF de l'acta · Enviar · Tancar ·
+    Guardar acta) es queda fixa en baixar (`fitxa-barra-v878709`); a baix només queda «Eliminar». Abans (V87.664) eren a baix: la nota llarga
+    s'havia de baixar fins al final per desar. Els partes ja tenien la barra fixa a baix.
+  - Despeses a l'ordinador: «Entrar a mà» sortia a la vista i també dins d'«Opcions»: ara només a la vista (al mòbil, a «Opcions»).
+  - Llistats amb filtres (V87.706): cada opció diu quantes línies té amb els altres filtres posats (`compte878709`, `data-n`). El filtre feia bé
+    la feina: a Brava, d'octubre a desembre hi ha 158 línies de «Mà d'obra» (les hores del personal), 1 de materials i 3 de «Despeses de
+    l'empresa»; en treure «Despeses de l'empresa» hi quedaven les hores. Per no veure les hores, cal treure «Mà d'obra».
+  - Repàs: `repas411.mjs` avisa d'una «opció repetida (a la vista i dins del menú)» (o dues vegades dins del menú).
+  - Proves: nova `v709test`; `v620test`, `v664test` (decisió nova: botons de la nota a dalt) i les que buscaven els botons de la nota i de l'acta
+    a baix (`assistents406test`, `enviar405test`, `signatura408test`, `signaremot409test`, `v615test`, `v637test`), a la barra de dalt.
