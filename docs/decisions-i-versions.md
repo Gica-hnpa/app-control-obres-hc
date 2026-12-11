@@ -6027,3 +6027,26 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v707test` (18: partes amb ‹ › i fletxes, primer apagat, «Editar» del que es mira, mòbil de 360 px; partida per administració
     2 × 500 que es queda després de tornar a obrir l'app, amb les hores iguals; barra fixa editant i sense editar, títols no tapats). Sobre la
     V87.706 en fallen 11 (la partida tornava a 1 × 316).
+
+- **V87.708 · Pressupost tancat sense les partides fora; total del pressupost a la certificació; preu per dies i material** (10–11/12/2026).
+  L'Héctor (Llafranc, Brava): «per què a la certificació no surt el total segons pressupost? I per què al pressupost ara em suma les partides
+  fora de pressupost, quan havíem dit que ha de diferenciar el pressupost tancat de la resta?»; «en emplenar els materials per concepte hauria
+  de poder posar les unitats i el preu unitat perquè faci automàtic el càlcul»; «hauria de poder fer el preu d'una partida a pressupost així,
+  posant els dies de mà d'obra i el material… el descompost senzill no em serveix».
+  - Pressupost: el total de cada capítol (i dels grups de capítols, `budgetMainTotals87226`/`budgetScopeTotals87227`) és el del pressupost: les
+    partides fora de pressupost (`esFora878410`) hi surten en taronja però no hi sumen; al costat del total, «+ 300,00 € fora de pressupost». El
+    «Resum del pressupost» de sota, només amb la fase triada i sense les de fora.
+  - Certificació: a la fila del total, «TOTAL PRESSUPOST» (la columna «Import» del pressupost sense les de fora, com a cada capítol des de la
+    V87.429); al mòbil, el primer dels totals. «TOTAL CERTIFICACIÓ ANTERIOR», en dues ratlles si no hi cap.
+  - Barres fixes a l'ordinador entre 900 i 1.280 px amb ratolí (portàtil amb el zoom de Windows): la V87.657 hi amaga la barra de dalt del mòbil,
+    però les barres que es queden fixes en baixar (obra, certificació, pressupost) encara li deixaven 53 px buits a dalt i s'hi veia passar la
+    llista. `topFixa878530` i `theme-v878708.css`. (Amb les dades de Brava, a 1.890, 1.514, 1.280 i 1.100 px, la barra de la certificació es queda
+    fixa, editant i sense editar.)
+  - Feina per administració › materials desglossats: «Unitats» i «Preu unitat»; l'import es calcula sol (`auto878708`; si se'n treu un, es buida
+    i es pot escriure a mà). Al quadre imprès: «sacs runa (4,00 × 3,00 €): 12,00 €» (`matQP878708`).
+  - Partida del pressupost › «Calcular el preu: dies i material» (`PreuFeina878708`), en lloc de «Fer un descompost senzill»: la mà d'obra en dies
+    (Oficial, Ajudant / peó i les que s'afegeixin) × hores per dia (8) × €/hora (de sèrie, els de la feina per administració), els materials amb
+    unitats × preu, altres i CI/DGE/BI; per a tota la partida (es divideix per la quantitat) o per 1 unitat. Es desa com un descompost de sempre
+    (`source:"Dies i material"`, les hores amb `ut:"h"`: surten a la mà d'obra del resum) i el que s'ha escrit (`preuFeina878708`): «Canviar els
+    dies i el material» hi torna. També surt al costat d'«Editar el descompost» (si la partida ja en tenia un d'un altre origen, pregunta abans).
+  - Proves: noves `v708test` (11) i `v708btest`; `pressupost361test` i `resum362test`, al càlcul nou.

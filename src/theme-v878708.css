@@ -1,0 +1,83 @@
+/* V87.708 · Pressupost: el que és fora de pressupost, al costat del total del capítol (no hi suma) */
+html body .budget-chapter-total-v87230 .fora-cap-v878708{display:block;font-style:normal;font-size:12px;font-weight:600;color:#B45309;white-space:nowrap}
+
+/* V87.708 · Certificació: «TOTAL PRESSUPOST» a la fila del total, sota la columna «Import» del pressupost */
+@media (min-width:1101px){
+  html body .cert-grid-v69.total>.total-pres-v878708{grid-row:1;grid-column:1 / span 5!important;text-align:left!important;font-weight:900}
+  html body .cert-grid-v69.total>.total-pres-v878708-v{grid-row:1;grid-column:6!important}
+  html body .cert-grid-v69.total:has(>.total-pres-v878708)>.total-label{grid-column:7 / span 2!important}
+}
+/* al mòbil i l'iPad (una llista de totals), el del pressupost el primer */
+@media (max-width:1100px){
+  html body .cert-grid-wrap-v69 .cert-grid-v69.total>.total-pres-v878708,
+  html body .cert-grid-wrap-v69 .cert-grid-v69.total>.total-pres-v878708-v{order:-1}
+}
+
+/* V87.708 · Ordinador entre 900 i 1.280 px amb ratolí (zoom de Windows o finestra petita): la V87.657 hi amaga la barra de dalt del mòbil,
+   però les barres que es queden fixes en baixar encara li deixaven 53 px buits a dalt (s'hi veia passar la llista per sobre) */
+@media (min-width:900px) and (max-width:1280px) and (hover:hover) and (pointer:fine){
+  html body{--cap-obra-v878451:calc(var(--obra-bar-h,46px) + var(--fixa-h-v878530,0px))}
+  html body .barra-fixa-v878530{top:var(--fixa-obra-v878530,0px)}
+  html body .barra-fixa-v878530.obra{top:0}
+  html body .obra-tabs-bar-v878269{top:0}
+  html body .exp-search-mobile-v878270{top:0}
+  html body .obra-page-v87105 .budget-card-v878248>.card-head{top:calc(var(--obra-bar-h,46px) + 6px)}
+  html body .obra-page-v87105 .budget-card-v878248 .budget-v25-cap-head{top:calc(var(--obra-bar-h,46px) + 84px)}
+  html body .main details.card.bloc-v878426[open]>summary{top:calc(var(--fixa-obra-v878530,0px) + var(--fixa-h-v878530,0px))}
+  html body .obra-page-v87105 details.card.bloc-v878426[open]>summary{top:var(--cap-obra-v878451)}
+  html body .obra-page-v87105 details.card.bloc-v878426.cert-partides-v878426[open]>summary{position:static}
+}
+
+/* V87.708 · «TOTAL CERTIFICACIÓ ANTERIOR» en dues columnes: si no hi cap, en dues ratlles (abans quedava tallat) */
+@media (min-width:1101px){
+  html body .cert-grid-v69.total:has(>.total-pres-v878708)>.total-label{white-space:normal!important;overflow-wrap:anywhere;line-height:1.2;text-align:right!important}
+}
+
+/* V87.708 · materials de la feina per administració: unitats × preu unitat */
+html body .admin-material-panel-v878131 table.mat-qp-v878708 th:nth-child(2),html body .admin-material-panel-v878131 table.mat-qp-v878708 th:nth-child(3){width:110px}
+html body .admin-material-panel-v878131 table.mat-qp-v878708 th:nth-child(4){width:130px}
+html body .admin-material-panel-v878131 table.mat-qp-v878708 td:nth-child(n+2) input{text-align:right}
+html body .admin-material-panel-v878131 table.mat-qp-v878708 .imp-auto-v878708{display:block;text-align:right;padding:7px 2px;font-variant-numeric:tabular-nums}
+
+/* V87.708 · «Calcular el preu: dies i material» a la partida del pressupost */
+html body .feina-v878708 h5{margin:0;font-size:14px;font-weight:800}
+html body .feina-v878708 .per-v878708{display:flex;gap:6px;flex-wrap:wrap}
+html body .feina-v878708 .per-v878708 button{min-height:36px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--co-line,#cbd5e1);background:#fff;color:var(--co-ink,#0f172a);font-weight:600}
+html body .feina-v878708 .per-v878708 button.on{background:#1E3A8A;border-color:#1E3A8A;color:#fff}
+html body .feina-v878708 .grup-v878708{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--co-line,#e2e8f0)}
+html body .feina-v878708 .gcap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+html body .feina-v878708 .gcap .hd{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+html body .feina-v878708 .gcap .hd input{width:64px;text-align:right}
+html body .feina-v878708 .fl-v878708{display:grid;align-items:center;gap:6px;margin:0;padding:0;border:0;background:none;min-height:0}
+html body .feina-v878708 .fl-v878708.ma{grid-template-columns:minmax(0,1fr) 90px 90px 110px 36px}
+html body .feina-v878708 .fl-v878708.mat{grid-template-columns:minmax(0,1fr) 90px 100px 110px 36px}
+html body .feina-v878708 .fl-v878708.cap{font-size:12px;font-weight:700;color:var(--co-ink-3,#5F7075)}
+html body .feina-v878708 .fl-v878708.cap span:nth-child(n+2){text-align:right}
+html body .feina-v878708 .fl-v878708 label{display:block;margin:0}
+html body .feina-v878708 .fl-v878708 label small,html body .feina-v878708 .fl-v878708 .imp small{display:none}
+html body .feina-v878708 .fl-v878708 input{width:100%;min-height:36px}
+html body .feina-v878708 .fl-v878708 label:not(.c) input{text-align:right;font-variant-numeric:tabular-nums}
+html body .feina-v878708 .fl-v878708 .imp{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body .feina-v878708 .fl-v878708 .treu{width:36px;height:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--co-line,#e2e8f0);background:#fff;color:#B91C1C}
+html body .feina-v878708 .afegir{align-self:flex-start}
+html body .feina-v878708 .camps.pct{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body .fitxa-partida-v878361 .eines .feina-btn-v878708{margin-left:8px}
+@media (max-width:700px){
+  html body .feina-v878708 .fl-v878708.cap{display:none}
+  html body .feina-v878708 .fl-v878708.ma,html body .feina-v878708 .fl-v878708.mat{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px 36px;grid-template-areas:"c c c x" "d p i i";padding:8px 0;border-top:1px solid var(--co-line,#e2e8f0)}
+  html body .feina-v878708 .fl-v878708 .imp{display:flex;flex-direction:column;align-items:flex-end;align-self:end;padding-bottom:8px;min-width:0}
+  html body .feina-v878708 .fl-v878708 .imp b{font-size:14px}
+  html body .feina-v878708 .fl-v878708 .c{grid-area:c}
+  html body .feina-v878708 .fl-v878708 label:nth-of-type(2){grid-area:d}
+  html body .feina-v878708 .fl-v878708 label:nth-of-type(3){grid-area:p}
+  html body .feina-v878708 .fl-v878708 .imp{grid-area:i}
+  html body .feina-v878708 .fl-v878708 label small{white-space:nowrap}
+  html body .feina-v878708 .fl-v878708 label small,html body .feina-v878708 .fl-v878708 .imp small{display:block;font-size:11.5px;font-weight:700;color:var(--co-ink-3,#5F7075);margin-bottom:2px}
+  html body .feina-v878708 .fl-v878708 .c small{display:none}
+  html body .feina-v878708 .fl-v878708 .treu{grid-area:x;align-self:center}
+  html body .feina-v878708 .camps.pct{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body .fitxa-partida-v878361 .eines .feina-btn-v878708{margin:8px 0 0}
+}
+/* els camps del càlcul, com els de la fitxa de la partida (sense, la vora del navegador) */
+html body .feina-v878708 input{min-width:0;min-height:38px;padding:6px 10px;border:1px solid var(--co-line,#cbd5e1);border-radius:8px;background:var(--co-surface,#fff);font:inherit;box-sizing:border-box}
+html body .feina-v878708 .gcap .hd input{min-height:34px;width:64px}

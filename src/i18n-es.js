@@ -6844,4 +6844,17 @@ export default {
   "Parte anterior": "Parte anterior",
   "Parte següent: {d}": "Parte siguiente: {d}",
   "Parte següent": "Parte siguiente",
+  // V87.708 · dies i material
+  "Oficial": "Oficial",
+  "Preu unitat": "Precio unidad",
+  "Afegir material": "Añadir material",
+  "Qui": "Quién",
+  "Calcular el preu: dies i material": "Calcular el precio: días y material",
+  "Canviar els dies i el material": "Cambiar los días y el material",
+  "Els dies i el material són": "Los días y el material son",
+  "Per a tota la partida ({q} {ut})": "Para toda la partida ({q} {ut})",
+  "Per 1 {ut}": "Por 1 {ut}",
+  "Afegir mà d’obra": "Añadir mano de obra",
+  "Import de la partida": "Importe de la partida",
+  "Aquesta partida ja té un descompost. El canvio pel dels dies i el material?": "Esta partida ya tiene un descompuesto. ¿Lo cambio por el de los días y el material?",
 };
