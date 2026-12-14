@@ -6089,3 +6089,32 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v710test` (constructora i tècnic, ordinador i mòbil tàctil); `despesesrend338test` i `fact373test` obren «Llistat…» / «Llistat».
     Proves velles posades al dia amb la 709: `assistents406test`, `enviar405test` i `signaremot409test` (pestanya «Actes», no «Visites»; l'acta
     nova del compte de prova és la 03) i `v526test` («Editar» de la certificació a la capçalera).
+- **V87.711 · Certificació: partides noves sense inventar el preu; Despeses: «＋ Afegir · Per a la gestoria · Filtres · Seleccionar»** (14/12/2026).
+  L'Héctor (Llafranc de Brava, certificació 1): «per què em surt la 11.19 per administració certificada a 0 i en vermell… m'he d'inventar un
+  primer preu… al pressupost per administració no surt aplicat el % DGE i BI… a la fitxa de la certificació no puc canviar res del descompost…
+  hem de simplificar». I a Despeses: «surten unes coses a fora i altres a Opcions… és un lio»; «Seleccionar… Acabar no és intel·ligible»; «he de
+  posar el dia de pagament de cadascuna?».
+  - **Per què la 11.19 quedava a 0** (reproduït amb la còpia del núvol de Brava): a la fitxa, «Hores / administració» desat sense cap hora
+    convertia la partida nova en 1 p.a. a 0 € (es perdien 5,7 Ml × 482 €); després, amb el preu posat al pressupost, cada desat tornava la
+    quantitat certificada a import ÷ preu = 0. Arreglat: sense hores, una partida que no va per hores es queda com era (`saveAdminMonthly878127`);
+    l'import 0 desat no mana (`certAmount878223`, `posaQCert878439`, `keepBudgetFields878253`); sense hores en cap certificació, es treuen les
+    hores buides i deixa de sortir «Per administració» (`normalizeAdministrationRows87224`, `etFora878410`, `teHores878711`).
+    **L'Héctor ha de tornar a escriure 5,3 a la certificació 1 i canviar la unitat a Ml al pressupost** (es va quedar «p.a.»).
+  - **Partida nova sense inventar el preu:** a «Afegir feina › Feina nova o extra» el preu és opcional (si no, «Per posar») i hi ha «Calcular el
+    preu: dies i material» (la calculadora de la V87.708). La fitxa de la partida a la certificació (editant) també el calcula i té «Veure el
+    descompost»; «Hores / administració» només surt a les partides que van per hores o del pressupost.
+  - **DGE i BI a la calculadora:** agafa els marges de l'obra (`margesObra878378`: els de l'obra, si no els de l'empresa; abans, els del
+    Rendiment, buits a Brava). Si l'obra posa els marges al resum (mode «resum»), només el CI.
+  - **Despeses (menú):** una fila com al Pressupost: «＋ Afegir» (Fer foto · Adjuntar · Entrar a mà · Importar Excel), «Per a la gestoria»
+    (Paquet per a la gestoria… · Llistat… · Exportar Excel), Filtres i Seleccionar. Fora «Opcions» i els botons solts. Les despeses de l'obra
+    (`obra426`) i Les meves despeses, com eren.
+  - **Seleccionar:** «Tancar la selecció» (no «Acabar»); sense cap triada, «Marca les despeses a la llista (o «Totes») i tria què en vols fer.»;
+    «Marcar com a pagades (n)» (només les que no ho són): el dia de cada factura · Avui · un altre dia; «Tornar a «Per pagar» (n)» a part, per a
+    les pagades a mà. Fora el desplegable «Pagament…». Per pagar 20 vençudes: Filtres › Vençudes › Seleccionar › Totes › Marcar com a pagades.
+    A Caixa i bancs › Per pagar › Vençuts, «Marcar-les totes» també amb «Aquest dia».
+  - **El banc:** una despesa marcada com a pagada a mà es pot aparellar amb el moviment del banc (`docsBanc878514`): no cal posar el dia de
+    cadascuna; si un dia s'importa l'extracte, mana el dia del banc.
+  - El filtre «Grup: Tots menys Despeses de l'empresa» del Llistat… funciona (amb Brava: 1.546 línies, cap de l'empresa).
+  - Proves: nova `v711test` (còpia de Brava: la 11.19 trencada, calculadora amb DGE 10 % i BI 15 %, partida nova sense preu, menús, 36 vençudes
+    pagades l'1/12 i tornades, mòbil); `repro711brava` (reproducció). Posades al dia: `v455test`, `v468test`, `v575test`, `v581test`,
+    `v592test`, `v706test`, `v709test`, `v501test`.

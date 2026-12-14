@@ -1,0 +1,50 @@
+/* V87.711 · Despeses: «＋ Afegir» · «Per a la gestoria» · Filtres · Seleccionar en una fila (l'Héctor, 14/12/2026: «surten unes coses a fora i
+   altres a Opcions… és un lio»); la barra de les seleccionades diu què s'ha de fer i porta «Marcar com a pagades» al davant. Certificació: el preu
+   d'una partida nova (dies i material) a la seva fitxa i a «Afegir feina». */
+html body .albarans-v878259 .alb-head .actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+html:root body .albarans-v878259 .alb-head .afegir-v878711>summary{background:var(--co-accent,#1E3A8A);border-color:var(--co-accent,#1E3A8A);color:#fff}
+html:root body .albarans-v878259 .alb-head .afegir-v878711>summary svg{color:#fff;stroke:#fff}
+html:root body .albarans-v878259 .alb-head .afegir-v878711>summary .fl-v878385{border-color:#fff}
+html:root body .albarans-v878259 .alb-head .afegir-v878711>summary:hover{filter:brightness(1.08)}
+html:root body .albarans-v878259 .alb-head .gestoria-v878711>summary,html:root body .albarans-v878259 .alb-head .afegir-v878711>summary{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+html:root body .albarans-v878259 .alb-head .sel-cap-v878711{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin:0;white-space:nowrap}
+html:root body .albarans-v878259 .alb-head .sel-cap-v878711.on{background:var(--co-accent,#1E3A8A);border-color:var(--co-accent,#1E3A8A);color:#fff}
+html:root body .albarans-v878259 .alb-head .sel-cap-v878711.on svg{color:#fff;stroke:#fff}
+html:root body .albarans-v878259 .alb-head .filtres-cap-v878711{align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap}
+/* «Filtres» a l'ordinador, només on els filtres es pleguen (el menú Despeses); al mòbil, sempre (theme-v878349) */
+@media (min-width:768px){
+  html:root body .albarans-v878259:has(>.desp-grups-v878338) .alb-head .filtres-cap-v878711{display:inline-flex}
+  html:root body .albarans-v878259:has(>.desp-grups-v878338) .alb-head .filtres-cap-v878711.on{background:var(--co-surface-2,#F1F5F9)}
+}
+@media (max-width:767px){
+  html:root body .albarans-v878259 .alb-head .actions{justify-content:flex-start;width:100%}
+  html:root body .albarans-v878259 .alb-head .actions>*{flex:1 1 calc(50% - 8px);min-width:0}
+  html:root body .albarans-v878259 .alb-head .actions>details>summary{width:100%;justify-content:center}
+  html:root body .albarans-v878259 .alb-head .actions>button{justify-content:center}
+}
+/* la barra de les seleccionades */
+html body .albarans-v878259 .sel-barra-v878345 .ajuda-v878711{font-size:13.5px;color:var(--co-ink-2,#334155)}
+html body .albarans-v878259 .sel-barra-v878345 .pag-btn-v878711{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px}
+html body .albarans-v878259 .sel-barra-v878345 .pag-tria-v878711{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 100%;padding:8px 10px;border-radius:8px;background:var(--co-surface-2,#F1F5F9)}
+html body .albarans-v878259 .sel-barra-v878345 .pag-tria-v878711>span:first-child{font-weight:700}
+html body .albarans-v878259 .sel-barra-v878345 .pag-tria-v878711 button{min-height:36px}
+html body .albarans-v878259 .sel-barra-v878345 .pag-tria-v878711 .dia,html body .totes-pag-v878581 .dia-v878711{display:inline-flex;align-items:center;gap:6px}
+html body .albarans-v878259 .sel-barra-v878345 .pag-tria-v878711 .dia input,html body .totes-pag-v878581 .dia-v878711 input{min-height:36px}
+@media (max-width:767px){
+  html body .albarans-v878259 .sel-barra-v878345 .fila.accions>.pag-tria-v878711{flex:1 1 100%}
+  html body .albarans-v878259 .sel-barra-v878345 .pag-tria-v878711>button{flex:1 1 calc(50% - 8px)}
+}
+/* certificació: el preu a la fitxa de la partida i a «Afegir feina» */
+html body .preu-cert-v878711{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+html body .preu-cert-v878711>.feina-btn-v878708,html body .calc-nou-v878711>.feina-btn-v878708{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+html body .desc-cert-v878711>summary{cursor:pointer;font-weight:700;padding:6px 0}
+html body .desc-cert-v878711>summary small{font-weight:500;color:var(--co-ink-3,#5F7075)}
+html body .desc-cert-v878711 .dt-v878449{margin-top:6px}
+html body .calc-nou-v878711{display:flex;flex-direction:column}
+html body .calc-nou-v878711 .feina-v878708{margin-top:0}
+/* el botó «＋ Afegir» de color (text i icones en blanc: mai text fosc sobre blau) i «Tancar la selecció» marcat */
+html:root:root body .albarans-v878259 .alb-head details.afegir-v878711>summary{background:var(--co-accent,#1E3A8A)!important;border-color:var(--co-accent,#1E3A8A)!important;color:#fff!important}
+html:root:root body .albarans-v878259 .alb-head details.afegir-v878711>summary *{color:#fff!important;stroke:#fff!important}
+html:root:root body .albarans-v878259 .alb-head details.afegir-v878711>summary .fl-v878385{border-color:#fff!important}
+html:root:root body .albarans-v878259 .alb-head button.sel-cap-v878711.on{background:var(--co-accent,#1E3A8A)!important;border-color:var(--co-accent,#1E3A8A)!important;color:#fff!important}
+html:root:root body .albarans-v878259 .alb-head button.sel-cap-v878711.on *{color:#fff!important;stroke:#fff!important}
