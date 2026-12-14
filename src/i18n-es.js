@@ -5205,6 +5205,7 @@ export default {
 "Referència del client (el seu número d’obra o de comanda)": "Referencia del cliente (su número de obra o de pedido)",
 "Preu d’industrial": "Precio de industrial",
 "Llistat": "Listado",
+"Llistat…": "Listado…",
 "Llistat amb filtres…": "Listado con filtros…",
 "Despeses de {o}": "Gastos de {o}",
 "Data d’emissió": "Fecha de emisión",

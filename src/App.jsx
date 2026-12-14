@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.709";
+const APP_VERSION878264="87.710";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -8352,6 +8352,7 @@ function Caixa878521({obres=[],odata={},clients=[],openObraTab}){
 const GESTORIA_KEY878522="aco_gestoria_v878522";
 function llegeixGestoria878522(){const v=lsJson8779(GESTORIA_KEY878522,null)||{};return {...v,enviats:v.enviats&&typeof v.enviats==="object"?v.enviats:{}}}
 function desaGestoria878522(g){lsSet8779(GESTORIA_KEY878522,JSON.stringify(g))}
+function excelTactil878710(){try{return matchMedia("(hover:none)").matches}catch{return false}}
 function obrePaquetGestoria878522(){try{window.dispatchEvent(new Event("aco-gestoria-522"))}catch{}}
 // el trimestre: durant el primer mes d'un trimestre, el d'abans (el que s'ha de declarar); si no, el d'ara
 function periodeDefecte878522(ara=new Date()){const q=Math.floor(ara.getMonth()/3)+1;if(ara.getMonth()%3===0)return q===1?`${ara.getFullYear()-1}-T4`:`${ara.getFullYear()}-T${q-1}`;return `${ara.getFullYear()}-T${q}`}
@@ -23419,11 +23420,6 @@ function FacturacioEmpresa878337({obres=[],clientList=[],odata={},setOdata,openO
       navigator.share({files:[f],title:fitxer}).catch(e=>{if(e?.name!=="AbortError")XLSX.writeFile(wb,fitxer)});return}
     XLSX.writeFile(wb,fitxer);
   }
-  function llistatPdf(){const esc=escHtmlV8772;const emp=empresaInfo878259()||{};
-    const ord=[...rows].sort((a,b)=>String(a.numero).localeCompare(String(b.numero),"ca",{numeric:true}));
-    const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(t("Factures emeses"))} · ${esc(periode)}</title><style>body{font-family:Arial,sans-serif;font-size:10.5px;color:#111;margin:12mm}h1{font-size:15px;margin:0 0 4px}p{margin:0 0 8px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:3px 5px;text-align:left}th{background:#eee}td.n,th.n{text-align:right;white-space:nowrap}tfoot td{font-weight:bold}</style></head><body><h1>${esc(t("Factures emeses"))}</h1><p><b>${esc(emp.fiscal||emp.nom||"")}</b>${emp.nif?` · ${esc(t("NIF"))} ${esc(emp.nif)}`:""} · ${esc(periode)}</p><table><thead><tr><th>${esc(t("Número"))}</th><th>${esc(t("Data"))}</th><th>${esc(t("Client"))}</th><th>${esc(t("NIF"))}</th><th>${esc(t("Obra"))}</th><th class="n">${esc(t("Base"))}</th><th class="n">${esc(t("IVA"))}</th><th class="n">${esc(t("Retenció"))}</th><th class="n">${esc(t("Total"))}</th><th>${esc(t("Cobrament"))}</th></tr></thead><tbody>${ord.map(r=>`<tr><td>${esc(r.numero)}</td><td>${esc(fmtAppDate8748(r.data))}</td><td>${esc(r.client)}</td><td>${esc(r.nif)}</td><td>${esc(r.obra.nom)}</td><td class="n">${esc(money(r.base))}</td><td class="n">${r.x?.motiu0==="isp"?"ISP":esc(money(r.ivaImp))}</td><td class="n">${r.retImp?esc(money(r.retImp)):""}</td><td class="n">${esc(money(r.total))}</td><td>${esc(r.cobrada?t("Cobrada {d}",{d:r.dataCobrament?fmtAppDate8748(r.dataCobrament):""}).trim():t("Pendent"))}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="5">${esc(t("Total"))} · ${esc(rows.length===1?t("1 factura"):t("{n} factures",{n:rows.length}))}</td><td class="n">${esc(money(sum("base")))}</td><td class="n">${esc(money(sum("ivaImp")))}</td><td class="n">${sum("retImp")?esc(money(sum("retImp"))):""}</td><td class="n">${esc(money(sum("total")))}</td><td></td></tr></tfoot></table></body></html>`;
-    printHtmlInPlace878112(html,t("Factures emeses"));
-  }
   const etCert=f=>`${t("Cert.")} ${f.numeroCert}${f.budgetNom?` · ${f.budgetNom}`:""}`;
   // V87.397 · gràfiques: totes les factures (també les importades d'anys anteriors) amb els filtres de client i d'obra
   const [inf397,setInf397]=useState(false);
@@ -23432,7 +23428,7 @@ function FacturacioEmpresa878337({obres=[],clientList=[],odata={},setOdata,openO
     {llistat501&&<Llistat878501 titol={t("Factures emeses")} nom="factures-emeses" close={()=>setLlistat501(false)} dates={[{k:"data",l:t("Data de la factura")},{k:"dataCobrament",l:t("Data de cobrament")}]} filtres={[{k:"client",l:t("Client")},{k:"obra",l:t("Obra")},{k:"estat",l:t("Estat")}]}
       cols={[{k:"num",l:t("Número")},{k:"data",l:t("Data"),tipus:"data"},{k:"client",l:t("Client")},{k:"nif",l:t("NIF"),def:false},{k:"obra",l:t("Obra")},{k:"base",l:t("Base"),tipus:"diners",suma:true},{k:"iva",l:t("IVA"),tipus:"diners",suma:true},{k:"ret",l:t("Retenció"),tipus:"diners",suma:true,def:false},{k:"total",l:t("Total"),tipus:"diners",suma:true},{k:"estat",l:t("Estat")},{k:"dataCobrament",l:t("Cobrada el"),tipus:"data",def:false}]}
       files={factures.map(r=>({_k:r.k,num:r.numero,data:toInputDate8743(r.data)||"",client:r.client,nif:r.nif,obra:r.obra?.nom||"",base:r.base,iva:r.ivaImp,ret:r.retImp,total:r.total,estat:r.cobrada?t("Cobrada"):t("Pendent"),dataCobrament:toInputDate8743(r.dataCobrament)||""}))}/>}
-    <div className="fe-head"><h1>{t("Facturació")}</h1>{onDirecta&&<button type="button" className="primary fdir-btn-v878559" onClick={()=>setDirecta559(true)}><Plus size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Factura directa")}</span></button>}{directa559&&<FacturaDirecta878559 clientList={clientList} obres={obres} onCrea={onDirecta} close={()=>setDirecta559(false)}/>}{factures.length>0&&<button type="button" className="secondary llistat-btn-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button>}{vista==="factures"&&rows.length>0&&<ActionMenu87213 className="gestoria-v878390" titol={t("Per a la gestoria")} label={<><Download size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Per a la gestoria")}</span></>}><button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {t("Paquet per a la gestoria…")}</button><button type="button" onClick={()=>exporta()}><Download size={15} aria-hidden="true"/> {t("Exportar Excel")}</button><button type="button" onClick={llistatPdf}><FileText size={15} aria-hidden="true"/> {t("Llistat en PDF")}</button>{potCompartir&&<button type="button" onClick={()=>exporta(true)}><Share2 size={15} aria-hidden="true"/> {t("Compartir l’Excel…")}</button>}</ActionMenu87213>}</div>
+    <div className="fe-head"><h1>{t("Facturació")}</h1>{onDirecta&&<button type="button" className="primary fdir-btn-v878559" onClick={()=>setDirecta559(true)}><Plus size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Factura directa")}</span></button>}{directa559&&<FacturaDirecta878559 clientList={clientList} obres={obres} onCrea={onDirecta} close={()=>setDirecta559(false)}/>}{factures.length>0&&<button type="button" className="secondary llistat-btn-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button>}{vista==="factures"&&rows.length>0&&<ActionMenu87213 className="gestoria-v878390" titol={t("Per a la gestoria")} label={<><Download size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Per a la gestoria")}</span></>}><button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {t("Paquet per a la gestoria…")}</button><button type="button" onClick={()=>exporta(excelTactil878710())}><Download size={15} aria-hidden="true"/> {t("Exportar Excel")}</button></ActionMenu87213>}</div>
     <div className="fe-vistes" role="group" aria-label={t("Facturació")}>
       <button type="button" aria-pressed={vista==="factures"} onClick={()=>setVista("factures")}>{t("Factures")}</button>
       <button type="button" aria-pressed={vista==="per"} onClick={()=>setVista("per")}>{t("Per facturar")}{perFacturar.length>0&&<em className="warn">{perFacturar.length}</em>}</button>
@@ -25527,7 +25523,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.709",
+    app_version:"87.710",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -26499,11 +26495,6 @@ function FacturesGeneral8738({obres,clientList=[],odata,setOdata,openObra,openOb
       navigator.share({files:[fl],title:fitxer}).catch(e=>{if(e?.name!=="AbortError")XLSX.writeFile(wb,fitxer)});return}
     XLSX.writeFile(wb,fitxer);
   }
-  function llistatPdf395(){const esc=escHtmlV8772;const ls=llibre395();if(!ls.length){alert(i18nT("Cap factura amb aquests filtres."));return}
-    const v=ls.filter(vigent873);const tot=k=>v.reduce((x,f)=>x+imps395(f)[k],0);const per=per395();
-    const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(i18nT("Factures emeses"))} · ${esc(per)}</title><style>body{font-family:Arial,sans-serif;font-size:10.5px;color:#111;margin:12mm}h1{font-size:15px;margin:0 0 4px}p{margin:0 0 8px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}th{background:#eee}td.n,th.n{text-align:right;white-space:nowrap}tr.anul td{color:#888;text-decoration:line-through}tfoot td{font-weight:bold}</style></head><body><h1>${esc(i18nT("Factures emeses"))}</h1><p>${esc(per)}</p><table><thead><tr><th>${esc(i18nT("Número"))}</th><th>${esc(i18nT("Data"))}</th><th>${esc(i18nT("Client"))}</th><th>${esc(i18nT("NIF"))}</th><th>${esc(i18nT("Expedient"))}</th><th class="n">${esc(i18nT("Base"))}</th><th class="n">${esc(i18nT("IVA"))}</th><th class="n">${esc(i18nT("Retenció"))}</th><th class="n">${esc(i18nT("Total"))}</th><th>${esc(i18nT("Estat"))}</th></tr></thead><tbody>${ls.map(f=>{const m=imps395(f);return `<tr class="${vigent873(f)?"":"anul"}"><td>${esc(f.displayNumero)}</td><td>${esc(fmtAppDate8748(f.data))}</td><td>${esc(i18nT(f.clientNom||""))}</td><td>${esc(nifDe395(f))}</td><td>${esc(f.obra?.nom||"")}</td><td class="n">${esc(money(m.base))}</td><td class="n">${esc(money(m.iva))}</td><td class="n">${m.ret?esc(money(m.ret)):""}</td><td class="n">${esc(money(m.total))}</td><td>${esc(estat395(f))}</td></tr>`}).join("")}</tbody><tfoot><tr><td colspan="5">${esc(i18nT("Total"))} · ${esc(v.length===1?i18nT("1 factura"):i18nT("{n} factures",{n:v.length}))}</td><td class="n">${esc(money(tot("base")))}</td><td class="n">${esc(money(tot("iva")))}</td><td class="n">${tot("ret")?esc(money(tot("ret"))):""}</td><td class="n">${esc(money(tot("total")))}</td><td></td></tr></tfoot></table></body></html>`;
-    printHtmlInPlace878112(html,i18nT("Factures emeses"));
-  }
   rows=base873.filter(vigent873);total=suma873(rows);
   // V87.397 · la gràfica: totes les factures vigents amb els filtres de client i d'expedient (l'any el tria la gràfica)
   const graf397=all.filter(vigent873).filter(f=>(!client||f.clientNom===client)&&(!obra||f.obra.id===obra)).map(f=>({data:f.data,base:baseIva8743(f)}));
@@ -26511,7 +26502,7 @@ function FacturesGeneral8738({obres,clientList=[],odata,setOdata,openObra,openOb
     {llistat501&&<Llistat878501 titol={i18nT("Factures emeses")} nom="factures-emeses" close={()=>setLlistat501(false)} dates={[{k:"data",l:i18nT("Data de la factura")},{k:"dataCobrament",l:i18nT("Data de cobrament")}]} filtres={[{k:"client",l:i18nT("Client")},{k:"obra",l:i18nT("Expedient")},{k:"estat",l:i18nT("Estat")}]}
       cols={[{k:"num",l:i18nT("Número")},{k:"data",l:i18nT("Data"),tipus:"data"},{k:"client",l:i18nT("Client")},{k:"nif",l:i18nT("NIF"),def:false},{k:"obra",l:i18nT("Expedient")},{k:"concepte",l:i18nT("Concepte"),def:false},{k:"base",l:i18nT("Base"),tipus:"diners",suma:true},{k:"iva",l:i18nT("IVA"),tipus:"diners",suma:true},{k:"ret",l:i18nT("Retenció"),tipus:"diners",suma:true},{k:"total",l:i18nT("Total"),tipus:"diners",suma:true},{k:"estat",l:i18nT("Estat")},{k:"dataCobrament",l:i18nT("Cobrada el"),tipus:"data",def:false}]}
       files={all.filter(vigent873).map((f,i)=>{const m=imps395(f);return {_k:(f.id||"")+":"+i,num:f.displayNumero,data:toInputDate8743(f.data)||"",client:i18nT(f.clientNom||""),nif:nifDe395(f),obra:f.obra?.nom||"",concepte:conceptTr878299(f.concepte||""),base:m.base,iva:m.iva,ret:m.ret,total:m.total,estat:estat395(f),dataCobrament:toInputDate8743(f.dataCobrament)||""}})}/>}
-    <div className="fe-head">{dins?<span/>:<h1>{i18nT("Facturació")}</h1>}<div className="fe-head-acc-v878395">{all.length>0&&<button type="button" className="secondary llistat-btn-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{i18nT("Llistat")}</span></button>}{base873.length>0&&<ActionMenu87213 className="gestoria-v878390" label={<><Download size={15} aria-hidden="true"/> {i18nT("Per a la gestoria")}</>}><button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {i18nT("Paquet per a la gestoria…")}</button><button type="button" onClick={()=>exporta395()}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button><button type="button" onClick={llistatPdf395}><FileText size={15} aria-hidden="true"/> {i18nT("Llistat en PDF")}</button>{potCompartir395&&<button type="button" onClick={()=>exporta395(true)}><Share2 size={15} aria-hidden="true"/> {i18nT("Compartir l’Excel…")}</button>}</ActionMenu87213>}<button type="button" className="primary" onClick={()=>setNewOpen(true)}><Plus size={16} aria-hidden="true"/> {i18nT("Nova factura")}</button></div></div>
+    <div className="fe-head">{dins?<span/>:<h1>{i18nT("Facturació")}</h1>}<div className="fe-head-acc-v878395">{all.length>0&&<button type="button" className="secondary llistat-btn-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{i18nT("Llistat")}</span></button>}{base873.length>0&&<ActionMenu87213 className="gestoria-v878390" label={<><Download size={15} aria-hidden="true"/> {i18nT("Per a la gestoria")}</>}><button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {i18nT("Paquet per a la gestoria…")}</button><button type="button" onClick={()=>exporta395(excelTactil878710())}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button></ActionMenu87213>}<button type="button" className="primary" onClick={()=>setNewOpen(true)}><Plus size={16} aria-hidden="true"/> {i18nT("Nova factura")}</button></div></div>
     <HoursToInvoice878256 obres={obres} clients={clientList} onCreate={createFacturaGlobal8778} odata={odata} openObraTab={openObraTab}/>
     <div className={`fe-filtres ${filtresM471?"obert-v878471":""}`}>
       <div className="anys" role="group" aria-label={i18nT("Any")}>{anys873.map(a=><button type="button" key={a} aria-pressed={!cercant470&&anyF873===a} onClick={()=>{setAnyF873(a);setCercaF470("")}}>{a}</button>)}<button type="button" aria-pressed={!cercant470&&anyF873==="tots"} onClick={()=>{setAnyF873("tots");setCercaF470("")}}>{i18nT("Tots")}</button></div>
@@ -29580,25 +29571,8 @@ function Albarans878259({obres=[],clients=[],odata={},openObra,obraId:fixedObra=
       navigator.share({files:[f],title:fitxer}).catch(e=>{if(e?.name!=="AbortError")XLSX.writeFile(wb,fitxer)});return}
     XLSX.writeFile(wb,fitxer);
   }
-  // V87.391 · llibre de factures rebudes per a la gestoria: les despeses dels filtres sense la mà d'obra pròpia ni els albarans que ja
-  // són dins d'una factura, ordenades per data, amb la base, l'IVA i el total
+  // V87.391 · es pot compartir l'Excel (V87.710: el llibre de factures rebudes per a la gestoria és al «Paquet per a la gestoria»)
   const potCompartir878391=(()=>{try{return !!navigator.canShare?.({files:[new File(["x"],"a.xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})]})}catch{return false}})();
-  function llistatPdf878391(){const esc=escHtmlV8772;const emp=empresaInfo878259()||{};
-    const ls=[...rows].filter(a=>!coberts[a.id]&&tipusDespesa878311(a)!=="MaObra").sort((x,y)=>String(x.data||"").localeCompare(String(y.data||"")));
-    if(!ls.length){alert(t("Cap despesa amb aquests filtres."));return}
-    const per=[month?nomPer878391(month):t("Tot el període"),obraF?obres.find(o=>o.id===obraF)?.nom:"",provF].filter(Boolean).join(" · ");
-    const sb=ls.reduce((x,a)=>x+albaraBase878259(a),0),si=ls.reduce((x,a)=>x+(a.isp?0:despesaIva878311(a)),0),st=ls.reduce((x,a)=>x+despesaTotal878311(a),0);
-    const mesDe=a=>{const d=parseDate8776(a.data);return d?d.toLocaleDateString(loc878272(),{month:"long",year:"numeric"}):t("Sense data")};const fs505=[];let mesA=null,acc=null;
-    // V87.578 · amb la columna del pagament (verd pagada, vermell pendent, amb la data), menys a «Les meves despeses»
-    const ambP=!meves,ex=ambP?[""]:[];
-    const tanca=()=>{if(acc&&acc.n>1)fs505.push({subtotal:[t("Subtotal"),"","","","",money(acc.b),money(acc.i),money(acc.t),...ex]})};
-    ls.forEach(a=>{const m=mesDe(a);if(m!==mesA){tanca();mesA=m;acc={n:0,b:0,i:0,t:0};fs505.push({grup:m.charAt(0).toUpperCase()+m.slice(1)})}
-      const o=obres.find(x=>x.id===a.obraId);const tp=tipusDespesa878311(a);acc.n++;acc.b+=albaraBase878259(a);acc.i+=a.isp?0:despesaIva878311(a);acc.t+=despesaTotal878311(a);
-      const p=ambP?txtPag578(a):null;
-      fs505.push([fmtAppDate8748(a.data),a.numero||"",a.proveidor||"",a.meva?etiquetaMeva878323(a.tipusMeva||""):etTipusDespesa878338(tp),tp==="Empresa"?i18nT(a.categoria||""):(o?.nom||""),money(albaraBase878259(a)),a.isp?"ISP":money(despesaIva878311(a)),money(despesaTotal878311(a)),...(ambP?[p.txt?{t:p.txt,c:"pag-"+p.k}:""]:[])])});tanca();
-    const html=informeHtml878505({titol:t("Factures rebudes"),sub:[per,ls.length===1?t("1 despesa"):t("{n} despeses",{n:ls.length})].join(" · "),horitzontal:ambP,cols:[{l:t("Data")},{l:t("Número")},{l:t("Proveïdor")},{l:t("Tipus")},{l:t(etExp==="obra"?"Obra":"Expedient")},{l:t("Base"),n:true},{l:t("IVA"),n:true},{l:t("Total"),n:true},...(ambP?[{l:t("Pagament")}]:[])],files:fs505,peu:[t("Total"),"","","","",money(sb),money(si),money(st),...ex]});
-    printHtmlInPlace878112(html,t("Factures rebudes"));
-  }
   function remove(a){if(eliminaDespesa878318(a))setEdit(null)}
   const selRows878345=selMode878345?rows.filter(a=>sel878345.has(a.id)):[];
   const togSel878345=id=>setSel878345(x=>{const n=new Set(x);if(n.has(id))n.delete(id);else n.add(id);return n});
@@ -29640,19 +29614,15 @@ function Albarans878259({obres=[],clients=[],odata={},openObra,obraId:fixedObra=
           <button type="button" className="entrar-ma-v878367" onClick={()=>newFromPhoto(null)}><PenLine size={15} aria-hidden="true"/> {i18nT("Entrar a mà")}</button>
           <button type="button" className="importar-v878367" onClick={()=>setImpX878344(true)}><Upload size={15} aria-hidden="true"/> {i18nT("Importar Excel")}</button>
           {!fixedObra&&rows.length>0&&<button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {i18nT("Paquet per a la gestoria…")}</button>}
-          {!fixedObra&&rows.length>0&&<button type="button" className="exportar-v878367" onClick={()=>exporta878338()}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button>}
-          {!fixedObra&&list.length>0&&<button type="button" className="llistat-filtres-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> {i18nT("Llistat amb filtres…")}</button>}
-          {!fixedObra&&rows.length>0&&<button type="button" className="llistat-v878391" onClick={llistatPdf878391}><FileText size={15} aria-hidden="true"/> {i18nT("Llistat en PDF")}</button>}
-          {!fixedObra&&rows.length>0&&potCompartir878391&&<button type="button" className="compartir-v878391" onClick={()=>exporta878338(true)}><Share2 size={15} aria-hidden="true"/> {i18nT("Compartir l’Excel…")}</button>}
+          {!fixedObra&&rows.length>0&&<button type="button" className="exportar-v878367" onClick={()=>exporta878338(excelTactil878710())}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button>}
+          {!fixedObra&&list.length>0&&<button type="button" className="llistat-filtres-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> {i18nT("Llistat…")}</button>}
           {obra426&&hiHa878388&&<><button type="button" className="sel-btn-v878345" onClick={()=>{setSelMode878345(m=>!m);setSel878345(new Set())}}><CheckCheck size={15} aria-hidden="true"/> {selMode878345?i18nT("Acabar de seleccionar"):i18nT("Seleccionar")}</button>
           {nObra878470<6&&<button type="button" className="filtres-btn-v878349" onClick={()=>setFiltresM878349(v=>!v)}><Search size={15} aria-hidden="true"/> {filtresM878349?i18nT("Amagar els filtres"):i18nT("Filtres")}</button>}</>}
         </ActionMenu87213>}
         {meves&&!fixedObra&&!treb&&rows.length>0&&<ActionMenu87213 className="gestoria-v878391" label={<><Download size={15} aria-hidden="true"/> {i18nT("Per a la gestoria")}</>}>
           <button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {i18nT("Paquet per a la gestoria…")}</button>
-          <button type="button" className="exportar-v878367" onClick={()=>exporta878338()}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button>
-          <button type="button" className="llistat-filtres-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> {i18nT("Llistat amb filtres…")}</button>
-          <button type="button" className="llistat-v878391" onClick={llistatPdf878391}><FileText size={15} aria-hidden="true"/> {i18nT("Llistat en PDF")}</button>
-          {potCompartir878391&&<button type="button" className="compartir-v878391" onClick={()=>exporta878338(true)}><Share2 size={15} aria-hidden="true"/> {i18nT("Compartir l’Excel…")}</button>}
+          <button type="button" className="exportar-v878367" onClick={()=>exporta878338(excelTactil878710())}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button>
+          <button type="button" className="llistat-filtres-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> {i18nT("Llistat…")}</button>
         </ActionMenu87213>}
       </div>
     </div>

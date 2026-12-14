@@ -6076,3 +6076,16 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Repàs: `repas411.mjs` avisa d'una «opció repetida (a la vista i dins del menú)» (o dues vegades dins del menú).
   - Proves: nova `v709test`; `v620test`, `v664test` (decisió nova: botons de la nota a dalt) i les que buscaven els botons de la nota i de l'acta
     a baix (`assistents406test`, `enviar405test`, `signatura408test`, `signaremot409test`, `v615test`, `v637test`), a la barra de dalt.
+- **V87.710 · Menús sense opcions que fan gairebé el mateix** (14/12/2026). L'Héctor (11/12): «creus que anem bé que unes opcions estiguin a fora
+  i la resta a dins?… i això mateix passa a diverses pantalles». Resposta: sí (2–3 de cada dia a la vista, la resta a «Opcions»), però mai la
+  mateixa als dos llocs (V87.709) ni dues de gairebé iguals a dins. 14/12: «Sí, ajunta-les».
+  - «Llistat amb filtres…» i «Llistat en PDF» → un sol «Llistat…» (la finestra amb filtres: Excel · Desar el PDF · Imprimir). El «Llistat en PDF»
+    era el llibre de factures rebudes / emeses per a la gestoria, que ja és sencer (PDF i Excel, per període) al «Paquet per a la gestoria».
+    Fora `llistatPdf878391` (Despeses), `llistatPdf` (Facturació del tècnic) i `llistatPdf395` (Facturació de la constructora).
+  - «Exportar Excel» i «Compartir l'Excel…» → un sol «Exportar Excel»: a l'aparell tàctil (`excelTactil878710`, `hover:none`) obre «Compartir»
+    (Guardar a Arxius, WhatsApp, correu…), i a l'ordinador el descarrega (abans, a l'ordinador amb Windows també sortia «Compartir»).
+  - On: Despeses › Opcions (Importar Excel · Paquet per a la gestoria… · Exportar Excel · Llistat…), Les meves despeses › Per a la gestoria
+    (Paquet · Exportar Excel · Llistat…) i Facturació › Per a la gestoria (Paquet · Exportar Excel; el llistat és al botó «Llistat» del costat).
+  - Proves: nova `v710test` (constructora i tècnic, ordinador i mòbil tàctil); `despesesrend338test` i `fact373test` obren «Llistat…» / «Llistat».
+    Proves velles posades al dia amb la 709: `assistents406test`, `enviar405test` i `signaremot409test` (pestanya «Actes», no «Visites»; l'acta
+    nova del compte de prova és la 03) i `v526test` («Editar» de la certificació a la capçalera).
