@@ -6118,3 +6118,21 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v711test` (còpia de Brava: la 11.19 trencada, calculadora amb DGE 10 % i BI 15 %, partida nova sense preu, menús, 36 vençudes
     pagades l'1/12 i tornades, mòbil); `repro711brava` (reproducció). Posades al dia: `v455test`, `v468test`, `v575test`, `v581test`,
     `v592test`, `v706test`, `v709test`, `v501test`.
+- **V87.712 · Provisió de fons per capítols, que es descompta sola** (15/12/2026).
+  L'Héctor: «com puc posar una provisió de fons del 10 % o d'una quantitat als capítols de lampisteria? … si és una quantitat com 10.000 € i
+  n'hi ha moltes… i després, quan faci les posteriors, s'ha d'anar descomptant». Triada la proposta B (una línia a part que es descompta sola;
+  la A era repartir el % entre les partides).
+  - **Certificació › Editar › Afegir feina › «Provisió de fons»** (abans «Partida a compte», que no es descomptava mai): «De quins capítols?»
+    (caselles, amb el pressupost de cada capítol), «Quant?» en € o en % (amb el càlcul a la vista: «10 % de 33.073,50 € = 3.307,35 €») i el
+    concepte opcional («Provisió de fons · capítols 16, 17, 21 (10 %)» o el nom del capítol si n'és un). Es desa com una partida (1 pa, preu =
+    import) al capítol «C97 PROVISIÓ DE FONS», fora de pressupost, amb `provisio878712` = {caps, pct, desc, queda}.
+  - **El descompte:** a cada certificació posterior, la mateixa partida porta una quantitat negativa = el que s'hi certifica d'aquells capítols,
+    fins que s'acaba (`provisions878712`, dins de `normalizeBudgetedData8791`: es torna a calcular cada vegada que canvien les dades de l'obra;
+    dues provisions dels mateixos capítols no es descompten de la mateixa feina). La quantitat de la provisió no s'escriu a mà.
+  - **La fitxa de la partida:** «Import», «Es descompta de» (caselles per canviar els capítols, editant) i cada descompte amb «Queda per
+    descomptar». Sense amidaments, hores ni «Calcular el preu».
+  - La provisió no compta al resum previst / imprevistos (`previsio878423`) ni a «Certificar el 100 %». Les tres opcions d'«Afegir feina» ara
+    es tradueixen al castellà (abans no).
+  - Proves: nova `v712test` (còpia de Brava, Llafranc: 10 % de tres capítols i 5.000 € de l'electricitat a la certificació 1; certificacions 2 i
+    3 amb el descompte parcial i el que quedava; recarregar; mòbil sense noms trepitjats). Passades: `v711test`, `v582test`, `v708test`,
+    `v410test`, `v423test`.

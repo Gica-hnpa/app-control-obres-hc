@@ -1,0 +1,28 @@
+/* V87.712 · Provisió de fons per capítols: «Afegir feina › Provisió de fons» i la fitxa de la partida */
+.prov-caps-v878712{border:1px solid var(--co-line,#dbe3ee);border-radius:8px;padding:8px 10px 10px;margin:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:260px;overflow:auto}
+.prov-caps-v878712 legend{font-weight:900;font-size:12px;color:#334155;padding:0 4px}
+.cert-extra-form-v878125 .prov-caps-v878712 label,.prov-fitxa-v878712 .prov-caps-v878712 label{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer;font-size:13px}
+.prov-caps-v878712 label.on{background:var(--co-accent-soft,#e8eefb);border-color:var(--co-accent,#1e3a8a)}
+.cert-extra-form-v878125 .prov-caps-v878712 label input,.prov-fitxa-v878712 .prov-caps-v878712 label input{width:18px;height:18px;padding:0;margin:0;flex:0 0 auto}
+.cert-extra-form-v878125 .prov-caps-v878712 label span{font-weight:600;font-size:13px;margin:0;color:var(--co-ink,#0f172a);flex:1 1 auto;min-width:0}
+.prov-caps-v878712 label small{color:var(--co-ink-3,#64748b);white-space:nowrap;font-variant-numeric:tabular-nums}
+.prov-imp-v878712{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.prov-imp-v878712 .lbl{font-weight:900;font-size:12px;color:#334155;flex:0 0 100%}
+.seg-v878712{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+.seg-v878712 button{min-width:44px;min-height:40px;border:0;border-radius:0;background:white;color:var(--co-ink,#0f172a);font-weight:800;font-size:15px;padding:0 12px;box-shadow:none}
+.seg-v878712 button.on{background:var(--co-accent,#1e3a8a);color:#fff}
+.cert-extra-form-v878125 .prov-imp-v878712 input.prov-val-v878712{width:160px;flex:0 0 auto;text-align:right}
+.calc-v878712{font-size:13px;color:var(--co-ink-2,#334155);font-variant-numeric:tabular-nums}
+.prov-fitxa-v878712{border:1px solid var(--co-line,#dbe3ee);border-radius:8px;padding:10px 12px;margin:10px 0;display:grid;gap:8px}
+.prov-fitxa-v878712>b{font-size:12px;color:#334155}
+.prov-fitxa-v878712 ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.prov-fitxa-v878712 li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--co-line,#e2e8f0);font-variant-numeric:tabular-nums}
+.prov-fitxa-v878712 li.queda{border-bottom:0;font-weight:800}
+@media (max-width:640px){
+  html body .prov-caps-v878712>label{flex-basis:100%!important}
+  .cert-extra-form-v878125 .prov-imp-v878712 input.prov-val-v878712{width:130px}
+}
+/* dins del formulari d'«Afegir feina» (al mòbil, en columna) les files no s'han d'encongir: els noms llargs de capítol es trepitjaven */
+html body .prov-caps-v878712>label{flex:1 1 230px!important;min-width:0;height:auto!important;max-height:none!important}
+html body .prov-caps-v878712>label>span{line-height:1.3;white-space:normal}
+@media (max-width:640px){html body .prov-caps-v878712>label{flex:1 1 100%!important}}
