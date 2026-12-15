@@ -176,9 +176,11 @@ function capcalera(files) {
   let millor = null;
   for (let i = 0; i < Math.min(files.length, 40); i++) {
     const fila = files[i] || [], col = {};
-    fila.forEach((v, j) => { const t = nrm(v); if (!t) return; for (const [k, re] of Object.entries(COLS)) if (col[k] === undefined && re.test(t)) { col[k] = j; break; } });
+    fila.forEach((v, j) => { const t = nrm(v); if (!t) return; for (const [k, re] of Object.entries(COLS)) { if (col[k] === undefined && re.test(t)) { col[k] = j; break; } if (k === "concepte" && col.llarga === undefined && re.test(t)) { col.llarga = j; break; } } });
+    // V87.714 · amb dues columnes de text, la curta és «Resum» / «Concepte» / «… curta» i la llarga, l'altra
+    if (col.llarga !== undefined) { const hc = nrm(fila[col.concepte]), hl = nrm(fila[col.llarga]); const curta = /^(resum|resumen|concepte|concepto|nom|nombre)|curt|cort/, llarga = /llarg|larg|complet|^text/; if ((llarga.test(hc) || curta.test(hl)) && !(curta.test(hc) && !curta.test(hl))) { const x = col.concepte; col.concepte = col.llarga; col.llarga = x; } }
     // «Ud» i «Uds» a la mateixa fila: la primera és la unitat de mesura, la segona les unitats de la línia de mides
-    if (col.concepte === undefined || (col.q === undefined && col.parc === undefined)) continue;
+    if (col.concepte === undefined || (col.q === undefined && col.parc === undefined && col.pu === undefined)) continue;
     const punts = Object.keys(col).length;
     if (!millor || punts > millor.punts) millor = { fila: i, col, punts };
   }
@@ -230,7 +232,8 @@ function llegirFull(files, textos) {
     const fila = files[i] || [];
     if (!fila.some(x => cel(x))) continue;
     const c0 = v(fila, "codi"), tc = cel(textos?.[i]?.[col.codi]);
-    const codi = typeof c0 === "number" && /^\d+\.\d+$/.test(tc) ? tc : cel(c0), concepte = cel(v(fila, "concepte")), ut = cel(v(fila, "ut"));
+    const llarga = cel(v(fila, "llarga"));
+    const codi = typeof c0 === "number" && /^\d+\.\d+$/.test(tc) ? tc : cel(c0), concepte = cel(v(fila, "concepte")) || llarga, ut = cel(v(fila, "ut"));
     const q = numCel(v(fila, "q")), pu = numCel(v(fila, "pu")), imp = numCel(v(fila, "imp"));
     const capCol = cel(v(fila, "cap"));
     if (capCol && capCol !== cap) { tanca(); cap = capCol; if (!caps.includes(cap)) caps.push(cap); }
@@ -280,7 +283,7 @@ function llegirFull(files, textos) {
       tanca();
       if (!cap) { cap = "01 Partides"; caps.push(cap); }
       const curt = concepte.length > 140 ? concepte.slice(0, 120).replace(/[\s,;:.]+\S*$/, "") + "…" : concepte;
-      act = { codi, cap, capPrincipal: capP && capP !== cap ? capP : "", ut: normUt(ut), concepte: curt, desc: curt !== concepte ? concepte : "", q: q ?? 0, pu: pu ?? (q && imp ? r3(imp / q) : null), mides: [] };
+      act = { codi, cap, capPrincipal: capP && capP !== cap ? capP : "", ut: normUt(ut), concepte: curt, desc: llarga && llarga !== curt ? llarga : curt !== concepte ? concepte : "", q: q ?? 0, pu: pu ?? (q && imp ? r3(imp / q) : null), mides: [] };
       const mida = midaDeFila(fila, col); if (mida && (mida.concepte || col.parc !== undefined)) act.mides.push(mida);
       continue;
     }

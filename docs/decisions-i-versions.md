@@ -6152,3 +6152,20 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v713test` (còpia de Brava, Llafranc: la finestra, «Posar-ho igual» sense canviar l'import de la certificació, una desmarcada
     que no es torna a preguntar, una quantitat nova amb «Deixar-ho com és», recarregar, mòbil de 360 px). Passades: `v711test`, `v712test`,
     `v709test`.
+- **V87.714 · Partides noves des d'un Excel o un BC3** (15/12/2026).
+  L'Héctor, a la fitxa de la 11.18 de Llafranc: «poder incorporar al pressupost un comparatiu fet amb Excel o BC3 en aquesta pantalla, i que
+  també llegeixi i posi les descripcions curtes i llargues i ho modifiqui»; «a totes les partides noves o per administració».
+  - **Pressupost › la fitxa d'una partida nova o per administració › «Des d'un Excel o BC3»** (les del pressupost inicial no el tenen). Es
+    llegeix l'arxiu amb els lectors d'Amidaments (`liniesArxiu878714`; el BC3 porta també el descompost de `llegirBancBc3`) i a cada partida
+    nova o per administració de la fase se li busca la seva línia: primer pel codi, després pel nom; una línia no va a dues partides
+    (`aparellaArxiu878714`).
+  - **La finestra «Des de l'arxiu …»** (`ArxiuNoves878714`): la partida oberta, les que canvien, les que ja són iguals i, a baix, les que no
+    tenen línia. Per a cadascuna, la línia triada (es pot canviar o posar «— Cap línia de l'arxiu —») i què canviarà: descripció curta,
+    descripció llarga, unitat, preu («465,00 € → 480,00 € · també a les certificacions» si ja està certificada) i el descompost del BC3.
+    «Cancel·lar · Posar-ho (N)». La quantitat no es toca. Una partida per administració amb hores es queda amb el preu de les hores (només
+    les descripcions). El preu nou porta l'origen (el nom de l'arxiu, a «D'on ve el preu»).
+  - **El lector d'Excel** (`amidaments.js`): amb dues columnes de text, la curta és «Resum» / «Concepte» / «… curta» i la llarga, l'altra
+    («Descripció», «Text», «… llarga»); i una llista amb la descripció i el preu, sense quantitat, també es llegeix.
+  - Proves: nova `v714test` (còpia de Brava, Llafranc: el botó només a les noves, l'Excel amb «Resum» i «Descripció», una trobada pel nom,
+    una línia triada a mà, desmarcar, recarregar, un BC3 amb el descompost, mòbil de 360 px). Passades: `amidamentsunit`, `v678test`,
+    `amidaments328test`; repàs del mòbil (360, castellà, Brava).

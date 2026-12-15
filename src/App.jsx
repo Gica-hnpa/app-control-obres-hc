@@ -19,7 +19,7 @@ import {CP_CATALUNYA878304} from "./poblacions-cat.js";
 import {llegirPressupostPdf,liniesPdf,llegirAmidamentsPdf,numero as numeroPdf878305} from "./pressupostPdf.js";
 import {textBc3,llegirBc3,llegirExcelAmidaments,llegeixLlibre,fullsLlibre} from "./amidaments.js";
 import {escriuBc3} from "./bc3Escriu.js";
-import {llegirBancBc3,taulaDescomp,fesIndex,buscaPreu,partidesLogistica,pctAcces,promptPreusIa,respostaIa,resumCondicions,COND_DEFECTE,escalaDescomp,preuObres,ambMaEmpresa,filesAmbMaEmpresa} from "./preusAuto.js";
+import {normUt as normUt878714,llegirBancBc3,taulaDescomp,fesIndex,buscaPreu,partidesLogistica,pctAcces,promptPreusIa,respostaIa,resumCondicions,COND_DEFECTE,escalaDescomp,preuObres,ambMaEmpresa,filesAmbMaEmpresa} from "./preusAuto.js";
 import {ipcPct} from "./ipc.js";
 import {TARIFES_HECTOR as TARIFES_HECTOR878693,tarifesAra as tarifesAra878693,preuTarifa as preuTarifa878693,tarifesDelsEncarrecs as tarifesDelsEncarrecs878693} from "./tarifes878693.js";
 import {llegirDictat} from "./dictatPartides.js";
@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.713";
+const APP_VERSION878264="87.714";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -17172,7 +17172,65 @@ function ambDgeBi878672(row,parts,mg){
   const tb=ambMarges878378(recalculateBreakdownTableV87232({...tb0,rows}).table,{ci:ci0?Math.round(ci0.pct*100)/100:(mg.ci||0),dge:mg.dge||0,bi:mg.bi||0,mode:"dins"});
   return {tb,preu:Math.round((recalculateBreakdownTableV87232(tb).total||0)*100)/100};
 }
-function FitxaPartida878361({gran=false,row={},editable=false,onChange,onSet,openBreakdown,onEditar,onNova,onFinal,qc=0,defectes={},onAmid=null,eines=null,onPreuIA=null,marges=null,oferta=null,onOfertes=null}){
+// ── V87.714 · Partides noves des d'un Excel o un BC3 (l'Héctor, 15/12/2026, a la fitxa de la 11.18 de Llafranc: «poder incorporar al pressupost
+// un comparatiu fet amb Excel o BC3 en aquesta pantalla, i que també llegeixi i posi les descripcions curtes i llargues i ho modifiqui… a totes
+// les partides noves o per administració»). A la fitxa d'una partida nova o per administració, «Des d'un Excel o BC3»: es llegeix l'arxiu (els
+// lectors d'Amidaments) i a cada partida nova o per administració de la fase se li busca la seva línia (pel codi; si no, per la descripció).
+// La finestra diu què canviarà de cadascuna (descripció curta i llarga, unitat, preu i el descompost del BC3) i es tria quines (o una altra
+// línia); la quantitat no es toca. Una partida per administració amb hores es queda amb el preu de les hores: només les descripcions.
+async function liniesArxiu878714(file){
+  const buf=await file.arrayBuffer();const ext=String(file.name||"").split(".").pop().toLowerCase();
+  if(ext==="bc3"){const txt=textBc3(buf);const r=llegirBc3(txt);const bb=new Map((llegirBancBc3(txt).partides||[]).map(x=>[x.codi,x]));
+    return (r.partides||[]).map(x=>{const d=bb.get(x.codi);return d&&(d.descomp||[]).length?{...x,descomp:d.descomp,desc:x.desc||d.desc||""}:x})}
+  if(["xlsx","xls","xlsm","csv","ods"].includes(ext)){const wb=llegeixLlibre(await carregaXlsx878649(),buf);return llegirExcelAmidaments(fullsLlibre(XLSX,wb)).partides||[]}
+  throw new Error(t("Aquest arxiu no es pot llegir: ha de ser un Excel o un BC3."));
+}
+function canvisArxiu878714(r,l){
+  if(!r||!l)return {};
+  const p={};const curta=String(l.concepte||"").trim(),llarga=String(l.desc||"").trim(),ut=String(l.ut||"").trim(),pu=Math.round((Number(l.pu)||0)*100)/100;
+  if(curta&&curta!==String(r.concepte||"").trim())p.concepte=curta;
+  if(llarga&&llarga!==String(r.desc||"").trim())p.desc=llarga;
+  if(!(esAdminRow878439(r)&&teHores878711(r))){
+    if(ut&&normUt878714(ut)!==normUt878714(r.ut))p.ut=ut;
+    if(pu>0&&Math.abs(pu-(parseNum8770(r.pu)||0))>0.005)p.pu=String(pu);
+    if(pu>0&&(l.descomp||[]).length)p.descompostTable=taulaDescomp(l.descomp,pu,curta||r.concepte||"","BC3");
+  }
+  return p;
+}
+// primer pel codi i després pel nom; una línia de l'arxiu no va a dues partides
+function aparellaArxiu878714(files,linies){
+  const its=linies.map((l,j)=>({...l,pu:Number(l.pu)>0?l.pu:1,_j:j}));
+  const cn=x=>String(x||"").toUpperCase().replace(/[\s.\-_]/g,"");
+  const perCodi=new Map();its.forEach(l=>{const c=cn(l.codi);if(c.length>=3&&!perCodi.has(c))perCodi.set(c,l._j)});
+  const usades=new Set();
+  const js=files.map(x=>{const j=perCodi.get(cn(x.r.codi));if(j!=null&&!usades.has(j)){usades.add(j);return j}return -1});
+  const idx=fesIndex(its.filter(l=>!usades.has(l._j)));
+  return files.map((x,k)=>{let j=js[k];
+    if(j<0){const m=buscaPreu({concepte:x.r.concepte,ut:x.r.ut,desc:x.r.desc},idx,{minim:0.5});if(m&&!usades.has(m.item._j)){j=m.item._j;usades.add(j)}}
+    const p=j>=0?canvisArxiu878714(x.r,linies[j]):{};return {...x,j,p,on:j>=0&&Object.keys(p).length>0}});
+}
+function ArxiuNoves878714({nom,linies,files,setFiles,aplica,close}){
+  const ops=linies.map((l,j)=>({j,txt:[l.codi,l.concepte].filter(Boolean).join(" ").slice(0,90)+(Number(l.pu)>0?" · "+money(l.pu):"")}));
+  const tria=(k,patch)=>setFiles(fs=>fs.map(x=>x.k===k?{...x,...patch}:x));
+  const canvis=(r,p)=>{const o=[];
+    if(p.concepte)o.push(<li key="c"><span>{t("Descripció curta")}</span><b>{p.concepte}</b></li>);
+    if(p.desc)o.push(<li key="d"><span>{t("Descripció llarga")}</span><b className="llarga">{p.desc}</b></li>);
+    if(p.ut)o.push(<li key="u"><span>{t("Unitat")}</span><b>{(r.ut||"—")+" → "+p.ut}</b></li>);
+    if(p.pu)o.push(<li key="p"><span>{t("Preu")}</span><b>{money(r.pu)+" → "+money(p.pu)}{certQtyTotal8789(r)>0.0005?<small> · {t("també a les certificacions")}</small>:null}</b></li>);
+    if(p.descompostTable)o.push(<li key="t"><span>{t("Descompost")}</span><b>{t("{n} línies",{n:(p.descompostTable.rows||[]).filter(x=>!x.isSection).length})}</b></li>);
+    return o};
+  const n=files.filter(x=>x.on&&Object.keys(x.p||{}).length).length;
+  return <Modal title={t("Des de l’arxiu {n}",{n:nom})} close={close}><div className="arxiu-v878714">
+    <p>{t("Partides noves i per administració. La quantitat no canvia.")}</p>
+    <ul className="files">{files.map(x=>{const ch=x.j>=0?canvis(x.r,x.p||{}):[];return <li key={x.k} className={x.on?"on":""}>
+      <label className="chk"><input type="checkbox" checked={!!x.on} disabled={!ch.length} onChange={e=>tria(x.k,{on:e.target.checked})}/><b>{x.r.codi} {x.r.concepte}</b></label>
+      <select value={x.j} aria-label={t("Línia de l’arxiu")} onChange={e=>{const j=+e.target.value;const p=j>=0?canvisArxiu878714(x.r,linies[j]):{};tria(x.k,{j,p,on:j>=0&&Object.keys(p).length>0})}}><option value={-1}>{t("— Cap línia de l’arxiu —")}</option>{ops.map(o=><option key={o.j} value={o.j}>{o.txt}</option>)}</select>
+      {x.j>=0?(ch.length?<ul className="canvis">{ch}</ul>:<small className="igual">{t("Ja és igual")}</small>):null}
+    </li>})}</ul>
+    <div className="botons"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" disabled={!n} onClick={aplica}>{n?t("Posar-ho ({n})",{n}):t("Posar-ho")}</button></div>
+  </div></Modal>;
+}
+function FitxaPartida878361({gran=false,row={},editable=false,onChange,onSet,openBreakdown,onEditar,onNova,onFinal,qc=0,defectes={},onAmid=null,eines=null,onPreuIA=null,marges=null,oferta=null,onOfertes=null,onArxiu=null}){
   // V87.550 · «Buscar el preu amb IA» d'aquesta partida (l'Héctor, 9/11/2026: «com poso preu a una partida que no en tinc? on és l'opció d'una
   // partida de buscar el preu i el seu descompost estil BC3 amb IA»): primer la base pròpia i el banc, i si no, la IA (BC3 amb el descompost)
   const ia550=onPreuIA?<button type="button" className="secondary ia-preu-v878550" onClick={onPreuIA}><WandSparkles size={15} aria-hidden="true"/> {t("Buscar el preu amb IA")}</button>:null;
@@ -17229,6 +17287,7 @@ function FitxaPartida878361({gran=false,row={},editable=false,onChange,onSet,ope
       {senzill&&editable&&<PreuFeina878708 row={row} defectes={defectes} onAplica={aplica} onCancel={()=>setSenzill(false)}/>}
       {parts&&editable&&openBreakdown&&!senzill&&<div className="eines"><button type="button" className="secondary" onClick={openBreakdown}>{t("Editar el descompost")}</button><button type="button" className="secondary feina-btn-v878708" onClick={()=>setSenzill(true)}>{row.descompostTable?.source==="Dies i material"?t("Canviar els dies i el material"):t("Calcular el preu: dies i material")}</button></div>}
       </details>
+      {onArxiu&&!senzill&&<div className="arxiu-btn-v878714"><button type="button" className="secondary" onClick={onArxiu}><FileSpreadsheet size={15} aria-hidden="true"/> {t("Des d’un Excel o BC3")}</button></div>}
     </section>
     {(onNova||onFinal)&&<div className="marques-v878449">{onNova&&<NovaPartida878413 row={row} onNova={onNova}/>}{onFinal&&<NoExecPartida878423 row={row} qc={qc} onFinal={onFinal}/>}</div>}
     {eines?<div className="peu-v878426 eines-v878449">{eines}</div>:null}
@@ -19780,6 +19839,25 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   // V87.398 · Accions › «Tornar a llegir els descompostos d'un Excel…» (abans «Adjuntar / actualitzar descompostos», que des de la V87.366
   // només sortia editant, quan «Accions» ja no surt). Primer la finestra amb què es posarà; en acceptar, es desa al moment.
   const[desc398,setDesc398]=useState(null);
+  const[arxiu714,setArxiu714]=useState(null);const inArxiu714=useRef(null);const obre714=useRef("");
+  async function llegeixArxiu714(f){
+    try{const linies=await liniesArxiu878714(f);if(!linies.length){alert(t("No s’hi ha trobat cap partida."));return}
+      const first=obre714.current;const files=[];Object.entries(caps||{}).forEach(([cap,arr])=>(arr||[]).forEach((r,i)=>{if(esFora878410(r)&&!esProv878712(r))files.push({k:cap+"__"+i,cap,i,r})}));
+      files.sort((a,b)=>(a.k===first?-1:b.k===first?1:0));
+      // la partida oberta, les que canvien, les que ja són iguals i, a baix, les que no tenen cap línia a l'arxiu
+      const ap=aparellaArxiu878714(files,linies);const rang=x=>x.k===first?0:x.on?1:x.j>=0?2:3;ap.sort((a,b)=>rang(a)-rang(b));
+      setArxiu714({nom:f.name,linies,files:ap});
+    }catch(e){alert(String(e?.message||e))}
+  }
+  function aplicaArxiu714(){
+    const a=arxiu714;if(!a)return;const next={...caps};
+    a.files.filter(x=>x.on&&Object.keys(x.p||{}).length).forEach(x=>{const arr=[...(next[x.cap]||[])];const r0=arr[x.i];if(!r0)return;let patch={...x.p};
+      if(patch.descompostTable){const rc=recalculateBreakdownTableV87232(patch.descompostTable);patch={...patch,costMode878229:"detallat",descompostTable:rc.table,descompost:descompostTableToText878174(rc.table),descompostValidatedPu:qty2(rc.total||0),descompostValidatedManual878232:false}}
+      if(patch.pu)patch.origenPreu878368=a.nom;
+      if((patch.pu||patch.ut)&&isAdminBornRow878253(r0))patch.preuPressupost878707=true;
+      arr[x.i]={...r0,...patch};next[x.cap]=arr});
+    setCaps(next);if(!editBudget8760b)persistBudgetCaps878179(next);setArxiu714(null);
+  }
   const[dictat401,setDictat401]=useState(false);
   // V87.676 · el pressupost amb IA ja no surt al pressupost buit («no ho vull per a un contractista»); la finestra es pot obrir amb un esdeveniment
   useEffect(()=>{const f=()=>setDictat401(true);window.addEventListener("aco-dictat-v878676",f);return()=>window.removeEventListener("aco-dictat-v878676",f)},[]);
@@ -20623,7 +20701,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
         <button type="button" className="danger small" onClick={()=>deletePartida878125(cap,index)}>{i18nT("Eliminar")}</button>
         <button type="button" className="primary small fet-v878449" onClick={closeBudgetRow87173}>{i18nT("Fet")}</button>
       </>:null;
-      return <FitxaPartida878361 gran={gran} row={row} editable={editBudget8760b} defectes={defectesPreu878361(data)} marges={margesObra878378(data)} oferta={row.industrial878608?ofertesObra677().find(o=>o.id===row.industrial878608)||null:null} onOfertes={row.industrial878608&&!clientMode&&obra?.id?()=>window.dispatchEvent(new CustomEvent("aco-ofertes-cap-v878676",{detail:{cap}})):null} onChange={(key,value)=>upd(cap,index,key,value)} onSet={patch=>Object.entries(patch).forEach(([k,v])=>upd(cap,index,k,v))} onNova={clientMode||!(vell509||tancat428||esFora878410(row))?null:v=>posa878423(marcaNova878413(v))} onFinal={clientMode||!(vell509||row.qFinal878423!=null)?null:q=>posa878423({qFinal878423:q===null?undefined:q})} qc={certQtyTotal8789(row)} onEditar={!clientMode&&!editBudget8760b?editar:null} onAmid={()=>setBudgetMeasureTarget878194({cap,i:index})} openBreakdown={clientMode?null:()=>openDescompostModal87173(cap,index)} eines={eines} onPreuIA={clientMode||quickMode||tancat428||!setData?null:()=>{const ls=sensePreu878480({[cap]:[{...row,pu:0,q:(parseNum8770(row.q)||0)>0?row.q:1}]});if(!ls.length){alert(i18nT("Aquesta partida ja té certificacions: el preu no es pot canviar."));return}setPreus480(ls)}}/>};
+      return <FitxaPartida878361 gran={gran} row={row} editable={editBudget8760b} defectes={defectesPreu878361(data)} marges={margesObra878378(data)} oferta={row.industrial878608?ofertesObra677().find(o=>o.id===row.industrial878608)||null:null} onOfertes={row.industrial878608&&!clientMode&&obra?.id?()=>window.dispatchEvent(new CustomEvent("aco-ofertes-cap-v878676",{detail:{cap}})):null} onChange={(key,value)=>upd(cap,index,key,value)} onSet={patch=>Object.entries(patch).forEach(([k,v])=>upd(cap,index,k,v))} onArxiu={!clientMode&&!quickMode&&setData&&esFora878410(row)&&!esProv878712(row)?()=>{obre714.current=cap+"__"+index;inArxiu714.current?.click()}:null} onNova={clientMode||!(vell509||tancat428||esFora878410(row))?null:v=>posa878423(marcaNova878413(v))} onFinal={clientMode||!(vell509||row.qFinal878423!=null)?null:q=>posa878423({qFinal878423:q===null?undefined:q})} qc={certQtyTotal8789(row)} onEditar={!clientMode&&!editBudget8760b?editar:null} onAmid={()=>setBudgetMeasureTarget878194({cap,i:index})} openBreakdown={clientMode?null:()=>openDescompostModal87173(cap,index)} eines={eines} onPreuIA={clientMode||quickMode||tancat428||!setData?null:()=>{const ls=sensePreu878480({[cap]:[{...row,pu:0,q:(parseNum8770(row.q)||0)>0?row.q:1}]});if(!ls.length){alert(i18nT("Aquesta partida ja té certificacions: el preu no es pot canviar."));return}setPreus480(ls)}}/>};
   // V87.449 · seleccionar partides: una casella a cada partida i a cada capítol, sense obrir res
   // V87.534 · editant, un sol «Opcions» amb Afegir, Seleccionar partides i Eines (l'Héctor, 6/11/2026: «simplifiquem conceptes… afegir i eines
   // no poden estar englobats en opcions?»). Les proves d'abans porten la marca opcions-edita-prova-v878534 (els tres botons d'abans).
@@ -20701,6 +20779,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     {inicial878412&&<TancarPressupost878428 data={data} setData={setData} bid={data?.activeBudgetIdObra||activeBudgetId||"principal"} obraId={obra?.id} altres={(window.__acoDadesObra878412?.(obra?.id)?.partides||[]).filter(r=>(r.budgetId||"principal")!==(data?.activeBudgetIdObra||activeBudgetId||"principal"))} close={()=>setInicial878412(false)}/>}
     {preus480&&<BuscarPreus878480 linies={preus480} partidaLibrary={partidaLibrary} data={data} obra={obra} obraId={obra?.id||""} onPosa={ls=>posaRef480.current?.(ls)} close={()=>setPreus480(null)}/>}
     {dictat401&&<DictarPartides878401 caps={editBudget8760b?(capsRef878247.current||caps):normalizeBudgetCaps878176(group(data.partides||[],"cap"))} partidaLibrary={partidaLibrary} data={data} obra={obra} obraId={obra?.id||""} onAfegir={afegeixLlibreria878361} close={()=>setDictat401(false)}/>}
+    <input ref={inArxiu714} type="file" accept=".xlsx,.xls,.xlsm,.ods,.csv,.bc3" hidden className="arxiu-in-v878714" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)llegeixArxiu714(f)}}/>
+    {arxiu714&&<ArxiuNoves878714 nom={arxiu714.nom} linies={arxiu714.linies} files={arxiu714.files} setFiles={fn=>setArxiu714(a=>a?{...a,files:typeof fn==="function"?fn(a.files):fn}:a)} aplica={aplicaArxiu714} close={()=>setArxiu714(null)}/>}
     {desc398&&<Modal title={i18nT("Tornar a llegir els descompostos")} close={()=>setDesc398(null)}><div className="desc-v878398">
       {desc398.fet!=null?<><p className="fet"><b>{desc398.fet===1?i18nT("1 descompost posat."):i18nT("{n} descompostos posats.",{n:desc398.fet})}</b></p><div className="modal-actions"><button type="button" className="primary" onClick={()=>setDesc398(null)}>{i18nT("Tancar")}</button></div></>
       :(()=>{const x=desc398,nous=x.plan.filter(p=>!p.teAbans),amb=x.plan.filter(p=>p.teAbans),posar=x.plan.filter(p=>!p.teAbans||x.substituir),nq=posar.filter(p=>!p.quadra);
@@ -25714,7 +25794,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.713",
+    app_version:"87.714",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
