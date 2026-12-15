@@ -1,0 +1,26 @@
+/* V87.715 · Certificació: Excel per validar (import proposat i observacions) */
+html body .validar-v878715{padding:14px 18px 16px}
+.obs-v878715.finestra{display:grid;gap:12px;padding:14px 18px 16px}
+.obs-v878715 .arxiu{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--co-ink-3,#64748b);overflow-wrap:anywhere}
+.obs-v878715 .arxiu svg{flex:0 0 auto}
+.obs-v878715 .general{margin:0;padding:8px 12px;border-left:3px solid var(--co-nit,#16263D);background:var(--co-surface-2,#f4f6f9);border-radius:0 8px 8px 0;font-size:14px;line-height:1.4;color:var(--co-ink,#0f172a);white-space:pre-wrap}
+.obs-v878715 ul.linies{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.obs-v878715.finestra ul.linies{max-height:52vh;overflow:auto}
+.obs-v878715 ul.linies>li{display:grid;gap:4px;border:1px solid var(--co-line,#dbe3ee);border-radius:8px;padding:8px 10px;background:var(--co-surface,#fff)}
+.obs-v878715 ul.linies>li.on{border-color:var(--co-nit,#16263D);background:var(--co-accent-soft,#eef2f7)}
+.obs-v878715 .cap{display:flex;align-items:flex-start;gap:8px;min-width:0;font-size:14px;line-height:1.3;color:var(--co-ink,#0f172a)}
+.obs-v878715 .cap b{flex:0 0 auto}
+.obs-v878715 .cap span{min-width:0;overflow-wrap:anywhere}
+html body .obs-v878715 .cap input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;margin:0;flex:0 0 auto;cursor:pointer}
+.obs-v878715 .imp{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--co-ink-2,#334155)}
+.obs-v878715 .imp small{color:var(--co-ink-3,#64748b);font-size:12px}
+.obs-v878715 .imp small.posat{color:#067647;font-weight:700}
+.obs-v878715 q{display:block;font-size:13.5px;line-height:1.4;color:var(--co-ink,#0f172a);white-space:pre-wrap;overflow-wrap:anywhere}
+.obs-v878715 q::before{content:"«"}.obs-v878715 q::after{content:"»"}
+.obs-v878715 .botons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.obs-v878715 .botons button{display:inline-flex;align-items:center;gap:6px}
+.cert-detall-v878426>.obs-v878715 .cos{display:grid;gap:10px}
+@media (max-width:640px){
+  html body .validar-v878715,.obs-v878715.finestra{padding:12px 12px 14px}
+  .obs-v878715.finestra .botons>button{flex:1 1 140px;justify-content:center}
+}

@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.714";
+const APP_VERSION878264="87.715";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -21496,6 +21496,97 @@ function ValidacioCert878627({cert,certNum,partides,valida,propi,setCert,correu,
       <div className="botons"><button type="button" className="secondary" onClick={()=>{setTornant(false);setCom("")}}>{t("Cancel·lar")}</button><button type="button" className="primary" disabled={!com.trim()} onClick={()=>{setCert(c=>({...c,validacio878627:{...c.validacio878627,estat:"tornada",per:nomCompte878424(),at:ara(),comentari:com.trim()}}));setTornant(false);setCom("")}}>{t("Tornar-la")}</button></div></div>}
   </div>;
 }
+// ── V87.715 · Validar amb un Excel (l'Héctor, 15/12/2026: «al enviar els documents de les certificacions per validar-ho, es podria posar una
+// columna al costat per editar observacions, tant els imports com observacions escrites?» → «endavant amb l'Excel»). «Enviar › Excel per
+// validar»: les partides d'aquesta certificació amb l'import i dues columnes buides, «Import proposat» i «Observacions» (i «Observacions
+// generals» a dalt). Qui valida no necessita l'app. En tornar-lo, «Llegir l'Excel»: cada línia torna per la seva referència (columna amagada)
+// o pel codi; les observacions es desen a la certificació (`obsValida878715`) i surten en una targeta; l'import proposat es pot posar.
+const FILA_CAP715=7;
+function nomExcel715(obra,n){return nomArxiu878648(`${t("Certificació {n} per validar",{n})} - ${obra?.nom||""}`)+".xlsx"}
+function excelValidar878715(obra,cert,n,linies){
+  const aoa=[[t("Certificació {n} per validar",{n})],[t("Obra"),obra?.nom||""],[t("Data"),fmtAppDate8748(cert?.data||cert?.date||"")],[t("Observacions generals"),""],
+    [t("Escriu l’import que proposes només on no hi estiguis d’acord, i les observacions al costat.")],[],
+    [t("Codi"),t("Ut"),t("Concepte"),t("Quantitat"),t("Preu (€)"),t("Import (€)"),t("Import proposat (€)"),t("Observacions"),"Ref."]];
+  let cap=null;const r2=x=>Math.round((+x||0)*100)/100;
+  linies.forEach(l=>{if((l.cap||"")!==cap){cap=l.cap||"";if(cap)aoa.push(["","",cap])}aoa.push([String(l.codi||""),l.ut||"",l.concepte||"",Math.round((+l.q||0)*1000)/1000,r2(l.pu),r2(l.imp),null,"",l.pid])});
+  aoa.push(["","","","",t("Total"),{t:"n",f:`SUM(F${FILA_CAP715+1}:F${aoa.length})`}]);
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:10},{wch:6},{wch:52},{wch:11},{wch:11},{wch:13},{wch:17},{wch:48},{wch:4,hidden:true}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,t("Validar").slice(0,30));return wb;
+}
+async function llegeixValidar878715(file,partides,n){
+  const X=await carregaXlsx878649();const wb=X.read(await file.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});
+  const nn=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+  const num=v=>{if(v===""||v==null)return null;if(typeof v==="number")return v;const s=String(v).replace(/[€\s]/g,"");if(!s)return null;const x=parseNum8770(s);return Number.isFinite(x)?x:null};
+  let general="";for(const r of rows.slice(0,8)){if(/^observacions? generals?|^observaciones generales/.test(nn(r[0])))general=String(r[1]??"").trim()}
+  const hi=rows.findIndex(r=>r.some(c=>/^(codi|codigo)$/.test(nn(c)))&&r.some(c=>/proposat|propuesto|observacion/.test(nn(c))));
+  if(hi<0)return null;
+  const h=rows[hi].map(nn),ix=re=>h.findIndex(c=>re.test(c));
+  const iC=ix(/^(codi|codigo)$/),iT=ix(/^(concepte|concepto)$/),iP=ix(/proposat|propuesto/),iO=ix(/^observacion/),iR=ix(/^ref\.?$/);
+  const perPid=new Map(),perCodi=new Map();
+  (partides||[]).forEach(r=>{perPid.set(pidC878424(r),r);const c=String(r.codi||"").trim();if(c)perCodi.set(c,perCodi.has(c)?null:r)});
+  const linies=[];let sense=0;
+  for(const x of rows.slice(hi+1)){
+    const codi=String(x[iC]??"").trim(),conc=iT>=0?String(x[iT]??"").trim():"";
+    const prop=iP>=0?num(x[iP]):null,obs=iO>=0?String(x[iO]??"").trim():"";
+    if(prop==null&&!obs)continue;
+    let r=iR>=0?perPid.get(String(x[iR]??"").trim()):null;
+    if(!r&&codi)r=perCodi.get(codi)||(partides||[]).find(p=>String(p.codi||"").trim()===codi&&String(p.concepte||"").trim()===conc)||null;
+    if(!r){sense++;continue}
+    const imp=certAmount878223(r,n);const dif=prop!=null&&Math.abs(prop-imp)>0.005;
+    if(!dif&&!obs)continue;
+    linies.push({pid:pidC878424(r),codi:r.codi||codi,concepte:String(r.concepte||conc).slice(0,120),ut:r.ut||"",imp:Math.round(imp*100)/100,prop:dif?Math.round(prop*100)/100:null,obs})}
+  return {general,linies,sense};
+}
+// per què no es pot posar l'import proposat ("" si es pot): va per hores, té línies d'amidament (manen sobre la quantitat) o no té preu
+function noProposat878715(r,n){if(!r)return "?";const k=String(n);if(horesCert878711(r,n))return "hores";
+  const ls=(r.certMesuresByNum||{})[k];if(ls&&ls.length&&Math.abs(medicioTotal8780(ls,r.ut))>0.000001)return "amidament";
+  if(esAdminRow878439(r)&&isAdminBornRow878253(r)&&r.certAmountsByNum&&Object.prototype.hasOwnProperty.call(r.certAmountsByNum,k))return "";
+  return parseNum8770(r.pu)>0?"":"preu"}
+// com queda una partida amb l'import proposat (null si no es pot posar)
+function ambProposat878715(r,n,prop){
+  if(!r||prop==null||noProposat878715(r,n))return null;const k=String(n);
+  if(esAdminRow878439(r)&&isAdminBornRow878253(r)&&r.certAmountsByNum&&Object.prototype.hasOwnProperty.call(r.certAmountsByNum,k))return {...r,certAmountsByNum:{...r.certAmountsByNum,[k]:prop}};
+  const pu=parseNum8770(r.pu);if(!(pu>0))return null;
+  return posaQCert878439(r,"cert_"+n,Math.round(prop/pu*1000)/1000);
+}
+function ValidarExcel878715({certNum,nLinies,baixa,llegeix,close}){
+  const[err,setErr]=useState("");const[ocupat,setOcupat]=useState(false);
+  return <Modal title={t("Excel per validar · Certificació {n}",{n:certNum})} close={close}><div className="demanar-v878679 validar-v878715">
+    <div className="pas"><b>1</b><span><b>{t("Envia l’Excel a qui ha de validar")}</b><small>{nLinies===1?t("1 partida amb el seu import, i les columnes «Import proposat» i «Observacions» per omplir."):t("{n} partides amb el seu import, i les columnes «Import proposat» i «Observacions» per omplir.",{n:nLinies})}</small></span><button type="button" className="primary baixa-v878679" onClick={baixa}><Download size={16} aria-hidden="true"/> {t("Baixar l’Excel")}</button></div>
+    <div className="pas"><b>2</b><span><b>{t("Quan te’l torni, llegeix-lo")}</b><small>{t("Les observacions es desen a la certificació.")}</small></span><label className={"secondary llegeix-v878679"+(ocupat?" disabled":"")}><Upload size={16} aria-hidden="true"/> {ocupat?t("Llegint…"):t("Llegir l’Excel")}<input type="file" hidden accept=".xlsx,.xls,.xlsm,.ods" disabled={ocupat} onChange={async e=>{const f=e.target.files?.[0];e.target.value="";if(!f)return;setErr("");setOcupat(true);
+      try{const r=await llegeix(f);if(!r)setErr(t("Aquest Excel no té la taula per validar (Codi, Import proposat, Observacions)."));else if(!r.linies.length&&!r.general)setErr(t("Aquest Excel no porta cap observació ni cap import diferent."))}catch(x){setErr(t("No s’ha pogut llegir l’Excel: {e}",{e:String(x?.message||x)}))}setOcupat(false)}}/></label></div>
+    {err&&<p className="err-v878679" role="alert">{err}</p>}
+  </div></Modal>;
+}
+function ObsValida878715({certNum,obs,setObs,pot,desa,close}){
+  const n=obs.linies.filter(x=>x.on).length;
+  const tog=i=>setObs(o=>({...o,linies:o.linies.map((x,j)=>j===i?{...x,on:!x.on}:x)}));
+  return <Modal title={t("Observacions · Certificació {n}",{n:certNum})} close={close}><div className="obs-v878715 finestra">
+    <p className="arxiu"><FileSpreadsheet size={15} aria-hidden="true"/> {obs.nom}{obs.sense?" · "+(obs.sense===1?t("1 línia no s’ha trobat"):t("{n} línies no s’han trobat",{n:obs.sense})):""}</p>
+    {obs.general&&<p className="general">«{obs.general}»</p>}
+    {obs.linies.length>0&&<ul className="linies">{obs.linies.map((x,i)=><li key={x.pid} className={x.on?"on":""}>
+      <div className="cap">{x.nou&&pot?<input type="checkbox" checked={!!x.on} onChange={()=>tog(i)} aria-label={t("Posar l’import proposat a {c}",{c:x.codi})}/>:null}<b>{x.codi}</b> <span>{x.concepte}</span></div>
+      {x.prop!=null&&<div className="imp"><span>{t("Certificat")}: <b>{money(x.imp)}</b></span><span>{t("Proposat")}: <b>{money(x.prop)}</b></span>
+        {x.nou&&pot?<small>{x.q!=null?t("Si es posa: {q} {ut} · {i}",{q:nf878627(x.q),ut:x.ut||"",i:money(x.nouImp)}):t("Si es posa: {i}",{i:money(x.nouImp)})}</small>:<small>{!pot?"":x.motiu==="hores"?t("Va per hores: no es pot posar."):x.motiu==="amidament"?t("Té línies d’amidament: canvia-les a la partida."):""}</small>}</div>}
+      {x.obs&&<q>{x.obs}</q>}
+    </li>)}</ul>}
+    <div className="botons"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={desa}>{n?t("Desar i posar-ne {n}",{n}):t("Desar les observacions")}</button></div>
+  </div></Modal>;
+}
+function TargetaObs878715({obs,treure}){
+  const l=obs?.linies||[];
+  return <CartaLlista878518 className="obs-v878715" icona={MessageCircle} title={t("Observacions de la validació")} xifra={l.length===1?t("1 partida"):l.length?t("{n} partides",{n:l.length}):null}>
+    <p className="arxiu"><FileSpreadsheet size={15} aria-hidden="true"/> {obs.nom} · {quan878627(obs.at)}</p>
+    {obs.general&&<p className="general">«{obs.general}»</p>}
+    {l.length>0&&<ul className="linies">{l.map(x=><li key={x.pid}>
+      <div className="cap"><b>{x.codi}</b> <span>{x.concepte}</span></div>
+      {x.prop!=null&&<div className="imp"><span>{t("Certificat")}: <b>{money(x.imp)}</b></span><span>{t("Proposat")}: <b>{money(x.prop)}</b></span>{x.posat?<small className="posat">{t("Posat")}</small>:null}</div>}
+      {x.obs&&<q>{x.obs}</q>}
+    </li>)}</ul>}
+    {treure&&<div className="botons"><button type="button" className="secondary" onClick={treure}><Trash2 size={15} aria-hidden="true"/> {t("Treure-les")}</button></div>}
+  </CartaLlista878518>;
+}
 function Cert({valida878627=false,data,setData,updateCert,addCertificacio,deleteCertificacio8721,updateCertDate8721,updateCertDate,ci,setCi,saveCert,openEmail,openDoc,readOnly=false,clientMode=false,obra,client,setClients,obraData,setObraData,contrast878424=null,compara878424=null}){
 const certs=data.certificacions||[];
 const[selected,setSelected]=useState(certs.find(c=>+c.numero===2)?.id||certs[0]?.id||null);
@@ -21590,6 +21681,29 @@ const ref408=String(cert?.id||`n${certNum}`);
 const rec408=obra?.id&&cert?signatDe878408(obra.id,"certificacio",ref408):null;
 const sigs408=rec408?.signat878408?.signatures||[];
 const enviaCert878440=()=>openEmail(`${i18nT("Certificació")} ${certNum}`,rec408?{pdf:{carrega:()=>getDocFile(rec408.id,obra?.id),nom:rec408.nom}}:{doc:certPdfDoc878407("origen")});
+// V87.715 · «Enviar › Excel per validar» i les observacions que tornen
+const[validar715,setValidar715]=useState(false);const[obs715,setObs715]=useState(null);
+const potValidar715=!clientMode&&!readOnly&&!contrast878424&&!!cert&&!!setData;
+function enviar715(){if(potValidar715||(!rec408&&hiHaDesc878586()))setEnviar440(true);else enviaCert878440()}
+function liniesValidar715(){return sortPartides878132(data.partides||[]).filter(r=>!isCertHidden878132(r,certNum)).map(r=>{const q=qDraft(r),h=horesCert878711(r,certNum);
+  return {pid:pidC878424(r),codi:r.codi,ut:h?"":r.ut,concepte:r.concepte||r.descripcio||"",cap:r.cap||"",q:h?null:q,pu:h?null:parseNum8770(r.pu),imp:certAmount878223(r,certNum,q)}}).filter(l=>Math.abs(l.imp)>0.005)}
+function baixa715(){if(ambXlsx878649(baixa715))return;const wb=excelValidar878715(obra,cert,certNum,liniesValidar715());const fitxer=nomExcel715(obra,certNum);
+  if(tactil878405()){try{const f=new File([XLSX.write(wb,{bookType:"xlsx",type:"array"})],fitxer,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    if(navigator.canShare?.({files:[f]})){navigator.share({files:[f],title:fitxer}).catch(e=>{if(e?.name!=="AbortError")XLSX.writeFile(wb,fitxer)});return}}catch(e){console.warn(e)}}
+  XLSX.writeFile(wb,fitxer)}
+async function llegeix715(f){const r=await llegeixValidar878715(f,data.partides||[],certNum);if(!r||(!r.linies.length&&!r.general))return r;
+  const per=new Map((data.partides||[]).map(p=>[pidC878424(p),p]));const k=String(certNum);
+  const linies=r.linies.map(x=>{const row=per.get(x.pid);const nou=!bloq878364&&x.prop!=null?ambProposat878715(row,certNum,x.prop):null;
+    return {...x,nou:!!nou,motiu:x.prop!=null&&!nou?noProposat878715(row,certNum):"",on:false,q:nou&&nou.certsByNum!==row.certsByNum?(nou.certsByNum||{})[k]:null,nouImp:nou?Math.round(certAmount878223(nou,certNum)*100)/100:null}});
+  setValidar715(false);setObs715({nom:f.name,general:r.general,sense:r.sense,linies});return r}
+function desa715(){const o=obs715;if(!o)return;setObs715(null);
+  const on=new Map(o.linies.filter(x=>x.on&&x.nou).map(x=>[x.pid,x]));
+  if(on.size){setData(d=>({...d,partides:(d.partides||[]).map(r=>{const x=on.get(pidC878424(r));return x?(ambProposat878715(r,certNum,x.prop)||r):r}),updatedAt:new Date().toISOString()}));
+    setDraft(d=>{const n={...d};on.forEach(x=>{delete n[x.codi]});return n})}
+  (setObraData||setData)(d=>({...d,certificacions:(d.certificacions||[]).map(c=>String(c?.id)===String(cert.id)?{...c,obsValida878715:{nom:o.nom,at:new Date().toISOString(),general:o.general||"",
+    linies:o.linies.map(x=>({pid:x.pid,codi:x.codi,concepte:x.concepte,imp:x.imp,prop:x.prop,obs:x.obs,posat:!!(x.on&&x.nou)}))}}:c)}))}
+function treure715(){if(!confirm(i18nT("Treure les observacions de la validació?")))return;
+  (setObraData||setData)(d=>({...d,certificacions:(d.certificacions||[]).map(c=>{if(String(c?.id)!==String(cert.id))return c;const x={...c};delete x.obsValida878715;return x})}))}
 const mobil878366=useTauleta878387();
 const[focus878364,setFocus878364]=useState(null);
 // V87.424 · comparar la certificació amb la que hi fa un altre compte (obra compartida «només Pressupost i certificacions»)
@@ -21735,7 +21849,7 @@ function openCertPdf87216(mode="origen"){openDoc(certPdfDoc878407(mode))}
 function fesCert527(k){
   if(k==="pdf-actual")openCertPdf87216("actual");
   else if(k==="pdf-origen")openCertPdf87216("origen");
-  else if(k==="enviar"){if(!rec408&&hiHaDesc878586())setEnviar440(true);else enviaCert878440()}
+  else if(k==="enviar")enviar715()
 }
 function accio527(c,k){if(cert?.id===c.id)fesCert527(k);else{setSelected(c.id);setPend527({id:c.id,k})}}
 function opcionsCert527(c){
@@ -22270,6 +22384,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     setCert={fn=>(setObraData||setData)?.(d=>({...d,certificacions:(d.certificacions||[]).map(x=>String(x?.id)===String(cert.id)?fn(x):x)}))}
     correu={openEmail?()=>openEmail(`${i18nT("Certificació")} ${certNum} · ${i18nT("per validar")}`,{doc:certPdfDoc878407("origen")}):null}
     obraId={obra?.id} signa={valida878627&&af878408.potSignar()?()=>setSigCert408("valida"):null}/>}
+  {!clientMode&&!contrast878424&&cert?.obsValida878715&&<TargetaObs878715 obs={cert.obsValida878715} treure={potValidar715?treure715:null}/>}
   <div className="card cert-cap-v878426" ref={capRef878707}>
     <div className="esq"><b>{contrast878424?i18nT("La meva certificació {n}",{n:certNum}):i18nT("Certificació {n}",{n:certNum})}</b><small>{fmtAppDate8748(dateVal8721(cert)||"")}{faCert878337?<em className="fa">{i18nT("Factura {n}",{n:faCert878337.numero})}</em>:vfCert878337?<em className="fa">{vfCert878337.numSerie}</em>:null}</small></div>
     <b className="tot">{money(editing?certTotal(certNum):certListTotal878215(cert))}</b>
@@ -22281,7 +22396,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
       :<><div className="edita-fix-v878452"><span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span><button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>{!readOnly&&!contrast878424&&<button type="button" className="secondary" onClick={()=>{setExtraOpen878125(true);setCertMode8711("emplenar")}}><Plus size={15} aria-hidden="true"/> {i18nT("Afegir feina")}</button>}</>}
     {!editing&&<button type="button" className="secondary imprimir-v878426" onClick={()=>setImprimirC426(true)}><Printer size={16} aria-hidden="true"/> {i18nT("Imprimir")}</button>}
     {!editing&&<ActionMenu87213 className="accions-v878364" label={i18nT("Opcions")}>
-      {!clientMode&&openEmail&&<button type="button" className="cert-enviar-v878337" onClick={()=>{if(!rec408&&hiHaDesc878586())setEnviar440(true);else enviaCert878440()}}><Mail size={15} aria-hidden="true"/> {i18nT("Enviar")}</button>}
+      {!clientMode&&openEmail&&<button type="button" className="cert-enviar-v878337" onClick={enviar715}><Mail size={15} aria-hidden="true"/> {i18nT("Enviar")}</button>}
       {!clientMode&&!contrast878424&&obra?.id&&cert&&<button type="button" className="sigcert-btn-v878408" onClick={()=>setSigCert408(true)}><Signature size={15} aria-hidden="true"/> {sigs408.length?i18nT("Signatures"):i18nT("Signar")}</button>}
       {!clientMode&&!contrast878424&&pfCert878337&&!faCert878337&&factObra878653()&&<button type="button" className="cert-pf-v878440" onClick={()=>openDoc?.(docProforma878440(pfCert878337,obraData,client))}><FileText size={15} aria-hidden="true"/> {i18nT("Proforma")}</button>}
       {faCert878337?<button type="button" onClick={()=>openDoc?.(docFactura878337(faCert878337,pfCert878337,obraData))}><ReceiptText size={15} aria-hidden="true"/> {i18nT("Veure la factura")}</button>
@@ -22310,7 +22425,10 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     <button type="button" className="opcio" onClick={()=>{setEnviar440(false);enviaCert878440()}}><Mail size={20} aria-hidden="true"/> {i18nT("Enviar la certificació")}</button>
     {/* V87.675 · fora «Enviar-la perquè la tornin signada»: és a «Signar» › «Enviar per signar» */}
     {!rec408&&selDesc878582()}
+    {potValidar715&&<button type="button" className="opcio validar-btn-v878715" onClick={()=>{setEnviar440(false);setValidar715(true)}}><FileSpreadsheet size={20} aria-hidden="true"/> {i18nT("Excel per validar")}</button>}
   </div></Modal>}
+  {validar715&&<ValidarExcel878715 certNum={certNum} nLinies={liniesValidar715().length} baixa={baixa715} llegeix={llegeix715} close={()=>setValidar715(false)}/>}
+  {obs715&&<ObsValida878715 certNum={certNum} obs={obs715} setObs={setObs715} pot={!bloq878364} desa={desa715} close={()=>setObs715(null)}/>}
   {sigCert408&&<SignaturaCert878408 autoEnvia={sigCert408==="envia"} onSignat={sigCert408==="valida"?r=>{if(!r?.id||!(r.signat878408?.signatures||[]).length)return;const q=qCert878627(data.partides||[],certNum);(setObraData||setData)?.(d=>({...d,certificacions:(d.certificacions||[]).map(x=>String(x?.id)===String(cert?.id)&&x.validacio878627?.estat==="pendent"?{...x,validacio878627:{...x.validacio878627,estat:"validada",per:nomCompte878424(),at:new Date().toISOString(),comentari:"",qv:q,doc:{id:r.id,nom:r.nom||""}}}:x)}))}:undefined} obra={obra} tipus="certificacio" refId={ref408} titol={`${i18nT("Certificació {n}",{n:certNum})} · ${obra?.nom||""}`} rols={ROLS_CERT878408.map(([k,label])=>({k,label,nom:String(k==="df"?(obra?.deo||obra?.do||""):k==="constructor"?(typeof obra?.constructor==="string"?obra.constructor:""):(obra?.propietat||client?.nom||"")).replace(/^pendent$/i,"")}))} fesHtml={()=>htmlDoc878405({...certPdfDoc878407("origen"),certSig878408:[],perSignar878408:true},obra,client)} clau={()=>JSON.stringify([certNum,cert?.data,rows.map(r=>[r.codi,r.q,r.pu,qDraft(r),qOrigin(r)])])} carpeta={carpetaDe878408(obra,obraData||data,"07_CERTIFICACIONS_FACTURACIO_OBRA")} close={()=>setSigCert408(false)}/>}
   {extraOpen878125&&<Modal title={i18nT("Afegir feina · Certificació {n}",{n:certNum})} close={()=>setExtraOpen878125(false)}><div className="cert-extra-modal-v87213"><p className="cert-add-intro-v878255">{i18nT("Què vols afegir a la Certificació")} {certNum}?</p>
   <div className="cert-add-kinds-v878255" role="radiogroup" aria-label={i18nT("Tipus de feina")}>
@@ -25794,7 +25912,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.714",
+    app_version:"87.715",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

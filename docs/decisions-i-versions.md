@@ -6169,3 +6169,26 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v714test` (còpia de Brava, Llafranc: el botó només a les noves, l'Excel amb «Resum» i «Descripció», una trobada pel nom,
     una línia triada a mà, desmarcar, recarregar, un BC3 amb el descompost, mòbil de 360 px). Passades: `amidamentsunit`, `v678test`,
     `amidaments328test`; repàs del mòbil (360, castellà, Brava).
+- **V87.715 · Certificació: Excel per validar, amb l'import proposat i observacions** (15/12/2026).
+  L'Héctor: «al enviar els documents de les certificacions per validar-ho, es podria posar una columna al costat per editar observacions,
+  tant els imports com observacions escrites?»; entre Excel, dins de l'app o totes dues: «endavant amb l'Excel».
+  - **Certificació › Enviar** obre ara una finestra amb «Enviar la certificació» (el PDF pel correu, com abans) i **«Excel per validar»**
+    (abans «Enviar» anava directe al correu si no hi havia descripcions per triar). Fora del portal, de qui només llegeix i de la comparació.
+  - **«Excel per validar · Certificació N»** (`ValidarExcel878715`, com «Demanar preu»): 1 «Baixar l'Excel» (al mòbil i la tauleta,
+    «Compartir»), 2 «Llegir l'Excel» quan el tornen. L'Excel (`excelValidar878715`): obra, data, «Observacions generals», una línia per a qui
+    valida, i la taula Codi · Ut · Concepte · Quantitat · Preu · Import · **Import proposat** · **Observacions** · Ref. (amagada, la
+    referència de la partida), amb les partides d'aquesta certificació que tenen import, agrupades per capítol, i el total. Qui valida no
+    necessita l'app.
+  - **En llegir-lo** (`llegeixValidar878715`): cada línia torna per la referència o, si no hi és, pel codi (o codi i concepte). Només compten
+    les que porten una observació o un import diferent; les que no es troben es diuen («1 línia no s'ha trobat»). Un Excel sense la taula o
+    sense res omplert ho diu a la mateixa finestra.
+  - **Finestra «Observacions · Certificació N»** (`ObsValida878715`): l'arxiu, les observacions generals i cada partida amb «Certificat · Proposat»
+    i l'observació. L'import proposat es pot posar amb la casella (desmarcada): «Si es posa: 22 M2 · 770,00 €» (quantitat = import ÷ preu, amb 3
+    decimals; les de preu fix per administració, l'import). No es pot posar (i ho diu) si va per hores o si té línies d'amidament en aquesta
+    certificació (manen sobre la quantitat: s'han de canviar a la partida); en una certificació facturada, no hi ha casella. «Cancel·lar ·
+    Desar les observacions / Desar i posar-ne N».
+  - **Targeta plegable «Observacions de la validació · N partides»** a la certificació (`TargetaObs878715`, `cert.obsValida878715`: arxiu, data,
+    generals i cada línia amb «Posat» si es va posar), també editant; «Treure-les» (amb confirmació) no toca les quantitats. Un Excel nou la
+    substitueix.
+  - Proves: nova `v715test` (38: còpia de Brava, Llafranc, cert. 1; l'Excel de debò, la referència amagada, una línia pel codi, una que no hi
+    és, un import igual que no compta, amidament, hores, posar-ne una, targeta, recarregar, Excels que no serveixen, «Treure-les», mòbil de 360 px).
