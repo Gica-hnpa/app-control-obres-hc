@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.715.1";
+const APP_VERSION878264="87.716";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -21463,7 +21463,9 @@ function obrePdfSignat878628(doc,obraId){if(!doc?.id)return;const w=window.open(
 function ValidacioCert878627({cert,certNum,partides,valida,propi,setCert,correu,signa,obraId}){
   const v=cert?.validacio878627&&typeof cert.validacio878627==="object"?cert.validacio878627:null;
   const[envia,setEnvia]=useState(false);const[avisa,setAvisa]=useState(true);const[tornant,setTornant]=useState(false);const[com,setCom]=useState("");
+  const[obsP,setObsP]=useState(false);
   if(!cert||(!valida&&!propi&&!v))return null;
+  const lObs=(v?.obs?.linies||[]).length,teObs=lObs>0||!!v?.obs?.general;
   const q=qCert878627(partides,certNum);
   const ara=()=>new Date().toISOString();
   const llista=ds=>ds.length?<ul className="canvis-v878627">{ds.slice(0,12).map(x=><li key={x.k}><b>{x.codi||"—"}</b> <span>{x.concepte}</span> <em>{nf878627(x.abans)} → {nf878627(x.ara)}</em></li>)}{ds.length>12?<li>…</li>:null}</ul>:null;
@@ -21491,54 +21493,17 @@ function ValidacioCert878627({cert,certNum,partides,valida,propi,setCert,correu,
     {v.estat==="pendent"&&!tornant&&<div className="botons">
       {signa?<button type="button" className="primary" onClick={signa}><Signature size={16} aria-hidden="true"/> {t("Validar i signar…")}</button>:null}
       <button type="button" className={signa?"secondary":"primary"} onClick={()=>setCert(c=>({...c,validacio878627:{...c.validacio878627,estat:"validada",per:nomCompte878424(),at:ara(),comentari:"",qv:q,doc:undefined}}))}><BadgeCheck size={16} aria-hidden="true"/> {signa?t("Validar sense signar"):t("Validar")}</button>
-      <button type="button" className="secondary" onClick={()=>setTornant(true)}><Undo2 size={16} aria-hidden="true"/> {t("Tornar-la")}</button></div>}
+      <button type="button" className="secondary" onClick={()=>setTornant(true)}><Undo2 size={16} aria-hidden="true"/> {t("Tornar-la")}</button>
+      <button type="button" className="secondary obs-btn-v878716" onClick={()=>setObsP(true)}><MessageCircle size={16} aria-hidden="true"/> {lObs?t("Observacions per partida ({n})",{n:lObs}):t("Observacions per partida")}</button></div>}
     {v.estat==="pendent"&&tornant&&<div className="envia"><label className="lbl">{t("Per què la tornes?")}<textarea rows={3} value={com} onChange={e=>setCom(e.target.value)} placeholder={t("Ex.: revisa la partida 04.02")}/></label>
-      <div className="botons"><button type="button" className="secondary" onClick={()=>{setTornant(false);setCom("")}}>{t("Cancel·lar")}</button><button type="button" className="primary" disabled={!com.trim()} onClick={()=>{setCert(c=>({...c,validacio878627:{...c.validacio878627,estat:"tornada",per:nomCompte878424(),at:ara(),comentari:com.trim()}}));setTornant(false);setCom("")}}>{t("Tornar-la")}</button></div></div>}
+      <div className="botons"><button type="button" className="secondary" onClick={()=>{setTornant(false);setCom("")}}>{t("Cancel·lar")}</button><button type="button" className="primary" disabled={!com.trim()&&!teObs} onClick={()=>{setCert(c=>({...c,validacio878627:{...c.validacio878627,estat:"tornada",per:nomCompte878424(),at:ara(),comentari:com.trim()}}));setTornant(false);setCom("")}}>{t("Tornar-la")}</button></div></div>}
+    {v.estat==="pendent"&&teObs&&<div className="obs-v878715 dins"><LlistaObs878716 obs={v.obs}/></div>}
+    {obsP&&<ObsPerPartida878716 certNum={certNum} partides={partides} inicial={v.obs} close={()=>setObsP(false)} desa={o=>{setCert(c=>({...c,validacio878627:{...c.validacio878627,obs:o}}));setObsP(false)}}/>}
   </div>;
 }
-// ── V87.715 · Validar amb un Excel (l'Héctor, 15/12/2026: «al enviar els documents de les certificacions per validar-ho, es podria posar una
-// columna al costat per editar observacions, tant els imports com observacions escrites?» → «endavant amb l'Excel»). «Enviar › Excel per
-// validar»: les partides d'aquesta certificació amb l'import i dues columnes buides, «Import proposat» i «Observacions» (i «Observacions
-// generals» a dalt). Qui valida no necessita l'app. En tornar-lo, «Llegir l'Excel»: cada línia torna per la seva referència (columna amagada)
-// o pel codi; les observacions es desen a la certificació (`obsValida878715`) i surten en una targeta; l'import proposat es pot posar.
-const FILA_CAP715=7;
-function nomExcel715(obra,n){return nomArxiu878648(`${t("Certificació {n} per validar",{n})} - ${obra?.nom||""}`)+".xlsx"}
-function excelValidar878715(obra,cert,n,linies){
-  const aoa=[[t("Certificació {n} per validar",{n})],[t("Obra"),obra?.nom||""],[t("Data"),fmtAppDate8748(cert?.data||cert?.date||"")],[t("Observacions generals"),""],
-    [t("Escriu l’import que proposes només on no hi estiguis d’acord, i les observacions al costat.")],[],
-    [t("Codi"),t("Ut"),t("Concepte"),t("Quantitat"),t("Preu (€)"),t("Import (€)"),t("Import proposat (€)"),t("Observacions"),"Ref."]];
-  let cap=null;const r2=x=>Math.round((+x||0)*100)/100;
-  linies.forEach(l=>{if((l.cap||"")!==cap){cap=l.cap||"";if(cap)aoa.push(["","",cap])}aoa.push([String(l.codi||""),l.ut||"",l.concepte||"",Math.round((+l.q||0)*1000)/1000,r2(l.pu),r2(l.imp),null,"",l.pid])});
-  aoa.push(["","","","",t("Total"),{t:"n",f:`SUM(F${FILA_CAP715+1}:F${aoa.length})`}]);
-  const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:10},{wch:6},{wch:52},{wch:11},{wch:11},{wch:13},{wch:17},{wch:48},{wch:4,hidden:true}];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,t("Validar").slice(0,30));return wb;
-}
-async function llegeixValidar878715(file,partides,n){
-  const X=await carregaXlsx878649();const wb=X.read(await file.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];
-  const rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});
-  const nn=x=>String(x??"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-  const num=v=>{if(v===""||v==null)return null;if(typeof v==="number")return v;const s=String(v).replace(/[€\s]/g,"");if(!s)return null;const x=parseNum8770(s);return Number.isFinite(x)?x:null};
-  let general="";for(const r of rows.slice(0,8)){if(/^observacions? generals?|^observaciones generales/.test(nn(r[0])))general=String(r[1]??"").trim()}
-  const hi=rows.findIndex(r=>r.some(c=>/^(codi|codigo)$/.test(nn(c)))&&r.some(c=>/proposat|propuesto|observacion/.test(nn(c))));
-  if(hi<0)return null;
-  const h=rows[hi].map(nn),ix=re=>h.findIndex(c=>re.test(c));
-  const iC=ix(/^(codi|codigo)$/),iT=ix(/^(concepte|concepto)$/),iP=ix(/proposat|propuesto/),iO=ix(/^observacion/),iR=ix(/^ref\.?$/);
-  const perPid=new Map(),perCodi=new Map();
-  (partides||[]).forEach(r=>{perPid.set(pidC878424(r),r);const c=String(r.codi||"").trim();if(c)perCodi.set(c,perCodi.has(c)?null:r)});
-  const linies=[];let sense=0;
-  for(const x of rows.slice(hi+1)){
-    const codi=String(x[iC]??"").trim(),conc=iT>=0?String(x[iT]??"").trim():"";
-    const prop=iP>=0?num(x[iP]):null,obs=iO>=0?String(x[iO]??"").trim():"";
-    if(prop==null&&!obs)continue;
-    let r=iR>=0?perPid.get(String(x[iR]??"").trim()):null;
-    if(!r&&codi)r=perCodi.get(codi)||(partides||[]).find(p=>String(p.codi||"").trim()===codi&&String(p.concepte||"").trim()===conc)||null;
-    if(!r){sense++;continue}
-    const imp=certAmount878223(r,n);const dif=prop!=null&&Math.abs(prop-imp)>0.005;
-    if(!dif&&!obs)continue;
-    linies.push({pid:pidC878424(r),codi:r.codi||codi,concepte:String(r.concepte||conc).slice(0,120),ut:r.ut||"",imp:Math.round(imp*100)/100,prop:dif?Math.round(prop*100)/100:null,obs})}
-  return {general,linies,sense};
-}
-// per què no es pot posar l'import proposat ("" si es pot): va per hores, té línies d'amidament (manen sobre la quantitat) o no té preu
+// ── V87.715 · Observacions de qui valida. L'«Excel per validar» de la V87.715 es va treure a la 715.1 (l'Héctor, 15/12/2026: «es veu molt
+// malament… no m'ha agradat»). En queden la finestra per posar els imports proposats (`ObsValida878715`) i la targeta «Observacions de la
+// validació» (`obsValida878715` a la certificació), que des de la V87.716 mostren les observacions per partida escrites dins de l'app.
 function noProposat878715(r,n){if(!r)return "?";const k=String(n);if(horesCert878711(r,n))return "hores";
   const ls=(r.certMesuresByNum||{})[k];if(ls&&ls.length&&Math.abs(medicioTotal8780(ls,r.ut))>0.000001)return "amidament";
   if(esAdminRow878439(r)&&isAdminBornRow878253(r)&&r.certAmountsByNum&&Object.prototype.hasOwnProperty.call(r.certAmountsByNum,k))return "";
@@ -21550,42 +21515,102 @@ function ambProposat878715(r,n,prop){
   const pu=parseNum8770(r.pu);if(!(pu>0))return null;
   return posaQCert878439(r,"cert_"+n,Math.round(prop/pu*1000)/1000);
 }
-function ValidarExcel878715({certNum,nLinies,baixa,llegeix,close}){
-  const[err,setErr]=useState("");const[ocupat,setOcupat]=useState(false);
-  return <Modal title={t("Excel per validar · Certificació {n}",{n:certNum})} close={close}><div className="demanar-v878679 validar-v878715">
-    <div className="pas"><b>1</b><span><b>{t("Envia l’Excel a qui ha de validar")}</b><small>{nLinies===1?t("1 partida amb el seu import, i les columnes «Import proposat» i «Observacions» per omplir."):t("{n} partides amb el seu import, i les columnes «Import proposat» i «Observacions» per omplir.",{n:nLinies})}</small></span><button type="button" className="primary baixa-v878679" onClick={baixa}><Download size={16} aria-hidden="true"/> {t("Baixar l’Excel")}</button></div>
-    <div className="pas"><b>2</b><span><b>{t("Quan te’l torni, llegeix-lo")}</b><small>{t("Les observacions es desen a la certificació.")}</small></span><label className={"secondary llegeix-v878679"+(ocupat?" disabled":"")}><Upload size={16} aria-hidden="true"/> {ocupat?t("Llegint…"):t("Llegir l’Excel")}<input type="file" hidden accept=".xlsx,.xls,.xlsm,.ods" disabled={ocupat} onChange={async e=>{const f=e.target.files?.[0];e.target.value="";if(!f)return;setErr("");setOcupat(true);
-      try{const r=await llegeix(f);if(!r)setErr(t("Aquest Excel no té la taula per validar (Codi, Import proposat, Observacions)."));else if(!r.linies.length&&!r.general)setErr(t("Aquest Excel no porta cap observació ni cap import diferent."))}catch(x){setErr(t("No s’ha pogut llegir l’Excel: {e}",{e:String(x?.message||x)}))}setOcupat(false)}}/></label></div>
-    {err&&<p className="err-v878679" role="alert">{err}</p>}
-  </div></Modal>;
+// V87.716 · qui valida pot proposar la quantitat i el preu (l'Héctor, 16/12/2026: «alhora de validar tant pot canviar-me el preu com la
+// quantitat»). Amb el preu, les altres certificacions de la partida es queden amb el seu import (com «Posar-ho igual», V87.713) i el preu nou
+// és el de la partida des d'ara.
+function noProposta878716(r,n,x){
+  if(!x||(x.pq==null&&x.ppu==null))return noProposat878715(r,n,x?.prop);
+  if(!r)return "?";if(horesCert878711(r,n))return "hores";
+  if(x.pq!=null){const ls=(r.certMesuresByNum||{})[String(n)];if(ls&&ls.length&&Math.abs(medicioTotal8780(ls,r.ut))>0.000001)return "amidament"}
+  return ""}
+function ambProposta878716(r,n,x){
+  if(!r||!x||x.prop==null||noProposta878716(r,n,x))return null;
+  if(x.pq==null&&x.ppu==null)return ambProposat878715(r,n,x.prop);
+  const k=String(n);let out=r;
+  if(x.ppu!=null){const a={...(r.certAmountsByNum||{})};
+    numsCert878713(r).forEach(m=>{const km=String(m);if(km===k||horesCert878711(r,m)||Object.prototype.hasOwnProperty.call(a,km))return;const v=Math.round(certAmount878223(r,m)*100)/100;if(Math.abs(v)>0.004)a[km]=v});
+    delete a[k];out={...out,certAmountsByNum:a,pu:x.ppu}}
+  if(x.pq!=null)out=posaQCert878439(out,"cert_"+n,x.pq);
+  return out;
+}
+// el certificat i el proposat d'una partida: «20 m2 × 16,40 € = 328,00 €»; el que canvia, marcat
+function ImpObs878716({x}){
+  const qp=x.pq!=null||x.ppu!=null;
+  if(!qp)return <><span>{t("Certificat")}: <b>{money(x.imp)}</b></span>{x.prop!=null&&<span>{t("Proposat")}: <b>{money(x.prop)}</b></span>}</>;
+  return <><span>{t("Certificat")}: {nf878627(x.q)} {x.ut} × {money(x.pu)} = <b>{money(x.imp)}</b></span>
+    <span className="prop">{t("Proposat")}: <mark className={x.pq!=null?"":"igual"}>{nf878627(x.pq??x.q)} {x.ut}</mark> × <mark className={x.ppu!=null?"":"igual"}>{money(x.ppu??x.pu)}</mark> = <b>{money(x.prop)}</b></span></>;
 }
 function ObsValida878715({certNum,obs,setObs,pot,desa,close}){
   const n=obs.linies.filter(x=>x.on).length;
   const tog=i=>setObs(o=>({...o,linies:o.linies.map((x,j)=>j===i?{...x,on:!x.on}:x)}));
   return <Modal title={t("Observacions · Certificació {n}",{n:certNum})} close={close}><div className="obs-v878715 finestra">
-    <p className="arxiu"><FileSpreadsheet size={15} aria-hidden="true"/> {obs.nom}{obs.sense?" · "+(obs.sense===1?t("1 línia no s’ha trobat"):t("{n} línies no s’han trobat",{n:obs.sense})):""}</p>
+    <p className="arxiu">{obs.nom?<FileSpreadsheet size={15} aria-hidden="true"/>:<UserRound size={15} aria-hidden="true"/>} {obs.nom||obs.per}{obs.sense?" · "+(obs.sense===1?t("1 línia no s’ha trobat"):t("{n} línies no s’han trobat",{n:obs.sense})):""}</p>
     {obs.general&&<p className="general">«{obs.general}»</p>}
     {obs.linies.length>0&&<ul className="linies">{obs.linies.map((x,i)=><li key={x.pid} className={x.on?"on":""}>
       <div className="cap">{x.nou&&pot?<input type="checkbox" checked={!!x.on} onChange={()=>tog(i)} aria-label={t("Posar l’import proposat a {c}",{c:x.codi})}/>:null}<b>{x.codi}</b> <span>{x.concepte}</span></div>
-      {x.prop!=null&&<div className="imp"><span>{t("Certificat")}: <b>{money(x.imp)}</b></span><span>{t("Proposat")}: <b>{money(x.prop)}</b></span>
-        {x.nou&&pot?<small>{x.q!=null?t("Si es posa: {q} {ut} · {i}",{q:nf878627(x.q),ut:x.ut||"",i:money(x.nouImp)}):t("Si es posa: {i}",{i:money(x.nouImp)})}</small>:<small>{!pot?"":x.motiu==="hores"?t("Va per hores: no es pot posar."):x.motiu==="amidament"?t("Té línies d’amidament: canvia-les a la partida."):""}</small>}</div>}
+      {x.prop!=null&&<div className="imp"><ImpObs878716 x={x}/>
+        {x.nou&&pot?<small>{x.nouQ!=null?t("Si es posa: {q} {ut} × {p} = {i}",{q:nf878627(x.nouQ),ut:x.ut||"",p:money(x.nouPu),i:money(x.nouImp)}):t("Si es posa: {i}",{i:money(x.nouImp)})}{x.ppu!=null?" · "+t("preu nou de la partida"):""}</small>:<small className={x.motiu==="posat"?"posat":""}>{!pot?"":x.motiu==="posat"?t("Posat"):x.motiu==="hores"?t("Va per hores: no es pot posar."):x.motiu==="amidament"?t("Té línies d’amidament: canvia-les a la partida."):""}</small>}</div>}
       {x.obs&&<q>{x.obs}</q>}
     </li>)}</ul>}
     <div className="botons"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={desa}>{n?t("Desar i posar-ne {n}",{n}):t("Desar les observacions")}</button></div>
   </div></Modal>;
 }
-function TargetaObs878715({obs,treure}){
+function LlistaObs878716({obs}){
   const l=obs?.linies||[];
-  return <CartaLlista878518 className="obs-v878715" icona={MessageCircle} title={t("Observacions de la validació")} xifra={l.length===1?t("1 partida"):l.length?t("{n} partides",{n:l.length}):null}>
-    <p className="arxiu"><FileSpreadsheet size={15} aria-hidden="true"/> {obs.nom} · {quan878627(obs.at)}</p>
-    {obs.general&&<p className="general">«{obs.general}»</p>}
+  return <>{obs?.general&&<p className="general">«{obs.general}»</p>}
     {l.length>0&&<ul className="linies">{l.map(x=><li key={x.pid}>
       <div className="cap"><b>{x.codi}</b> <span>{x.concepte}</span></div>
-      {x.prop!=null&&<div className="imp"><span>{t("Certificat")}: <b>{money(x.imp)}</b></span><span>{t("Proposat")}: <b>{money(x.prop)}</b></span>{x.posat?<small className="posat">{t("Posat")}</small>:null}</div>}
+      {x.prop!=null&&<div className="imp"><ImpObs878716 x={x}/>{x.posat?<small className="posat">{t("Posat")}</small>:null}</div>}
       {x.obs&&<q>{x.obs}</q>}
-    </li>)}</ul>}
-    {treure&&<div className="botons"><button type="button" className="secondary" onClick={treure}><Trash2 size={15} aria-hidden="true"/> {t("Treure-les")}</button></div>}
+    </li>)}</ul>}</>;
+}
+function TargetaObs878715({obs,treure,posar}){
+  const l=obs?.linies||[];
+  return <CartaLlista878518 className="obs-v878715" icona={MessageCircle} title={t("Observacions de la validació")} xifra={l.length===1?t("1 partida"):l.length?t("{n} partides",{n:l.length}):null}>
+    <p className="arxiu">{obs.nom?<FileSpreadsheet size={15} aria-hidden="true"/>:<UserRound size={15} aria-hidden="true"/>} {obs.nom||obs.per||""} · {quan878627(obs.at)}</p>
+    <LlistaObs878716 obs={obs}/>
+    {(posar||treure)&&<div className="botons">{posar&&<button type="button" className="secondary posar-v878716" onClick={posar}><CheckCheck size={15} aria-hidden="true"/> {t("Posar els canvis proposats…")}</button>}{treure&&<button type="button" className="secondary" onClick={treure}><Trash2 size={15} aria-hidden="true"/> {t("Treure-les")}</button>}</div>}
   </CartaLlista878518>;
+}
+// ── V87.716 · Observacions per partida dins de l'app (l'Héctor, 15/12/2026: «i si comparteixo… que es modifiqui des d'algun apartat a la pròpia
+// app, a Certificacions»). Qui té la certificació compartida per validar (Certificacions › Validar) hi escriu, a cada partida, l'import que
+// proposa i una observació (i les generals); es desa a la validació (`validacio878627.obs`, l'únic que el núvol deixa passar de qui valida:
+// `netejaObs878716`) i arriba en validar-la o tornar-la. Qui l'ha enviada ho veu a la mateixa targeta que l'Excel i pot posar els imports.
+function ObsPerPartida878716({certNum,partides,inicial,desa,close}){
+  const ls=useMemo(()=>sortPartides878132(partides||[]).filter(r=>!isCertHidden878132(r,certNum)).map(r=>{
+    const imp=Math.round(certAmount878223(r,certNum)*100)/100,q=Math.round((certQty8783(r,certNum)||0)*1000)/1000,pu=Math.round((parseNum8770(r.pu)||0)*100)/100;
+    // per hores, amb un import fixat o sense preu: només l'import
+    const nomesImp=!!horesCert878711(r,certNum)||!(pu>0)||!(Math.abs(q)>0.0005)||Math.abs(q*pu-imp)>0.02;
+    return {pid:pidC878424(r),codi:String(r.codi||""),concepte:String(r.concepte||r.descripcio||"").slice(0,160),cap:r.cap||"",ut:String(r.ut||"").slice(0,12),imp,q,pu,nomesImp}}).filter(l=>Math.abs(l.imp)>0.005),[partides,certNum]);
+  const[gen,setGen]=useState(inicial?.general||"");
+  const txt=v=>v==null?"":String(v).replace(".",",");
+  const[val,setVal]=useState(()=>{const m={};(inicial?.linies||[]).forEach(x=>{m[x.pid]={pq:txt(x.pq),ppu:txt(x.ppu),prop:x.pq==null&&x.ppu==null?txt(x.prop):"",obs:x.obs||""}});return m});
+  const buit={pq:"",ppu:"",prop:"",obs:""};
+  const posa=(pid,k,x)=>setVal(m=>({...m,[pid]:{...(m[pid]||buit),[k]:x}}));
+  const llegeix=(l,x)=>{const nu=v=>{if(!String(v||"").trim())return null;const n=parseNum8770(v);return Number.isFinite(n)?n:null};
+    let pq=l.nomesImp?null:nu(x.pq),ppu=l.nomesImp?null:nu(x.ppu),prop=null;
+    if(pq!=null&&Math.abs(pq-l.q)<0.0005)pq=null;if(ppu!=null&&Math.abs(ppu-l.pu)<0.005)ppu=null;
+    if(l.nomesImp){prop=nu(x.prop);if(prop!=null&&Math.abs(prop-l.imp)<0.005)prop=null}
+    else if(pq!=null||ppu!=null)prop=Math.round((pq??l.q)*(ppu??l.pu)*100)/100;
+    return {pq:pq!=null?Math.round(pq*1000)/1000:null,ppu:ppu!=null?Math.round(ppu*100)/100:null,prop:prop!=null?Math.round(prop*100)/100:null}};
+  const fes=()=>{const linies=[];ls.forEach(l=>{const x=val[l.pid];if(!x)return;const p=llegeix(l,x);const o=String(x.obs||"").trim();if(p.prop==null&&!o)return;
+      linies.push({pid:l.pid,codi:l.codi,concepte:l.concepte,ut:l.ut,imp:l.imp,q:l.nomesImp?null:l.q,pu:l.nomesImp?null:l.pu,...p,obs:o})});
+    desa(linies.length||gen.trim()?{general:gen.trim(),linies,at:new Date().toISOString()}:undefined)};
+  let cap=null;
+  return <Modal title={t("Observacions per partida · Certificació {n}",{n:certNum})} close={close}><div className="obsp-v878716">
+    <label className="gen"><span>{t("Observacions generals")}</span><textarea rows={2} value={gen} onChange={e=>setGen(e.target.value)}/></label>
+    <ul className="linies">{ls.map(l=>{const x=val[l.pid]||buit;const p=llegeix(l,x);const capH=l.cap&&l.cap!==cap?(cap=l.cap):null;return <React.Fragment key={l.pid}>{capH?<li className="capitol">{capH}</li>:null}
+      <li className={p.prop!=null||String(x.obs).trim()?"amb":""} data-pid={l.pid}>
+        <div className="cap"><b>{l.codi}</b> <span>{l.concepte}</span></div>
+        <div className="xifres">{l.nomesImp?<span>{t("Certificat")}: <b>{money(l.imp)}</b></span>:<span>{t("Certificat")}: {nf878627(l.q)} {l.ut} × {money(l.pu)} = <b>{money(l.imp)}</b></span>}
+          {p.prop!=null&&<span className="nou">{t("Proposat")}: <b>{money(p.prop)}</b></span>}</div>
+        <div className={"camps"+(l.nomesImp?" imp":"")}>{l.nomesImp?<label className="prop"><span>{t("Import proposat")}</span><input inputMode="decimal" value={x.prop} onChange={e=>posa(l.pid,"prop",e.target.value)} placeholder={txt(l.imp.toFixed(2))}/></label>
+          :<><label className="pq"><span>{t("Quantitat")}{l.ut?" ("+l.ut+")":""}</span><input inputMode="decimal" value={x.pq} onChange={e=>posa(l.pid,"pq",e.target.value)} placeholder={nf878627(l.q)}/></label>
+            <label className="ppu"><span>{t("Preu")} (€)</span><input inputMode="decimal" value={x.ppu} onChange={e=>posa(l.pid,"ppu",e.target.value)} placeholder={txt(l.pu.toFixed(2))}/></label></>}
+          <label className="obs"><span>{t("Observació")}</span><input value={x.obs} onChange={e=>posa(l.pid,"obs",e.target.value)}/></label></div>
+      </li></React.Fragment>})}</ul>
+    <div className="botons"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={fes}>{t("Desar")}</button></div>
+  </div></Modal>;
 }
 function Cert({valida878627=false,data,setData,updateCert,addCertificacio,deleteCertificacio8721,updateCertDate8721,updateCertDate,ci,setCi,saveCert,openEmail,openDoc,readOnly=false,clientMode=false,obra,client,setClients,obraData,setObraData,contrast878424=null,compara878424=null}){
 const certs=data.certificacions||[];
@@ -21681,30 +21706,33 @@ const ref408=String(cert?.id||`n${certNum}`);
 const rec408=obra?.id&&cert?signatDe878408(obra.id,"certificacio",ref408):null;
 const sigs408=rec408?.signat878408?.signatures||[];
 const enviaCert878440=()=>openEmail(`${i18nT("Certificació")} ${certNum}`,rec408?{pdf:{carrega:()=>getDocFile(rec408.id,obra?.id),nom:rec408.nom}}:{doc:certPdfDoc878407("origen")});
-// V87.715 · «Enviar › Excel per validar» i les observacions que tornen
-const[validar715,setValidar715]=useState(false);const[obs715,setObs715]=useState(null);
+// V87.715 · les observacions de qui valida (l’Excel, fora a la 715.1)
+const[obs715,setObs715]=useState(null);
 const potValidar715=!clientMode&&!readOnly&&!contrast878424&&!!cert&&!!setData;
 // V87.715.1 · fora l’«Excel per validar» (l’Héctor, 15/12/2026: «es veu molt malament… no m’ha agradat»): «Enviar» torna a enviar-la directament
 function enviar715(){if(!rec408&&hiHaDesc878586())setEnviar440(true);else enviaCert878440()}
-function liniesValidar715(){return sortPartides878132(data.partides||[]).filter(r=>!isCertHidden878132(r,certNum)).map(r=>{const q=qDraft(r),h=horesCert878711(r,certNum);
-  return {pid:pidC878424(r),codi:r.codi,ut:h?"":r.ut,concepte:r.concepte||r.descripcio||"",cap:r.cap||"",q:h?null:q,pu:h?null:parseNum8770(r.pu),imp:certAmount878223(r,certNum,q)}}).filter(l=>Math.abs(l.imp)>0.005)}
-function baixa715(){if(ambXlsx878649(baixa715))return;const wb=excelValidar878715(obra,cert,certNum,liniesValidar715());const fitxer=nomExcel715(obra,certNum);
-  if(tactil878405()){try{const f=new File([XLSX.write(wb,{bookType:"xlsx",type:"array"})],fitxer,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-    if(navigator.canShare?.({files:[f]})){navigator.share({files:[f],title:fitxer}).catch(e=>{if(e?.name!=="AbortError")XLSX.writeFile(wb,fitxer)});return}}catch(e){console.warn(e)}}
-  XLSX.writeFile(wb,fitxer)}
-async function llegeix715(f){const r=await llegeixValidar878715(f,data.partides||[],certNum);if(!r||(!r.linies.length&&!r.general))return r;
-  const per=new Map((data.partides||[]).map(p=>[pidC878424(p),p]));const k=String(certNum);
-  const linies=r.linies.map(x=>{const row=per.get(x.pid);const nou=!bloq878364&&x.prop!=null?ambProposat878715(row,certNum,x.prop):null;
-    return {...x,nou:!!nou,motiu:x.prop!=null&&!nou?noProposat878715(row,certNum):"",on:false,q:nou&&nou.certsByNum!==row.certsByNum?(nou.certsByNum||{})[k]:null,nouImp:nou?Math.round(certAmount878223(nou,certNum)*100)/100:null}});
-  setValidar715(false);setObs715({nom:f.name,general:r.general,sense:r.sense,linies});return r}
+function prepara715(r){const per=new Map((data.partides||[]).map(p=>[pidC878424(p),p]));const k=String(certNum);
+  const linies=(r.linies||[]).map(x=>{const row=per.get(x.pid);const nou=!x.posat&&!bloq878364&&x.prop!=null?ambProposta878716(row,certNum,x):null;
+    const nouImp=nou?Math.round(certAmount878223(nou,certNum)*100)/100:null,nq=nou?certQty8783(nou,certNum):null,np=nou?parseNum8770(nou.pu)||0:null;
+    const qp=nou&&Math.abs(nq)>0.0005&&Math.abs(nq*np-nouImp)<0.02;
+    return {...x,nou:!!nou,motiu:x.posat?"posat":x.prop!=null&&!nou?noProposta878716(row,certNum,x):"",on:false,nouQ:qp?Math.round(nq*1000)/1000:null,nouPu:qp?np:null,nouImp}});
+  return {nom:r.nom||"",per:r.per||"",general:r.general||"",sense:r.sense||0,linies}}
 function desa715(){const o=obs715;if(!o)return;setObs715(null);
   const on=new Map(o.linies.filter(x=>x.on&&x.nou).map(x=>[x.pid,x]));
-  if(on.size){setData(d=>({...d,partides:(d.partides||[]).map(r=>{const x=on.get(pidC878424(r));return x?(ambProposat878715(r,certNum,x.prop)||r):r}),updatedAt:new Date().toISOString()}));
+  if(on.size){setData(d=>({...d,partides:(d.partides||[]).map(r=>{const x=on.get(pidC878424(r));return x?(ambProposta878716(r,certNum,x)||r):r}),updatedAt:new Date().toISOString()}));
     setDraft(d=>{const n={...d};on.forEach(x=>{delete n[x.codi]});return n})}
-  (setObraData||setData)(d=>({...d,certificacions:(d.certificacions||[]).map(c=>String(c?.id)===String(cert.id)?{...c,obsValida878715:{nom:o.nom,at:new Date().toISOString(),general:o.general||"",
-    linies:o.linies.map(x=>({pid:x.pid,codi:x.codi,concepte:x.concepte,imp:x.imp,prop:x.prop,obs:x.obs,posat:!!(x.on&&x.nou)}))}}:c)}))}
+  (setObraData||setData)(d=>({...d,certificacions:(d.certificacions||[]).map(c=>String(c?.id)===String(cert.id)?{...c,obsValida878715:{nom:o.nom||"",...(o.per?{per:o.per}:{}),at:new Date().toISOString(),general:o.general||"",
+    linies:o.linies.map(x=>({pid:x.pid,codi:x.codi,concepte:x.concepte,ut:x.ut||"",imp:x.imp,q:x.q??null,pu:x.pu??null,pq:x.pq??null,ppu:x.ppu??null,prop:x.prop,obs:x.obs,posat:!!(x.posat||(x.on&&x.nou))}))}}:c)}))}
 function treure715(){if(!confirm(i18nT("Treure les observacions de la validació?")))return;
-  (setObraData||setData)(d=>({...d,certificacions:(d.certificacions||[]).map(c=>{if(String(c?.id)!==String(cert.id))return c;const x={...c};delete x.obsValida878715;return x})}))}
+  (setObraData||setData)(d=>({...d,certificacions:(d.certificacions||[]).map(c=>{if(String(c?.id)!==String(cert.id))return c;const x={...c};delete x.obsValida878715;
+    if(x.validacio878627?.obs){x.validacio878627={...x.validacio878627};delete x.validacio878627.obs}return x})}))}
+// V87.716 · les observacions que es veuen: les més noves, de l'Excel (o ja posades) o de qui valida dins de l'app (un cop validada o tornada)
+const v716=cert?.validacio878627&&typeof cert.validacio878627==="object"?cert.validacio878627:null;
+const obsApp716=v716&&v716.estat!=="pendent"&&v716.obs&&((v716.obs.linies||[]).length||v716.obs.general)?{...v716.obs,per:v716.per||"",at:v716.at||v716.obs.at||""}:null;
+const obsX716=cert?.obsValida878715||null;
+const obsVeure716=obsX716&&(!obsApp716||String(obsX716.at||"")>=String(obsApp716.at||""))?obsX716:obsApp716;
+const potPosar716=potValidar715&&!bloq878364&&!!obsVeure716&&(obsVeure716.linies||[]).some(x=>x.prop!=null&&!x.posat);
+function obrePosar716(){const o=obsVeure716;if(o)setObs715(prepara715({nom:o.nom||"",per:o.per||"",general:o.general||"",linies:o.linies||[]}))}
 const mobil878366=useTauleta878387();
 const[focus878364,setFocus878364]=useState(null);
 // V87.424 · comparar la certificació amb la que hi fa un altre compte (obra compartida «només Pressupost i certificacions»)
@@ -22385,7 +22413,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     setCert={fn=>(setObraData||setData)?.(d=>({...d,certificacions:(d.certificacions||[]).map(x=>String(x?.id)===String(cert.id)?fn(x):x)}))}
     correu={openEmail?()=>openEmail(`${i18nT("Certificació")} ${certNum} · ${i18nT("per validar")}`,{doc:certPdfDoc878407("origen")}):null}
     obraId={obra?.id} signa={valida878627&&af878408.potSignar()?()=>setSigCert408("valida"):null}/>}
-  {!clientMode&&!contrast878424&&cert?.obsValida878715&&<TargetaObs878715 obs={cert.obsValida878715} treure={potValidar715?treure715:null}/>}
+  {!clientMode&&!contrast878424&&obsVeure716&&<TargetaObs878715 obs={obsVeure716} treure={potValidar715?treure715:null} posar={potPosar716?obrePosar716:null}/>}
   <div className="card cert-cap-v878426" ref={capRef878707}>
     <div className="esq"><b>{contrast878424?i18nT("La meva certificació {n}",{n:certNum}):i18nT("Certificació {n}",{n:certNum})}</b><small>{fmtAppDate8748(dateVal8721(cert)||"")}{faCert878337?<em className="fa">{i18nT("Factura {n}",{n:faCert878337.numero})}</em>:vfCert878337?<em className="fa">{vfCert878337.numSerie}</em>:null}</small></div>
     <b className="tot">{money(editing?certTotal(certNum):certListTotal878215(cert))}</b>
@@ -22427,7 +22455,6 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     {/* V87.675 · fora «Enviar-la perquè la tornin signada»: és a «Signar» › «Enviar per signar» */}
     {!rec408&&selDesc878582()}
   </div></Modal>}
-  {validar715&&<ValidarExcel878715 certNum={certNum} nLinies={liniesValidar715().length} baixa={baixa715} llegeix={llegeix715} close={()=>setValidar715(false)}/>}
   {obs715&&<ObsValida878715 certNum={certNum} obs={obs715} setObs={setObs715} pot={!bloq878364} desa={desa715} close={()=>setObs715(null)}/>}
   {sigCert408&&<SignaturaCert878408 autoEnvia={sigCert408==="envia"} onSignat={sigCert408==="valida"?r=>{if(!r?.id||!(r.signat878408?.signatures||[]).length)return;const q=qCert878627(data.partides||[],certNum);(setObraData||setData)?.(d=>({...d,certificacions:(d.certificacions||[]).map(x=>String(x?.id)===String(cert?.id)&&x.validacio878627?.estat==="pendent"?{...x,validacio878627:{...x.validacio878627,estat:"validada",per:nomCompte878424(),at:new Date().toISOString(),comentari:"",qv:q,doc:{id:r.id,nom:r.nom||""}}}:x)}))}:undefined} obra={obra} tipus="certificacio" refId={ref408} titol={`${i18nT("Certificació {n}",{n:certNum})} · ${obra?.nom||""}`} rols={ROLS_CERT878408.map(([k,label])=>({k,label,nom:String(k==="df"?(obra?.deo||obra?.do||""):k==="constructor"?(typeof obra?.constructor==="string"?obra.constructor:""):(obra?.propietat||client?.nom||"")).replace(/^pendent$/i,"")}))} fesHtml={()=>htmlDoc878405({...certPdfDoc878407("origen"),certSig878408:[],perSignar878408:true},obra,client)} clau={()=>JSON.stringify([certNum,cert?.data,rows.map(r=>[r.codi,r.q,r.pu,qDraft(r),qOrigin(r)])])} carpeta={carpetaDe878408(obra,obraData||data,"07_CERTIFICACIONS_FACTURACIO_OBRA")} close={()=>setSigCert408(false)}/>}
   {extraOpen878125&&<Modal title={i18nT("Afegir feina · Certificació {n}",{n:certNum})} close={()=>setExtraOpen878125(false)}><div className="cert-extra-modal-v87213"><p className="cert-add-intro-v878255">{i18nT("Què vols afegir a la Certificació")} {certNum}?</p>
@@ -25912,7 +25939,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.715.1",
+    app_version:"87.716",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

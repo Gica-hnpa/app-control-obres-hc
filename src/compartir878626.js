@@ -101,15 +101,36 @@ export function ambValidacions878627(loc, rem) {
   const per = new Map((Array.isArray(rem) ? rem : []).filter(c => c && c.id != null).map(c => [String(c.id), c]));
   return loc.map(c => {
     const v = per.get(String(c?.id))?.validacio878627;
+    // V87.716 · mentre la té per validar, el que hi escriu qui valida (observacions per partida) es guarda tal com ve, net: si no, aquí es
+    // tornaria a pujar la còpia sense i es perdria entre els seus aparells. Qui l'ha enviada no ho veu fins que la valida o la torna.
+    if (v && typeof v === "object" && v.estat === "pendent" && c?.validacio878627?.estat === "pendent" && String(v.enviat || "") === String(c.validacio878627.enviat || "")) {
+      const o = netejaObs878716(v.obs), lo = c.validacio878627.obs;
+      if (JSON.stringify(o ?? null) === JSON.stringify(lo ?? null)) return c;
+      const nv = { ...c.validacio878627 }; if (o) nv.obs = o; else delete nv.obs;
+      return { ...c, validacio878627: nv };
+    }
     if (!v || typeof v !== "object" || !["validada", "tornada"].includes(v.estat) || !v.at) return c;
     const l = c.validacio878627;
     if (l && l.estat === "pendent" && String(v.at) <= String(l.enviat || "")) return c;
     if (l && l.estat !== "pendent" && String(l.at || "") >= String(v.at)) return c;
-    const { estat, per: qui, at, comentari, qv, doc } = v;
+    const { estat, per: qui, at, comentari, qv, doc, obs } = v;
     // V87.628 · i, si s'ha validat amb la signatura de l'AutoFirma, el PDF signat (l'arxiu és a l'espai de l'obra de qui l'ha compartida)
     const pdf = estat === "validada" && doc && typeof doc === "object" && doc.id ? { id: String(doc.id).slice(0, 200), nom: String(doc.nom || "").slice(0, 200) } : undefined;
-    return { ...c, validacio878627: { ...(l || {}), estat, per: String(qui || "").slice(0, 120), at: String(at), comentari: String(comentari || "").slice(0, 2000), qv: l?.q && typeof l.q === "object" ? l.q : (qv && typeof qv === "object" ? qv : undefined), doc: pdf } };
+    return { ...c, validacio878627: { ...(l || {}), estat, per: String(qui || "").slice(0, 120), at: String(at), comentari: String(comentari || "").slice(0, 2000), qv: l?.q && typeof l.q === "object" ? l.q : (qv && typeof qv === "object" ? qv : undefined), doc: pdf, obs: netejaObs878716(obs) } };
   });
+}
+// V87.716 · les observacions per partida de qui valida (import proposat i text), netes: només text i números, amb mida màxima
+export function netejaObs878716(o) {
+  if (!o || typeof o !== "object") return undefined;
+  const num = x => x == null || x === "" || !Number.isFinite(+x) ? null : Math.round(+x * 100) / 100;
+  const num3 = x => x == null || x === "" || !Number.isFinite(+x) ? null : Math.round(+x * 1000) / 1000;
+  // V87.716 · també la quantitat i el preu (els certificats i els proposats)
+  const linies = (Array.isArray(o.linies) ? o.linies : []).slice(0, 1000).filter(x => x && typeof x === "object")
+    .map(x => ({ pid: String(x.pid || "").slice(0, 200), codi: String(x.codi || "").slice(0, 40), concepte: String(x.concepte || "").slice(0, 160), ut: String(x.ut || "").slice(0, 12), imp: num(x.imp) ?? 0, q: num3(x.q), pu: num(x.pu), pq: num3(x.pq), ppu: num(x.ppu), prop: num(x.prop), obs: String(x.obs || "").slice(0, 2000) }))
+    .filter(x => x.pid && (x.prop != null || x.obs));
+  const general = String(o.general || "").slice(0, 2000);
+  if (!linies.length && !general) return undefined;
+  return { general, linies, at: String(o.at || "").slice(0, 40) };
 }
 // la fitxa de l'obra que arriba d'un altre compte: només si la fitxa és «m»; la configuració sempre és la pròpia
 export function ajuntaObra878626(local, remote, cfg) {

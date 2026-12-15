@@ -6196,3 +6196,22 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   m'ha agradat». «Enviar» de la certificació torna a enviar-la directament (la finestra només surt si hi ha descompostos per triar, com abans
   de la V87.715) i ja no hi ha l'opció «Excel per validar» ni «Llegir l'Excel». Les observacions d'un Excel que s'hagués llegit es continuen
   veient a la targeta «Observacions de la validació». Prova: `v440test` (23, sobre la còpia de la 715.1).
+- **V87.716 · Certificació compartida per validar: observacions per partida dins de l'app, amb quantitat i preu** (16/12/2026).
+  L'Héctor, després de treure l'Excel (715.1): «i si comparteixo… que es modifiqui des d'algun apartat a la pròpia app, a Certificacions» i,
+  en veure'n les pantalles: «alhora de validar tant pot canviar-me el preu com la quantitat».
+  - **Qui valida** (obra compartida amb «Certificacions › Validar»): a la targeta «Certificació N per validar», «Observacions per partida».
+    La finestra (`ObsPerPartida878716`) té «Observacions generals» i, per capítols, cada partida certificada amb «20 m2 × 16,40 € = 328,00 €»
+    i tres camps: **Quantitat**, **Preu** (amb el valor certificat en gris) i **Observació**; en escriure surt «Proposat: …». Les partides que
+    no són quantitat × preu (per hores, amb un import fixat) tenen «Import proposat». Un valor igual al certificat no compta. «Desar» ho guarda
+    a la validació (`validacio878627.obs`; cada línia porta `q`, `pu`, `pq`, `ppu` i l'import `prop`) i la llista surt a la mateixa targeta.
+    «Tornar-la» ja no demana comentari si hi ha observacions. Les quantitats de la certificació continuen sense poder-se canviar.
+  - **El núvol** (`compartir878626.js`): de qui valida només entra la validació, i ara també `obs`, net (`netejaObs878716`: text i números,
+    2.000 caràcters per text, 1.000 línies). Mentre la té per validar (mateix enviament), l'esborrany es guarda a la còpia de qui l'ha
+    enviada tal com ve (sense ensenyar-lo): l'obra compartida és una sola fila i, si no, es perdia entre els aparells de qui valida.
+  - **Qui l'ha enviada**: un cop validada o tornada, la targeta «Observacions de la validació» (qui i quan, les generals, «Proposat: 18 m2 ×
+    16,40 € = 295,20 €» amb el que canvia subratllat) i **«Posar els canvis proposats…»**: casella per partida i «Si es posa…». La quantitat
+    va a la certificació (no si va per hores o té línies d'amidament); el **preu** passa a ser el de la partida i les altres certificacions
+    es queden amb el seu import (com «Posar-ho igual», V87.713). El que es posa queda «Posat». «Treure-les» treu també les de qui valida.
+  - Proves: nova `v716test` (27: el que deixa passar el núvol, sense navegador; demo-constructor ho comparteix amb demo-tecnic; quantitat,
+    preu, observació i un valor igual; tornar-la a obrir; mòbil de 360 px; tornar-la sense comentari; posar la quantitat i el preu, amb
+    l'import de les altres certificacions; «Treure-les»). Passades: `v627test`, `v628test`, `i18ntest`.
