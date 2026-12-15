@@ -6883,4 +6883,7 @@ export default {
   "Queda per descomptar": "Queda por descontar",
   "C97 PROVISIÓ DE FONS": "C97 PROVISIÓN DE FONDOS",
   "capítols {l}": "capítulos {l}",
+  "Deixar-ho com és": "Dejarlo como está",
+  "Posar-ho igual": "Ponerlo igual",
+  "El que s’ha certificat no és el que diu la partida. Vols que la partida digui el mateix?": "Lo que se ha certificado no es lo que dice la partida. ¿Quieres que la partida diga lo mismo?",
 };

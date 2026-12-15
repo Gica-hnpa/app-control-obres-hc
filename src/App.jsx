@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.712";
+const APP_VERSION878264="87.713";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -21421,6 +21421,7 @@ const certs=data.certificacions||[];
 const[selected,setSelected]=useState(certs.find(c=>+c.numero===2)?.id||certs[0]?.id||null);
 const[editing,setEditing]=useState(false);
 const[draft,setDraft]=useState({});
+const[noves713,setNoves713]=useState(null);const[revisa713,setRevisa713]=useState(0);
 const[certCapsOpen879,setCertCapsOpen879]=useState({});
 // V87.673 · en entrar, l'última certificació oberta amb els capítols (l'Héctor, 30/11/2026: «s'hauria de veure la pantalla completa amb els capítols i
 // després les opcions»); abans, la llista plegada i calia triar-ne una
@@ -21533,6 +21534,7 @@ let hiddenCount878132=allRows878132.filter(r=>isCertHidden878132(r,certNum)).len
 let rows=allRows878132.filter(r=>showHiddenCert878132||!isCertHidden878132(r,certNum));
 let caps=groupSorted878132(rows,"cap");
 useEffect(()=>{setDraft({})},[selected]);
+useEffect(()=>{if(!revisa713)return;const l=allRows878132.map(igualNova878713).filter(Boolean);setNoves713(l.length?l.map(x=>({...x,on:true})):null)},[revisa713]);
 useEffect(()=>{if(certs.length){setSelected(certs[certs.length-1].id)}
   // V87.426 · eliminada la que es mirava: a la llista; una de nova: a la seva pantalla
   if(certs.length<nCerts426.current){setDetall426(certs.length>0);setCertMode8711(certs.length>0?"emplenar":"");setLlista426(!certs.length)}nCerts426.current=certs.length},[certs.length]);
@@ -21733,7 +21735,10 @@ function certPdfDoc878407(mode="origen"){
   return ({type:"certificacio",autoPrint:false,printMode,fin423,certSig878408:printMode==="origen"?sigs408:[],title:printMode==="actual"?`CERTIFICACIÓ ${certNum} · PARTIDES ACTUALS`:`CERTIFICACIÓ ${certNum} · GENERAL A ORIGEN`,subtitle:printMode==="actual"?`Només partides certificades en aquesta certificació · ${money(certTotal(certNum))}`:`Acumulat fins a la Certificació ${certNum} · ${money(totalOrigin())}`,certNum,prevNum,includeMesures:includeMesures8780,descPartides878582:descCert878582,triaDesc878586:triaDesc878582,agents:data.agents||[],rows:printRows,totalActual:certTotal(certNum),totalOrigen:totalOrigin(),data:fmtDate8714(cert?.data)});
 }
 function commitOne(codi,v){let val=parseNum8770(v);if(!Number.isFinite(val))val=0;updateCert?.(codi,fieldFor(certNum),val)}
-function guardarAmidaments(){Object.entries(draft).forEach(([codi,v])=>commitOne(codi,v));setDraft({});setEditing(false)}
+function guardarAmidaments(){Object.entries(draft).forEach(([codi,v])=>commitOne(codi,v));setDraft({});setEditing(false);if(!readOnly&&!clientMode&&!contrast878424)setRevisa713(x=>x+1)}
+// V87.713 · en desar, les partides noves que diuen una altra cosa que el que s'ha certificat
+function aplicaIgual713(si){const l=noves713||[];setNoves713(null);if(!l.length)return;const per=new Map(l.map(x=>[x.id,x]));
+  setData(d=>({...d,partides:(d.partides||[]).map(r=>{const x=per.get(r.id);if(!x)return r;return si&&x.on?aplicaIgual878713(r,x):{...r,igualNo878713:x.sig}}),updatedAt:new Date().toISOString()}))}
 function updatePartidaMeta878132(row,patch){
   if(!row)return;
   const oldCode=String(row.codi||"").trim();
@@ -22156,6 +22161,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
 {medicioTarget8780&&<MedicioModal8780 row={medicioTarget8780} certNum={certNum} initial={(medicioTarget8780.certMesuresByNum||{})[String(certNum)]||[]} close={()=>setMedicioTarget8780(null)} save={(lines,total)=>saveMesures8780(medicioTarget8780,lines,total)}/>} 
 {adminPrintOpen87221&&<Modal title={i18nT("Partides per administració · Certificació {n}",{n:certNum})} close={()=>setAdminPrintOpen87221(false)}><div className="admin-print-list-v87221"><div className="module-note-v8738 admin-print-note-v87221"><b>{adminPrintableRows87221.length} {i18nT("partida/es amb línies guardades")}</b><span>{i18nT("Pots imprimir qualsevol partida, també les noves i les de fora de pressupost. Cada quadre manté separades les seves pròpies feines, hores i materials.")}</span></div>{adminPrintableRows87221.map(({row,payload},ri)=><div className="admin-print-row-v87221" key={row.id||`${row.cap}-${row.codi}-${ri}`}><div><small>{row.cap||i18nT("Sense capítol")}</small><b>{row.codi||i18nT("s/codi")} · {row.concepte||i18nT("Partida sense concepte")}</b><span>{payload.lines.length} {i18nT("línia/es · Total:")} {money(adminPayloadTotal87221(payload))}</span>{(row.noPressupost||row.createdFromCert||row.adminMonthlyAuto)&&<em>{i18nT("Fora de pressupost")}</em>}</div><button type="button" className="primary" onClick={()=>printAdminForRow87221(row,payload)}>{i18nT("Previsualitzar / imprimir")}</button></div>)}</div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setAdminPrintOpen87221(false)}>{i18nT("Tancar")}</button></div></Modal>}
 {certImportPreview878231&&<Modal title={i18nT("Revisar la importació de certificacions")} close={()=>setCertImportPreview878231(null)}><div className="cert-import-modal-v87231"><div className="module-note-v8738"><b>{certImportPreview878231.fileName}</b><span>{i18nT("Primer revisa el recompte. No es modifica res fins que premis «Importar certificacions».")}</span></div><div className="cert-import-stats-v87231"><div><small>{i18nT("Certificacions detectades")}</small><b>{certImportPreview878231.parsed.certifications.length}</b></div><div><small>{i18nT("Partides vinculades")}</small><b>{certImportPreview878231.matching.matches.length}</b></div><div><small>{i18nT("Fora de pressupost")}</small><b>{certImportPreview878231.matching.newExtras.length}</b></div><div><small>{i18nT("Pendents de correspondència")}</small><b>{certImportPreview878231.matching.unmatched.length}</b></div><div className={certImportPreview878231.matching.warnings.length?"warn":""}><small>{i18nT("Files vermelles d’avís")}</small><b>{certImportPreview878231.matching.warnings.length}</b></div></div><section className="cert-import-section-v87231"><h3>{i18nT("1 · Certificacions que vols importar")}</h3><div className="cert-import-cert-list-v87231">{certImportPreview878231.parsed.certifications.map(item=><label key={item.numero}><input type="checkbox" checked={!!certImportPreview878231.selectedNums[String(item.numero)]} onChange={()=>toggleCertificationImport878231(item.numero)}/><span><b>{i18nT("Certificació")} {item.numero}</b><small>{item.date?fmtAppDate8748(item.date):i18nT("Data no detectada")} · {item.itemCount} {i18nT("partides")}</small></span><strong>{money(item.total)}</strong></label>)}</div></section><section className="cert-import-section-v87231"><h3>{i18nT("2 · Criteris de seguretat")}</h3><label className="cert-import-option-v87231"><input type="checkbox" checked={!!certImportPreview878231.includeExtras} onChange={e=>setCertImportPreview878231(prev=>({...prev,includeExtras:e.target.checked}))}/><span><b>{i18nT("Incorporar les")} {certImportPreview878231.matching.newExtras.length} {i18nT("partides marcades amb color com a fora de pressupost")}</b><small>{i18nT("Es creen al pressupost actual i conserven el codi original com a dada d’origen.")}</small></span></label><label className="cert-import-option-v87231"><input type="checkbox" checked={!!certImportPreview878231.replaceExisting} onChange={e=>setCertImportPreview878231(prev=>({...prev,replaceExisting:e.target.checked}))}/><span><b>{i18nT("Substituir valors de certificació que ja existeixin")}</b><small>{i18nT("Desmarcat per seguretat: per defecte només s’omplen valors buits. Activa-ho només si l’Excel és la font definitiva.")}</small></span></label>{certImportPreview878231.matching.warnings.length>0&&<div className="cert-import-warning-v87231"><b>{certImportPreview878231.matching.warnings.length} {i18nT("files amb vermell intens no s’importaran")}</b><span>{i18nT("Es consideren anul·lacions o avisos manuals i queden fora fins que les revisis.")}</span></div>}{certImportPreview878231.matching.unmatched.length>0&&<div className="cert-import-warning-v87231 neutral"><b>{certImportPreview878231.matching.unmatched.length} {i18nT("partides base no tenen correspondència segura")}</b><span>{i18nT("No es crearan automàticament. Així s’eviten duplicats o assignacions errònies.")}</span></div>}</section><section className="cert-import-section-v87231"><h3>{i18nT("3 · Mostra de la correspondència")}</h3><div className="cert-import-preview-list-v87231">{[...certImportPreview878231.matching.matches.slice(0,60).map(item=>({status:"Vinculada",tone:"ok",source:item.source,target:item.target})),...certImportPreview878231.matching.newExtras.slice(0,30).map(source=>({status:"Nova / fora pressupost",tone:"extra",source})),...certImportPreview878231.matching.unmatched.slice(0,20).map(source=>({status:"No importada",tone:"pending",source}))].map((item,index)=><div key={`${item.source.sourceRow}-${index}`} className={item.tone}><span><small>{i18nT("Fila")} {item.source.sourceRow} · {item.source.chapter}</small><b>{item.source.code} · {item.source.concept}</b>{item.target&&<em>→ {item.target.codi} · {item.target.concepte}</em>}</span><strong>{item.status}</strong></div>)}</div></section><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setCertImportPreview878231(null)}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={applyCertificationImport878231}>{i18nT("Importar certificacions")}</button></div></div></Modal>}
+{noves713&&<IgualNoves878713 llista={noves713} setLlista={setNoves713} aplica={aplicaIgual713}/>}
 {partidaPanel87216&&<CertPartidaModal87216 row={partidaPanel87216} certNum={certNum} onNova={clientMode||readOnly||contrast878424?null:v=>posaPartida878423(marcaNova878413(v))} onFinal={clientMode||readOnly||contrast878424?null:q=>posaPartida878423({qFinal878423:q===null?undefined:q})} capOptions={capNames878125()} editing={editing&&!bloq878364&&!contrast878424} close={()=>setPartidaPanel87216(null)} saveMeta={updatePartidaMeta878132} openMesures={r=>{if(bloq878364)return;setEditing(true);setCertMode8711("emplenar");setPartidaPanel87216(null);setMedicioTarget8780(r)}} openAdmin={r=>{if(bloq878364)return;setEditing(true);setCertMode8711("emplenar");setPartidaPanel87216(null);openAdminMonthlyForRow878133(r)}} printAdmin={printAdminForRow87221} adminPayload={adminPayloadForRow87221(partidaPanel87216)} remove={deleteCertLine878131} restore={restoreCertLine878132} hidden={isCertHidden878132(partidaPanel87216,certNum)} defectes={defectesPreu878361(obraData||data)}/>} 
 {llistat501&&(()=>{let ac=0;const fs=[...certs].sort((a,b)=>(+a.numero||0)-(+b.numero||0)).map(c=>{const fa=faDe878364(c),vf=vfDe878364(c);const imp=certListTotal878215(c);ac+=imp;const f=fa||vf;return {_k:c.id,num:String(c.numero),nom:i18nT("Certificació {n}",{n:c.numero}),data:dateVal8721(c)||toInputDate8743(c.data)||"",import:imp,origen:ac,facturada:f?i18nT("Sí"):i18nT("No"),factura:fa?.numero||vf?.numSerie||"",cobrada:f?((fa?.cobrada||vf?.cobrada)?i18nT("Sí"):i18nT("No")):""}});
   return <Llistat878501 titol={[i18nT("Certificacions"),obra?.nom].filter(Boolean).join(" · ")} nom="certificacions" close={()=>setLlistat501(false)} dates={[{k:"data",l:i18nT("Data de la certificació")}]} filtres={[{k:"facturada",l:i18nT("Facturada")},{k:"cobrada",l:i18nT("Cobrada")}]}
@@ -22475,6 +22481,50 @@ function ClientCertSummaryV87235({data={}}){
 // les fan servir), però no compten com a pressupost original i porten una etiqueta. «Més amidament»: partides del pressupost certificades
 // per sobre de la quantitat prevista.
 function esFora878410(r){if(!r||r.noNova878413)return false;if(r.nova878413)return true;return !!(r&&(r.noInicial878412||r.createdFromCert||r.foraPressupost878349||r.adminMonthlyAuto||r.noPressupost||String(r.id||"").startsWith("extra-excel-")||/Extra \/ modificació|Fora de pressupost|Provisió de fons|administraci/i.test(String(r.tipus||""))))}
+// ── V87.713 · Partida nova = el que s'ha certificat (l'Héctor, 15/12/2026, Llafranc: «si creo els estintolaments i poso uns 10 ml i després
+// són 5, i el preu 400 i després per administració surt a 500, pot haver-hi un missatge si es vol posar el mateix?»). En desar la certificació,
+// les partides noves creades amb un amidament i un preu aproximats (a la certificació o fora de pressupost al Pressupost) que diuen una altra
+// quantitat o un altre preu que el certificat a origen (totes les certificacions) surten en una finestra: «Posar-ho igual» (quantitat i preu
+// de la partida; cap import certificat no canvia) o «Deixar-ho com és» (no es torna a preguntar mentre el certificat no canviï: `igualNo878713`).
+function numsCert878713(r){const s=new Set();[r?.certsByNum,r?.certAmountsByNum,r?.certAdminMonthlyByNum,r?.certAdminLinesByNum,r?.certMesuresByNum].forEach(o=>Object.keys(o||{}).forEach(k=>{if(+k>0)s.add(+k)}));Object.keys(r||{}).forEach(k=>{const m=/^cert_(\d+)$/.exec(k);if(m&&+m[1]>0)s.add(+m[1])});return [...s].filter(n=>!isCertHidden878132(r,n)).sort((a,b)=>a-b)}
+function igualNova878713(r){
+  if(!r?.id||!esFora878410(r)||esProv878712(r)||r.adminMonthlyAuto||(esAdminRow878439(r)&&isAdminBornRow878253(r)))return null;
+  if(!(r.createdFromCert||r.foraPressupost878349||r.noPressupost||/Extra \/ modificació|Fora de pressupost/i.test(String(r.tipus||""))))return null;
+  const ns=numsCert878713(r);
+  const qc=Math.round(ns.reduce((s,n)=>s+(certQty8783(r,n)||0),0)*1000)/1000;
+  if(!(qc>0.0005))return null;
+  const imp=Math.round(ns.reduce((s,n)=>s+(certAmount878223(r,n)||0),0)*100)/100;
+  const q=parseNum8770(r.q)||0,pu=parseNum8770(r.pu)||0,pc=Math.round(imp/qc*100)/100;
+  const canviQ=Math.abs(qc-q)>0.0005,canviP=Math.abs(pc-pu)>0.005;
+  if(!canviQ&&!canviP)return null;
+  const sig=qc+"|"+pc;
+  if(r.igualNo878713===sig)return null;
+  return {id:r.id,codi:r.codi||"",concepte:String(r.concepte||""),ut:r.ut||"",q,pu,qc,pc,canviQ,canviP,sig};
+}
+function aplicaIgual878713(r,x){
+  const out={...r,q:x.qc,qFromPressupostMesures:false,...(isAdminBornRow878253(r)?{preuPressupost878707:true}:{})};
+  delete out.igualNo878713;
+  if(x.canviP){
+    // el que ja s'ha certificat al preu d'abans es queda amb el seu import
+    const a={...(r.certAmountsByNum||{})};
+    numsCert878713(r).forEach(n=>{const k=String(n);if(horesCert878711(r,n)||Object.prototype.hasOwnProperty.call(a,k))return;const v=Math.round(certAmount878223(r,n)*100)/100;if(Math.abs(v)>0.004)a[k]=v});
+    out.certAmountsByNum=a;out.pu=x.pc;
+  }
+  return out;
+}
+function IgualNoves878713({llista,setLlista,aplica}){
+  const nq=v=>Number(v||0).toLocaleString(getLang()==="es"?"es-ES":"ca-ES",{maximumFractionDigits:3});
+  const linia=(q,u,p)=>`${nq(q)} ${u} × ${money(p)} = ${money(Math.round(q*p*100)/100)}`;
+  const tria=(id,on)=>setLlista(l=>l.map(x=>x.id===id?{...x,on}:x));
+  return <Modal title={i18nT("Partides noves")} close={()=>aplica(false)}><div className="igual-v878713">
+    <p>{i18nT("El que s’ha certificat no és el que diu la partida. Vols que la partida digui el mateix?")}</p>
+    <ul>{llista.map(x=><li key={x.id||x.codi}><label className="chk"><input type="checkbox" checked={!!x.on} onChange={e=>tria(x.id,e.target.checked)}/>
+      <span className="txt"><b>{x.codi} {x.concepte}</b>
+        <span className="ara">{i18nT("Ara")}: {linia(x.q,x.ut,x.pu)}</span>
+        <span className="cert">{i18nT("Certificat")}: {linia(x.qc,x.ut,x.pc)}</span></span></label></li>)}</ul>
+    <div className="botons"><button type="button" className="secondary" onClick={()=>aplica(false)}>{i18nT("Deixar-ho com és")}</button><button type="button" className="primary" disabled={!llista.some(x=>x.on)} onClick={()=>aplica(true)}>{i18nT("Posar-ho igual")}</button></div>
+  </div></Modal>;
+}
 function etFora878410(r={},tr=t){
   // V87.711 · «Per administració» només si va per hores (una partida amb el preu del pressupost i sense hores és una partida nova normal)
   if(/administraci/i.test(String(r.tipus||""))||(r.adminMonthlyAuto&&(teHores878711(r)||isAdminBornRow878253(r))))return tr("Per administració");
@@ -25664,7 +25714,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.712",
+    app_version:"87.713",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

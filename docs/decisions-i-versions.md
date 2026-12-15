@@ -6136,3 +6136,19 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v712test` (còpia de Brava, Llafranc: 10 % de tres capítols i 5.000 € de l'electricitat a la certificació 1; certificacions 2 i
     3 amb el descompte parcial i el que quedava; recarregar; mòbil sense noms trepitjats). Passades: `v711test`, `v582test`, `v708test`,
     `v410test`, `v423test`.
+- **V87.713 · Partida nova = el que s'ha certificat** (15/12/2026).
+  L'Héctor (Llafranc): «el que vam fer de crear una partida fora de pressupost… havia de posar un preu i un amidament aproximats per poder
+  crear-la; un cop entrat, es podria posar el mateix preu i amidament? … si creo els estintolaments i poso uns 10 ml i després són 5, i el preu
+  400 i després per administració surt a 500, pot haver-hi un missatge si es vol posar el mateix?».
+  - **En «Guardar canvis» de la certificació**, si alguna partida nova (creada a la certificació o fora de pressupost al Pressupost; no les
+    d'administració per hores, ni les provisions, ni les del pressupost inicial marcades com a noves) diu una altra quantitat o un altre preu
+    que el certificat a origen (totes les certificacions), surt la finestra «Partides noves»: per a cadascuna, «Ara: 10 Ml × 465,00 € =
+    4.650,00 €» i «Certificat: 6,8 Ml × 465,00 € = 3.162,00 €», amb una casella (marcades), «Deixar-ho com és» i «Posar-ho igual»
+    (`igualNova878713`, `IgualNoves878713`).
+  - **«Posar-ho igual»** posa a la partida la quantitat i el preu certificats (`aplicaIgual878713`); cap import certificat no canvia: si el preu
+    canvia, el que ja s'havia certificat al preu d'abans es queda amb el seu import. **«Deixar-ho com és»** (o tancar la finestra, o una casella
+    desmarcada) es recorda (`igualNo878713` = quantitat|preu certificats) i no es torna a preguntar fins que el certificat canviï.
+  - A Llafranc, el primer cop sortiran 02.14, 02.16, 06.06 i 11.18 (quantitat aproximada) i les que tinguin un altre preu.
+  - Proves: nova `v713test` (còpia de Brava, Llafranc: la finestra, «Posar-ho igual» sense canviar l'import de la certificació, una desmarcada
+    que no es torna a preguntar, una quantitat nova amb «Deixar-ho com és», recarregar, mòbil de 360 px). Passades: `v711test`, `v712test`,
+    `v709test`.

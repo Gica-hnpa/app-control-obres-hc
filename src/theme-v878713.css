@@ -1,0 +1,15 @@
+/* V87.713 · En desar la certificació: partides noves que diuen una altra cosa que el que s'ha certificat */
+.igual-v878713{display:grid;gap:12px;padding:14px 18px 16px}
+.igual-v878713 .txt>*{margin:0!important}
+.igual-v878713>p{margin:0;font-size:14px;color:var(--co-ink,#0f172a)}
+.igual-v878713 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}
+.igual-v878713 li{border:1px solid var(--co-line,#dbe3ee);border-radius:8px;padding:8px 10px}
+html body .igual-v878713 label.chk{display:flex!important;align-items:flex-start;gap:10px;height:auto!important;min-height:36px;margin:0;cursor:pointer;font-weight:400}
+html body .igual-v878713 label.chk input{width:20px;height:20px;min-height:0;padding:0;margin:2px 0 0;flex:0 0 auto}
+.igual-v878713 .txt{display:grid;gap:3px;min-width:0;flex:1 1 auto}
+.igual-v878713 .txt b{font-size:14px;line-height:1.3;color:var(--co-ink,#0f172a);overflow-wrap:anywhere}
+.igual-v878713 .txt span{font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.igual-v878713 .txt .ara{color:var(--co-ink-3,#64748b)}
+.igual-v878713 .txt .cert{color:var(--co-ink,#0f172a);font-weight:700}
+.igual-v878713 .botons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+@media (max-width:640px){.igual-v878713{padding:12px 12px 14px}.igual-v878713 .botons>button{flex:1 1 140px}}
