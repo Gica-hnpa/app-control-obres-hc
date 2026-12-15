@@ -6192,3 +6192,7 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     substitueix.
   - Proves: nova `v715test` (38: còpia de Brava, Llafranc, cert. 1; l'Excel de debò, la referència amagada, una línia pel codi, una que no hi
     és, un import igual que no compta, amidament, hores, posar-ne una, targeta, recarregar, Excels que no serveixen, «Treure-les», mòbil de 360 px).
+- **V87.715.1 · Fora l'«Excel per validar»** (15/12/2026). L'Héctor, en veure-ho: «es veu molt malament… treu la darrera versió de l'Excel, no
+  m'ha agradat». «Enviar» de la certificació torna a enviar-la directament (la finestra només surt si hi ha descompostos per triar, com abans
+  de la V87.715) i ja no hi ha l'opció «Excel per validar» ni «Llegir l'Excel». Les observacions d'un Excel que s'hagués llegit es continuen
+  veient a la targeta «Observacions de la validació». Prova: `v440test` (23, sobre la còpia de la 715.1).

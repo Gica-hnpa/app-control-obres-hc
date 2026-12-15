@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.715";
+const APP_VERSION878264="87.715.1";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -21684,7 +21684,8 @@ const enviaCert878440=()=>openEmail(`${i18nT("Certificació")} ${certNum}`,rec40
 // V87.715 · «Enviar › Excel per validar» i les observacions que tornen
 const[validar715,setValidar715]=useState(false);const[obs715,setObs715]=useState(null);
 const potValidar715=!clientMode&&!readOnly&&!contrast878424&&!!cert&&!!setData;
-function enviar715(){if(potValidar715||(!rec408&&hiHaDesc878586()))setEnviar440(true);else enviaCert878440()}
+// V87.715.1 · fora l’«Excel per validar» (l’Héctor, 15/12/2026: «es veu molt malament… no m’ha agradat»): «Enviar» torna a enviar-la directament
+function enviar715(){if(!rec408&&hiHaDesc878586())setEnviar440(true);else enviaCert878440()}
 function liniesValidar715(){return sortPartides878132(data.partides||[]).filter(r=>!isCertHidden878132(r,certNum)).map(r=>{const q=qDraft(r),h=horesCert878711(r,certNum);
   return {pid:pidC878424(r),codi:r.codi,ut:h?"":r.ut,concepte:r.concepte||r.descripcio||"",cap:r.cap||"",q:h?null:q,pu:h?null:parseNum8770(r.pu),imp:certAmount878223(r,certNum,q)}}).filter(l=>Math.abs(l.imp)>0.005)}
 function baixa715(){if(ambXlsx878649(baixa715))return;const wb=excelValidar878715(obra,cert,certNum,liniesValidar715());const fitxer=nomExcel715(obra,certNum);
@@ -22425,7 +22426,6 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     <button type="button" className="opcio" onClick={()=>{setEnviar440(false);enviaCert878440()}}><Mail size={20} aria-hidden="true"/> {i18nT("Enviar la certificació")}</button>
     {/* V87.675 · fora «Enviar-la perquè la tornin signada»: és a «Signar» › «Enviar per signar» */}
     {!rec408&&selDesc878582()}
-    {potValidar715&&<button type="button" className="opcio validar-btn-v878715" onClick={()=>{setEnviar440(false);setValidar715(true)}}><FileSpreadsheet size={20} aria-hidden="true"/> {i18nT("Excel per validar")}</button>}
   </div></Modal>}
   {validar715&&<ValidarExcel878715 certNum={certNum} nLinies={liniesValidar715().length} baixa={baixa715} llegeix={llegeix715} close={()=>setValidar715(false)}/>}
   {obs715&&<ObsValida878715 certNum={certNum} obs={obs715} setObs={setObs715} pot={!bloq878364} desa={desa715} close={()=>setObs715(null)}/>}
@@ -25912,7 +25912,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.715",
+    app_version:"87.715.1",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
