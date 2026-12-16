@@ -6263,3 +6263,15 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     l'empresa (V87.711); abans, tot dins d'«Opcions». El total, a l'esquerra.
   - Contactes al mòbil: «Nou contacte · Opcions» (abans «⋯»). Els «⋯» de cada fila d'una llista (factures, pressupostos, certificacions) es queden.
   - Etiqueta git `abans-disseny-719` (el connector de Claude, abans dels canvis de disseny) per tornar enrere si cal. Prova `v719test` (13).
+
+- **V87.720 · La fitxa de la partida, igual al Pressupost i a la Certificació** (16/12/2026, nit). L'Héctor: «quan entro en una partida en
+  pressupost és un format de pantalla, i al entrar en certificació un altre… mirem de fer dissenys moderns i iguals en tota l'app en pantalles
+  que fan el mateix». Abans, «Fitxa / accions» de la certificació obria una finestra grisa amb «Mode consulta» i tots els camps desactivats.
+  - Ara s'obre al **mateix panell** que la partida del pressupost (a l'ordinador, a la dreta; al mòbil, la pantalla sencera): «‹ Tornar a la
+    certificació», el codi, la unitat i el concepte; a dalt les xifres **Pressupost · Certificació N · A origen** (quantitat i %) i «Editar».
+  - Els camps (concepte, codi, unitat, preu, capítol) només surten en editar; «Editar» posa la certificació a editar. La descripció, el
+    descompost plegat (amb «Calcular el preu: dies i material» en editar), les marques (fora de pressupost, no s'executarà) i les eines
+    (línies d'amidament, hores, treure) a baix.
+  - A baix, **«Anterior · Següent · Fet»** com al pressupost, en l'ordre de la taula. En editar, el que es canvia es desa en sortir (Fet, Tornar,
+    Anterior, Següent, Esc, o en anar a les línies d'amidament o a les hores); amb un canvi, el botó diu «Guardar partida».
+  - `CertPartidaModal87216` (mateix nom, ara en un portal), `theme-v878720.css`. Proves: `v720test` (nova) i v413, v439, v509, v711 al dia.

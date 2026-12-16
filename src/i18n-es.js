@@ -586,6 +586,7 @@ export default {
   "Afegir partides de la llibreria": "Añadir partidas de la biblioteca",
   "Adjuntar / actualitzar descompostos": "Adjuntar / actualizar descompuestos",
   "Tornar al pressupost": "Volver al presupuesto",
+  "Tornar a la certificació": "Volver a la certificación",
   "Validar descompostos": "Validar descompuestos",
   "Renumerar totes les partides": "Renumerar todas las partidas",
   "Començar pressupost buit": "Empezar presupuesto vacío",
