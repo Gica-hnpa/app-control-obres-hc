@@ -6287,3 +6287,11 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Mentre s'editen les quantitats, la provisió es torna a calcular en viu (`viu878721`; només per veure-ho, es desa igual que abans).
   - `provisions878712` desa també `base` (el certificat dels seus capítols a cada certificació); `pctProv878721`, `notaProv878721`,
     `notaProvHtml878721`; `theme-v878721.css`. Proves: `v721test` (nova, 21) i `v712test`, `v718test` al dia (panell de la V87.720).
+
+**V87.722 · «Des d'un Excel» i rajoles de xifres blanques** (16/12/2026). L'Héctor, a les 6 propostes «Convé» de l'auditoria de disseny: «Totes
+  sis». Primera tanda, les dues petites:
+  - Certificació, a dins de «Fer la certificació»: «Omplir-la des d'un Excel» → «Des d'un Excel» (ca/es), d'una línia i de la mateixa alçada que
+    «Afegir feina» al mòbil de 360 px (abans, dues línies en un botó alt).
+  - Rajoles de xifres (`.xifres-v878426 .x.act`): la primera («Pressupost d'obra» a Facturació de l'obra, «Previsió final» al Rendiment, «Saldo
+    d'avui» a Caixa, «Factures emeses» a Gestoria) tenia el fons blau clar i semblava triada; no es pot triar → blanca com les altres, amb la
+    franja blava a l'esquerra. `theme-v878722.css`. Proves: `v722test` (nova, 8) i `v526test` al dia.

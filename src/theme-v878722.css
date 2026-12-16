@@ -1,0 +1,6 @@
+/* ── V87.722 · Rajoles de xifres totes blanques (l'Héctor, 16/12/2026, «Totes sis» de l'auditoria de disseny): la primera rajola
+   («Pressupost d'obra», «Certificació N», «Previsió final», «Saldo d'avui»…) tenia el fons blau clar i semblava triada. No es pot triar:
+   ara és blanca com les altres i només conserva la franja blava de l'esquerra. ── */
+html body .xifres-v878426 .x.act{background:var(--co-surface,#fff)}
+/* «Des d'un Excel» de la certificació: una sola línia també al mòbil */
+html:root:root body .cert-eines-v878527>.excel-v878527{white-space:nowrap}
