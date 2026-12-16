@@ -6229,3 +6229,15 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Prova nova `v717test` (26: en castellà, els tres tipus d'«Añadir trabajo» sense català, la feina nova al C99 en castellà a l'ordinador i
     al mòbil; en català, amb una obra que ja té el C99 en castellà, la feina hi va i la graella diu «C99 EXTRES / MODIFICACIONS»).
     Passades: `v711test`, `v712test`, `i18ntest`.
+- **V87.718 · Provisió de fons que es torna amb un % de cada certificació** (16/12/2026). L'Héctor: «pressupost petit d'un contractista amb un
+  únic capítol… a la primera certificació vull fer un % o una quantitat a provisió de fons, i en les posteriors s'ha d'anar restant un % escollit
+  a la base en la següent certificació» (com una bestreta que s'amortitza).
+  - «Afegir feina › Provisió de fons»: nova fila «A les certificacions següents es descompta»: **«Tot el que es certifiqui»** (per defecte, com
+    a la V87.712) o **«Un % de cada certificació»** amb el % (p. ex. 20 %) i el càlcul «el 20 % del que es certifiqui, fins a 1.332,10 €».
+  - Es desa a `provisio878712.ritme`; `provisions878712` descompta a cada certificació el `ritme` % del que s'hi certifica dels seus capítols
+    (fins que s'acaba). Sense `ritme`, igual que abans.
+  - Si l'obra té **un sol capítol**, ja ve marcat.
+  - La fitxa de la partida diu «Es descompta: el 20 % de cada certificació» (o «tot el que es certifica») i, en editar, es pot canviar
+    (buit = tot); els descomptes es tornen a calcular.
+  - Prova nova `v718test` (17: obra d'un sol capítol, provisió del 10 % amb el 20 %, certificació següent −20 %, canviar-lo al 50 % a la fitxa,
+    recarregar, mòbil de 360 px). Passada: `v712test`, `i18ntest`.

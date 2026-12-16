@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.717";
+const APP_VERSION878264="87.718";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -9558,6 +9558,9 @@ function nomProv878712(caps,pct){const cs=(caps||[]).map(String);const codis=cs.
   const que=cs.length===1?nomCapProv878712(cs[0]):codis.length===cs.length?i18nT("capítols {l}",{l:codis.join(", ")}):cs.map(nomCapProv878712).join(", ");
   return i18nT("Provisió de fons")+" · "+que+(pct!=null&&pct!==""?` (${String(pct).replace(".",",")} %)`:"");}
 function basePressCaps878712(partides,bid,caps){const s=new Set((caps||[]).map(String));return (partides||[]).filter(r=>(r.budgetId||"principal")===bid&&s.has(String(r.cap||""))&&!esProv878712(r)&&!esFora878410(r)).reduce((x,r)=>x+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0)}
+// V87.718 · com es torna la provisió: tot el que es certifica dels seus capítols (V87.712) o un % de cada certificació (`ritme`), com una
+// bestreta que s'amortitza (l'Héctor, 16/12/2026: «en les posteriors s'ha d'anar restant un % escollit a la base en la següent certificació»).
+function ritmeProv878718(p){const v=parseNum8770(p?.ritme);return v>0&&v<100?v:null}
 function provisions878712(d){
   const ps=d?.partides;
   if(!Array.isArray(ps)||!ps.some(esProv878712))return d;
@@ -9574,14 +9577,14 @@ function provisions878712(d){
     const out={...r};const cbn={};Object.entries(r.certsByNum||{}).forEach(([k,v])=>{if(!(+k>n0))cbn[k]=v});
     Object.keys(out).forEach(k=>{const m=/^cert_(\d+)$/.exec(k);if(m&&+m[1]>n0)delete out[k]});
     if(out.certAmountsByNum&&Object.keys(out.certAmountsByNum).some(k=>+k>n0)){const a={};Object.entries(out.certAmountsByNum).forEach(([k,v])=>{if(!(+k>n0))a[k]=v});out.certAmountsByNum=a}
-    let queda=Math.round((n0?certAmount878223({...out,certsByNum:cbn},n0):0)*100)/100;const desc={};
+    let queda=Math.round((n0?certAmount878223({...out,certsByNum:cbn},n0):0)*100)/100;const desc={};const rit=(ritmeProv878718(p)||100)/100;
     [...nums].sort((a,b)=>a-b).forEach(m=>{
       if(!(queda>0.004)||!(pu>0))return;
       const disp=x=>Math.max(0,certAmount878223(x,m)-(usat[m+"|"+pid(x)]||0));
       const fet=fonts.reduce((s,x)=>s+disp(x),0);
-      const ded=Math.round(Math.max(0,Math.min(queda,fet))*100)/100;
+      const ded=Math.round(Math.max(0,Math.min(queda,fet*rit))*100)/100;
       if(!(ded>0.004))return;
-      let rest=ded;for(const x of fonts){if(rest<=0.000001)break;const a=Math.min(rest,disp(x));if(a>0){usat[m+"|"+pid(x)]=(usat[m+"|"+pid(x)]||0)+a;rest-=a}}
+      let rest=ded/rit;for(const x of fonts){if(rest<=0.000001)break;const a=Math.min(rest,disp(x));if(a>0){usat[m+"|"+pid(x)]=(usat[m+"|"+pid(x)]||0)+a;rest-=a}}
       cbn[String(m)]=-ded/pu;desc[String(m)]=ded;queda=Math.round((queda-ded)*100)/100;
     });
     out.certsByNum=cbn;out.provisio878712={...p,desc,queda};
@@ -21411,10 +21414,10 @@ function CertPartidaModal87216({row,certNum,capOptions=[],editing,close,onNova,o
   // «Hores / administració» només a les partides del pressupost i a les que ja van per hores (a una partida nova, la tornava 1 p.a. a 0 €)
   const potHores711=esAdminRow878439(row)||!(row?.createdFromCert||row?.noPressupost||row?.noInicial878412||row?.foraPressupost878349);
   // V87.712 · provisió de fons: de quins capítols es descompta i el que se n'ha descomptat
-  const prov712=esProv878712(row);const[capsP712,setCapsP712]=useState(()=>row?.provisio878712?.caps||[]);
+  const prov712=esProv878712(row);const[capsP712,setCapsP712]=useState(()=>row?.provisio878712?.caps||[]);const[rit718,setRit718]=useState(()=>ritmeProv878718(row?.provisio878712)?String(ritmeProv878718(row.provisio878712)).replace(".",","):"");
   function save(){
     const pu=parseNum8770(f.pu);const canvi=Math.abs(pu-parseNum8770(row?.pu))>0.000001;
-    saveMeta?.(row,{codi:String(f.codi||"").trim(),cap:String(f.cap||"").trim(),ut:String(f.ut||"").trim(),concepte:String(f.concepte||"").trim(),desc:String(f.desc||"").trim(),pu,...(preu711||{}),...((canvi||preu711)&&!ambHores711&&isAdminBornRow878253(row)?{preuPressupost878707:true}:{}),...(prov712?{provisio878712:{...row.provisio878712,caps:capsP712}}:{})});
+    saveMeta?.(row,{codi:String(f.codi||"").trim(),cap:String(f.cap||"").trim(),ut:String(f.ut||"").trim(),concepte:String(f.concepte||"").trim(),desc:String(f.desc||"").trim(),pu,...(preu711||{}),...((canvi||preu711)&&!ambHores711&&isAdminBornRow878253(row)?{preuPressupost878707:true}:{}),...(prov712?{provisio878712:(()=>{const o={...row.provisio878712,caps:capsP712};const rv=parseNum8770(rit718);if(rv>0&&rv<100)o.ritme=rv;else delete o.ritme;return o})()}:{})});
     close?.();
   }
   return <Modal title={i18nT("Partida {codi} · Certificació {n}",{codi:row?.codi||"",n:certNum})} close={close}>
@@ -21431,6 +21434,7 @@ function CertPartidaModal87216({row,certNum,capOptions=[],editing,close,onNova,o
       </div>
       {prov712&&<div className="prov-fitxa-v878712"><b>{t("Es descompta de")}</b>
         {editing?<div className="prov-caps-v878712">{capOptions.filter(c=>!esCapApp878717(c,"prov")).map(c=><label key={c} className={capsP712.includes(c)?"on":""}><input type="checkbox" checked={capsP712.includes(c)} onChange={()=>setCapsP712(s=>s.includes(c)?s.filter(z=>z!==c):[...s,c])}/><span>{i18nT(c)}</span></label>)}</div>:<span>{(row.provisio878712.caps||[]).map(c=>i18nT(c)).join(" · ")||"—"}</span>}
+        <div className="prov-ritme-fitxa-v878718"><b>{t("Es descompta")}</b>{editing?<span className="ritme-ed"><NumIn878584 inputMode="decimal" className="prov-ritme-val-v878718" aria-label={t("Percentatge de cada certificació")} value={rit718} placeholder="100" onChange={e=>setRit718(e.target.value)}/><span>{t("% de cada certificació")}</span></span>:<span>{ritmeProv878718(row.provisio878712)?t("el {p} % de cada certificació",{p:String(ritmeProv878718(row.provisio878712)).replace(".",",")}):t("tot el que es certifica")}</span>}</div>
         <ul>{Object.entries(row.provisio878712.desc||{}).sort((a,b)=>+a[0]-+b[0]).map(([m,v])=><li key={m}><span>{t("Certificació {n}",{n:m})}</span><b>−{money(v)}</b></li>)}<li className="queda"><span>{t("Queda per descomptar")}</span><b>{money(row.provisio878712.queda??row.pu)}</b></li></ul>
       </div>}
       {!ambHores711&&!prov712&&(parts711||editing)&&<div className="preu-cert-v878711">
@@ -22301,14 +22305,17 @@ function addExtraCertLine878125(){
   // V87.712 · provisió de fons: dels capítols triats, un import o un % del seu pressupost; es descompta sola a les certificacions següents
   if(isProv){
     const bidP=data.activeBudgetIdObra||"principal";
-    const sel=(extraDraft878125.provCaps||[]).filter(Boolean);
+    const capsD=capNames878125().filter(c=>!esCapApp878717(c,"prov"));
+    const sel=(extraDraft878125.provCaps||(capsD.length===1?capsD:[])).filter(Boolean);
     if(!sel.length)return alert(i18nT("Tria de quins capítols és la provisió."));
+    const ritP=extraDraft878125.provRitme==="pct"?parseNum8770(extraDraft878125.provRitmeVal)||0:null;
+    if(ritP!=null&&!(ritP>0&&ritP<100))return alert(i18nT("Indica quin % de cada certificació es descompta (entre 1 i 99)."));
     const v=parseNum8770(extraDraft878125.provVal)||0;const pct=extraDraft878125.provMode==="pct";
     const imp=Math.round((pct?basePressCaps878712(data.partides,bidP,sel)*v/100:v)*100)/100;
     if(!(imp>0))return alert(i18nT("Indica l’import de la provisió."));
     const capP=capApp878717("prov",capNames878125());const codiP=nextCertExtraCode878125(capP);
     const nomP=String(extraDraft878125.concepte||"").trim()||nomProv878712(sel,pct?v:null);
-    const rowP={id:"prov-cert-"+Date.now(),budgetId:bidP,cap:capP,codi:codiP,ut:"pa",concepte:nomP,desc:"",q:1,pu:imp,certsByNum:{[String(certNum)]:1},tipus:"Provisió de fons certificable",noPressupost:true,createdFromCert:certNum,createdAt:new Date().toISOString(),provisio878712:{caps:sel,pct:pct?v:null,desc:{},queda:imp}};
+    const rowP={id:"prov-cert-"+Date.now(),budgetId:bidP,cap:capP,codi:codiP,ut:"pa",concepte:nomP,desc:"",q:1,pu:imp,certsByNum:{[String(certNum)]:1},tipus:"Provisió de fons certificable",noPressupost:true,createdFromCert:certNum,createdAt:new Date().toISOString(),provisio878712:{caps:sel,pct:pct?v:null,...(ritP?{ritme:ritP}:{}),desc:{},queda:imp}};
     setData?.(d=>({...d,partides:[...(d.partides||[]),rowP],updatedAt:new Date().toISOString()}));
     setCertCapsOpen879(o=>({...o,[capP]:true}));
     setExtraOpen878125(false);
@@ -22357,9 +22364,10 @@ function addExtraCertLine878125(){
 function formProv878712(){
   const x=extraDraft878125;const bidP=data.activeBudgetIdObra||"principal";
   const capsP=capNames878125().filter(c=>!esCapApp878717(c,"prov"));
-  const sel=x.provCaps||[];const pct=x.provMode==="pct";const v=parseNum8770(x.provVal)||0;
+  const selD=capsP.length===1?capsP:[];const sel=x.provCaps||selD;const pct=x.provMode==="pct";const v=parseNum8770(x.provVal)||0;
   const base=basePressCaps878712(data.partides,bidP,sel);const imp=Math.round(base*v)/100;
-  const tria=c=>setExtraDraft878125(y=>{const s=y.provCaps||[];return {...y,provCaps:s.includes(c)?s.filter(z=>z!==c):[...s,c]}});
+  const tria=c=>setExtraDraft878125(y=>{const s=y.provCaps||selD;return {...y,provCaps:s.includes(c)?s.filter(z=>z!==c):[...s,c]}});
+  const rit=x.provRitme==="pct";const rv=parseNum8770(x.provRitmeVal)||0;const total=pct?imp:v;
   return <div className="cert-extra-form-v878125 prov-form-v878712">
     <fieldset className="wide prov-caps-v878712"><legend>{i18nT("De quins capítols?")}</legend>
       {capsP.map(c=><label key={c} className={sel.includes(c)?"on":""}><input type="checkbox" checked={sel.includes(c)} onChange={()=>tria(c)}/><span>{i18nT(c)}</span><small>{money(basePressCaps878712(data.partides,bidP,[c]))}</small></label>)}
@@ -22372,6 +22380,15 @@ function formProv878712(){
       </div>
       <NumIn878584 inputMode="decimal" className="prov-val-v878712" aria-label={pct?i18nT("Percentatge"):i18nT("Import (€)")} value={x.provVal||""} placeholder={pct?"10":"10.000,00"} onChange={e=>setExtraDraft878125(y=>({...y,provVal:e.target.value}))}/>
       {pct&&sel.length>0&&v>0&&<span className="calc-v878712">{i18nT("{p} % de {b} = {i}",{p:String(v).replace(".",","),b:money(base),i:money(imp)})}</span>}
+    </div>
+    <div className="wide prov-imp-v878712 prov-ritme-v878718">
+      <span className="lbl">{i18nT("A les certificacions següents es descompta")}</span>
+      <div className="seg-v878712" role="radiogroup" aria-label={i18nT("Com es descompta")}>
+        <button type="button" role="radio" aria-checked={!rit} className={!rit?"on":""} onClick={()=>setExtraDraft878125(y=>({...y,provRitme:"tot"}))}>{i18nT("Tot el que es certifiqui")}</button>
+        <button type="button" role="radio" aria-checked={rit} className={rit?"on":""} onClick={()=>setExtraDraft878125(y=>({...y,provRitme:"pct"}))}>{i18nT("Un % de cada certificació")}</button>
+      </div>
+      {rit&&<NumIn878584 inputMode="decimal" className="prov-val-v878712 prov-ritme-val-v878718" aria-label={i18nT("Percentatge de cada certificació")} value={x.provRitmeVal||""} placeholder="20" onChange={e=>setExtraDraft878125(y=>({...y,provRitmeVal:e.target.value}))}/>}{rit&&<span className="pct-suf-v878718">%</span>}
+      {rit&&rv>0&&rv<100&&<span className="calc-v878712">{total>0?i18nT("el {p} % del que es certifiqui, fins a {i}",{p:String(rv).replace(".",","),i:money(total)}):i18nT("el {p} % del que es certifiqui",{p:String(rv).replace(".",",")})}</span>}
     </div>
     <label className="wide"><span>{i18nT("Concepte")} <em>{i18nT("opcional")}</em></span><input value={x.concepte} onChange={e=>setExtraDraft878125(y=>({...y,concepte:e.target.value}))} placeholder={sel.length?nomProv878712(sel,pct&&v?v:null):i18nT("Provisió de fons")}/></label>
   </div>;
@@ -25946,7 +25963,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.717",
+    app_version:"87.718",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

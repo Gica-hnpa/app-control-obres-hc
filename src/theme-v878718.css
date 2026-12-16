@@ -1,0 +1,12 @@
+/* V87.718 · provisió de fons: com es descompta (tot o un % de cada certificació) */
+.prov-ritme-v878718 .seg-v878712 button{font-size:13px;min-height:40px;padding:0 12px;white-space:nowrap}
+.cert-extra-form-v878125 .prov-ritme-v878718 input.prov-ritme-val-v878718{width:90px;flex:0 0 auto;text-align:right}
+.prov-ritme-fitxa-v878718{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}
+.prov-ritme-fitxa-v878718>b{font-size:12px;color:#334155}
+.prov-ritme-fitxa-v878718 .ritme-ed{display:inline-flex;align-items:center;gap:8px}
+.prov-ritme-fitxa-v878718 input.prov-ritme-val-v878718{width:90px;text-align:right}
+@media (max-width:640px){
+  .prov-ritme-v878718 .seg-v878712{display:flex;width:100%}
+  .prov-ritme-v878718 .seg-v878712 button{flex:1 1 50%;white-space:normal;line-height:1.2;padding:4px 8px}
+}
+.pct-suf-v878718{font-weight:800;color:var(--co-ink-2,#334155);margin-left:-2px}
