@@ -6250,3 +6250,16 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proposat, no instal·lat: fase 2, el mateix com a connector de claude.ai per a tots els clients (Edge Function `aco-mcp` amb OAuth); fase 3,
     «Propostes de Claude» a l'app (safata que l'usuari accepta).
   - Prova `g3cmcptest` (17, Supabase de proves: protocol, eines, un altre compte no es veu, BC3 que l'app torna a llegir).
+
+- **V87.719 · Els menús de les barres, iguals a tota l'app** (16/12/2026, nit). L'Héctor: «mirem de fer igual tema opcions, hi ha pantalles que hi ha
+  més a fora que dins d'opcions o els tres puntets». L'auditoria (captures sense les marques velles de les proves) trobava el mateix menú amb tres
+  noms («⋯», «Més», «Opcions») i la mateixa acció amb dos («PDF» al pressupost, «Imprimir» a la certificació). Regla: a la barra, les 3–4 de cada
+  dia a la vista i la resta a **«Opcions»** (sempre amb text: «amb els 3 puntets i prou?»).
+  - Pressupost: ordinador «＋ Afegir · Editar · PDF · Enviar · Opcions» (abans «Més»); mòbil «＋ Afegir · PDF · Enviar · Opcions» (abans «⋯»),
+    a 360 px en una fila també en castellà («Opciones», sense la fletxa al mòbil).
+  - Certificació: ordinador «Editar · PDF · Enviar · Fer factura · Opcions» amb «Signar» a dins, com al pressupost (abans «Imprimir · Enviar ·
+    Signar · Fer factura · ⋯»); mòbil «PDF · Enviar · Opcions».
+  - Despeses de l'obra: «＋ Afegir» (fer foto, adjuntar, entrar a mà, importar un Excel) en blau i «Seleccionar» a fora, com a les Despeses de
+    l'empresa (V87.711); abans, tot dins d'«Opcions». El total, a l'esquerra.
+  - Contactes al mòbil: «Nou contacte · Opcions» (abans «⋯»). Els «⋯» de cada fila d'una llista (factures, pressupostos, certificacions) es queden.
+  - Etiqueta git `abans-disseny-719` (el connector de Claude, abans dels canvis de disseny) per tornar enrere si cal. Prova `v719test` (13).

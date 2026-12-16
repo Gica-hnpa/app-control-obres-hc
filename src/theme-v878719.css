@@ -1,0 +1,21 @@
+/* V87.719 · els menús de les barres, iguals a tota l'app: sempre «Opcions ▾» (abans «⋯», «Més» o «Opcions» segons la pantalla).
+   Al mòbil, la barra del pressupost «＋ Afegir · PDF · Enviar · Opcions» en una fila (la quarta columna, ara amb text). */
+html:root:root:root:root:root body .budget-card-v878248 .budget-botons-v878320.pres-accions-v878366:has(>.mes-v878677){grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.35fr)!important}
+html:root:root:root body .pres-accions-v878366>details.mes-v878677>summary{font-size:16px!important;letter-spacing:.01em!important;gap:4px!important;padding:0 6px!important;white-space:nowrap}
+/* «Opcions» amb la mateixa lletra que els altres botons de la barra (al pressupost sortia amb la lletra del text) */
+html:root:root:root:root body .pres-accions-v878366>details.action-menu-v87213>summary,html:root:root:root:root body .cert-barra-v878364>details.action-menu-v87213>summary{font-family:var(--co-display)!important;font-weight:600!important;font-size:16px!important;letter-spacing:.01em!important}
+html:root:root:root body .pres-accions-v878366>details.mes-v878677>summary>.fl-v878385{flex:none}
+/* Contactes al mòbil: «Nou contacte · Opcions ▾» */
+html:root body .botons-v878553.mob-v878657 .ct-mes-v878657>summary{gap:6px;padding:0 12px!important;font-weight:600;white-space:nowrap}
+/* Certificació a l'ordinador: el menú amb text, com el del pressupost */
+html:root body .cert-cap-v878426 .cert-barra-v878364>.mes-v878527>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;white-space:nowrap}
+/* Despeses de l'obra: el total, «＋ Afegir» (blau, com a les Despeses de l'empresa), «Llistat» i «Seleccionar» */
+html:root body .desp-obra-v878426 .alb-head .actions>.tot-v878426{order:-3}
+html:root body .desp-obra-v878426 .alb-head .actions>.rep-v878461{order:-2}
+html:root body .desp-obra-v878426 .alb-head .actions>.afegir-obra-v878719{order:-1}
+/* al mòbil, «Opcions» sense la fletxa (com «Opcions» de la certificació al mòbil): no hi cap a 360 px */
+@media (max-width:520px){
+  html:root:root:root:root:root body .budget-card-v878248 .budget-botons-v878320.pres-accions-v878366:has(>.mes-v878677){grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,.95fr) minmax(0,1.3fr)!important}
+  html:root:root:root body .pres-accions-v878366>details.mes-v878677>summary>.fl-v878385{display:none!important}
+  html:root:root:root body .pres-accions-v878366>details.mes-v878677>summary{padding:0 4px!important}
+}

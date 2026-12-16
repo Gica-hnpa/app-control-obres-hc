@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.718";
+const APP_VERSION878264="87.719";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -11350,7 +11350,7 @@ function Contactes878315({clients=[],setClients,obres=[],setObres,odata={},setOd
         !!PERFIL878304&&!esTreballador878326()&&<button type="button" key="desp" className="secondary des-desp-v878566" onClick={()=>setDesp566(true)}><Receipt size={16} aria-hidden="true"/> {t("Des de les despeses")}</button>,
         files.length>0&&<button type="button" key="sel" className={"secondary sel-btn-v878618"+(selMode618?" on":"")} onClick={()=>{setSelMode618(v=>!v);setSel618(new Set())}}><CheckCheck size={16} aria-hidden="true"/> {selMode618?t("Cancel·lar"):t("Seleccionar")}</button>].filter(Boolean);
         const nouC=<button key="nou" className="primary" onClick={nou}><Plus size={16} aria-hidden="true"/> {t("Nou contacte")}</button>;
-        return <AccionsCap878664><span className={"botons-v878553"+(mob657?" mob-v878657":"")}>{mob657?<>{nouC}<ActionMenu87213 className="ct-mes-v878657" label={<Ellipsis size={20} aria-hidden="true"/>} fletxa={false} titol={t("Més opcions")}>{sec}</ActionMenu87213></>:<>{sec}{nouC}</>}</span></AccionsCap878664>})()}</div>
+        return <AccionsCap878664><span className={"botons-v878553"+(mob657?" mob-v878657":"")}>{mob657?<>{nouC}<ActionMenu87213 className="ct-mes-v878657" label={t("Opcions")}>{sec}</ActionMenu87213></>:<>{sec}{nouC}</>}</span></AccionsCap878664>})()}</div>
     <div className="contactes-cos-v878438">
       <div className="search-field cerca-v878315"><Search size={16}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t("Buscar per nom, persona de contacte, NIF o telèfon")} aria-label={t("Buscar")}/>{q&&<button type="button" className="link" onClick={()=>setQ("")}>{t("Netejar")}</button>}</div>
       {/* V87.499 · fora l’avís dels agents posats a les obres (l’Héctor, 4/11/2026: «en contactes no cal») */false&&neteja.obres>0&&neteja.vells&&<div className="agents-buidar-v878303"><span><b>{t("Agents posats a les obres")}</b>{t("{n} obres tenen agents posats ({m} en total).",{n:neteja.obres,m:neteja.agents})}</span><button type="button" className="secondary" onClick={buidar}>{t("Treure els agents de totes les obres")}</button></div>}
@@ -20860,9 +20860,9 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
         if(nou677&&!pc428){const ed=<button type="button" className="editar-tot-v878677" onClick={beginBudgetEdit878176}><PenLine size={15} aria-hidden="true"/> {i18nT("Editar el pressupost")}</button>;
           const rev=nRev6780>0?<button type="button" className="revisar-btn-v878678" onClick={()=>setRevisar6780(true)}><ListChecks size={15} aria-hidden="true"/> {i18nT("Revisar el pressupost ({n})",{n:nRev6780})}</button>:null;
           const aj=ajPot681?<button type="button" className="ajustos-btn-v878681" onClick={()=>setAj681(true)}><SlidersHorizontal size={15} aria-hidden="true"/> {i18nT("Ajustos del pressupost")}</button>:null;
-          return <>{env}<ActionMenu87213 className="accions-v878366 mes-v878677" fletxa={false} label="⋯" titol={i18nT("Més opcions")}>{!buit428()&&ed}{revM}{sigM}{tancM}{aj}{ren}{del}{costat}{desc681}</ActionMenu87213></>}
+          return <>{env}<ActionMenu87213 className="accions-v878366 mes-v878677" label={i18nT("Opcions")}>{!buit428()&&ed}{revM}{sigM}{tancM}{aj}{ren}{del}{costat}{desc681}</ActionMenu87213></>}
         // V87.681 · a l’ordinador, a fora només el de cada dia (Afegir · Editar · PDF · Enviar) i la resta a «Més»
-        if(pc428&&nou677)return <>{env}<ActionMenu87213 className="accions-v878366 mes-v878681" fletxa={false} label={<>{i18nT("Més")} <ChevronDown size={15} aria-hidden="true"/></>}>{revM}{sigM}{tancM}{desc681}{(ren||del||costat)&&<small className="amh-v878273">{i18nT("Aquest pressupost")}</small>}{ren}{del}{costat}</ActionMenu87213></>;
+        if(pc428&&nou677)return <>{env}<ActionMenu87213 className="accions-v878366 mes-v878681" label={i18nT("Opcions")}>{revM}{sigM}{tancM}{desc681}{(ren||del||costat)&&<small className="amh-v878273">{i18nT("Aquest pressupost")}</small>}{ren}{del}{costat}</ActionMenu87213></>;
         if(pc428)return <>{env}{sig}{nou677&&nRev6780>0&&<button type="button" className="secondary revisar-btn-v878678" onClick={()=>setRevisar6780(true)}><ListChecks size={15} aria-hidden="true"/> {i18nT("Revisar ({n})",{n:nRev6780})}</button>}{!nou677&&afegirFora509&&<ActionMenu87213 className="accions-v878366 afegir-v878428" fletxa={false} label={<><Plus size={16} aria-hidden="true"/> {i18nT("Afegir")}</>}>{afegir428()}</ActionMenu87213>}{tanc}{desc649&&<ActionMenu87213 className="accions-v878366 descarrega-v878672" label={<><Download size={16} aria-hidden="true"/> {i18nT("Descarregar")}</>}>{desc672}</ActionMenu87213>}{(ren||del||costat)&&<ActionMenu87213 className="accions-v878366 mes-v878428 aquest-v878672" label={i18nT("Aquest pressupost")}>{ren}{del}{costat}</ActionMenu87213>}</>;
         return <ActionMenu87213 className="accions-v878366" label={i18nT("Opcions")}>
           {env}{sig}
@@ -21926,15 +21926,14 @@ function botonsCap527(){
   const env=!clientMode&&!!openEmail,sig=!clientMode&&!contrast878424&&!!obra?.id&&!!cert;
   const pf=!clientMode&&!contrast878424&&!!pfCert878337&&!faCert878337&&factObra878653(),fer=potFacturar878337&&!contrast878424;
   const del=!!deleteCertificacio8721&&!readOnly&&!faCert878337&&!vfCert878337&&!contrast878424&&!!cert;
-  const bImp=<button type="button" className="secondary imprimir-v878426" onClick={()=>setImprimirC426(true)}><Printer size={16} aria-hidden="true"/> {i18nT("Imprimir")}</button>;
+  const bImp=<button type="button" className="secondary imprimir-v878426" onClick={()=>setImprimirC426(true)}><Printer size={16} aria-hidden="true"/> {i18nT("PDF")}</button>;
   const bEnv=env?<button type="button" className="secondary cert-enviar-v878337" onClick={()=>fesCert527("enviar")}><Mail size={16} aria-hidden="true"/> {i18nT("Enviar")}</button>:null;
   const iPf=pf?<button type="button" className="cert-pf-v878440" onClick={()=>openDoc?.(docProforma878440(pfCert878337,obraData,client))}><FileText size={15} aria-hidden="true"/> {i18nT("Proforma")}</button>:null;
   const iDel=del?<button type="button" className="cert-del-v878273 perill" onClick={()=>deleteCertificacio8721(cert.id)}><Trash2 size={15} aria-hidden="true"/> {i18nT("Eliminar la certificació")}</button>:null;
   if(pc527)return <>{bImp}{bEnv}
-    {sig&&<button type="button" className="secondary sigcert-btn-v878408" onClick={()=>setSigCert408(true)}><Signature size={16} aria-hidden="true"/> {i18nT("Signar")}</button>}
     {faCert878337?<button type="button" className="secondary fa-btn-v878527" onClick={()=>openDoc?.(docFactura878337(faCert878337,pfCert878337,obraData))}><ReceiptText size={16} aria-hidden="true"/> {i18nT("Factura {n}",{n:faCert878337.numero})}</button>
       :fer?<button type="button" className="secondary cert-fer-v878337" onClick={()=>setFerFactura878337(true)}><ReceiptText size={16} aria-hidden="true"/> {i18nT("Fer factura")}</button>:null}
-    {(iPf||iDel)&&<ActionMenu87213 className="accions-v878364 mes-v878527" fletxa={false} titol={i18nT("Més opcions")} label={<Ellipsis size={18} aria-hidden="true"/>}>{iPf}{iDel}</ActionMenu87213>}
+    {(sig||iPf||iDel)&&<ActionMenu87213 className="accions-v878364 mes-v878527" label={i18nT("Opcions")}>{sig&&<button type="button" className="sigcert-btn-v878408" onClick={()=>setSigCert408(true)}><Signature size={15} aria-hidden="true"/> {sigs408.length?i18nT("Signatures"):i18nT("Signar")}</button>}{iPf}{iDel}</ActionMenu87213>}
   </>;
   return <>{bImp}{bEnv}
     {(sig||pf||!!faCert878337||fer||del)&&<ActionMenu87213 className="accions-v878364 tot-v878527" label={i18nT("Opcions")}>
@@ -25963,7 +25962,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.718",
+    app_version:"87.719",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -30063,17 +30062,15 @@ function Albarans878259({obres=[],clients=[],odata={},openObra,obraId:fixedObra=
         </ActionMenu87213>}
         {!meves&&!obra426&&!treb&&hiHa878388&&(()=>{const n=[clientF,!fixedObra&&obraF,provF,trebF878348,cerca878348,month,pagF575].filter(Boolean).length;return <button type="button" className={`secondary filtres-btn-v878349 filtres-cap-v878711 ${filtresM878349?"on":""}`} aria-expanded={filtresM878349} onClick={()=>setFiltresM878349(v=>!v)}><Search size={15} aria-hidden="true"/> {i18nT("Filtres")}{n?` (${n})`:""}</button>})()}
         {!meves&&!obra426&&!treb&&hiHa878388&&<button type="button" className={`secondary sel-btn-v878345 sel-cap-v878711 ${selMode878345?"on":""}`} aria-pressed={selMode878345} onClick={()=>{setSelMode878345(m=>!m);setSel878345(new Set());setPag711(false)}}>{selMode878345?<><X size={15} aria-hidden="true"/> {i18nT("Tancar la selecció")}</>:<><CheckCheck size={15} aria-hidden="true"/> {i18nT("Seleccionar")}</>}</button>}
-        {obra426&&!meves&&!treb&&<ActionMenu87213 className="accions-v878367" label={i18nT("Opcions")}>
-          {obra426&&<><label className="action-upload-v87213 alb-cam"><input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files?.[0];e.target.value="";e.target.closest("details")?.removeAttribute("open");newFromPhoto(f)}}/><Camera size={15} aria-hidden="true"/> {i18nT("Fer foto")}</label>
-          <label className="action-upload-v87213 alb-cam alt"><input type="file" accept="application/pdf,.pdf,image/*" onChange={e=>{const f=e.target.files?.[0];e.target.value="";e.target.closest("details")?.removeAttribute("open");newFromPhoto(f)}}/><Paperclip size={15} aria-hidden="true"/> {i18nT("Adjuntar")}</label></>}
+        {/* V87.719 · a les despeses de l’obra, «＋ Afegir» a la vista i «Seleccionar» a fora, com a les Despeses de l’empresa (V87.711); abans,
+            tot dins d’«Opcions». Amb 6 despeses o més, la lupa per buscar (ja hi era). */}
+        {obra426&&!meves&&!treb&&<ActionMenu87213 className="accions-v878367 afegir-v878711 afegir-obra-v878719" label={<><Plus size={16} aria-hidden="true"/> {i18nT("Afegir")}</>}>
+          <label className="action-upload-v87213 alb-cam"><input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files?.[0];e.target.value="";e.target.closest("details")?.removeAttribute("open");newFromPhoto(f)}}/><Camera size={15} aria-hidden="true"/> {i18nT("Fer foto")}</label>
+          <label className="action-upload-v87213 alb-cam alt"><input type="file" accept="application/pdf,.pdf,image/*" onChange={e=>{const f=e.target.files?.[0];e.target.value="";e.target.closest("details")?.removeAttribute("open");newFromPhoto(f)}}/><Paperclip size={15} aria-hidden="true"/> {i18nT("Adjuntar")}</label>
           <button type="button" className="entrar-ma-v878367" onClick={()=>newFromPhoto(null)}><PenLine size={15} aria-hidden="true"/> {i18nT("Entrar a mà")}</button>
           <button type="button" className="importar-v878367" onClick={()=>setImpX878344(true)}><Upload size={15} aria-hidden="true"/> {i18nT("Importar Excel")}</button>
-          {!fixedObra&&rows.length>0&&<button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {i18nT("Paquet per a la gestoria…")}</button>}
-          {!fixedObra&&rows.length>0&&<button type="button" className="exportar-v878367" onClick={()=>exporta878338(excelTactil878710())}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button>}
-          {!fixedObra&&list.length>0&&<button type="button" className="llistat-filtres-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> {i18nT("Llistat…")}</button>}
-          {obra426&&hiHa878388&&<><button type="button" className="sel-btn-v878345" onClick={()=>{setSelMode878345(m=>!m);setSel878345(new Set())}}><CheckCheck size={15} aria-hidden="true"/> {selMode878345?i18nT("Acabar de seleccionar"):i18nT("Seleccionar")}</button>
-          {nObra878470<6&&<button type="button" className="filtres-btn-v878349" onClick={()=>setFiltresM878349(v=>!v)}><Search size={15} aria-hidden="true"/> {filtresM878349?i18nT("Amagar els filtres"):i18nT("Filtres")}</button>}</>}
         </ActionMenu87213>}
+        {obra426&&!meves&&!treb&&hiHa878388&&<button type="button" className={`secondary sel-btn-v878345 sel-cap-v878711 ${selMode878345?"on":""}`} aria-pressed={selMode878345} onClick={()=>{setSelMode878345(m=>!m);setSel878345(new Set());setPag711(false)}}>{selMode878345?<><X size={15} aria-hidden="true"/> {i18nT("Tancar la selecció")}</>:<><CheckCheck size={15} aria-hidden="true"/> {i18nT("Seleccionar")}</>}</button>}
         {meves&&!fixedObra&&!treb&&rows.length>0&&<ActionMenu87213 className="gestoria-v878391" label={<><Download size={15} aria-hidden="true"/> {i18nT("Per a la gestoria")}</>}>
           <button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {i18nT("Paquet per a la gestoria…")}</button>
           <button type="button" className="exportar-v878367" onClick={()=>exporta878338(excelTactil878710())}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button>
