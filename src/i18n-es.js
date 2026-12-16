@@ -854,6 +854,8 @@ export default {
   "Imprimir quadre justificatiu": "Imprimir cuadro justificativo",
   "Guardar canvis sense perdre línies": "Guardar cambios sin perder líneas",
   "Treure l’administració de la partida": "Quitar la administración de la partida",
+  "PARTE D’OBRA": "PARTE DE OBRA",
+  "Fet per": "Hecho por",
 
   // V87.273 · Certificacions
   "Partida {codi} · Certificació {n}": "Partida {codi} · Certificación {n}",

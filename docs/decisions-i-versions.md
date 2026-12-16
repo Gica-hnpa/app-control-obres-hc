@@ -6359,3 +6359,12 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
 - La fitxa de la partida a l'ordinador, sense descompost, a tota l'amplada (abans la meitat esquerra i un forat a la dreta); «sense quantitat» ja no es talla.
 - Pressupost: en desar (o cancel·lar) l'edició, la fitxa de la partida ja no torna a sortir a la dreta (`setFitxa426(null)` en sortir d'editar).
 - Prova `v727test` (11): la 11.19 de Llafranc posada com la 02.15. També en verd: v711, v720.
+
+### V87.728 · El parte en PDF (16/12/2026)
+- L'Héctor: «en partes he de poder imprimir un parte amb un format similar a notes i actes per si s'ha d'ensenyar a algun tècnic o client».
+- A la fitxa del parte, «PDF» al peu (abans d'«Editar»): el visor de sempre (Imprimir · Descarregar el PDF · Enviar). Document A4 amb la capçalera
+  d'Ajustos › Documents (com la nota): «PARTE D'OBRA», data, qui l'ha fet, promotor i obra; observacions, feina feta per capítols (avanç del dia i
+  % o «Acabada»), fora de pressupost (quantitat), treballadors (hores i total), material (quantitat), fotos i el conforme del client si n'hi ha.
+- **Sense cap import** (ni preus, ni el cost de les hores, ni el del material, ni el proveïdor): es pot ensenyar al client.
+- `docParte878728` / `partePrintHtml878728` (a `htmlDoc878405`). Notes: es queden com són (l'Héctor les volia treure, però serveixen per a una obra
+  que encara no ha començat). Prova `v728test` (7, ordinador i mòbil de 360 px en castellà); també v622.

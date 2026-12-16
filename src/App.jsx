@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.727";
+const APP_VERSION878264="87.728";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -4982,8 +4982,49 @@ function rolsNota878664(obra){const nm=v=>{const x=String(v||"").trim();return /
 // V87.709 · el títol de la nota (l'Héctor, 11/12/2026: «si vull posar títol a la nota… sinó agafa per defecte les primeres paraules»)
 function titolAuto878709(text){const x=String(text||"").trim().split(/\n/)[0].trim();return x.length>80?x.slice(0,80).trim()+"…":x}
 function docNota878616(n,obra){return {type:"nota878616",autoPrint:false,title:[i18nT("Nota {n}",{n:n?.numero||""}),String(n?.titol||"").trim(),obra?.nom].filter(Boolean).join(" · "),nota:{numero:n?.numero,data:n?.data,titol:String(n?.titol||"").trim(),text:n?.text||"",fotos:(n?.fotos||[]).map(x=>({src:x.src})),docs:(n?.docs||[]).map(x=>({nom:x.nom}))}}}
+// V87.728 · el parte en PDF, per ensenyar-lo al tècnic o al client (l'Héctor, 16/12/2026: «un format similar a notes i actes»). Sense cap import
+// ni cost (ni preus, ni el cost de les hores, ni el del material, ni el proveïdor): només la feina feta, les hores, el material i les fotos.
+function docParte878728(part={},data={}){
+  const prev=previ878349(data,part),ps=pidsObra878349(data);const perPid=new Map(ps.map(x=>[x.pid,x]));
+  const creades=new Set((part.noves||[]).map(n=>n.pidCreat).filter(Boolean));
+  const feina=[];(part.linies||[]).filter(l=>!creades.has(l.pid)).forEach(l=>{const x=perPid.get(l.pid);if(!x)return;const k=String(x.r.cap||"—");let c=feina.find(z=>z.k===k);if(!c){c={k,rows:[]};feina.push(c)}
+    const q0=parseNum8770(x.r.q)||0,fe=+l.feta||0,av=fe-(prev[l.pid]||0);c.rows.push({codi:x.r.codi||"",concepte:x.r.concepte||"",av,ut:x.r.ut||x.r.u||"",acabada:fe>=q0-0.0001&&q0>0,pc:q0>0?fe/q0*100:0})});
+  const treb=llegeixTreballadors878339();
+  const hores=(part.hores||[]).filter(h=>parseNum8770(h.hores)>0).map(h=>({nom:h.nom||"",cat:catDe878352(h,treb)||"",hores:parseNum8770(h.hores)}));
+  const material=(part.material||[]).filter(m=>String(m.concepte||"").trim()||parseNum8770(m.q)>0).map(m=>({concepte:m.altra878555?[i18nT(m.cat878555||"Altres"),m.concepte].filter(Boolean).join(": "):(m.concepte||""),q:parseNum8770(m.q)||0,ut:m.ut||""}));
+  const sig=(part.signatures878403||[]).find(x=>x.rol==="client")||null;
+  const dia=part.data?new Date(part.data+"T12:00:00"):null;
+  return {type:"parte878728",autoPrint:false,title:[i18nT("Parte d’obra"),dia?dia.toLocaleDateString(loc878272()):"",data?.obra?.nom||""].filter(Boolean).join(" · "),
+    parte:{data:part.data||"",qui:part.qui||"",nota:part.nota||"",fotos:(part.fotos||[]).filter(f=>f&&f.src).map(f=>({src:f.src})),feina,noves:(part.noves||[]).map(n=>({concepte:n.concepte||"",q:parseNum8770(n.q)||0,ut:n.ut||""})),hores,material,sig:sig?{src:sig.src||"",nom:sig.nom||"",dni:sig.dni||"",at:sig.at||""}:null}};
+}
+function partePrintHtml878728(doc,obra,client){
+  const D=(s,v)=>tl(docLang878283(obra),s,v);const esc=escHtmlV8772;const p=doc.parte||{};const lc=docLang878283(obra)==="es"?"es-ES":"ca-ES";
+  const em=emissorTecnic878396();const C=colorDocs878396();
+  const str=v=>{const x=typeof v==="string"?v.trim():"";return /^(pendent|pendiente)\b/i.test(x)?"":x};
+  const promotor=str(obra?.propietat)||str(client?.nom);
+  const codi=typeof codiCurt878270==="function"?codiCurt878270(obra):"";
+  const q=v=>(Math.round((+v||0)*100)/100).toLocaleString(lc,{maximumFractionDigits:2});
+  const dia=p.data?new Date(p.data+"T12:00:00").toLocaleDateString(lc,{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
+  const cap=capDoc878396({D,em,titol:D("PARTE D’OBRA"),meta:[[D("Data"),p.data?fmtDate8761(p.data):""],[D("Fet per"),p.qui]],recLabel:D("Promotor / propietat"),recHtml:`<b>${esc(promotor||"—")}</b>`,obraLabel:D("Expedient / obra"),obraTitol:obra?.nom||"",obraLinia:[codi,[obra?.adreca,obra?.poblacio].filter(x=>x&&!/^pendent$/i.test(String(x).trim())).join(", ")].filter(Boolean).join(" · ")});
+  const sec=(t,cos)=>`<section class="s"><h3>${esc(t)}</h3>${cos}</section>`;
+  const fila=(a,b,c="")=>`<tr><td>${a}</td><td class="n">${b}</td>${c!==null?`<td class="n">${c}</td>`:""}</tr>`;
+  const feina=(p.feina||[]).map(c=>`<tr class="cap"><td colspan="3">${esc(c.k)}</td></tr>`+c.rows.map(r=>fila(`${r.codi?`<span class="cd">${esc(r.codi)}</span> `:""}${esc(r.concepte)}`,`${r.av>=0?"+":""}${q(r.av)} ${esc(r.ut)}`,r.acabada?esc(D("Acabada")):esc(D("Fet: {p}",{p:q(r.pc)+" %"})))).join("")).join("");
+  const fotos=(p.fotos||[]).filter(x=>x&&x.src);
+  const css=`@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11px;margin:0;background:#fff}.page{width:182mm;margin:0 auto;padding:6mm 0}.s{margin:0 0 5mm;break-inside:auto}.s h3{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:${C};margin:0 0 2mm;padding-bottom:1mm;border-bottom:1px solid #e2e8f0}.s p.dia{margin:0 0 1.5mm;font-size:12.5px;font-weight:700}.s p.tx{white-space:pre-wrap;line-height:1.5;margin:0;font-size:11.5px}.s p.buit{color:#64748b;margin:0}table{width:100%;border-collapse:collapse}td{padding:1.6mm 2mm;border-bottom:1px solid #eef2f6;vertical-align:top;line-height:1.35}td.n{text-align:right;white-space:nowrap;width:28mm}tr.cap td{font-weight:700;background:#f8fafc;color:#334155;font-size:10px;text-transform:uppercase;letter-spacing:.03em}tr{break-inside:avoid}.cd{color:#64748b;font-weight:700;margin-right:1mm}.sig{display:flex;align-items:center;gap:6mm}.sig img{max-height:24mm;max-width:70mm;border-bottom:1px solid #cbd5e1}.sig small{display:block;color:#64748b}`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(doc.title||D("PARTE D’OBRA"))}</title><style>${css}${CSS_FOTOS878636}</style></head><body><div class="page">${cap}
+    ${sec(D("Observacions"),`${dia?`<p class="dia">${esc(dia)}</p>`:""}${String(p.nota||"").trim()?`<p class="tx">${esc(String(p.nota).trim())}</p>`:`<p class="buit">${esc(D("Sense observacions."))}</p>`}`)}
+    ${feina?sec(D("Feina feta"),`<table>${feina}</table>`):""}
+    ${(p.noves||[]).length?sec(D("Fora de pressupost"),`<table>${p.noves.map(n=>fila(esc(n.concepte||"—"),`${q(n.q)} ${esc(n.ut)}`,null)).join("")}</table>`):""}
+    ${(p.hores||[]).length?sec(D("Treballadors"),`<table>${p.hores.map(h=>fila(`<b>${esc(h.nom||"—")}</b>${h.cat?` · ${esc(h.cat)}`:""}`,`${q(h.hores)} h`,null)).join("")}<tr><td><b>${esc(D("Total"))}</b></td><td class="n"><b>${q(p.hores.reduce((a,h)=>a+h.hores,0))} h</b></td></tr></table>`):""}
+    ${(p.material||[]).length?sec(D("Material"),`<table>${p.material.map(m=>fila(esc(m.concepte||"—"),m.q?`${q(m.q)} ${esc(m.ut)}`:"",null)).join("")}</table>`):""}
+    ${fotos.length?sec(D("Fotos"),fotosHtml878636(fotos.map(x=>({src:x.src})),esc,fotos.length>1?OPC_FOTOS_NOTA878698:{})):""}
+    ${p.sig?sec(D("Conforme del client"),`<div class="sig">${p.sig.src?`<img src="${esc(p.sig.src)}" alt="">`:""}<div><b>${esc(p.sig.nom||"—")}</b><small>${esc([p.sig.dni,p.sig.at?new Date(p.sig.at).toLocaleString(lc,{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):""].filter(Boolean).join(" · "))}</small></div></div>`):""}
+    ${peuDoc878396()}
+  </div></body></html>`;
+}
 // V87.405 · l'HTML exacte de qualsevol document que en té (vista, impressió i PDF per adjuntar)
 function htmlDoc878405(doc,obra,client){
+  if(doc&&doc.type==="parte878728"&&doc.parte)return partePrintHtml878728(doc,obra,client);
   if(!doc)return null;
   const h=doc.type==="certificacio"&&doc.rows?certPrintHtmlV8772(doc,obra,client):doc.type==="proforma"&&doc.proforma?proformaPrintHtml8783(doc,obra,client):doc.type==="pressupostobra"&&doc.rows?pressupostObraPrintHtml878153(doc,obra,client):doc.type==="pressuposttecnic"?quotePrintHtml8745("pressupost",doc,obra):doc.type==="facturatecnica"?quotePrintHtml8745("factura",doc,obra):doc.type==="facturavf"&&doc.factura?facturaVFPrintHtml878285(doc,obra):doc.type==="acta"&&doc.acta?actaPrintHtml878405(doc,obra,client):doc.type==="imprevistos878411"&&doc.pi?imprevistosPrintHtml878411(doc,obra,client):doc.type==="facturadirecta878559"&&doc.factura878559?facturaDirectaHtml878559(doc,obra,client):doc.type==="compara878424"&&doc.cmp?comparaPrintHtml878424(doc,obra,client):doc.type==="nota878616"&&doc.nota?notaPrintHtml878616(doc,obra,client):null;
   return h?marcaDoc878351(h):null;
@@ -14614,7 +14655,7 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
     {/* V87.676.2 · «Nova fase · Opcions de la fase»: ara dins d’«Ajustos del pressupost» (ajustos878426().fases) */}
     {activeTab==="Gestió obra"&&(hasModule2Access8747()?<GestioObra8746 setClients={setClients} data={data} setData={setData} importExcel={importExcel} deletePressupostVersion={deletePressupostVersion} duplicatePressupostVersion={duplicatePressupostVersion} openPartida={openPartida} openEmail={openEmail} openDoc={openDoc} updateCert={updateCert} deleteCertificacio8721={deleteCertificacio8721} updateCertDate8721={updateCertDate8721} addCertificacio={addCertificacio} certInfo={certInfo} setCertInfo={setCertInfo} saveCert={saveCert} client={client} obra={obra} clientHistoricalPartides={clientHistoricalPartides} partidaLibrary={partidaLibrary} setPartidaLibrary={setPartidaLibrary}/>:<ModulLocked8747/>)} 
     {activeTab==="Agenda / Avisos"&&<AgendaObra878667 data={data} setData={setData} obra={obra} client={client} readOnly={readOnly} tasques={!!ALIAS878308["Tasques"]}/>}
-    {activeTab==="Partes obra"&&<PartesObra878349 obra={obra} data={data} setData={setData} readOnly={readOnly} start={start878302?.tab==="Partes obra"?start878302:null}/>}
+    {activeTab==="Partes obra"&&<PartesObra878349 obra={obra} data={data} setData={setData} readOnly={readOnly} openDoc={openDoc} start={start878302?.tab==="Partes obra"?start878302:null}/>}
     {activeTab==="Amidaments obra"&&<Amidaments878328 fase878342={directBudgetId878214} obra={obra} data={data} setData={setData} partidaLibrary={partidaLibrary} readOnly={readOnly} goPressupost={()=>setTab?.("Pressupost")}/>}
     {/* V87.365 · a la constructora, «Hores» de l'obra passa a Despeses: les hores del personal (amb el cost per hora de cada treballador
         en aquesta obra, per dies i «+ Afegir hores»), plegades a dalt */}
@@ -15051,7 +15092,7 @@ function fetMesos878664(d={},partes=[],bidF=null){const m={};const add=(k,v)=>{i
   (d.certificacions||[]).forEach(c=>{if(c.dePartes878349)return;const n=+c.numero||0;if(!(n>0))return;const bid=c.budgetId||"principal";if(bidF&&bid!==bidF)return;add(String(c.data||"").slice(0,7),ps.filter(x=>x.bid===bid).reduce((s,x)=>s+(certQty8783(x.r,n)||0)*(parseNum8770(x.r.pu)||0),0))});
   partes.forEach(p=>add(String(p.data||"").slice(0,7),importParte878349(d,p,bidF)));
   return Object.keys(m).sort().map(k=>({k,imp:m[k]}))}
-function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
+function PartesObra878349({obra={},data={},setData,readOnly=false,start=null,openDoc=null}){
   const treb=esTreballador878326();
   const[esb,setEsb]=useState(null);
   const[vistaId,setVistaId]=useState("");
@@ -15123,7 +15164,7 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
   if(esb)return <><ParteEditor878349 data={data} obraId={obra?.id} part={esb} setPart={setEsb} treb={treb} readOnly={readOnly} onDesar={()=>desa(esb)} onCertifica={()=>certifica(esb)} onTanca={()=>{setEsb(null)}} onPreus={potPreus?()=>setPreus(true):null}/>{modalPreus}</>;
   if(vista){const bloq=parteBloquejat878352(data,vista);const cert=vista.estat==="certificat";
     const ord707=partesOrdenats878349(data),i707=ord707.findIndex(p=>p.id===vista.id);
-    return <ParteResum878349 data={data} obraId={obra?.id} part={vista} treb={treb} readOnly={readOnly} avis={avis} treuAvis={()=>setAvis("")} nomCerts={nomCerts} bloquejat={bloq}
+    return <ParteResum878349 data={data} obraId={obra?.id} part={vista} treb={treb} readOnly={readOnly} avis={avis} onPdf={openDoc?()=>openDoc(docParte878728(vista,data)):null} treuAvis={()=>setAvis("")} nomCerts={nomCerts} bloquejat={bloq}
       ant707={i707>0?ord707[i707-1]:null} seg707={i707>=0&&i707<ord707.length-1?ord707[i707+1]:null} onVes707={id=>{setAvis("");setVistaId(id)}}
       onEdita={!readOnly&&(!cert||(!treb&&!bloq))?()=>{setAvis("");setEsb({...vista,hores:vista.hores||[],material:vista.material||[]})}:null} onCertifica={!cert&&!readOnly&&!treb?()=>certifica(vista):null}
       onElimina={!readOnly&&!treb&&!bloq?()=>elimina(vista):null} onDesfes={cert&&nomCerts(vista.cert)&&!readOnly&&!treb&&!bloq?()=>desfes(vista):null} onTanca={()=>{setVistaId("");setAvis("")}}
@@ -15194,7 +15235,7 @@ function NavPartes878707({ant,seg,onVes}){
     <button type="button" className="secondary" disabled={!seg} onClick={()=>seg&&onVes(seg.id)} aria-label={seg?t("Parte següent: {d}",{d:dia(seg)}):t("Parte següent")}><span>{seg?dia(seg):t("Següent")}</span><ChevronRight size={18} aria-hidden="true"/></button>
   </nav>;
 }
-function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCerts,bloquejat,onEdita,onCertifica,onElimina,onDesfes,onTanca,onSigna,ant707=null,seg707=null,onVes707=null}){
+function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCerts,bloquejat,onEdita,onCertifica,onElimina,onDesfes,onTanca,onSigna,ant707=null,seg707=null,onVes707=null,onPdf=null}){
   // V87.707 · en passar a un altre parte, es torna a dalt de la fitxa
   const dalt707=useRef(null);const pid707=useRef(part.id);
   useEffect(()=>{if(pid707.current===part.id)return;pid707.current=part.id;const el=dalt707.current;if(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.5)el.scrollIntoView({block:"start"})}},[part.id]);
@@ -15240,6 +15281,7 @@ function ParteResum878349({data={},obraId,part,treb,readOnly,avis,treuAvis,nomCe
       <div className="esq">{onElimina&&<button type="button" className="link elimina" onClick={onElimina}>{t("Eliminar")}</button>}
         {onDesfes&&<button type="button" className="link desfes-v878359" onClick={onDesfes}>{t("Treure de la certificació")}</button>}</div>
       <div className="bts">
+        {onPdf&&<button type="button" className="secondary pdf-parte-v878728" onClick={onPdf}><b><Printer size={16} aria-hidden="true"/> {t("PDF")}</b></button>}
         {onEdita&&<button type="button" className="secondary" onClick={onEdita}><b><PenLine size={16} aria-hidden="true"/> {t("Editar")}</b></button>}
         {onCertifica&&<button type="button" className="primary ok" onClick={onCertifica}><b><CheckCheck size={16} aria-hidden="true"/> {ambPartides878660(part)?t("Passar a la certificació"):t("Validar")}</b><small>{t("Ja està revisat")}</small></button>}
         {!onEdita&&!onCertifica&&<button type="button" className="secondary" onClick={onTanca}><b>{t("Tancar")}</b></button>}
@@ -26043,7 +26085,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.727",
+    app_version:"87.728",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
