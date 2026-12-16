@@ -6275,3 +6275,15 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - A baix, **«Anterior · Següent · Fet»** com al pressupost, en l'ordre de la taula. En editar, el que es canvia es desa en sortir (Fet, Tornar,
     Anterior, Següent, Esc, o en anar a les línies d'amidament o a les hores); amb un canvi, el botó diu «Guardar partida».
   - `CertPartidaModal87216` (mateix nom, ara en un portal), `theme-v878720.css`. Proves: `v720test` (nova) i v413, v439, v509, v711 al dia.
+
+- **V87.721 · Provisió de fons: el % que es descompta, ben vist** (16/12/2026, matí). L'Héctor: «quan fas una segona certificació, la provisió
+  de fons no descompta el tant per cent que li poso. Si poso un 25 %, em descompta un 12 %». Reproduït (provisió del 10 % que es torna amb un
+  25 %, tres partides a la certificació següent): **l'import era bo** (25 % de 2.160,50 € = −540,13 €), però la columna «%» de la fila de la
+  provisió deia la part **de la provisió** que es tornava (−540,13 ÷ 1.332,10 = −40,55 %; amb una altra obra, el «−12 %») i, mentre s'escrivien
+  les quantitats, la fila es quedava a 0 fins a «Guardar canvis».
+  - La columna «%» de la provisió (certificació d'ara i anterior) diu ara el % **sobre el que s'ha certificat dels seus capítols** (−25,00 %), a
+    la taula i al PDF general a origen. Sota el concepte, en vermell, «25 % de 2.160,50 €» (o «el que quedava (x % de …)» si s'acaba abans), també
+    al PDF de la certificació i a la llista de la fitxa («Certificació 3 · 25 % de 2.160,50 €  −540,13 €»).
+  - Mentre s'editen les quantitats, la provisió es torna a calcular en viu (`viu878721`; només per veure-ho, es desa igual que abans).
+  - `provisions878712` desa també `base` (el certificat dels seus capítols a cada certificació); `pctProv878721`, `notaProv878721`,
+    `notaProvHtml878721`; `theme-v878721.css`. Proves: `v721test` (nova, 21) i `v712test`, `v718test` al dia (panell de la V87.720).

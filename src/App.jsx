@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.720";
+const APP_VERSION878264="87.721";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -9577,7 +9577,7 @@ function provisions878712(d){
     const out={...r};const cbn={};Object.entries(r.certsByNum||{}).forEach(([k,v])=>{if(!(+k>n0))cbn[k]=v});
     Object.keys(out).forEach(k=>{const m=/^cert_(\d+)$/.exec(k);if(m&&+m[1]>n0)delete out[k]});
     if(out.certAmountsByNum&&Object.keys(out.certAmountsByNum).some(k=>+k>n0)){const a={};Object.entries(out.certAmountsByNum).forEach(([k,v])=>{if(!(+k>n0))a[k]=v});out.certAmountsByNum=a}
-    let queda=Math.round((n0?certAmount878223({...out,certsByNum:cbn},n0):0)*100)/100;const desc={};const rit=(ritmeProv878718(p)||100)/100;
+    let queda=Math.round((n0?certAmount878223({...out,certsByNum:cbn},n0):0)*100)/100;const desc={},base={};const rit=(ritmeProv878718(p)||100)/100;
     [...nums].sort((a,b)=>a-b).forEach(m=>{
       if(!(queda>0.004)||!(pu>0))return;
       const disp=x=>Math.max(0,certAmount878223(x,m)-(usat[m+"|"+pid(x)]||0));
@@ -9585,14 +9585,23 @@ function provisions878712(d){
       const ded=Math.round(Math.max(0,Math.min(queda,fet*rit))*100)/100;
       if(!(ded>0.004))return;
       let rest=ded/rit;for(const x of fonts){if(rest<=0.000001)break;const a=Math.min(rest,disp(x));if(a>0){usat[m+"|"+pid(x)]=(usat[m+"|"+pid(x)]||0)+a;rest-=a}}
-      cbn[String(m)]=-ded/pu;desc[String(m)]=ded;queda=Math.round((queda-ded)*100)/100;
+      cbn[String(m)]=-ded/pu;desc[String(m)]=ded;base[String(m)]=Math.round(fet*100)/100;queda=Math.round((queda-ded)*100)/100;
     });
-    out.certsByNum=cbn;out.provisio878712={...p,desc,queda};
+    out.certsByNum=cbn;out.provisio878712={...p,desc,queda,base};
     if(JSON.stringify(out)===JSON.stringify(r))return r;
     canvi=true;return out;
   });
   return canvi?{...d,partides}:d;
 }
+// V87.721 · el % d'una provisió de fons a la certificació m: el que se'n descompta sobre el que s'ha certificat dels seus capítols (el 25 %
+// triat), no sobre l'import de la provisió (l'Héctor, 16/12/2026: «si poso un 25 %, em descompta un 12 %»: la columna «%» deia −12 %, la part
+// de la provisió). null a la certificació on es fa la provisió (100 %) i a les d'abans.
+function pctProv878721(r,m){if(!esProv878712(r))return null;m=+m||0;if(!(m>(+r.createdFromCert||0)))return null;const p=r.provisio878712||{};const d=+p.desc?.[String(m)]||0,b=+p.base?.[String(m)]||0;return b>0.004?-d/b*100:0}
+// «25 % de 2.160,50 €», o «el que quedava» si s'ha acabat la provisió abans d'arribar al %
+function notaProv878721(r,m,tr=i18nT){const pc=pctProv878721(r,m);if(pc==null)return null;const p=r.provisio878712||{};const d=+p.desc?.[String(m)]||0,b=+p.base?.[String(m)]||0;if(!(d>0.004)||!(b>0.004))return null;
+  const rit=ritmeProv878718(p)||100;const f=v=>(Math.round(v*100)/100).toLocaleString(getLang()==="es"?"es-ES":"ca-ES",{maximumFractionDigits:2});
+  return Math.abs(d-b*rit/100)<0.02?tr("{p} % de {b}",{p:f(rit),b:money(b)}):tr("el que quedava ({p} % de {b})",{p:f(d/b*100),b:money(b)})}
+function notaProvHtml878721(r,m,D){const n=notaProv878721(r,m,D);return n?`<div style="margin-top:2px;font-size:8pt;font-weight:600;color:#B91C1C">${escHtmlV8772(n)}</div>`:""}
 // V87.439 · partides d'administració (1 p.a. amb el total de cada mes): el seu import de cada certificació va a part del preu.
 function esAdminRow878439(r={}){
   const n=o=>o&&typeof o==="object"?Object.keys(o).length:0;
@@ -21461,7 +21470,7 @@ function CertPartidaModal87216({row,certNum,capOptions=[],editing,close,onNova,o
       {prov712&&<div className="prov-fitxa-v878712"><b>{t("Es descompta de")}</b>
         {editing?<div className="prov-caps-v878712">{capOptions.filter(c=>!esCapApp878717(c,"prov")).map(c=><label key={c} className={capsP712.includes(c)?"on":""}><input type="checkbox" checked={capsP712.includes(c)} onChange={()=>{setDirty720(true);setCapsP712(s=>s.includes(c)?s.filter(z=>z!==c):[...s,c])}}/><span>{i18nT(c)}</span></label>)}</div>:<span>{(row.provisio878712.caps||[]).map(c=>i18nT(c)).join(" · ")||"—"}</span>}
         <div className="prov-ritme-fitxa-v878718"><b>{t("Es descompta")}</b>{editing?<span className="ritme-ed"><NumIn878584 inputMode="decimal" className="prov-ritme-val-v878718" aria-label={t("Percentatge de cada certificació")} value={rit718} placeholder="100" onChange={e=>{setDirty720(true);setRit718(e.target.value)}}/><span>{t("% de cada certificació")}</span></span>:<span>{ritmeProv878718(row.provisio878712)?t("el {p} % de cada certificació",{p:String(ritmeProv878718(row.provisio878712)).replace(".",",")}):t("tot el que es certifica")}</span>}</div>
-        <ul>{Object.entries(row.provisio878712.desc||{}).sort((a,b)=>+a[0]-+b[0]).map(([m,v])=><li key={m}><span>{t("Certificació {n}",{n:m})}</span><b>−{money(v)}</b></li>)}<li className="queda"><span>{t("Queda per descomptar")}</span><b>{money(row.provisio878712.queda??row.pu)}</b></li></ul>
+        <ul>{Object.entries(row.provisio878712.desc||{}).sort((a,b)=>+a[0]-+b[0]).map(([m,v])=><li key={m}><span>{t("Certificació {n}",{n:m})}{notaProv878721(row,m)?<small> · {notaProv878721(row,m)}</small>:null}</span><b>−{money(v)}</b></li>)}<li className="queda"><span>{t("Queda per descomptar")}</span><b>{money(row.provisio878712.queda??row.pu)}</b></li></ul>
       </div>}
       {!ambHores711&&!prov712&&(parts711||editing)&&<section className="preu preu-cert-v878711">
         <details className={"desc-pleg-v878678 desc-cert-v878711"+(editing?"":" curta")} open={editing||undefined}><summary><h4>{editing?<>{t("Descompost")} <small>{t("per {ut}",{ut:f.ut||"ut"})}</small></>:t("Veure el descompost")}</h4>{!editing&&<ChevronRight size={16} className="chev" aria-hidden="true"/>}</summary>
@@ -21795,7 +21804,12 @@ const faDe878364=c=>(obraData?.facturesObra878297||[]).find(x=>x.certId===c.id);
 const vfDe878364=c=>(obraData?.facturesVF878285||[]).find(x=>x.certId===c.id&&x.estat!=="Anulada");
 const potFactDe878364=c=>{const pf=pfs878364.find(x=>x.certId===c.id);return !clientMode&&!readOnly&&!!setObraData&&!!pf&&!faDe878364(c)&&!vfDe878364(c)&&pf.base>0.005&&faOk878440};
 const ambFact878364=!clientMode&&!!obraData&&(faOk878440||certs.some(c=>faDe878364(c)||vfDe878364(c)));
-let allRows878132=sortPartides878132(data.partides||[]);
+// V87.721 · mentre s'escriuen les quantitats, la provisió de fons es descompta en viu (abans, la fila es quedava a 0 fins a «Guardar canvis»):
+// les quantitats de l'esborrany es posen com en desar (updateCert) i es torna a calcular la provisió. Només per veure-ho; es desa igual que abans.
+const viu878721=(()=>{const ps=data.partides||[];if(!editing||!draft||!Object.keys(draft).length||!ps.some(esProv878712))return ps;const bid=data.activeBudgetIdObra||"principal";
+  const amb=ps.map(r=>{if(esProv878712(r)||(r.budgetId||"principal")!==bid||draft[r.codi]===undefined)return r;const v=parseNum8770(draft[r.codi]);return Number.isFinite(v)?posaQCert878439(r,"cert_"+certNum,v):r});
+  try{return provisions878712({...data,partides:amb}).partides||amb}catch{return ps}})();
+let allRows878132=sortPartides878132(viu878721);
 let hiddenCount878132=allRows878132.filter(r=>isCertHidden878132(r,certNum)).length;
 let rows=allRows878132.filter(r=>showHiddenCert878132||!isCertHidden878132(r,certNum));
 let caps=groupSorted878132(rows,"cap");
@@ -22558,10 +22572,10 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
       {isOpen&&items.map((r,rowIdx)=>{
         let qp=qFor(r,prevNum), qa=qDraft(r), ip=certAmount878223(r,prevNum), ia=certAmount878223(r,certNum,qa), qo=qOrigin(r), io=certOriginAmount878223(r,certNum,qa);
         return <div className={`cert-grid-v69 row${qFinal878423(r)!==null?" noexec-v878423":esFora878410(r)?" fora-row-v878411":puja878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)?" puja-v878413":""}`} key={r.id||`${cap}-${rowIdx}`}>
-          <div>{r.codi}</div><div className="cert-unit-v87216">{r.ut}</div><div className="concept cert-concept-v877 cert-concept-v87216"><div className="concept-line-v877"><span><b className="cod-m-v878452">{r.codi}</b>{r.concepte}{esFora878410(r)&&<em className="fora-v878410">{etFora878410(r)}</em>}{!esFora878410(r)&&mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)>0&&<em className="fora-v878410 mes-v878411">+{qty2(mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa))} {r.ut||""}</em>}{canviada878412(r)&&<em className="fora-v878410 canv-v878412" title={i18nT("Inicial: {q} × {p}",{q:qty2(r.ini878412.q),p:money(r.ini878412.pu)})}>{i18nT("Canviada")}</em>}{qFinal878423(r)!==null&&<em className="noexec-et-v878423">{etNoExec878423(r)}</em>}</span><button type="button" className="secondary small cert-actions-btn-v878133" onClick={()=>setPartidaPanel87216(r)}>{i18nT("Fitxa / accions")}</button></div></div><div data-l={i18nT("Pressupost")} data-m={i18nT("Pressupost")}>{qty2(r.q)}<i className="ut-m-v878452"> {r.ut}</i></div><div>{money(r.pu)}</div><div>{money((+r.q||0)*parseNum8770(r.pu))}</div>
-          <div className={qp>0?"prev-fill":""} data-l={i18nT("Anterior")}>{qty2(qp)}</div><div className={qp>0?"prev-fill":""}>{pct(pc(qp,r))}</div><div className={qp>0?"prev-fill":""}>{money(ip)}<PreuCert878439 r={r} q={qp} imp={ip}/></div>
+          <div>{r.codi}</div><div className="cert-unit-v87216">{r.ut}</div><div className="concept cert-concept-v877 cert-concept-v87216"><div className="concept-line-v877"><span><b className="cod-m-v878452">{r.codi}</b>{r.concepte}{notaProv878721(r,certNum)&&<em className="prov-calc-v878721">{notaProv878721(r,certNum)}</em>}{esFora878410(r)&&<em className="fora-v878410">{etFora878410(r)}</em>}{!esFora878410(r)&&mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)>0&&<em className="fora-v878410 mes-v878411">+{qty2(mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa))} {r.ut||""}</em>}{canviada878412(r)&&<em className="fora-v878410 canv-v878412" title={i18nT("Inicial: {q} × {p}",{q:qty2(r.ini878412.q),p:money(r.ini878412.pu)})}>{i18nT("Canviada")}</em>}{qFinal878423(r)!==null&&<em className="noexec-et-v878423">{etNoExec878423(r)}</em>}</span><button type="button" className="secondary small cert-actions-btn-v878133" onClick={()=>setPartidaPanel87216(r)}>{i18nT("Fitxa / accions")}</button></div></div><div data-l={i18nT("Pressupost")} data-m={i18nT("Pressupost")}>{qty2(r.q)}<i className="ut-m-v878452"> {r.ut}</i></div><div>{money(r.pu)}</div><div>{money((+r.q||0)*parseNum8770(r.pu))}</div>
+          <div className={qp>0?"prev-fill":""} data-l={i18nT("Anterior")}>{qty2(qp)}</div><div className={qp>0?"prev-fill":""}>{pct(pctProv878721(r,prevNum)??pc(qp,r))}</div><div className={qp>0?"prev-fill":""}>{money(ip)}<PreuCert878439 r={r} q={qp} imp={ip}/></div>
           <div className={qa>0?"current-fill":""} data-l={i18nT("Aquesta certificació")} data-m={i18nT("Aquesta")}><div className="cert-current-cell-v8780">{editing&&!esProv878712(r)?<><NumIn878584 className="cert-edit-input-v69" data-codi={r.codi} inputMode="decimal" value={draft[r.codi]??String(qFor(r,certNum))} onKeyDown={focusNextCertInput878106} onFocus={e=>e.currentTarget.select()} onChange={e=>setDraft(d=>({...d,[r.codi]:e.target.value}))}/><button type="button" className="measure-btn-v8780" title={i18nT("Línies d’amidament")} onClick={()=>setMedicioTarget8780(r)}>∑</button></>:(bloq878364||esProv878712(r)?<span className="cert-q-v878364">{qty2(qFor(r,certNum))}</span>:<button type="button" className="cert-q-v878364 edit" aria-label={i18nT("Quantitat de la partida {c}",{c:r.codi})} onClick={()=>{setEditing(true);setCertMode8711("emplenar");setFocus878364(r.codi)}}>{qty2(qFor(r,certNum))}</button>)}</div></div>
-          <div className={qa>0?"current-fill":""}>{pct(pc(qa,r))}</div><div className={qa>0?"current-fill":""}>{money(ia)}<PreuCert878439 r={r} q={qa} imp={ia} recalc={!bloq878364&&!readOnly&&!clientMode&&!contrast878424&&!esAdminRow878439(r)?()=>recalcImport878439(r):null}/></div>
+          <div className={qa>0?"current-fill":""}>{pct(pctProv878721(r,certNum)??pc(qa,r))}</div><div className={qa>0?"current-fill":""}>{money(ia)}<PreuCert878439 r={r} q={qa} imp={ia} recalc={!bloq878364&&!readOnly&&!clientMode&&!contrast878424&&!esAdminRow878439(r)?()=>recalcImport878439(r):null}/></div>
           <div className={qo>0?"origin-fill":""} data-l={i18nT("A origen")} data-m={i18nT("A origen")}>{qty2(qo)}</div><div className={qo>0?"origin-fill":""}>{pct(pc(qo,r))}</div><div className={qo>0?"origin-fill":""}>{money(io)}{!esAdminRow878439(r)&&<PreuCert878439 r={r} q={qo} imp={io}/>}</div>
         </div>
       })}
@@ -25994,7 +26008,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.720",
+    app_version:"87.721",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -27540,9 +27554,9 @@ return <div className="cert-print-v8718 cert-print-v8771">
         return <React.Fragment key={(r.cap||"")+"-"+r.codi+"-"+ri}>
           {showCap&&<tr className="cap-print-row-v8771"><td colSpan="14">{r.cap||"PRESSUPOST IMPORTAT"}</td><td className="num">{money(originCapTotals87225[r.cap||"PRESSUPOST IMPORTAT"]||0)}</td></tr>}
           <tr>
-            <td>{r.codi}</td><td>{r.ut}</td><td className="concept">{r.concepte}</td><td>{qty2(r.q)}</td><td>{money(r.pu)}</td><td>{money(pres)}</td>
-            <td className={(+r.qPrev||0)>0?"green":""}>{qty2(r.qPrev)}</td><td className={(+r.qPrev||0)>0?"green":""}>{pct((+r.q||0)?(+r.qPrev||0)/(+r.q)*100:0)}</td><td className={(+r.qPrev||0)>0?"green":""}>{money(ant)}</td>
-            <td className={(+r.qAct||0)>0?"green":""}>{qty2(r.qAct)}</td><td className={(+r.qAct||0)>0?"green":""}>{pct((+r.q||0)?(+r.qAct||0)/(+r.q)*100:0)}</td><td className={(+r.qAct||0)>0?"green":""}>{money(act)}</td>
+            <td>{r.codi}</td><td>{r.ut}</td><td className="concept">{r.concepte}{notaProv878721(r,doc.certNum)?<div className="prov-calc-v878721">{notaProv878721(r,doc.certNum)}</div>:null}</td><td>{qty2(r.q)}</td><td>{money(r.pu)}</td><td>{money(pres)}</td>
+            <td className={(+r.qPrev||0)>0?"green":""}>{qty2(r.qPrev)}</td><td className={(+r.qPrev||0)>0?"green":""}>{pct(pctProv878721(r,doc.prevNum)??((+r.q||0)?(+r.qPrev||0)/(+r.q)*100:0))}</td><td className={(+r.qPrev||0)>0?"green":""}>{money(ant)}</td>
+            <td className={(+r.qAct||0)>0?"green":""}>{qty2(r.qAct)}</td><td className={(+r.qAct||0)>0?"green":""}>{pct(pctProv878721(r,doc.certNum)??((+r.q||0)?(+r.qAct||0)/(+r.q)*100:0))}</td><td className={(+r.qAct||0)>0?"green":""}>{money(act)}</td>
             <td className={qOri>0?"green":""}>{qty2(qOri)}</td><td className={qOri>0?"green":""}>{pct(pctOri)}</td><td className={qOri>0?"green":""}>{money(impOri)}</td>
           </tr>
         </React.Fragment>
@@ -27633,7 +27647,7 @@ function certCurrentPrintHtml87216(doc,obra,client,rows){entraDocsObra6890(obra)
     const measures=doc.includeMesures&&(r.mesures||[]).length?`<tr class="measure"><td></td><td colspan="5"><b>${D("Línies d’amidament")}</b><table><thead><tr><th>${D("Concepte")}</th><th>Ut.</th><th>${D("Llargada")}</th><th>${D("Amplada")}</th><th>${D("Alçada")}</th><th>${D("Total")}</th></tr></thead><tbody>${r.mesures.map(m=>`<tr><td>${escHtmlV8772(m.concepte||"")}</td><td>${escHtmlV8772(m.unitats||"")}</td><td>${escHtmlV8772(m.llargada||"")}</td><td>${escHtmlV8772(m.amplada||"")}</td><td>${escHtmlV8772(m.alcada||"")}</td><td>${qty2(medicioCalc8780(m,r.ut))}</td></tr>`).join("")}</tbody></table></td></tr>`:"";
     const amount=r.impActual!==undefined?(+r.impActual||0):(+r.qAct||0)*parseNum8770(r.pu);
     const displayPu=Math.abs(+r.qAct||0)>0.000001?amount/(+r.qAct):parseNum8770(r.pu);
-    return `${show?`<tr class="cap"><td colspan="5">${escHtmlV8772(cap==="PRESSUPOST IMPORTAT"?D(cap):cap)}</td><td class="num">${money(capTotals[cap]||0)}</td></tr>`:""}<tr><td>${escHtmlV8772(r.codi)}</td><td>${escHtmlV8772(r.ut)}</td><td class="concept"${estilConcepte878423(r,r.qOrigen)}>${escHtmlV8772(r.concepte)}${etiquetesDoc878423(r,D)}${descDoc878582(r,doc)}</td><td>${qty2(r.qAct)}</td><td>${money(displayPu)}</td><td>${money(amount)}</td></tr>${measures}`;
+    return `${show?`<tr class="cap"><td colspan="5">${escHtmlV8772(cap==="PRESSUPOST IMPORTAT"?D(cap):cap)}</td><td class="num">${money(capTotals[cap]||0)}</td></tr>`:""}<tr><td>${escHtmlV8772(r.codi)}</td><td>${escHtmlV8772(r.ut)}</td><td class="concept"${estilConcepte878423(r,r.qOrigen)}>${escHtmlV8772(r.concepte)}${etiquetesDoc878423(r,D)}${notaProvHtml878721(r,doc.certNum,D)}${descDoc878582(r,doc)}</td><td>${qty2(r.qAct)}</td><td>${money(displayPu)}</td><td>${money(amount)}</td></tr>${measures}`;
   }).join("")||`<tr><td colspan="6" class="empty">${D("No hi ha partides certificades en aquesta certificació.")}</td></tr>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escHtmlV8772(docTitle878283(obra,doc.title)||`${D("Certificació")} ${certNum}`)}</title><style>
   *{box-sizing:border-box}body{margin:0;background:#fff;color:#0f172a;font-family:Arial,Helvetica,sans-serif;font-size:10px}@page{size:A4 portrait;margin:15mm 13mm}.page{width:184mm;min-height:267mm}.head{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px}.head b,.head span{display:block}.head span{color:#475569;margin-top:2px}.issuer-v87100{display:grid;grid-template-columns:34mm 1fr;gap:6mm}.issuer-logo-box-v87100{width:34mm;min-height:18mm;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center}.brand-logo-v87100{max-width:32mm;max-height:20mm;object-fit:contain}.brand-logo-placeholder-v87100{font-weight:900;color:#94a3b8}h1{font-size:19px;color:#0f2d5c;margin:0 0 4px}.sub{color:#475569;margin:0 0 12px}.mode{display:flex;justify-content:space-between;gap:10px;background:#ecfdf5;border:1px solid #86efac;border-radius:8px;padding:9px;margin:0 0 12px}.mode b{color:#166534;font-size:12px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #94a3b8;padding:4px;text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}th{background:#dbeafe}.concept{text-align:left;white-space:normal;overflow-wrap:anywhere}.cap td{background:#9fbad4;text-align:left;font-weight:900}.cap td.num{text-align:right}.measure td{background:#f8fafc;text-align:left}.measure table{margin-top:4px;font-size:8px}.empty{text-align:left;color:#64748b}.total{margin:9mm 0 0 auto;width:80mm;border:2px solid #0f2d5c;padding:9px;display:flex;justify-content:space-between;font-size:14px}.total b{color:#0f2d5c}${CSS_FIN878423}@media screen{body{background:#e5e7eb;padding:16px}.page{background:#fff;padding:10mm;margin:auto;box-shadow:0 2px 12px #94a3b8}}@media print{.page{padding:0}}
@@ -27677,9 +27691,9 @@ function certPrintHtmlV8772(doc,obra,client){entraDocsObra6890(obra);
     const impOri=(+r.impOrigen||0)||qOri*parseNum8770(r.pu);
     const pctOri=r.pctOrigen ?? ((+r.q||0)?qOri/(+r.q)*100:0);
     return `${showCap?filaCap878429(cap):""}<tr>
-      <td>${escHtmlV8772(r.codi)}</td><td>${escHtmlV8772(r.ut)}</td><td class="concept"${estilConcepte878423(r,r.qOrigen)}><b>${escHtmlV8772(r.concepte)}</b>${etiquetesDoc878423(r,D)}${descDoc878582(r,doc)}</td><td>${qty2(r.q)}</td><td>${money(r.pu)}</td><td>${money(pres)}</td>
-      <td class="${(+r.qPrev||0)>0?'green':''}">${qty2(r.qPrev)}</td><td class="${(+r.qPrev||0)>0?'green':''}">${pct((+r.q||0)?(+r.qPrev||0)/(+r.q)*100:0)}</td><td class="${(+r.qPrev||0)>0?'green':''}">${money(ant)}${notaPreu878439(r,r.qPrev,ant)}</td>
-      <td class="${(+r.qAct||0)>0?'green':''}">${qty2(r.qAct)}</td><td class="${(+r.qAct||0)>0?'green':''}">${pct((+r.q||0)?(+r.qAct||0)/(+r.q)*100:0)}</td><td class="${(+r.qAct||0)>0?'green':''}">${money(act)}${notaPreu878439(r,r.qAct,act)}</td>
+      <td>${escHtmlV8772(r.codi)}</td><td>${escHtmlV8772(r.ut)}</td><td class="concept"${estilConcepte878423(r,r.qOrigen)}><b>${escHtmlV8772(r.concepte)}</b>${etiquetesDoc878423(r,D)}${notaProvHtml878721(r,doc.certNum,D)}${descDoc878582(r,doc)}</td><td>${qty2(r.q)}</td><td>${money(r.pu)}</td><td>${money(pres)}</td>
+      <td class="${(+r.qPrev||0)>0?'green':''}">${qty2(r.qPrev)}</td><td class="${(+r.qPrev||0)>0?'green':''}">${pct(pctProv878721(r,doc.prevNum)??((+r.q||0)?(+r.qPrev||0)/(+r.q)*100:0))}</td><td class="${(+r.qPrev||0)>0?'green':''}">${money(ant)}${notaPreu878439(r,r.qPrev,ant)}</td>
+      <td class="${(+r.qAct||0)>0?'green':''}">${qty2(r.qAct)}</td><td class="${(+r.qAct||0)>0?'green':''}">${pct(pctProv878721(r,doc.certNum)??((+r.q||0)?(+r.qAct||0)/(+r.q)*100:0))}</td><td class="${(+r.qAct||0)>0?'green':''}">${money(act)}${notaPreu878439(r,r.qAct,act)}</td>
       <td class="${qOri>0?'green':''}">${qty2(qOri)}</td><td class="${qOri>0?'green':''}">${pct(pctOri)}</td><td class="${qOri>0?'green':''}">${money(impOri)}</td>
     </tr>${doc.includeMesures&&r.mesures&&r.mesures.length?`<tr class="measure"><td></td><td colspan="14"><b>${D("Línies de medició:")}</b><table class="measure-inner"><thead><tr><th>${D("Concepte")}</th><th>${D("Unitats")}</th><th>${D("Llargada")}</th><th>${D("Amplada")}</th><th>${D("Alçada")}</th><th>${D("Total")}</th></tr></thead><tbody>${r.mesures.map(m=>`<tr><td>${escHtmlV8772(m.concepte||"")}</td><td>${escHtmlV8772(m.unitats||"")}</td><td>${escHtmlV8772(m.llargada||"")}</td><td>${escHtmlV8772(m.amplada||"")}</td><td>${escHtmlV8772(m.alcada||"")}</td><td>${qty2(medicioCalc8780(m,r.ut))}</td></tr>`).join("")}</tbody></table></td></tr>`:""}`;
   }).join("");

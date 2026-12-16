@@ -587,6 +587,8 @@ export default {
   "Adjuntar / actualitzar descompostos": "Adjuntar / actualizar descompuestos",
   "Tornar al pressupost": "Volver al presupuesto",
   "Tornar a la certificació": "Volver a la certificación",
+  "{p} % de {b}": "{p} % de {b}",
+  "el que quedava ({p} % de {b})": "lo que quedaba ({p} % de {b})",
   "Validar descompostos": "Validar descompuestos",
   "Renumerar totes les partides": "Renumerar todas las partidas",
   "Començar pressupost buit": "Empezar presupuesto vacío",
