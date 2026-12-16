@@ -6215,3 +6215,17 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Proves: nova `v716test` (27: el que deixa passar el núvol, sense navegador; demo-constructor ho comparteix amb demo-tecnic; quantitat,
     preu, observació i un valor igual; tornar-la a obrir; mòbil de 360 px; tornar-la sense comentari; posar la quantitat i el preu, amb
     l'import de les altres certificacions; «Treure-les»). Passades: `v627test`, `v628test`, `i18ntest`.
+- **V87.717 · Castellà a la partida nova de la certificació, i la feina nova va al capítol d'extres** (16/12/2026).
+  L'Héctor: «em comenten que encara no tradueix tot bé al castellà: quan entres una nova partida des de certificació surt en català primer».
+  - Amb l'app en castellà, a «Añadir trabajo» sortien en català els capítols que crea l'app («C98 FEINES PER ADMINISTRACIÓ», «C99 EXTRES /
+    MODIFICACIONS») i l'exemple del camp («Ex: Reforç extra / provisió de fons», «Ex: Feines per administració juliol»).
+  - Els capítols que crea l'app (C97 provisió, C98 administració, C99 extres) es creen **en l'idioma de l'app** (`CAPS_APP878717`,
+    `capApp878717`): «C99 EXTRAS / MODIFICACIONES», «C98 TRABAJOS POR ADMINISTRACIÓN», «C97 PROVISIÓN DE FONDOS». Si l'obra ja en té un en
+    l'altre idioma, es fa servir aquell (mai dos C99). A la pantalla (graella de la certificació, capçaleres de capítol, desplegables), el
+    nom d'aquests tres capítols surt en l'idioma de l'app encara que estigui desat en l'altre (`nomCap878717`). La provisió es reconeix per
+    la seva marca, no pel nom.
+  - **Error en tots dos idiomes:** el desplegable deia «Capítol d'extres i modificacions (C99)», però una feina nova sense capítol triat
+    anava al primer capítol de l'obra (p. ex. 01 ENDERROCS). Ara va al C99.
+  - Prova nova `v717test` (26: en castellà, els tres tipus d'«Añadir trabajo» sense català, la feina nova al C99 en castellà a l'ordinador i
+    al mòbil; en català, amb una obra que ja té el C99 en castellà, la feina hi va i la graella diu «C99 EXTRES / MODIFICACIONS»).
+    Passades: `v711test`, `v712test`, `i18ntest`.
