@@ -6241,3 +6241,12 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     (buit = tot); els descomptes es tornen a calcular.
   - Prova nova `v718test` (17: obra d'un sol capítol, provisió del 10 % amb el 20 %, certificació següent −20 %, canviar-lo al 50 % a la fitxa,
     recarregar, mòbil de 360 px). Passada: `v712test`, `i18ntest`.
+- **Connector de G3C per al teu Claude** (16/12/2026, sense canvis a l'app; `tools/claude/g3c-mcp.mjs` i `LLEGEIX-ME.md`). L'Héctor: «una opció
+  perquè un client com jo pugui entrar a la IA que tingui, en el meu cas Claude, i treballar directament des de la meva sessió: des d'aquí em porto
+  el que vull o faig la consulta que vull» (el valor de l'app és el control i el seguiment; el pressupost es pot fer amb IA i portar-lo en BC3).
+  - Servidor MCP local (stdio, sense dependències) per a Claude Desktop i Claude Code: entra amb el compte de l'usuari (contrasenya xifrada amb
+    Windows a `%USERPROFILE%\.aco-claude\config.json`) i **només llegeix**: `llista_obres`, `resum_obra`, `partides`, `certificacio`.
+    `prepara_bc3` desa un BC3 a `Documents\G3C-Claude` (amb `escriuBc3` de l'app) per importar-lo: mai escriu al núvol.
+  - Proposat, no instal·lat: fase 2, el mateix com a connector de claude.ai per a tots els clients (Edge Function `aco-mcp` amb OAuth); fase 3,
+    «Propostes de Claude» a l'app (safata que l'usuari accepta).
+  - Prova `g3cmcptest` (17, Supabase de proves: protocol, eines, un altre compte no es veu, BC3 que l'app torna a llegir).
