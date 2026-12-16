@@ -6323,3 +6323,17 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     primera factura s'obria cap amunt i se'n veia la meitat); al mòbil, el menú de «＋ Nova factura» s'obre cap a la dreta (sortia per l'esquerra).
   - `theme-v878724.css`. Proves: `v724test` (nova, 23: ordinador 1440 i mòbil 360 en castellà); adaptades `v431`, `v434`, `v684`, `v691`
     («Fer factura» es tria a «＋ Nova factura»), `v590`, `v695` i `v412` (el PDF fora del menú).
+
+**V87.725 · Una sola capçalera per als apartats de l'obra, 1a tanda** (16/12/2026, propostes 1 i 2 de disseny: «Totes sis»).
+  La del Pressupost (blau nit, la icona, el nom i la xifra) i, a sota, la barra de botons amb el principal el primer i en blau. Abans cada
+  apartat tenia la seva: el títol en gris amb els botons al costat (Notes, Actes, Documents, Planning) o el títol a fora (Partes).
+  - `CapApartat878725` (nou) i `Card` amb `cap725` (icona i xifra). Fets: Partes d'obra (xifra: partes), Notes i Actes (xifra: quantes; «Nova
+    nota» / «Nova acta» / «Afegir una acta rebuda» abans de «Llistat»), Documents (xifra: documents) i Planning («Planificar» el primer, en
+    blau; «Dies · Setmanes · Mesos», que sortien com a botons del navegador, amb l'aspecte de «Taula · Gràfic»).
+  - Al mòbil el títol ja no s'amaga (la regla de la V87.453 deia que el deia la tira de dalt; ara la capçalera fosca és la mateixa a tot arreu,
+    com al Pressupost, i el bloc de dalt diu «Dia a dia», no l'apartat).
+  - Les targetes plegables principals (Agenda, Certificacions, Facturació, Despeses, Rendiment) ja eren blau nit en obrir-se (V87.659).
+  - `theme-v878725.css`. Proves: `v725test` (nova, 18: constructora i tècnic a 1440, mòbil de 360 en castellà); adaptades `seguiment321` (la
+    finestra «Feina vençuda» de l'Inici la tapava i els blocs ja no es diuen «Seguiment»), `v453` («Visites» és «Notes» des de la V87.571),
+    `v465`, `v571` («Pressupostos» del menú és un grup), `simple354`, `v365` i `v412` (l'acta la fa el tècnic des de la V87.664 i els botons
+    són a la barra de dalt des de la V87.709). En verd: `notestest`, `v709`, `v664`, `v622`, `partes352`.

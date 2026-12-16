@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.724";
+const APP_VERSION878264="87.725";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -4461,7 +4461,7 @@ function Notes878278({obra={},data={},setData,readOnly=false,start=null,nomesFit
     {modalEnviar664}
   </Card>;
   if(nomesFitxa)return null;
-  return <Card className="notes-v878278" title={t("Notes")} action={<div className="visites-nou-v878309"><button type="button" className="secondary llistat-btn-v878501 llistat-v878616" onClick={()=>setLlistat616(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button>{!readOnly&&<button type="button" className="primary" onClick={nova}><Plus size={16}/> {t("Nova nota")}</button>}</div>}>
+  return <Card className="notes-v878278" title={t("Notes")} cap725={{icona:NotebookPen,xifra:notes.length||""}} action={<div className="visites-nou-v878309">{!readOnly&&<button type="button" className="primary" onClick={nova}><Plus size={16}/> {t("Nova nota")}</button>}<button type="button" className="secondary llistat-btn-v878501 llistat-v878616" onClick={()=>setLlistat616(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button></div>}>
     {llistat616&&<LlistatVisites878616 obra={obra} data={data} nomes="nota" close={()=>setLlistat616(false)}/>}
     {notes.length===0?<Empty text="Encara no hi ha notes en aquesta obra."/>:<div className="notes-list-v878278">{notes.map(n=><button type="button" key={n.id} className="notes-row-v878278" onClick={()=>obrir(n)}>
       <span className="notes-num-v878278">{t("Nota {n}",{n:n.numero})}</span>
@@ -4511,7 +4511,7 @@ function Visites878309({obra,client,data,setData,readOnly=false,openEmail,openDo
       return {...d,actes:[...ll,{id:"acta-rebuda-"+Date.now(),numero:num,data:todayISO8743(),titol:String(f.name||t("Acta rebuda")).replace(/\.[a-z0-9]{2,5}$/i,""),estat:"Rebuda",rebuda878664:true,docs:[{id:"doc-acta-"+Date.now(),nom:f.name||t("Acta"),type:f.type||"",url:r.result,createdAt:now}],createdAt:now,updatedAt:now}],updatedAt:now}})};r.readAsDataURL(f)};
   const treuRebuda664=x=>{if(!confirm(t("Treure l’acta {n}? El document també es treu.",{n:x.num})))return;setData(d=>({...d,actes:(d.actes||[]).filter(a=>a.id!==x.id),updatedAt:new Date().toISOString()}))};
   const buit=nomes==="acta"?(rebudes664?"Encara no hi ha cap acta. Si la direcció de l’obra te n’envia una, la pots afegir aquí.":diuObra878326()?"Encara no hi ha cap acta en aquesta obra.":"Encara no hi ha cap acta en aquest expedient."):nomes==="nota"?(diuObra878326()?"Encara no hi ha notes en aquesta obra.":"Encara no hi ha notes en aquest expedient."):(diuObra878326()?"Encara no hi ha cap visita en aquesta obra.":"Encara no hi ha cap visita en aquest expedient.");
-  return <Card className={"visites-v878309"+(nomes?" nomes-"+nomes+"-v878571":"")} title={nomes==="acta"?t("Actes"):nomes==="nota"?t("Notes"):t("Visites")} action={<div className="visites-nou-v878309"><button type="button" className="secondary llistat-btn-v878501 llistat-v878616" onClick={()=>setLlistat616(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button>{!readOnly&&nomes!=="acta"&&<button type="button" className={nomes?"primary":"secondary"} onClick={()=>nou("nota")}><Plus size={16}/> {nomes?t("Nova nota"):t("Nota")}</button>}{!readOnly&&nomes!=="nota"&&(rebudes664?<label className="primary file-btn-v8761 rebuda-btn-v878664"><Upload size={16} aria-hidden="true"/> {nomes?t("Afegir una acta rebuda"):t("Acta rebuda")}<input type="file" hidden accept="application/pdf,image/*" onChange={e=>{afegeixRebuda664(e.target.files);e.target.value=""}}/></label>:<button type="button" className="primary" onClick={()=>nou("acta")}><Plus size={16}/> {nomes?t("Nova acta"):t("Acta")}</button>)}</div>}>
+  return <Card className={"visites-v878309"+(nomes?" nomes-"+nomes+"-v878571":"")} title={nomes==="acta"?t("Actes"):nomes==="nota"?t("Notes"):t("Visites")} cap725={{icona:nomes==="nota"?NotebookPen:FileText,xifra:items.length||""}} action={<div className="visites-nou-v878309">{!readOnly&&nomes!=="nota"&&(rebudes664?<label className="primary file-btn-v8761 rebuda-btn-v878664"><Upload size={16} aria-hidden="true"/> {nomes?t("Afegir una acta rebuda"):t("Acta rebuda")}<input type="file" hidden accept="application/pdf,image/*" onChange={e=>{afegeixRebuda664(e.target.files);e.target.value=""}}/></label>:<button type="button" className="primary" onClick={()=>nou("acta")}><Plus size={16}/> {nomes?t("Nova acta"):t("Acta")}</button>)}{!readOnly&&nomes!=="acta"&&<button type="button" className={nomes?"primary":"secondary"} onClick={()=>nou("nota")}><Plus size={16}/> {nomes?t("Nova nota"):t("Nota")}</button>}<button type="button" className="secondary llistat-btn-v878501 llistat-v878616" onClick={()=>setLlistat616(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button></div>}>
     {llistat616&&<LlistatVisites878616 obra={obra} data={data} nomes={nomes} close={()=>setLlistat616(false)}/>}
     {items.length===0?<Empty text={buit}/>:<div className="visites-llista-v878309">{items.map(x=>x.rebuda?<div key={x.tipus+x.id} className="visita-v878309 acta rebuda-v878664"><button type="button" className="obre" onClick={()=>obreDataUrl8784291(x.rebuda.nom||t("Acta"),x.rebuda.url)}>
       <b className="tipus">{t("Acta {n}",{n:x.num||"—"})}</b><span className="dia">{fmtDate8761(x.data)}</span><span className="txt">{x.text||x.rebuda.nom}</span><span className="meta"><span className="et-v878664">{t("Rebuda")}</span><Paperclip size={14} aria-hidden="true"/></span></button>
@@ -9144,7 +9144,16 @@ function ComptaTabs878658({screen,nav}){
   return <div className="compta-tabs-v878658" role="tablist" aria-label={t("Comptabilitat")}>{its.map(([k,ic,l])=><button type="button" role="tab" key={k} aria-selected={screen===k} className={screen===k?"on":""} data-curt={k==="Bancs"?t("Caixa"):undefined} onClick={()=>nav(k)}>{ic}<span className={k==="Bancs"?"llarg-v878658":undefined}>{t(l)}</span></button>)}</div>;
 }
 function MB({a,i,l,on}){return <button className={`menu-btn ${a?"active":""}`} title={l} onClick={on}>{i}<span>{l}</span></button>}/* V87.694 · `title`: el nom, amb el menú plegat */
-function Card({title,children,action,className=""}){return <div className={`card ${className}`.trim()}><div className="card-head"><h2>{title}</h2>{action}</div>{children}</div>}
+// V87.725 · Una sola capçalera per a tots els apartats de l'obra (l'Héctor, 16/12/2026, «Totes sis», propostes 1 i 2 de disseny): la del Pressupost
+// —blau nit, la icona, el nom i la xifra— i a sota la barra de botons, amb el principal el primer i en blau. Abans n'hi havia sis de diferents.
+function CapApartat878725({icona:Ic=null,titol,sub=null,xifra=null,botons=null,children=null,className=""}){
+  return <section className={`cap-apartat-v878725 ${className}`.trim()}>
+    <div className="fosca-v878725">{Ic?<Ic size={20} aria-hidden="true"/>:null}<span className="t"><b>{titol}</b>{sub?<small>{sub}</small>:null}</span>{xifra!==null&&xifra!==""&&xifra!==false?<b className="xifra">{xifra}</b>:null}</div>
+    {botons?<div className="barra-v878725">{botons}</div>:null}
+    {children!=null&&children!==false?<div className="cos-v878725">{children}</div>:null}
+  </section>
+}
+function Card({title,children,action,className="",cap725=null}){if(cap725)return <CapApartat878725 className={className} icona={cap725.icona} sub={cap725.sub} xifra={cap725.xifra} titol={title} botons={action}>{children}</CapApartat878725>;return <div className={`card ${className}`.trim()}><div className="card-head"><h2>{title}</h2>{action}</div>{children}</div>}
 // V87.369 · al mòbil, la targeta és una línia plegada (el títol, quants i el primer) i es desplega en tocar-la (l'Héctor: «tot recollit»)
 // V87.432 · l'Héctor (29/10/2026): «remarcar més les targetes principals i anar a menys amb les secundàries… quan desplegues no es
 // distingeix bé on està per tornar a recollir». A baix d'una targeta principal oberta i llarga (més alta que el 70 % de la pantalla), una
@@ -15125,7 +15134,7 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null}){
   return <div className="partes-v878349">
     {/* V87.664 · a l'ordinador, primer el parte del dia, després diversos de cop i al final els llistats (l'Héctor, 26/11/2026); «Diversos dies» passa a
         «Diversos partes de cop» (fer-ne més d'un alhora), amb un altre color que el del dia */}
-    <div className="partes-cap-v878349"><h2>{t("Partes d’obra")}</h2><div className="bts">{/* V87.664.1 · primer el parte, després els llistats, a tots els aparells */}{!readOnly&&<button type="button" className="primary nou" onClick={nou}><Plus size={18} aria-hidden="true"/> {t("Parte d’avui")}</button>}{!readOnly&&!treb&&<button type="button" className="secondary dies-v878572" onClick={()=>{setSel572(null);setDies572(true)}}><CalendarRange size={16} aria-hidden="true"/> {t("Diversos partes de cop")}</button>}{!treb&&partes.length>0&&<button type="button" className="secondary llistat-btn-v878501 llistat-v878622" onClick={()=>setLlistat622(true)}><Printer size={16} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button>}{potPreus&&ps.length>0&&<button type="button" className="secondary preus-btn" onClick={()=>setPreus(true)}><Euro size={16} aria-hidden="true"/> {t("Preus per hora")}</button>}</div></div>
+    <CapApartat878725 className="partes-cap-v878349" icona={ClipboardCheck} titol={t("Partes d’obra")} xifra={partes.length||""} botons={<div className="bts">{/* V87.664.1 · primer el parte, després els llistats, a tots els aparells */}{!readOnly&&<button type="button" className="primary nou" onClick={nou}><Plus size={18} aria-hidden="true"/> {t("Parte d’avui")}</button>}{!readOnly&&!treb&&<button type="button" className="secondary dies-v878572" onClick={()=>{setSel572(null);setDies572(true)}}><CalendarRange size={16} aria-hidden="true"/> {t("Diversos partes de cop")}</button>}{!treb&&partes.length>0&&<button type="button" className="secondary llistat-btn-v878501 llistat-v878622" onClick={()=>setLlistat622(true)}><Printer size={16} aria-hidden="true"/> <span className="tx-v878471">{t("Llistat")}</span></button>}{potPreus&&ps.length>0&&<button type="button" className="secondary preus-btn" onClick={()=>setPreus(true)}><Euro size={16} aria-hidden="true"/> {t("Preus per hora")}</button>}</div>}/>
     {!readOnly&&!treb&&partes.filter(p=>p.estat!=="certificat").length>1&&<div className={"valida-v878572"+(sel572?" on":"")}>{!sel572?<button type="button" className="secondary small" onClick={()=>setSel572(new Set())}><ListChecks size={15} aria-hidden="true"/> {t("Validar de cop")}</button>
       :(()=>{const pend=partes.filter(p=>p.estat!=="certificat");return <><label className="tots"><input type="checkbox" checked={pend.length>0&&pend.every(p=>sel572.has(p.id))} onChange={e=>setSel572(e.target.checked?new Set(pend.map(p=>p.id)):new Set())}/> {t("Tots els per validar ({n})",{n:pend.length})}</label>
         <span className="n">{sel572.size===1?t("1 triat"):t("{n} triats",{n:sel572.size})}</span>
@@ -16574,10 +16583,10 @@ function GanttObraVisual878253({data={},setData,industrials=[]}){
     <i className="today" style={{left:X(today)}}/>
   </div>;
   return <div ref={granRef878321} className={`gantt-v878253 ${gran878321?"gantt-gran-v878321":""} ${esTreballador878326()?"gantt-treb-v878328":""}`}>
-    <Card title={i18nT("Planning de l’obra")} action={<div className="gt-tools-v878253">
+    <Card title={i18nT("Planning de l’obra")} className="gantt-v878725" cap725={{icona:ChartGantt}} action={<div className="gt-tools-v878253">
+      {canEdit&&<button type="button" className="primary planifica-v878725" onClick={()=>setEditing(v=>!v)}>{editing?i18nT("Tancar planificació"):i18nT("Planificar")}</button>}
       <div className="seg gt-vista-v878362" role="group" aria-label={i18nT("Vista")}>{[["taula","Taula"],["grafic","Gràfic"]].map(([k,l])=><button type="button" key={k} aria-pressed={vista878362===k} onClick={()=>posaVista878362(k)}>{i18nT(l)}</button>)}</div>
       {vista878362==="taula"?null:gran878321?<button type="button" className="primary gt-tanca-v878321" onClick={tancaGran878321}>{i18nT("Tancar")}</button>:<button type="button" className="secondary gt-gran-v878321" onClick={obreGran878321}>{i18nT("Pantalla completa")}</button>}
-      {canEdit&&<button type="button" className={editing?"primary":"secondary"} onClick={()=>setEditing(v=>!v)}>{editing?i18nT("Tancar planificació"):i18nT("Planificar")}</button>}
     </div>}>
       {vista878362!=="taula"&&<div className="gt-escala-v878500"><small>{i18nT("Escala")}</small><div className="seg" role="group" aria-label={i18nT("Escala")}>{Object.entries(GANTT_SCALES878253).map(([k,v])=><button type="button" key={k} aria-pressed={scale===k} onClick={()=>{setScale(k);try{localStorage.setItem("aco_gantt_scale_v878253",k)}catch{}}}>{i18nT(v.label)}</button>)}</div></div>}
       <div className="gantt-sum-v878252 resum-v878503">
@@ -25747,7 +25756,7 @@ if(folders.encarrec878441)return <div className="docs-enc-v878441">
         {n===0&&<Empty text="Aquesta carpeta encara no té documents."/>}
       </div><Recollir878432/></details>})}
 </div>;
-return <Card title={t("Documents")} action={esTreballador878326()?null:<div className="actions-inline"><label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" multiple onChange={add}/></label></div>}>{!esTreballador878326()&&<CarpetaObra6900 obra={obra}/>}
+return <Card title={t("Documents")} className="docs-v878725" cap725={{icona:FolderOpen,xifra:(docs.length+generatedDocs878148.length)||""}} action={esTreballador878326()?null:<div className="actions-inline"><label className="primary upload-label"><Upload/> {t("Adjuntar")}<input type="file" multiple onChange={add}/></label></div>}>{!esTreballador878326()&&<CarpetaObra6900 obra={obra}/>}
   {showCfg&&<div className="storage-config"><b>{t("Configuració opcional Supabase Storage")}</b><p>{t("Si no configures Storage, els originals es guarden en local IndexedDB d’aquest navegador. Cada document queda vinculat a l’expedient i a una carpeta documental.")}</p><div className="form-grid no-pad"><label><span>{t("URL Supabase")}</span><input value={cfg.url} onChange={e=>setCfg({...cfg,url:e.target.value})}/></label><label><span>{t("Anon key")}</span><input value={cfg.key} onChange={e=>setCfg({...cfg,key:e.target.value})}/></label><label><span>{t("Bucket")}</span><input value={cfg.bucket} onChange={e=>setCfg({...cfg,bucket:e.target.value})}/></label></div><button className="primary" onClick={saveCfg}>{t("Guardar configuració")}</button></div>}
   {status&&<div className="doc-status-v38">{status}</div>}
   <div className={"documents-pro-v87152 docs-md-v878365"+(obert878365?" amb-sel":"")}>
@@ -26012,7 +26021,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.724",
+    app_version:"87.725",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

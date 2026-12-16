@@ -1,7 +1,7 @@
 {
   "name": "app-control-obres-v87-259-compartits",
   "private": true,
-  "version": "87.724",
+  "version": "87.725",
   "type": "module",
   "scripts": {
     "dev": "vite",
