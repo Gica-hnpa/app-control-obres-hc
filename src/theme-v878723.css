@@ -1,0 +1,34 @@
+/* ── V87.723 · La taula de la certificació sencera a l'ordinador (l'Héctor, 16/12/2026, «Totes sis» de l'auditoria de disseny). A 1440 px la
+   taula necessitava 1.226 px i en tenia 1.071: la columna «Import» del total a origen quedava tallada per la dreta i no es podia lliscar.
+   Ara les 12 columnes de xifres fan l'amplada del text més llarg que hi ha de cabre (import de 999.999,99 €, quantitat de 12.345,67,
+   «100,00%», codi «E222142A»), mesurat amb la lletra de la taula, i el concepte s'adapta a l'espai que queda (dues o tres línies).
+   Les 15 columnes de sempre, en el mateix ordre. Tres trams:
+   · 1600 px o més: lletra d'11,2 px, com fins ara.  · 1400–1599 px: 10,5 px.  · 1101–1399 px: 10 px.
+   · Per sota de 1320 px, si no hi cap, la taula es llisca de costat dins del seu requadre (no la pàgina sencera).
+   · A 1100 px o menys, les targetes de sempre. ── */
+@media (min-width:1101px){
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69{
+    grid-template-columns:68px 36px minmax(120px,1fr) 64px 70px 84px 64px 58px 84px 92px 58px 84px 64px 58px 84px!important}
+  /* xifres: menys marge als costats perquè hi càpiguen senceres */
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69>div:nth-child(n+4){padding-left:3px!important;padding-right:3px!important}
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69.header>div{padding-left:2px!important;padding-right:2px!important}
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69.group>div{white-space:normal!important;line-height:1.25}
+  /* la quantitat d'aquesta certificació: «12.345,67» sencer (el botó per editar-la i, editant, la casella, que deixa lloc al ∑) */
+  html:root:root body .cert-grid-wrap-v69 .cert-current-cell-v8780 .cert-edit-input-v69{padding-left:2px!important;padding-right:22px!important}
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69.row .cert-q-v878364{font-size:11.5px!important;padding:2px 5px!important;min-width:0!important;max-width:100%}
+}
+@media (min-width:1400px) and (max-width:1599px){
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69{font-size:10.5px!important;
+    grid-template-columns:64px 34px minmax(110px,1fr) 60px 66px 80px 60px 55px 80px 90px 55px 80px 60px 55px 80px!important}
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69.header>div{font-size:10.5px!important}
+}
+@media (min-width:1101px) and (max-width:1399px){
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69{font-size:10px!important;
+    grid-template-columns:62px 32px minmax(100px,1fr) 58px 62px 76px 58px 53px 76px 90px 53px 76px 58px 53px 76px!important}
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69.header>div{font-size:10px!important}
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69.group>div{font-size:10px!important}
+}
+@media (min-width:1101px) and (max-width:1319px){
+  html:root:root body .cert-grid-wrap-v69{overflow-x:auto!important}
+  html:root:root body .cert-grid-wrap-v69 .cert-grid-v69,html:root:root body .cert-grid-wrap-v69>.cert-cols-v878582{min-width:983px!important}
+}

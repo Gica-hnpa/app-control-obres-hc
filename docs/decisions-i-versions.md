@@ -6295,3 +6295,14 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Rajoles de xifres (`.xifres-v878426 .x.act`): la primera («Pressupost d'obra» a Facturació de l'obra, «Previsió final» al Rendiment, «Saldo
     d'avui» a Caixa, «Factures emeses» a Gestoria) tenia el fons blau clar i semblava triada; no es pot triar → blanca com les altres, amb la
     franja blava a l'esquerra. `theme-v878722.css`. Proves: `v722test` (nova, 8) i `v526test` al dia.
+
+**V87.723 · La taula de la certificació sencera a l'ordinador** (16/12/2026, 2a de les 6 propostes de disseny). A 1440 px la taula necessitava
+  1.226 px i en tenia 1.071 (`.cert-grid-wrap-v69` amb `overflow-x:visible` des de la V87.130): l'«Import» del total a origen quedava tallat i no
+  es podia lliscar.
+  - `theme-v878723.css`: les 12 columnes de xifres fan l'amplada del text més llarg que hi ha de cabre (mesurat amb la lletra de la taula: import de
+    999.999,99 €, quantitat de 12.345,67, «100,00%», codi «E222142A»), 3 px de marge als costats, i el concepte s'adapta a l'espai que queda
+    (`minmax(…,1fr)`, dues o tres línies). Les 15 columnes de sempre. Trams: ≥1600 px lletra d'11,2 px; 1400–1599, 10,5 px; 1101–1399, 10 px.
+  - Per sota de 1320 px, si no hi cap, la taula es llisca de costat dins del seu requadre (`overflow-x:auto` i `min-width:983px`); per sobre no, perquè
+    un requadre que llisca desenganxa la capçalera de columnes fixa (V87.582). A 1100 px o menys, les targetes de sempre.
+  - La casella per escriure la quantitat d'aquesta certificació deixa 2+22 px (el ∑ hi va a sobre): «12.345,67» sencer.
+  - Proves: `v723test` (nova, 32: 1920, 1600, 1440, 1366, 1280 i 1180 px, consultant i editant, amb una partida de 456.789,79 €; mòbil).
