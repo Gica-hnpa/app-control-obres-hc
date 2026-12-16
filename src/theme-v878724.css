@@ -1,0 +1,35 @@
+/* V87.724 · Facturació del tècnic (proposta 3 de disseny, «Totes sis», 16/12/2026): un sol «＋ Nova factura» (blau, el primer de la barra) amb el
+   que hi ha per facturar a dins, i a cada fila «PDF · Opcions» (abans cinc botons i, al mòbil, «⋯»). L'estat del cobrament es toca, com a Facturació. */
+html:root body .acc-v878724{flex-wrap:nowrap}
+html:root body .acc-v878724>.nova-v878724{order:-1}
+html:root:root body details.nova-v878724>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--co-accent,#1D4ED8);border-radius:8px;background:var(--co-accent,#1D4ED8);color:#fff;font-family:var(--co-display);font-weight:600;font-size:16px;letter-spacing:.01em;white-space:nowrap;cursor:pointer}
+html:root:root body details.nova-v878724>summary::-webkit-details-marker{display:none}
+html:root:root body details.nova-v878724>summary *{color:#fff!important;stroke:#fff!important}
+html:root:root body details.nova-v878724>summary .fl-v878385{border-color:#fff!important}
+html:root:root body details.nova-v878724>summary:hover{filter:brightness(1.08)}
+html:root:root body details.nova-v878724{position:relative}
+html:root:root body details.nova-v878724 .action-menu-panel-v87213{right:0;left:auto;min-width:min(330px,calc(100vw - 24px))}
+html:root:root body details.nova-v878724 .op-v878724{display:flex!important;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left}
+html:root:root body details.nova-v878724 .op-v878724>span{flex:1;min-width:0}
+html:root:root body details.nova-v878724 .op-v878724>b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+html:root:root body details.nova-v878724 .op-v878724.blanc{border-top:1px solid var(--co-line,#D5DCE4)}
+/* al mòbil la barra va a l'esquerra: el menú s'obre cap a la dreta (abans sortia per l'esquerra de la pantalla) */
+@media (max-width:760px){html:root:root body details.nova-v878724 .action-menu-panel-v87213{left:0;right:auto;min-width:0;width:calc(100vw - 64px);max-width:320px}}
+
+/* les accions de cada fila: «PDF» i «Opcions ▾», a l'ordinador, l'iPad i el mòbil */
+html:root:root body .fila-acc-v878724{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap}
+html:root:root body .fila-acc-v878724>.pdf-v878724{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+html:root:root body details.opcions-v878724{position:relative;display:inline-block;width:auto;border:0;padding:0;background:none}
+html:root:root body details.opcions-v878724>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--co-line-strong,#AEB8C4);border-radius:8px;background:#fff;color:var(--co-ink,#16263D);font-weight:600;white-space:nowrap;cursor:pointer}
+html:root:root body details.opcions-v878724>summary::-webkit-details-marker{display:none}
+html:root:root body details.opcions-v878724 .action-menu-panel-v87213{right:0;left:auto}
+html:root:root body .facturacio-v878337 .fe-row .acc details.opcions-v878724>summary{width:auto;min-width:0;min-height:36px;padding:0 12px;font-size:13px}
+/* una targeta plegable oberta no retalla el menú que s'hi obre (a Facturació, el de la primera factura s'obria cap amunt i en quedava la meitat
+   amagada; dins de l'obra ja era així des de la V87.451) */
+html:root:root body .main details.card.bloc-v878426[open]:has(.action-menu-v87213[open]){overflow:visible}
+
+/* l'estat del cobrament de la factura de l'expedient, un botó que obre el cobrament */
+html:root:root body button.cob-btn-v878724{display:inline-flex;align-items:center;align-self:flex-start;min-height:32px;margin-top:4px;padding:2px 12px;border:0;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:none}
+html:root:root body button.cob-btn-v878724.si{background:#DCFCE7;color:#166534}
+html:root:root body button.cob-btn-v878724:focus-visible{outline:2px solid var(--co-accent);outline-offset:2px}
+@media (hover:none) and (pointer:coarse){html:root:root body button.cob-btn-v878724{min-height:36px}}

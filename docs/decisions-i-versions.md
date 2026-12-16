@@ -6306,3 +6306,20 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     un requadre que llisca desenganxa la capçalera de columnes fixa (V87.582). A 1100 px o menys, les targetes de sempre.
   - La casella per escriure la quantitat d'aquesta certificació deixa 2+22 px (el ∑ hi va a sobre): «12.345,67» sencer.
   - Proves: `v723test` (nova, 32: 1920, 1600, 1440, 1366, 1280 i 1180 px, consultant i editant, amb una partida de 456.789,79 €; mòbil).
+  - Proves velles al dia: `v582`, `v694`, `v707`, `v721` i `v709` (aquesta esperava «Imprimir», que des de la V87.719 es diu «PDF»).
+
+**V87.724 · Facturació del tècnic: un sol «＋ Nova factura» i «PDF · Opcions» a cada fila** (16/12/2026, 3a de les 6 propostes de disseny).
+  Abans, a «El meu encàrrec › Factures» hi havia tres maneres de fer una factura («Fer factura» a «Per facturar», «Fer factura» a cada pressupost
+  d'honoraris i «Nova factura» a la llista) i cinc botons a cada factura («Apuntar el cobrament», «Veure PDF», «Editar», «Enviar», «Eliminar»;
+  al mòbil, «⋯»); a Facturació, «PDF · Enviar · ⋯» i «Imprimir» al menú, que repetia el PDF.
+  - `FacturesEncarrec878431`: «Per facturar» només informa (sense botons). `FacturesTecniques8738` rep `nova724` (el que hi ha per facturar):
+    «＋ Nova factura» és el primer de la barra, en blau, i obre «Hores i despeses · import», «Pressupost d'honoraris P-… · import» i «Factura en
+    blanc». Sense res per facturar (encàrrecs tècnics com la cèdula), és un botó que obre el formulari de sempre.
+  - Cada factura de l'expedient i cada pressupost d'honoraris: «PDF» i «Opcions ▾» (factura: Apuntar el cobrament, Enviar, Editar, Eliminar;
+    pressupost: Acceptar, Fer factura, Enviar, Editar, Eliminar), igual a l'ordinador, l'iPad i el mòbil. L'estat «Pendent de cobrar / Cobrada …»
+    de la factura és un botó que obre el cobrament, com a Facturació.
+  - Facturació: «PDF · Opcions» (Enviar, Obrir a l'expedient, Marcar com a emesa, Anul·lar…), sense «Imprimir».
+  - Arreglat de passada: una targeta plegable oberta (`details.card.bloc-v878426`) ja no retalla el menú que s'hi obre (a Facturació, el de la
+    primera factura s'obria cap amunt i se'n veia la meitat); al mòbil, el menú de «＋ Nova factura» s'obre cap a la dreta (sortia per l'esquerra).
+  - `theme-v878724.css`. Proves: `v724test` (nova, 23: ordinador 1440 i mòbil 360 en castellà); adaptades `v431`, `v434`, `v684`, `v691`
+    («Fer factura» es tria a «＋ Nova factura»), `v590`, `v695` i `v412` (el PDF fora del menú).

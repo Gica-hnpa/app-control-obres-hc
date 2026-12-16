@@ -6906,6 +6906,7 @@ export default {
   "El que s’ha certificat no és el que diu la partida. Vols que la partida digui el mateix?": "Lo que se ha certificado no es lo que dice la partida. ¿Quieres que la partida diga lo mismo?",
   "Des d’un Excel o BC3": "Desde un Excel o BC3",
   "Des d’un Excel": "Desde un Excel",
+  "Factura en blanc": "Factura en blanco",
   "Des de l’arxiu {n}": "Desde el archivo {n}",
   "Partides noves i per administració. La quantitat no canvia.": "Partidas nuevas y por administración. La cantidad no cambia.",
   "— Cap línia de l’arxiu —": "— Ninguna línea del archivo —",
