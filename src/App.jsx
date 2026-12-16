@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.725";
+const APP_VERSION878264="87.726";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -18617,8 +18617,8 @@ function Industrials878608({obra,data={},setData,readOnly=false,industrials=[],n
     </div>};
   return <div className="stack industrials-v878608">
     {llegeix6762&&<p className="llegint-v8786762" role="status">{t("Llegint l’oferta…")}</p>}
+    {nomesCap==null&&<CapApartat878725 className="ind-cap-v878726" icona={HardHat} titol={t("Comparatiu d’industrials")} botons={readOnly?null:<button type="button" className="primary nou-cap-v878669" onClick={()=>setNouCap(true)}><Plus size={16} aria-hidden="true"/> {t("Capítol")}</button>}/>}
     {nomesCap==null&&<div className="ind-cap-top-v878669">
-      {!readOnly&&<button type="button" className="primary nou-cap-v878669" onClick={()=>setNouCap(true)}><Plus size={16} aria-hidden="true"/> {t("Capítol")}</button>}
       <div className="ind-xifres-v878608">
         <div><small>{t("Pressupost")}</small><b>{money(pres)}</b></div>
         <div><small>{t("Ofertes")}</small><b>{ofertes.length}</b></div>
@@ -19314,7 +19314,7 @@ function Amidaments878328({fase878342="principal",obra,data={},setData,partidaLi
   </details>
   </>;
   return <div className="amid-v878328 amid-v878435">
-    {!readOnly&&<div className="amid-eines-v878328 amid-barra-v878435">{linies.length>0?<><span className="amid-passar-v878328"><button type="button" className="primary" onClick={()=>setPassar(true)}><Calculator size={15} aria-hidden="true"/> {t("Passar-ho a pressupost")}</button></span><label className="button secondary tria-v878328 altre-v878672"><Upload size={15} aria-hidden="true"/>{llegint?t("Llegint…"):t("Llegir un altre arxiu")}{fileInput878462}</label>{planolBtn513}<ActionMenu87213 className="descarrega-v878672" label={<><Download size={16} aria-hidden="true"/> {t("Descarregar")}</>}><button type="button" className="desc-xlsx-v878648" onClick={()=>excelAmid878648(linies,[obra?.nom,t("Amidaments")].filter(Boolean).join(" · "))}><FileSpreadsheet size={15} aria-hidden="true"/> {t("Descarregar en Excel")}</button><button type="button" className="desc-bc3-v878648" onClick={()=>bc3Amid878648(linies,[obra?.nom,t("Amidaments")].filter(Boolean).join(" · "))}><FileCode size={15} aria-hidden="true"/> {t("Descarregar en BC3")}</button></ActionMenu87213></>:<>{tria}{planolBtn513}</>}</div>}
+    <CapApartat878725 className="amid-cap-v878726" icona={Ruler} titol={t("Amidaments")} xifra={linies.length||""} botons={readOnly?null:<div className="amid-eines-v878328 amid-barra-v878435">{linies.length>0?<><span className="amid-passar-v878328"><button type="button" className="primary" onClick={()=>setPassar(true)}><Calculator size={15} aria-hidden="true"/> {t("Passar-ho a pressupost")}</button></span><label className="button secondary tria-v878328 altre-v878672"><Upload size={15} aria-hidden="true"/>{llegint?t("Llegint…"):t("Llegir un altre arxiu")}{fileInput878462}</label>{planolBtn513}<ActionMenu87213 className="descarrega-v878672" label={<><Download size={16} aria-hidden="true"/> {t("Descarregar")}</>}><button type="button" className="desc-xlsx-v878648" onClick={()=>excelAmid878648(linies,[obra?.nom,t("Amidaments")].filter(Boolean).join(" · "))}><FileSpreadsheet size={15} aria-hidden="true"/> {t("Descarregar en Excel")}</button><button type="button" className="desc-bc3-v878648" onClick={()=>bc3Amid878648(linies,[obra?.nom,t("Amidaments")].filter(Boolean).join(" · "))}><FileCode size={15} aria-hidden="true"/> {t("Descarregar en BC3")}</button></ActionMenu87213></>:<>{tria}{planolBtn513}</>}</div>}/>
     {planol513&&<PlanolIa878513 obra={obra} close={()=>setPlanol513(false)} onAfegeix={aplicaPlanol513}/>}
       <div className="amid-cos-v878328">
       {err&&<p className="amid-err-v878328">{err}</p>}
@@ -26021,7 +26021,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.725",
+    app_version:"87.726",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -30092,8 +30092,8 @@ function Albarans878259({obres=[],clients=[],odata={},openObra,obraId:fixedObra=
   function open(a){setEdit({...a,foto:lsGet8779(albaraFotoKey878259(a.id),""),pdf:a.tePdf?lsGet8779(albaraPdfKey878259(a.id),""):""})}
   function veure878461(a){const pdf=a?.tePdf&&!a?.teFoto?lsGet8779(albaraPdfKey878259(a.id),""):"";if(pdf)obreDataUrl8784291(([a.proveidor,a.numero].filter(Boolean).join(" · ")||i18nT("Document"))+".pdf",pdf);else setDoc878348(a)}
   return <div className={`albarans-v878259 despeses-v878311 ${fixedObra?"alb-obra-v878279":""}${obra426?" desp-obra-v878426":""}`}>{llistat501&&llistatDesp501()}
-    <div className="alb-head">
-      {fixedObra?<div><h2 className="alb-obra-title-v878279">{mevesObra?((()=>{const o=obres.find(x=>x.id===fixedObra);return o&&!esTecnicPur878332(o)})()?i18nT("Les meves despeses"):i18nT("Despeses de l’expedient")):i18nT("Despeses d’aquesta obra")}</h2></div>:<div><h1>{meves?i18nT("Les meves despeses"):i18nT("Despeses")}</h1></div>}
+    <div className={`alb-head${fixedObra?" cap-fosca-v878726":""}`}>
+      {fixedObra?<div>{/* V87.726 · la capçalera dels altres apartats (V87.725) */}<Wallet size={20} aria-hidden="true" className="ic-v878726"/><h2 className="alb-obra-title-v878279">{mevesObra?((()=>{const o=obres.find(x=>x.id===fixedObra);return o&&!esTecnicPur878332(o)})()?i18nT("Les meves despeses"):i18nT("Despeses de l’expedient")):i18nT("Despeses d’aquesta obra")}</h2></div>:<div><h1>{meves?i18nT("Les meves despeses"):i18nT("Despeses")}</h1></div>}
       <div className="actions">
         {/* V87.367 · icona + paraula (opció B de l'Héctor, 23/10/2026) i una sola línia: «Fer foto» i «Adjuntar» a la vista, la resta a «Accions» */}
         {/* V87.610 · dins de l'expedient del tècnic, el llistat en PDF de les seves despeses (abans no n'hi havia) */}

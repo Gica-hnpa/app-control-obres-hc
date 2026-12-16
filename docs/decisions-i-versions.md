@@ -6337,3 +6337,14 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
     finestra «Feina vençuda» de l'Inici la tapava i els blocs ja no es diuen «Seguiment»), `v453` («Visites» és «Notes» des de la V87.571),
     `v465`, `v571` («Pressupostos» del menú és un grup), `simple354`, `v365` i `v412` (l'acta la fa el tècnic des de la V87.664 i els botons
     són a la barra de dalt des de la V87.709). En verd: `notestest`, `v709`, `v664`, `v622`, `partes352`.
+
+**V87.726 · La capçalera fosca, 2a tanda** (16/12/2026, propostes 1 i 2 de disseny).
+  - Despeses de l'obra (constructora) i «Les meves despeses» de l'expedient (tècnic): banda blau nit amb la icona, el nom i el total (el total
+    hi va per CSS, el DOM no canvia); a sota la barra amb «＋ Afegir» / «＋ Nova despesa» el primer i «Llistat» al final. Al mòbil el títol ja
+    no s'amaga (abans, V87.453: «el total i Opcions en una línia, sense el títol»).
+  - Amidaments i Comparatiu d'industrials: `CapApartat878725` amb «Llegir PDF, Excel o BC3» / «＋ Capítol» a la barra; les xifres del
+    comparatiu (Pressupost · Ofertes · Adjudicat), a sota com fins ara (sense repetir-les a la capçalera).
+  - «El meu encàrrec» del tècnic (Hores, Despeses, Factures…): la targeta oberta en blau nit amb el text blanc (abans, blau fort).
+  - Inventari de tots els apartats (`tools/proves/v726inv.mjs`, només mira): la resta ja tenien la capçalera blau nit (targetes plegables obertes).
+  - `theme-v878726.css`. Proves: `v726test` (nova, 13: constructora i tècnic a 1440, mòbil de 360 en castellà); adaptada `v453` (Despeses amb
+    el títol a la banda fosca); arreglades `seguiment321` (espera la finestra «Feina vençuda») i `v571` (s'havia espatllat en adaptar-la a la 725).

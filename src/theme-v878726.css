@@ -1,0 +1,28 @@
+/* V87.726 · Una sola capçalera per als apartats de l'obra, 2a tanda (propostes 1 i 2 de disseny, «Totes sis», 16/12/2026) */
+
+/* Despeses de l'obra i «Les meves despeses» de l'expedient: blau nit amb la icona, el nom i el total; a sota, la barra amb el principal el primer */
+html:root:root body .alb-head.cap-fosca-v878726{display:block!important;position:relative;border:1.5px solid var(--co-nit)!important;border-radius:8px!important;background:#FFFFFF!important;margin:0 0 14px!important;padding:0!important;box-shadow:none!important;overflow:visible}
+html:root:root body .alb-head.cap-fosca-v878726>div:first-child{display:flex!important;align-items:center;gap:10px;min-height:58px;padding:15px 150px 11px 16px!important;margin:0!important;background:var(--co-nit)!important;color:#FFFFFF!important;border-radius:6px 6px 0 0;box-shadow:inset 0 4px 0 var(--co-accent)}
+html:root:root body .alb-head.cap-fosca-v878726>div:first-child>svg{flex:0 0 auto;color:#FFFFFF}
+html:root:root body .alb-head.cap-fosca-v878726 .alb-obra-title-v878279{display:block!important;margin:0!important;font:600 18.5px/1.2 var(--co-display)!important;letter-spacing:0!important;color:#FFFFFF!important}
+html:root:root body .alb-head.cap-fosca-v878726>.actions{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:8px!important;padding:10px 12px!important;margin:0!important;width:auto!important;background:transparent!important}
+html:root:root body .alb-head.cap-fosca-v878726>.actions>.tot-v878426{position:absolute;top:19px;right:16px;margin:0!important;color:#FFFFFF!important;font:700 16px var(--app-font)!important;font-variant-numeric:tabular-nums}
+html:root:root body .alb-head.cap-fosca-v878726>.actions>.llistat-v878610{order:9}
+html:root:root body .alb-head.cap-fosca-v878726>.actions>.rep-v878461{order:10}
+html:root:root body .alb-head.cap-fosca-v878726>.actions>:is(button,label,details){min-height:40px}
+@media (max-width:760px){
+  html:root:root body .alb-head.cap-fosca-v878726>div:first-child{min-height:50px;padding:12px 120px 9px 12px!important}
+  html:root:root body .alb-head.cap-fosca-v878726 .alb-obra-title-v878279{font-size:17px!important}
+  html:root:root body .alb-head.cap-fosca-v878726>.actions{padding:8px 10px!important}
+  html:root:root body .alb-head.cap-fosca-v878726>.actions>.tot-v878426{top:15px;right:12px;font-size:15px!important}
+}
+
+/* Amidaments i Comparatiu: la capçalera i, a sota, el contingut de sempre */
+html:root:root body .amid-cap-v878726>.barra-v878725>.amid-eines-v878328{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0!important;padding:0!important;border:0!important;background:transparent!important;width:100%}
+html:root:root body .ind-cap-top-v878669:not(:has(>:not(.ind-xifres-v878608))){display:block}
+
+/* «El meu encàrrec» del tècnic (Hores, Despeses, Factures…): la targeta oberta en blau nit, com totes (abans, blau fort) */
+html:root:root body .hon-raj-v878526.plega-v878606>button.active{background:var(--co-nit)!important;border-color:var(--co-nit)!important;color:#FFFFFF!important;box-shadow:inset 0 4px 0 var(--co-accent)!important}
+html:root:root body .hon-raj-v878526.plega-v878606>button.active *{color:#FFFFFF!important}
+html:root:root body .hon-raj-v878526.plega-v878606>button.active svg{color:#FFFFFF!important}
+html:root:root body .hon-raj-v878526.plega-v878606>button.active>:first-child:not(:only-child){background:rgba(255,255,255,.14)!important}
