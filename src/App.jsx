@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.726";
+const APP_VERSION878264="87.727";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -19610,7 +19610,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   useEffect(()=>{if(!com878346.on||!potCom878614||editBudget8760b||clientMode||pendentEditar878346||reaplica878346!=null)return;if(com878346.ps.some(r=>r.puOrig878346==null))aplicaComissio878346(com878346.pct)},[data.partides,editBudget8760b]);
   const [capNameDraft8761,setCapNameDraft8761]=useState({});
   useEffect(()=>{
-    if(!editBudget8760b){setCapNameDraft8761({});setOpenBudgetRow87173(null);setDescompostModal87173(null);}
+    // V87.727 · i la fitxa de consulta tampoc: s'havia obert abans d'«Editar» i, en desar, tornava a sortir a la dreta (l'Héctor, 16/12/2026)
+    if(!editBudget8760b){setCapNameDraft8761({});setOpenBudgetRow87173(null);setDescompostModal87173(null);setFitxa426(null);}
   },[editBudget8760b]);
   const currentClientId87196=String(client?.id||"");
   const [libraryOpen87115,setLibraryOpen87115]=useState(false);
@@ -21338,7 +21339,7 @@ function AdminMonthlyCostModal878127({certNum,initial={},close,save,split,capOpt
   }
   function upd(id,k,v){setLines(p=>p.map(l=>l.id===id?{...l,[k]:v}:l))}
   function add(){setLines(p=>[...p,{id:"adm-m-"+Date.now()+"-"+p.length,concepte:"",data:todayISO8743(),horesOficial:"",horesAjudant:"",material:"",materials:[]}])}
-  function del(id){if(lines.length<=1)return;setDeletedLineIds87219(old=>[...new Set([...old,String(id)])]);setLines(p=>p.filter(l=>l.id!==id))}
+  function del(id){/* V87.727 · també l'última (abans no es podia: la partida quedava per administració per sempre) */setDeletedLineIds87219(old=>[...new Set([...old,String(id)])]);setLines(p=>p.filter(l=>l.id!==id))}
   function toggleSplitLine87223(id){setSplitSelected87223(list=>list.includes(id)?list.filter(value=>value!==id):[...list,id])}
   function materialRows878131(id){return (lines.find(l=>l.id===id)?.materials)||[]}
   function materialTotalLine878131(l){return adminMaterialSum878131(l)}
@@ -21367,7 +21368,7 @@ function AdminMonthlyCostModal878127({certNum,initial={},close,save,split,capOpt
     const normalized=lines.map(l=>({...l,material:String(materialTotalLine878131(l))}));
     storeHistories878131(normalized);
     try{localStorage.setItem(cfgKey,JSON.stringify({costOficial:meta.costOficial,costAjudant:meta.costAjudant}))}catch{}
-    save({...meta,lines:normalized,total,totalOficial,totalAjudant,totalMaterial,deletedLineIds:deletedLineIds87219});
+    save({...meta,lines:normalized,total,totalOficial,totalAjudant,totalMaterial,deletedLineIds:deletedLineIds87219,treure727:lines.length===0});
   }
   function printCurrent878131(){const normalized=lines.map(l=>({...l,material:String(materialTotalLine878131(l))}));storeHistories878131(normalized);printAdminMonthly878131({certNum,meta,lines:normalized,totalOficial,totalAjudant,totalMaterial,total,lineTotal});}
   function confirmSplit87223(){
@@ -21420,7 +21421,7 @@ function AdminMonthlyCostModal878127({certNum,initial={},close,save,split,capOpt
       {splitOpen87223&&<div className="admin-split-panel-v87223"><div><b>{t("Crear una altra partida amb les feines marcades")}</b><span>{t("Les línies seleccionades es mouran a la partida nova. Les altres continuaran aquí; no hauràs de reintroduir res.")}</span></div><label><span>{t("Capítol")}</span><select value={splitDraft87223.cap} onChange={e=>setSplitDraft87223(d=>({...d,cap:e.target.value}))}>{capList.map(cap=><option key={cap} value={cap}>{i18nT(cap)}</option>)}</select></label><label><span>{t("Codi partida nova")}</span><input value={splitDraft87223.codi} onChange={e=>setSplitDraft87223(d=>({...d,codi:e.target.value}))}/></label><label className="wide"><span>{t("Nom partida nova")}</span><input value={splitDraft87223.concepte} onChange={e=>setSplitDraft87223(d=>({...d,concepte:e.target.value}))}/></label><div className="admin-split-actions-v87223"><button type="button" className="secondary" onClick={()=>{setSplitOpen87223(false);setSplitSelected87223([])}}>{t("Cancel·lar divisió")}</button><button type="button" className="primary" onClick={confirmSplit87223}>{t("Crear partida amb")} {splitSelected87223.length} {t("línia/es")}</button></div></div>}
       {materialLine878131&&<div className="admin-material-panel-v878131"><div className="admin-material-panel-head-v878131"><b>{t("Materials de:")} {materialLine878131.concepte||t("línia sense concepte")}</b><button type="button" className="secondary small" onClick={()=>setMaterialEditId878131(null)}>{t("Tancar materials")}</button></div><table className="mat-qp-v878708"><thead><tr><th>{t("Concepte material")}</th><th>{t("Unitats")}</th><th>{t("Preu unitat")}</th><th>{t("Import")}</th><th></th></tr></thead><tbody>{materialRows878131(materialLine878131.id).map(m=><tr key={m.id}><td><input list={materialDatalistId878131} value={m.concepte||""} onChange={e=>updMaterial878131(materialLine878131.id,m.id,"concepte",e.target.value)} placeholder={t("Ex: sacs morter, lloguer, runa...")}/></td><td><NumIn878584 inputMode="decimal" aria-label={t("Unitats")} value={m.q||""} onChange={e=>updMaterial878131(materialLine878131.id,m.id,"q",e.target.value)}/></td><td><NumIn878584 inputMode="decimal" aria-label={t("Preu unitat")} value={m.pu||""} onChange={e=>updMaterial878131(materialLine878131.id,m.id,"pu",e.target.value)}/></td><td>{(parseNum8770(m.q)||0)&&(parseNum8770(m.pu)||0)?<b className="imp-auto-v878708">{money(parseNum8770(m.import)||0)}</b>:<NumIn878584 inputMode="decimal" aria-label={t("Import")} value={m.import||""} onChange={e=>updMaterial878131(materialLine878131.id,m.id,"import",e.target.value)}/>}</td><td><button type="button" className="danger small" onClick={()=>delMaterial878131(materialLine878131.id,m.id)}>{t("Eliminar")}</button></td></tr>)}</tbody><tfoot><tr><th colSpan="3">{t("Total materials")}</th><th>{money(materialTotalLine878131(materialLine878131))}</th><th></th></tr></tfoot></table><button type="button" className="secondary small" onClick={()=>addMaterial878131(materialLine878131.id)}>{t("+ Afegir material")}</button></div>}
     </div>
-    <div className="modal-actions"><button type="button" className="secondary" onClick={add}>{t("+ Afegir una altra feina")}</button>{meta.sourceRowId&&meta.sourceRowIsCertOnly&&lines.length>1&&<button type="button" className="secondary" onClick={()=>setSplitOpen87223(v=>!v)}>{t("Dividir en diverses partides")}</button>}<button type="button" className="secondary" onClick={printCurrent878131}>{t("Imprimir quadre justificatiu")}</button><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={saveAndClose}>{t("Guardar canvis sense perdre línies")}</button></div>
+    <div className="modal-actions"><button type="button" className="secondary" onClick={add}>{t("+ Afegir una altra feina")}</button>{meta.sourceRowId&&meta.sourceRowIsCertOnly&&lines.length>1&&<button type="button" className="secondary" onClick={()=>setSplitOpen87223(v=>!v)}>{t("Dividir en diverses partides")}</button>}<button type="button" className="secondary" onClick={printCurrent878131}>{t("Imprimir quadre justificatiu")}</button><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={saveAndClose}>{lines.length===0?t("Treure l’administració de la partida"):t("Guardar canvis sense perdre línies")}</button></div>
   </Modal>
 }
 
@@ -21820,7 +21821,7 @@ const ambFact878364=!clientMode&&!!obraData&&(faOk878440||certs.some(c=>faDe8783
 // V87.721 · mentre s'escriuen les quantitats, la provisió de fons es descompta en viu (abans, la fila es quedava a 0 fins a «Guardar canvis»):
 // les quantitats de l'esborrany es posen com en desar (updateCert) i es torna a calcular la provisió. Només per veure-ho; es desa igual que abans.
 const viu878721=(()=>{const ps=data.partides||[];if(!editing||!draft||!Object.keys(draft).length||!ps.some(esProv878712))return ps;const bid=data.activeBudgetIdObra||"principal";
-  const amb=ps.map(r=>{if(esProv878712(r)||(r.budgetId||"principal")!==bid||draft[r.codi]===undefined)return r;const v=parseNum8770(draft[r.codi]);return Number.isFinite(v)?posaQCert878439(r,"cert_"+certNum,v):r});
+  const amb=ps.map(r=>{if(esProv878712(r)||(r.budgetId||"principal")!==bid||draft[r.codi]===undefined)return r;const v=r2c878521(parseNum8770(draft[r.codi]));return Number.isFinite(v)?posaQCert878439(r,"cert_"+certNum,v):r});
   try{return provisions878712({...data,partides:amb}).partides||amb}catch{return ps}})();
 let allRows878132=sortPartides878132(viu878721);
 let hiddenCount878132=allRows878132.filter(r=>isCertHidden878132(r,certNum)).length;
@@ -22026,7 +22027,7 @@ function certPdfDoc878407(mode="origen"){
   const fin423=previsio878423(allPrintRows.map(r=>({r,qc:+r.qOrigen||0,cert:+r.impOrigen||0,qAct:+r.qAct||0,impAct:+r.impActual||0})),iniPres878412(data));
   return ({type:"certificacio",autoPrint:false,printMode,fin423,certSig878408:printMode==="origen"?sigs408:[],title:printMode==="actual"?`CERTIFICACIÓ ${certNum} · PARTIDES ACTUALS`:`CERTIFICACIÓ ${certNum} · GENERAL A ORIGEN`,subtitle:printMode==="actual"?`Només partides certificades en aquesta certificació · ${money(certTotal(certNum))}`:`Acumulat fins a la Certificació ${certNum} · ${money(totalOrigin())}`,certNum,prevNum,includeMesures:includeMesures8780,descPartides878582:descCert878582,triaDesc878586:triaDesc878582,agents:data.agents||[],rows:printRows,totalActual:certTotal(certNum),totalOrigen:totalOrigin(),data:fmtDate8714(cert?.data)});
 }
-function commitOne(codi,v){let val=parseNum8770(v);if(!Number.isFinite(val))val=0;updateCert?.(codi,fieldFor(certNum),val)}
+function commitOne(codi,v){let val=parseNum8770(v);if(!Number.isFinite(val))val=0;val=r2c878521(val);/* V87.727 · 2 decimals */updateCert?.(codi,fieldFor(certNum),val)}
 function guardarAmidaments(){Object.entries(draft).forEach(([codi,v])=>commitOne(codi,v));setDraft({});setEditing(false);if(!readOnly&&!clientMode&&!contrast878424)setRevisa713(x=>x+1)}
 // V87.713 · en desar, les partides noves que diuen una altra cosa que el que s'ha certificat
 function aplicaIgual713(si){const l=noves713||[];setNoves713(null);if(!l.length)return;const per=new Map(l.map(x=>[x.id,x]));
@@ -22164,6 +22165,7 @@ function pc(q,r){
   return base?value/base*100:0;
 }
 function saveMesures8780(target,lines,total){
+  total=r2c878521(total);/* V87.727 · la quantitat certificada, amb 2 decimals */
   const targetId=target?.id;
   const targetCode=String(target?.codi||"");
   const targetCap=String(target?.cap||"");
@@ -22171,12 +22173,32 @@ function saveMesures8780(target,lines,total){
     const same=targetId?r.id===targetId:(String(r.codi||"")===targetCode&&String(r.cap||"")===targetCap);
     return same?{...r,certMesuresByNum:{...(r.certMesuresByNum||{}),[String(certNum)]:lines},certsByNum:{...(r.certsByNum||{}),[String(certNum)]:total},certAnterior:certNum===1?total:r.certAnterior,certActual:certNum===2?total:r.certActual}:r;
   })}));
-  setDraft(x=>({...x,[targetCode]:String(total)}));
+  setDraft(x=>({...x,[targetCode]:String(r2c878521(total))}));/* V87.727 · la quantitat, amb 2 decimals (les línies es queden com són) */
   setMedicioTarget8780(null);
 }
 function saveAdminCost878126(codi,lines,total){const key=String(certNum);setData?.(d=>normalizeAdministrationRows87224({...d,partides:(d.partides||[]).map(r=>{if(r.codi!==codi)return r;const certAmountsByNum=adminCertAmounts87223(r,key,total);return keepBudgetFields878253(r,{...r,q:1,pu:adminAggregateAmount87223(certAmountsByNum),ut:"p.a.",adminMonthlyAuto:true,certAdminLinesByNum:{...(r.certAdminLinesByNum||{}),[key]:lines},certsByNum:{...(r.certsByNum||{}),[key]:1},certAmountsByNum,certAnterior:certNum===1?1:r.certAnterior,certActual:certNum===2?1:r.certActual});})}));setDraft(x=>({...x,[codi]:"1"}));setAdminTarget878126(null)}
 function saveAdminMonthly878127(payload){
   const key=String(certNum);
+  // V87.727 · «Treure l’administració de la partida» (totes les línies trets): fora el quadre, l'import i la quantitat 1 d'aquesta certificació;
+  // hi mana la quantitat que s'escrigui × el preu de la partida. Abans l'import del quadre (801 €) es quedava i la quantitat es calculava perquè
+  // hi quadrés (801 / 78,14 = 10,250832…): l'Héctor, 16/12/2026, partida 02.15.
+  if(payload?.treure727){
+    const id727=String(payload.targetPartidaCodi||payload.codi||"").trim();const ara=new Date().toISOString();
+    const sense=o=>{if(!o||typeof o!=="object")return o;const n={...o};delete n[key];return n};
+    const ple=o=>!!o&&typeof o==="object"&&Object.keys(o).length>0;
+    if(id727)setData?.(d=>{const bid=d.activeBudgetIdObra||"principal";
+      const partides=(d.partides||[]).map(r=>{
+        if((r.budgetId||"principal")!==bid||String(r.codi||"").trim()!==id727)return r;
+        const n={...r,certAdminMonthlyByNum:sense(r.certAdminMonthlyByNum),certAdminLinesByNum:sense(r.certAdminLinesByNum),certAmountsByNum:sense(r.certAmountsByNum),certsByNum:{...(r.certsByNum||{}),[key]:0},["cert_"+key]:0,updatedAt:ara};
+        if(certNum===1)n.certAnterior=0;if(certNum===2)n.certActual=0;
+        if(!ple(n.certAdminMonthlyByNum)&&!ple(n.certAdminLinesByNum)){delete n.adminMonthlyAuto;delete n.administracioNormalitzada87224;delete n.adminMonthlyId;if(/administraci/i.test(String(n.tipus||"")))delete n.tipus;n.preuPressupost878707=true}
+        return n});
+      const g={...(d.certAdminMonthlyByNum||{})};const gp=g[key];if(gp&&String(gp.targetPartidaCodi||gp.codi||"").trim()===id727)delete g[key];
+      return {...d,partides,certAdminMonthlyByNum:g,updatedAt:ara}});
+    if(id727)setDraft(x=>{const n={...x};delete n[id727];return n});
+    setAdminMonthlyOpen878127(null);
+    return;
+  }
   const cap=String(payload.cap||capApp878717("adm",capNames878125())).trim();
   const targetCode=String(payload.targetPartidaCodi||"").trim();
   const manualCodi=String(payload.codi||`ADM.${String(certNum).padStart(2,"0")}`).trim();
@@ -22587,7 +22609,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
         return <div className={`cert-grid-v69 row${qFinal878423(r)!==null?" noexec-v878423":esFora878410(r)?" fora-row-v878411":puja878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)?" puja-v878413":""}`} key={r.id||`${cap}-${rowIdx}`}>
           <div>{r.codi}</div><div className="cert-unit-v87216">{r.ut}</div><div className="concept cert-concept-v877 cert-concept-v87216"><div className="concept-line-v877"><span><b className="cod-m-v878452">{r.codi}</b>{r.concepte}{notaProv878721(r,certNum)&&<em className="prov-calc-v878721">{notaProv878721(r,certNum)}</em>}{esFora878410(r)&&<em className="fora-v878410">{etFora878410(r)}</em>}{!esFora878410(r)&&mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)>0&&<em className="fora-v878410 mes-v878411">+{qty2(mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa))} {r.ut||""}</em>}{canviada878412(r)&&<em className="fora-v878410 canv-v878412" title={i18nT("Inicial: {q} × {p}",{q:qty2(r.ini878412.q),p:money(r.ini878412.pu)})}>{i18nT("Canviada")}</em>}{qFinal878423(r)!==null&&<em className="noexec-et-v878423">{etNoExec878423(r)}</em>}</span><button type="button" className="secondary small cert-actions-btn-v878133" onClick={()=>setPartidaPanel87216(r)}>{i18nT("Fitxa / accions")}</button></div></div><div data-l={i18nT("Pressupost")} data-m={i18nT("Pressupost")}>{qty2(r.q)}<i className="ut-m-v878452"> {r.ut}</i></div><div>{money(r.pu)}</div><div>{money((+r.q||0)*parseNum8770(r.pu))}</div>
           <div className={qp>0?"prev-fill":""} data-l={i18nT("Anterior")}>{qty2(qp)}</div><div className={qp>0?"prev-fill":""}>{pct(pctProv878721(r,prevNum)??pc(qp,r))}</div><div className={qp>0?"prev-fill":""}>{money(ip)}<PreuCert878439 r={r} q={qp} imp={ip}/></div>
-          <div className={qa>0?"current-fill":""} data-l={i18nT("Aquesta certificació")} data-m={i18nT("Aquesta")}><div className="cert-current-cell-v8780">{editing&&!esProv878712(r)?<><NumIn878584 className="cert-edit-input-v69" data-codi={r.codi} inputMode="decimal" value={draft[r.codi]??String(qFor(r,certNum))} onKeyDown={focusNextCertInput878106} onFocus={e=>e.currentTarget.select()} onChange={e=>setDraft(d=>({...d,[r.codi]:e.target.value}))}/><button type="button" className="measure-btn-v8780" title={i18nT("Línies d’amidament")} onClick={()=>setMedicioTarget8780(r)}>∑</button></>:(bloq878364||esProv878712(r)?<span className="cert-q-v878364">{qty2(qFor(r,certNum))}</span>:<button type="button" className="cert-q-v878364 edit" aria-label={i18nT("Quantitat de la partida {c}",{c:r.codi})} onClick={()=>{setEditing(true);setCertMode8711("emplenar");setFocus878364(r.codi)}}>{qty2(qFor(r,certNum))}</button>)}</div></div>
+          <div className={qa>0?"current-fill":""} data-l={i18nT("Aquesta certificació")} data-m={i18nT("Aquesta")}><div className="cert-current-cell-v8780">{editing&&!esProv878712(r)?<><NumIn878584 className="cert-edit-input-v69" data-codi={r.codi} inputMode="decimal" value={draft[r.codi]??String(r2c878521(qFor(r,certNum)))} onKeyDown={focusNextCertInput878106} onFocus={e=>e.currentTarget.select()} onChange={e=>setDraft(d=>({...d,[r.codi]:e.target.value}))}/><button type="button" className="measure-btn-v8780" title={i18nT("Línies d’amidament")} onClick={()=>setMedicioTarget8780(r)}>∑</button></>:(bloq878364||esProv878712(r)?<span className="cert-q-v878364">{qty2(qFor(r,certNum))}</span>:<button type="button" className="cert-q-v878364 edit" aria-label={i18nT("Quantitat de la partida {c}",{c:r.codi})} onClick={()=>{setEditing(true);setCertMode8711("emplenar");setFocus878364(r.codi)}}>{qty2(qFor(r,certNum))}</button>)}</div></div>
           <div className={qa>0?"current-fill":""}>{pct(pctProv878721(r,certNum)??pc(qa,r))}</div><div className={qa>0?"current-fill":""}>{money(ia)}<PreuCert878439 r={r} q={qa} imp={ia} recalc={!bloq878364&&!readOnly&&!clientMode&&!contrast878424&&!esAdminRow878439(r)?()=>recalcImport878439(r):null}/></div>
           <div className={qo>0?"origin-fill":""} data-l={i18nT("A origen")} data-m={i18nT("A origen")}>{qty2(qo)}</div><div className={qo>0?"origin-fill":""}>{pct(pc(qo,r))}</div><div className={qo>0?"origin-fill":""}>{money(io)}{!esAdminRow878439(r)&&<PreuCert878439 r={r} q={qo} imp={io}/>}</div>
         </div>
@@ -26021,7 +26043,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.726",
+    app_version:"87.727",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

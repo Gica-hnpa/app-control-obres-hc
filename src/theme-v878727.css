@@ -1,0 +1,7 @@
+/* V87.727 · Certificació (l'Héctor, 16/12/2026: «pantalla incompleta en pc quan tenim espai de sobres») */
+/* la fitxa de la partida sense descompost (la columna de la dreta és per al descompost): una sola columna, tota l'amplada */
+@media (min-width:1100px){
+  html:root:root body .partida-pantalla-v878486 .fitxa-v878449:not(:has(>section.preu)){grid-template-columns:minmax(0,1fr)!important}
+}
+/* «sense quantitat» / «a 16,05 €» sota l'import: en dues línies si no hi cap (abans es tallava: «sense quantit») */
+html:root:root body .preu-cert-v878439,html:root:root body .preu-cert-v878439 small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}

@@ -6348,3 +6348,14 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   - Inventari de tots els apartats (`tools/proves/v726inv.mjs`, només mira): la resta ja tenien la capçalera blau nit (targetes plegables obertes).
   - `theme-v878726.css`. Proves: `v726test` (nova, 13: constructora i tècnic a 1440, mòbil de 360 en castellà); adaptada `v453` (Despeses amb
     el títol a la banda fosca); arreglades `seguiment321` (espera la finestra «Feina vençuda») i `v571` (s'havia espatllat en adaptar-la a la 725).
+
+### V87.727 · Certificació: treure l'administració d'una partida, 2 decimals, fitxa sencera (16/12/2026)
+- L'Héctor, partida 02.15: l'havia passada a «hores i material» i la volia tornar a m² × preu, però el quadre d'administració no deixava treure
+  l'última línia; l'import desat (801 €) es quedava i la quantitat es calculava perquè hi quadrés (801 / 78,14 = 10,250832…, «a 16,05 €» en vermell).
+- Ara es pot treure l'última línia; sense cap, el botó diu «Treure l'administració de la partida» i en desar-ho (`treure727` a `saveAdminMonthly878127`)
+  fora el quadre, l'import i la quantitat d'aquella certificació; si no en queda cap altra, la partida deixa de ser per administració (`preuPressupost878707`)
+  i hi mana la quantitat × el preu.
+- Quantitats de la certificació sempre amb 2 decimals (en escriure-les, des de les línies d'amidament, en desar i al camp).
+- La fitxa de la partida a l'ordinador, sense descompost, a tota l'amplada (abans la meitat esquerra i un forat a la dreta); «sense quantitat» ja no es talla.
+- Pressupost: en desar (o cancel·lar) l'edició, la fitxa de la partida ja no torna a sortir a la dreta (`setFitxa426(null)` en sortir d'editar).
+- Prova `v727test` (11): la 11.19 de Llafranc posada com la 02.15. També en verd: v711, v720.
