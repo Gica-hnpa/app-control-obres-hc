@@ -6438,3 +6438,19 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   llargs i partides fora) i `enviar733test` (14: ordinador i mòbil sense permís, Agenda sense «Connectar amb Google Calendar», i amb permís com abans). Passades: `v712test`,
   `v718test`, `v721test`, `capbarra732`, `gcaltest`, `i18ntest` (faltava «Parte d’obra» en castellà, de la V87.728) i `enviar407test` (des de la
   V87.724, «Enviar» d'honoraris és dins d'«Opcions» de cada fila: la prova buscava la barra vella).
+
+### V87.734 · «Desar» sempre a la vista a les finestres per omplir del mòbil (17/12/2026)
+- L'Héctor: «pantalles que encara no es veu fix les tasques que diem d'editar o guardar o imprimir». Revisió de totes les pantalles al mòbil
+  de 360 px (`tools/proves/barres733.mjs`, comptes de prova i una còpia de les dades de l'Héctor, 90 pantalles): les pantalles principals ja
+  tenien la barra fixa (Pressupost i Certificació, V87.729–732). On no es veia era a les **finestres per omplir**: Nou contacte, Nou
+  treballador, Apuntar hores, Nova factura d'honoraris, Nova partida de la llibreria… «Desar» era al final i s'havia de baixar fins a baix.
+- Causa: una regla vella de `styles.css` (`.modal .modal-actions{position:static!important}`, d'abans de les barres fixes) treia l'enganxat a
+  tots els peus de finestra; només algunes finestres concretes l'havien tornat a posar (V87.730).
+- Ara (`theme-v878734.css`, mòbil, iPad i ordinador petit, com les barres de la V87.729–732): el peu de botons de **totes les finestres**
+  queda enganxat a baix de la finestra. Les finestres amb peu ja no tenen el marge de 110 px de baix (deixava el peu a mitja finestra) i, mentre
+  n'hi ha una d'oberta, el comptador d'hores plegat queda al darrere (continua comptant). Els **formularis d'honoraris** de dins l'encàrrec
+  (pressupost i factura) tenen «Cancel·lar · Guardar» fix sobre la barra de navegació; mentre són oberts, fora el «＋» i la fletxa «↑» per sobre.
+  Ordinador gran: com era.
+- Prova nova: `formsbarra733.mjs` (demo-constructor i demo-tecnic, mòbil de 360 px: obre el primer «Nou…/Afegir/Editar» de cada pestanya de
+  l'obra i de les pantalles del menú, i «Parte» i «Nota» de la barra de baix, i mira que el botó de desar es vegi a mitja pàgina). Abans: 8
+  finestres sense; ara: totes (l'avís de Documentació › «Afegir» és el botó de cada document, no un desar).

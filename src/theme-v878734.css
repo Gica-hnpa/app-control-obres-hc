@@ -1,0 +1,20 @@
+/* V87.734 · «Desar» sempre a la vista a les finestres per omplir (l'Héctor, 17/12/2026: «pantalles que encara no es veu fix les tasques
+   d'editar o guardar o imprimir»). Al mòbil, l'iPad i l'ordinador petit (on hi ha la barra de navegació de baix, com les barres de les
+   V87.729–732), el peu de botons de les finestres (Nou contacte, Nou treballador, Apuntar hores, Nova factura, Nova partida…) s'enganxa a
+   baix de la finestra: abans era al final i s'havia de baixar fins al final per desar. Els formularis d'honoraris de dins la pàgina
+   (pressupost i factura de l'encàrrec) tenen «Cancel·lar · Guardar» fix sobre la barra de navegació mentre són oberts. Ordinador gran: com era.
+   Una regla vella de styles.css («.modal .modal-actions{position:static!important}», d'abans de les barres fixes) ho treia a totes: per això
+   aquí va amb !important (com el quadre d'administració de la V87.730). */
+@media (max-width:1280px),(hover:none) and (pointer:coarse){
+  html body .modal .modal-actions.modal-actions{position:sticky!important;bottom:0!important;z-index:6!important;background:#fff!important;box-shadow:0 -6px 14px rgba(16,24,40,.07)}
+  html body .modal .modal-actions:empty{display:none}
+  /* el marge de baix de les finestres (110 px, pel comptador d'hores) deixava el peu enganxat a mitja finestra: amb peu, fora el marge, i el
+     comptador plegat passa al darrere mentre la finestra és oberta (continua comptant) */
+  html body .modal:has(.modal-actions){padding-bottom:0!important}
+  html body:has(.modal .modal-actions) .work-timer-v878254:not(.obert){z-index:90!important}
+  /* formularis d'honoraris de dins la pàgina: fixos sobre la barra de navegació; fora el «＋» i la fletxa «↑» per sobre */
+  html body form.quote-form-v8744 .modal-actions{position:fixed;left:0;right:0;bottom:calc(var(--nav-h-v878268,58px) + env(safe-area-inset-bottom,0px));
+    z-index:80;margin:0;padding:8px 12px;background:#fff;border-top:1px solid var(--co-line,#DCE3E7);box-shadow:0 -6px 16px rgba(16,24,40,.1)}
+  html body:has(form.quote-form-v8744 .modal-actions) .obra-plus-v878302{display:none}
+  html body:has(form.quote-form-v8744 .modal-actions) .backtop-v878301{bottom:calc(var(--nav-h-v878268,58px) + 74px + env(safe-area-inset-bottom,0px))!important}
+}
