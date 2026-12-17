@@ -4057,6 +4057,7 @@ export default {
 "Té factura: per canviar-la, cal eliminar la factura": "Tiene factura: para cambiarla, hay que eliminar la factura",
 "Facturada": "Facturada",
 "Afegir feina": "Añadir trabajo",
+"Ajudant": "Ayudante",
 "PDF · Certificació {n}": "PDF · Certificación {n}",
 "PDF · General a origen": "PDF · General a origen",
 "Quantitat de la partida {c}": "Cantidad de la partida {c}",

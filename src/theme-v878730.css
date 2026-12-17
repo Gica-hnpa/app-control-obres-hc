@@ -1,0 +1,107 @@
+/* V87.730 · Quadre d'administració més simple (l'Héctor, 17/12/2026: «continuo veient pantalles amb coses complexes que s'haurien de simplificar») */
+html body .adm-partida-v878730{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;padding:10px 12px;background:#F4F7FA;border:1px solid var(--co-line,#DCE3E7);border-radius:8px;font-size:14px;line-height:1.35}
+html body .adm-partida-v878730 span{flex:none;color:var(--co-ink-3,#5F7075);font-weight:700}
+html body .adm-partida-v878730 b{min-width:0}
+html body .adm-afegir-v878730{display:flex;justify-content:flex-start;margin:10px 0 4px}
+html body .adm-afegir-v878730>button{display:inline-flex;align-items:center;gap:6px;margin:0}
+/* a baix, sempre a la vista */
+html body .modal>.modal-actions.adm-peu-v878730{position:sticky;bottom:0;z-index:6;background:#fff;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap}
+html body .modal-actions.adm-peu-v878730>.adm-opc-v878730{margin-right:auto}
+html body .modal-actions.adm-peu-v878730>button{margin:0;white-space:nowrap}
+html body .modal-actions.adm-peu-v878730 .action-menu-panel-v87213{bottom:calc(100% + 6px);top:auto}
+
+/* La taula, amb l'estil de la resta (abans: capçalera blava, vores negres i una columna buida i ampla al davant) */
+@media (min-width:701px){
+  html body table.admin-monthly-table-v878127{min-width:0!important;width:100%;border:1px solid var(--co-line,#DCE3E7)!important;border-collapse:collapse;font-size:13px}
+  html body table.admin-monthly-table-v878127 th{background:#F4F7FA!important;color:var(--co-ink-2,#334155)!important;font-weight:600!important;border:0!important;border-bottom:1px solid var(--co-line,#DCE3E7)!important;padding:8px 6px!important;white-space:nowrap}
+  html body table.admin-monthly-table-v878127 td{border:0!important;border-bottom:1px solid #EDF1F4!important;padding:6px!important}
+  html body table.admin-monthly-table-v878127 th:first-child,html body table.admin-monthly-table-v878127 td:first-child{min-width:0}
+  html body table.admin-monthly-table-v878127 td.c-v878730{min-width:220px}
+  html body table.admin-monthly-table-v878127 td input{border:1px solid #CBD5DC!important;border-radius:6px;background:#fff!important;min-height:36px;padding:6px 8px!important;font-size:13px!important}
+  html body table.admin-monthly-table-v878127 td.d-v878730{width:150px}
+  html body table.admin-monthly-table-v878127 td.o-v878730,html body table.admin-monthly-table-v878127 td.a-v878730{width:92px}
+  html body table.admin-monthly-table-v878127 td.m-v878730{width:190px}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131{display:flex;gap:6px;align-items:center}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131>*{min-width:0}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131>button{flex:none}
+  html body table.admin-monthly-table-v878127 td.t-v878730{width:110px;white-space:nowrap}
+  html body table.admin-monthly-table-v878127 tfoot th{border-top:1px solid var(--co-line,#DCE3E7)!important;border-bottom:0!important;text-align:right!important}
+  html body table.admin-monthly-table-v878127 tfoot th:first-child{text-align:left!important}
+}
+
+/* Mòbil: cada feina, una targeta (abans, una taula de 8 columnes que no hi cabia) */
+@media (max-width:700px){
+  html body .admin-monthly-config-v878129{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+  html body .admin-monthly-config-v878129>label{min-width:0;margin:0}
+  html body .admin-monthly-config-v878129>label.wide{grid-column:1/-1}
+  html body .admin-monthly-v878127 .table-wrap:has(>table.admin-monthly-table-v878127){overflow:visible!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+  html body table.admin-monthly-table-v878127,
+  html body table.admin-monthly-table-v878127>tbody,
+  html body table.admin-monthly-table-v878127>tfoot{display:block!important;width:100%!important;min-width:0!important;border:0!important}
+  html body table.admin-monthly-table-v878127>thead{display:none!important}
+  html body table.admin-monthly-table-v878127>tbody>tr{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin:0 0 10px;border:1px solid var(--co-line,#DCE3E7);border-radius:10px;background:#fff}
+  html body table.admin-monthly-table-v878127>tbody>tr>td{display:flex!important;flex-direction:column;gap:4px;min-width:0!important;width:auto!important;padding:0!important;border:0!important;background:none!important;text-align:left!important}
+  html body table.admin-monthly-table-v878127>tbody>tr>td[data-l]::before{content:attr(data-l);font-size:12px;font-weight:600;color:var(--co-ink-3,#5F7075)}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.admin-split-check-v87223{grid-column:1/-1;order:-1}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.c-v878730{grid-column:1/-1;order:0}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.d-v878730{order:1}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.t-v878730{order:2;align-items:flex-end;justify-content:center}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.o-v878730{order:3}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.a-v878730{order:4}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.m-v878730{grid-column:1/-1;order:5}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.x-v878730{grid-column:1/-1;order:6;align-items:flex-end;justify-content:flex-end}
+  /* els camps, amb vora: que es vegi on s'escriu */
+  html body table.admin-monthly-table-v878127>tbody>tr>td input{width:100%!important;min-width:0!important;max-width:none!important;min-height:44px;border:1px solid #CBD5DC!important;border-radius:8px!important;background:#fff!important;padding:8px 10px!important;font-size:16px!important;text-align:left!important}
+  html body table.admin-monthly-table-v878127>tbody>tr>td input:disabled{background:#F4F7FA!important}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131{display:flex!important;gap:8px;align-items:center}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131>*{flex:1 1 0;min-width:0}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131>button{flex:none;min-height:44px}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.t-v878730 b{font-size:17px}
+  html body table.admin-monthly-table-v878127>tbody>tr>td.x-v878730>button{min-height:40px}
+  /* els totals, en un resum amb el nom de cada xifra */
+  html body table.admin-monthly-table-v878127>tfoot>tr{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:10px 12px;background:#F4F7FA;border-radius:10px}
+  html body table.admin-monthly-table-v878127>tfoot>tr>th{display:flex;flex-direction:column;gap:2px;padding:0!important;border:0!important;background:none!important;font-size:14px;white-space:nowrap;text-align:left!important}
+  html body table.admin-monthly-table-v878127>tfoot>tr>th[data-l]::before{content:attr(data-l);font-size:12px;font-weight:600;color:var(--co-ink-3,#5F7075)}
+  html body table.admin-monthly-table-v878127>tfoot>tr>th:empty{display:none}
+  html body table.admin-monthly-table-v878127>tfoot>tr>th:first-child{width:100%;font-size:12px;color:var(--co-ink-3,#5F7075)}
+  html body table.admin-monthly-table-v878127>tfoot>tr>th.t-v878730{margin-left:auto;font-size:18px;align-self:flex-end}
+  /* a baix, una sola fila */
+  html body .modal>.modal-actions.adm-peu-v878730{gap:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  html body .modal-actions.adm-peu-v878730>*{flex:1 1 0;min-width:0}
+  html body .modal-actions.adm-peu-v878730>button.primary{flex:1.5 1 0}
+  html body .modal-actions.adm-peu-v878730>button,
+  html body .modal-actions.adm-peu-v878730>.adm-opc-v878730>summary{width:100%;min-height:46px;padding:6px 8px!important;white-space:normal;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;box-sizing:border-box}
+  html body .modal-actions.adm-peu-v878730 .action-menu-panel-v87213{left:0;right:auto;min-width:240px}
+}
+/* els camps, dins de la targeta (amb el farciment comptat dins de l'amplada) */
+html body table.admin-monthly-table-v878127 td input{box-sizing:border-box!important}
+@media (min-width:701px){
+  html body table.admin-monthly-table-v878127 td.m-v878730{width:200px}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131>input{flex:1 1 auto;width:auto!important}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131>button{flex:none;white-space:nowrap;font-size:13px!important;padding:6px 10px!important;min-height:36px}
+}
+/* les dues columnes de la targeta no es fan més amples que la targeta (la data les eixamplava) */
+@media (max-width:700px){
+  html body table.admin-monthly-table-v878127>tbody>tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+}
+/* ordinador: amplades fixes, comptades des del final (la columna «Moure» només surt en dividir) */
+@media (min-width:701px){
+  html body table.admin-monthly-table-v878127{table-layout:fixed}
+  html body table.admin-monthly-table-v878127>thead>tr>th:nth-last-child(1){width:96px}
+  html body table.admin-monthly-table-v878127>thead>tr>th:nth-last-child(2){width:108px}
+  html body table.admin-monthly-table-v878127>thead>tr>th:nth-last-child(3){width:206px}
+  html body table.admin-monthly-table-v878127>thead>tr>th:nth-last-child(4){width:104px}
+  html body table.admin-monthly-table-v878127>thead>tr>th:nth-last-child(5){width:92px}
+  html body table.admin-monthly-table-v878127>thead>tr>th:nth-last-child(6){width:150px}
+  html body table.admin-monthly-table-v878127>thead>tr>th:nth-last-child(8){width:64px}
+  html body table.admin-monthly-table-v878127 td.c-v878730{min-width:0}
+  html body table.admin-monthly-table-v878127 td{overflow:hidden}
+  html body table.admin-monthly-table-v878127 .admin-material-cell-v878131>input{min-width:0!important}
+}
+html body .modal>.modal-actions.adm-peu-v878730{position:sticky!important;bottom:0!important;z-index:6!important;background:#fff!important;margin-bottom:0!important}
+/* una regla vella posava 300 px a la primera columna (que era la buida de «Moure») */
+html body table.admin-monthly-table-v878127.admin-monthly-table-v878131>tbody>tr>td:first-child{min-width:0!important}
+/* al mòbil, el peu enganxat a baix de la finestra (el farciment de 110 px el deixava enlairat) */
+@media (max-width:700px){
+  html body .modal:has(>.modal-actions.adm-peu-v878730){padding-bottom:0!important}
+}

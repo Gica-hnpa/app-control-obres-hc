@@ -6378,3 +6378,15 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
 - Ordinador gran: la barra de botons del pressupost ja es quedava fixa a dalt; al final de la pàgina (Fora de pressupost, Resum), on ja no hi és,
   surt una barra flotant a baix a la dreta amb el total i «Editar» o «Cancel·lar · Guardar canvis».
 - Prova `v729test` (12, còpia de Brava, Llafranc); també v677.
+
+### V87.730 · Quadre d'administració més simple (17/12/2026)
+- L'Héctor, amb una captura del mòbil: la taula del «Quadre mensual d'administració» no hi cabia (primera columna buida i ampla, «Concepte»
+  tallat) i a baix hi havia 5 botons tallats. «Continuo veient pantalles amb coses complexes que s'haurien de simplificar.»
+- Obert des d'una partida (Hores / administració), la partida ja se sap: a dalt, el codi i el nom; fora el capítol, la partida de referència,
+  el codi i el nom de la partida resum i l'avís de dalt. Obert des de «＋ Afegir feina» (partida nova), es manté com era.
+- A baix, «Opcions · Cancel·lar · Guardar canvis» (abans «Guardar canvis sense perdre línies»), sempre a la vista; «Dividir en diverses partides» i
+  «Imprimir quadre justificatiu» van a «Opcions»; «＋ Afegir feina» sota les feines.
+- Mòbil: cada feina en una targeta (concepte; dia i total; hores d'oficial i d'ajudant; materials; «Eliminar»), camps amb vora i els totals amb
+  el nom de cada xifra. Ordinador: la taula amb l'estil de la resta (sense la capçalera blava ni les vores negres) i sense la columna buida de
+  «Moure», que només surt en dividir.
+- Prova `v730test` (8, Llafranc 11.19: 801 € + 2 h d'oficial = 863 €); també v708b i v707 (el nom del botó, al dia a v582, v707 i v708b).
