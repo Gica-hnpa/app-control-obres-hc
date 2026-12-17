@@ -1,0 +1,9 @@
+/* V87.733 · Pressupost al mòbil: el «+ x € fora de pressupost» d'un capítol (en taronja) anava a la columna del total, sense partir-se, i
+   estrenyia el nom del capítol fins a llegir-se en vertical (l'Héctor, 17/12/2026: «el text del capítol es veu en vertical i es dona més
+   prioritat a un escrit en taronja»). Ara el nom té tota l'amplada i el taronja va a la línia de sota. */
+@media (max-width:767px){
+  html body .budget-card-v878248 .budget-v25-cap>.budget-v25-cap-head.cap-carta-v878426:has(.fora-cap-v878708){flex-wrap:wrap!important;row-gap:2px!important}
+  html body .budget-card-v878248 .budget-v25-cap>.budget-v25-cap-head.cap-carta-v878426:has(.fora-cap-v878708)>.budget-chapter-title-v87230{flex:1 1 0!important;min-width:0}
+  html body .budget-card-v878248 .budget-v25-cap>.budget-v25-cap-head.cap-carta-v878426 .budget-chapter-total-v87230 .fora-cap-v878708{order:20;flex:1 0 100%;width:100%;white-space:normal;text-align:left;font-size:12.5px;line-height:1.3;margin:0}
+  html body .budget-card-v878248 .budget-v25-cap>.budget-v25-cap-head.cap-carta-v878426:has(.fora-cap-v878708)>.budget-chapter-total-v87230{display:contents!important}
+}

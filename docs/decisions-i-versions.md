@@ -6412,3 +6412,29 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   enganxada a 8 px amb z-index 62 i tapava el nom i el total; a l'iPhone no es veia perquè la capçalera de l'obra és més alta).
 - Prova `capbarra732` (13, a 390 px en català i a 360 px en castellà: botons, res repetit, que tot hi cap, que PDF i Enviar obren el que toca,
   editar i cancel·lar); `v729test` i `v709test` al dia, `cert364test` en verd.
+
+### V87.733 · La provisió de fons no suma al pressupost, capítols llegibles al mòbil i Gmail i Google Calendar sense el bloqueig de Google (17/12/2026)
+- L'Héctor (amb les proves de Socoterm): «quan fas una provisió de fons t'ho suma al pressupost i no hauria de ser així… és un avançament que
+  en les properes certificacions es va recuperant»; «al mòbil el text del capítol que crea es veu en vertical i es dona més prioritat a un escrit
+  en taronja»; «la connexió del Gmail, un altre usuari com Socoterm, li surt aquest avís com si l'hagués de validar jo».
+- **Provisió de fons fora del pressupost.** Reproduït (10 % del capítol 03 = 634 €): el pressupost passava de 13.321 € a 13.955 €, el PDF del
+  pressupost portava un capítol «C97 PROVISIÓ DE FONS» i, en guardar el pressupost, l'import desat de l'obra (llistes, Inici, fases) també.
+  Ara una sola funció, `impPres878733(r)` (quantitat × preu, 0 per a la provisió), fa totes les sumes de pressupost (55 llocs: capçalera i
+  barra del pressupost, PDF i Excel, fases, Rendiment, llistats, portal del client, resum de la certificació…). El capítol C97 ja no surt a la
+  pantalla Pressupost ni al PDF del pressupost (només a Certificacions, on es cobra i es descompta); la partida continua desada.
+  La certificació on es fa la continua cobrant (és un avançament) i les següents la descompten com fins ara.
+- **Capítols al mòbil (fins a 767 px).** El «+ x € fora de pressupost» (taronja) anava a la columna del total sense partir-se i estrenyia el
+  nom del capítol fins a llegir-se en vertical. Ara el nom té tota l'amplada i el taronja va a la línia de sota (`theme-v878733.css`).
+- **Gmail i Google Calendar sense el bloqueig de Google.** El projecte de Google de l'app és en mode «Prova» i només el Gmail de l'Héctor n'és
+  usuari de prova: a qualsevol altre compte, Google deia «Acceso bloqueado: … no ha completado el proceso de verificación de Google» (foto de
+  Socoterm a l'Agenda, en connectar el Calendar). Ara hi ha una sola llista a `cloudConfig.js`: `GOOGLE_COMPTES` (avui `hector`) i
+  `GOOGLE_VERIFICAT` (false). Un compte que no hi és (ni s'hi ha connectat bé mai abans):
+  - **Agenda:** no surt «Connectar amb Google Calendar» (`googleCal.js`, `configured()`).
+  - **Enviar** (`googleMail.js`, `directe()`): no obre mai la finestra de Google. Al mòbil, «Enviar» obre «Compartir» amb el PDF adjunt (es tria
+    el Gmail o el correu); a l'ordinador, s'obre el Gmail amb el correu escrit i es descarrega el PDF. El botó espera que el PDF sigui a punt.
+  Per donar-ho a un compte: el seu Gmail com a usuari de prova a Google (console.cloud.google.com › Google Auth Platform › Públic) i el seu
+  usuari (p. ex. `emp_socoterm`) a `GOOGLE_COMPTES`. Per a tothom: verificació de Google i `GOOGLE_VERIFICAT = true`.
+- Proves noves: `provpres733` (17: provisió a la certificació, pressupost i PDF sense, import desat, mòbil de 360 px en castellà amb capítols
+  llargs i partides fora) i `enviar733test` (14: ordinador i mòbil sense permís, Agenda sense «Connectar amb Google Calendar», i amb permís com abans). Passades: `v712test`,
+  `v718test`, `v721test`, `capbarra732`, `gcaltest`, `i18ntest` (faltava «Parte d’obra» en castellà, de la V87.728) i `enviar407test` (des de la
+  V87.724, «Enviar» d'honoraris és dins d'«Opcions» de cada fila: la prova buscava la barra vella).

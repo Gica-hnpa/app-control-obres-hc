@@ -4,7 +4,7 @@
 //   correus («gmail.send»: l'app no pot llegir-ne cap). Dura una hora i es desa per a cada usuari de l'app en aquest aparell.
 // - Cal que el projecte de Google de l'app tingui activada la «Gmail API». Si no ho està, Google respon 403 i l'app ho diu
 //   (`e.noActiva`); mentrestant, la finestra «Enviar» obre el Gmail amb el correu escrit i descarrega el PDF.
-import { GOOGLE_CLIENT_ID } from "./cloudConfig.js";
+import { GOOGLE_CLIENT_ID, GOOGLE_VERIFICAT, GOOGLE_COMPTES } from "./cloudConfig.js";
 // V87.645 · el Google simulat de les proves (window.__acoGoogleMock) només funciona al servidor de proves, mai a l'app publicada
 const mockGoogle878645 = () => (import.meta.env?.DEV ? window.__acoGoogleMock : null);
 
@@ -15,6 +15,19 @@ const usr = () => { try { return sessionStorage.getItem("aco_current_user8779") 
 const TK = () => `google-mail-token__${usr()}`;
 
 export function configurat() { return !!(ENV.VITE_GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID || mockGoogle878645()); }
+// V87.733 · el projecte de Google de l'app és en mode «Prova»: només hi poden donar permís els seus usuaris de prova (avui, el Gmail de
+// l'Héctor). A qualsevol altre compte, la finestra de Google deia que l'app no està verificada i que només la poden fer servir els provadors
+// aprovats, com si l'hagués de validar l'Héctor (Socoterm, 17/12/2026). Mentre Google no verifiqui l'app, els altres comptes no obren aquesta
+// finestra: el correu s'obre al Gmail o al correu de l'aparell, amb el PDF. Quan Google l'hagi verificada, posar GMAIL_VERIFICAT a true.
+// La llista de comptes és a cloudConfig.js (GOOGLE_COMPTES), la mateixa per al Google Calendar. Un compte que ja hi ha enviat bé (o connectat
+// el Calendar) també hi pot.
+export function directe() {
+  const m = mockGoogle878645();
+  if (m) return !m.noDirecte;
+  if (!configurat()) return false;
+  if (GOOGLE_VERIFICAT || GOOGLE_COMPTES.includes(usr())) return true;
+  try { return localStorage.getItem(`google-mail-ok__${usr()}`) === "1" || localStorage.getItem(`google-cal-connectat__${usr()}`) === "1"; } catch { return false; }
+}
 
 let token = null;
 function tok() {
@@ -26,7 +39,7 @@ function tok() {
 export function connectat() { return !!tok(); }
 function desa(at, exp) {
   token = { at, exp: Date.now() + (Number(exp) || 3600) * 1000, u: usr() };
-  try { localStorage.setItem(TK(), JSON.stringify({ at: token.at, exp: token.exp })); } catch {}
+  try { localStorage.setItem(TK(), JSON.stringify({ at: token.at, exp: token.exp })); localStorage.setItem(`google-mail-ok__${usr()}`, "1"); } catch {}
 }
 export function oblida() { token = null; try { localStorage.removeItem(TK()); } catch {} }
 

@@ -6,7 +6,7 @@
 //   («aco» + l'id de l'app en hexadecimal): dos aparells que sincronitzen alhora no la dupliquen.
 // - El que es canvia o s'esborra a Google torna a l'app; si s'ha canviat als dos llocs, guanya el canvi més nou.
 // - Les cites del calendari principal de Google es poden veure a l'Agenda (només consulta).
-import { GOOGLE_CLIENT_ID } from "./cloudConfig.js";
+import { GOOGLE_CLIENT_ID, GOOGLE_VERIFICAT, GOOGLE_COMPTES } from "./cloudConfig.js";
 // V87.645 · el Google simulat de les proves (window.__acoGoogleMock) només funciona al servidor de proves, mai a l'app publicada
 const mockGoogle878645 = () => (import.meta.env?.DEV ? window.__acoGoogleMock : null);
 
@@ -23,7 +23,14 @@ const TK = () => `google-cal-token__${usr()}`;
 const FLAG = () => `google-cal-connectat__${usr()}`;
 
 export function clientId() { return ENV.VITE_GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID || ""; }
-export function configured() { return !!clientId(); }
+// V87.733 · només els comptes amb permís de Google (cloudConfig.js): als altres, Google els bloqueja
+function permes() {
+  const m = mockGoogle878645();
+  if (m) return !m.noDirecte;
+  if (GOOGLE_VERIFICAT || GOOGLE_COMPTES.includes(usr())) return true;
+  try { return localStorage.getItem(FLAG()) === "1" || localStorage.getItem(`google-mail-ok__${usr()}`) === "1"; } catch { return false; }
+}
+export function configured() { return !!clientId() && permes(); }
 
 let token = null;
 function tok() {

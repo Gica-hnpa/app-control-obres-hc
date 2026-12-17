@@ -6956,4 +6956,7 @@ export default {
   "Import proposat": "Importe propuesto",
   "Observació": "Observación",
   "Posar els canvis proposats…": "Poner los cambios propuestos…",
+  "S’obre el correu del mòbil (Gmail, Mail…) amb el PDF": "Se abre el correo del móvil (Gmail, Mail…) con el PDF",
+  "S’obre el teu Gmail amb el correu escrit": "Se abre tu Gmail con el correo escrito",
+  "Parte d’obra": "Parte de obra",
 };

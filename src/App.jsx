@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.732";
+const APP_VERSION878264="87.733";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -847,7 +847,7 @@ function recoverKnownEconomicZero878214(data={},obraId=""){
     return {...row,q:base.q,pu:base.pu,economicRecoveryV87214:true,economicRecoverySource:"V87.213 estable",economicRecoveredAt:new Date().toISOString()};
   });
   const totals={};
-  partides.forEach(r=>{const bid=r.budgetId||"principal";totals[bid]=(totals[bid]||0)+parseNum8770(r.q)*parseNum8770(r.pu)});
+  partides.forEach(r=>{const bid=r.budgetId||"principal";totals[bid]=(totals[bid]||0)+impPres878733(r)});
   const pressupostos=(data.pressupostos||[]).map(p=>{
     const bid=p.budgetId||"principal";
     const marker=String(p.id||"").startsWith("budget-marker-")||p.versio==="Annex"||p.versio==="Principal";
@@ -1775,7 +1775,7 @@ function exportBudgetDocExcel878180(doc={},filePrefix="pressupost"){if(ambXlsx87
     const det=descompostTableTotal878174(r.descompostTable)||descompostTotal878160(r.descompost||"");
     return [r.codi||"",r.cap||"",r.concepte||"",r.desc||"",r.ut||"",q,pu,q*pu,(r.descompostTable?.rows?.length||r.descompost)?"Sí":"",parseNum8770(r.descompostValidatedPu)||det||"",[r.descompostSource,r.descompostSheet].filter(Boolean).join(" · ")];
   });
-  const totals=[[],["","","","","","","TOTAL PRESSUPOST",rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0)]];
+  const totals=[[],["","","","","","","TOTAL PRESSUPOST",rows.reduce((s,r)=>s+impPres878733(r),0)]];
   const notes=[[],["OBSERVACIONS",doc.observacions||""],["FORMA DE PAGAMENT",doc.formaPagament||""]];
   const ws=XLSX.utils.aoa_to_sheet([...meta,...data,...totals,...notes]);
   ws["!cols"]=[{wch:12},{wch:28},{wch:42},{wch:48},{wch:10},{wch:12},{wch:12},{wch:14},{wch:12},{wch:18},{wch:28}];
@@ -1871,7 +1871,7 @@ function exportBudgetDocExcelStyled878246(doc={},filePrefix="pressupost"){if(amb
       rowKinds[values.length]={type:"subtotal"};
     }
   });
-  const total=doc.total??rows.reduce((sum,r)=>sum+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  const total=doc.total??rows.reduce((sum,r)=>sum+impPres878733(r),0);
   values.push(["","","","","",""]);
   const summaryStart=values.length+1;
   values.push(["RESUM ECONÒMIC PER CAPÍTOLS","","","","",""]);
@@ -6668,7 +6668,7 @@ async function importExcel(e,budgetId="principal"){
   // (codi 01, quantitat 1 i PU igual a la suma de 01.01, 01.02...). No s'ha de duplicar.
   function removeImportedChapterSummaryRows878230(rows=[]){
     const code=v=>clean(v).replace(/,/g,".").replace(/\s+/g,"").replace(/[.]+$/g,"");
-    const amount=row=>(parseNum8770(row?.q)||0)*(parseNum8770(row?.pu)||0);
+    const amount=row=>impPres878733(row);
     const removed=[];
     const keep=(rows||[]).filter((candidate,index,all)=>{
       const parentCode=code(candidate?.codi);
@@ -9622,12 +9622,16 @@ function esCapApp878717(c,k){const x=String(c||"").trim();return k?CAPS_APP87871
 function capApp878717(k,existents){const ja=(existents||[]).find(c=>esCapApp878717(c,k));return ja||CAPS_APP878717[k][getLang()==="es"?1:0]}
 function nomCap878717(c){for(const k in CAPS_APP878717)if(CAPS_APP878717[k].includes(c))return CAPS_APP878717[k][getLang()==="es"?1:0];return c}
 function esProv878712(r){return !!(r&&r.provisio878712&&typeof r.provisio878712==="object")}
+// V87.733 · l'import de pressupost d'una partida (quantitat × preu). La provisió de fons no és pressupost: és un avançament que es cobra
+// a compte i es recupera a les certificacions següents (l'Héctor, 17/12/2026: «quan fas una provisió de fons t'ho suma al pressupost i no
+// hauria de ser així»). Abans sumava al total del pressupost, al PDF, a les fases, als llistats i als resums.
+function impPres878733(r){return esProv878712(r)?0:(parseNum8770(r?.q)||0)*(parseNum8770(r?.pu)||0)}
 function nomCapProv878712(c){return String(c||"").replace(/^[A-Za-z]{0,2}\d+(?:[.,]\d+)*\s*[-·.:]?\s*/,"").replace(/^CAP[ÍI]TOL\s+/i,"").trim()||String(c||"")}
 // el nom curt: «Provisió de fons · INSTAL·LACIONS - ELECTRICITAT» o «Provisió de fons · capítols 16, 17, 21 (10 %)»
 function nomProv878712(caps,pct){const cs=(caps||[]).map(String);const codis=cs.map(c=>(/^[A-Za-z]{0,2}(\d+)/.exec(c)||[])[1]).filter(Boolean);
   const que=cs.length===1?nomCapProv878712(cs[0]):codis.length===cs.length?i18nT("capítols {l}",{l:codis.join(", ")}):cs.map(nomCapProv878712).join(", ");
   return i18nT("Provisió de fons")+" · "+que+(pct!=null&&pct!==""?` (${String(pct).replace(".",",")} %)`:"");}
-function basePressCaps878712(partides,bid,caps){const s=new Set((caps||[]).map(String));return (partides||[]).filter(r=>(r.budgetId||"principal")===bid&&s.has(String(r.cap||""))&&!esProv878712(r)&&!esFora878410(r)).reduce((x,r)=>x+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0)}
+function basePressCaps878712(partides,bid,caps){const s=new Set((caps||[]).map(String));return (partides||[]).filter(r=>(r.budgetId||"principal")===bid&&s.has(String(r.cap||""))&&!esProv878712(r)&&!esFora878410(r)).reduce((x,r)=>x+impPres878733(r),0)}
 // V87.718 · com es torna la provisió: tot el que es certifica dels seus capítols (V87.712) o un % de cada certificació (`ritme`), com una
 // bestreta que s'amortitza (l'Héctor, 16/12/2026: «en les posteriors s'ha d'anar restant un % escollit a la base en la següent certificació»).
 function ritmeProv878718(p){const v=parseNum8770(p?.ritme);return v>0&&v<100?v:null}
@@ -13049,7 +13053,7 @@ function economicStats878214(data={},bid="principal"){
     rows:rows.length,
     qNonZero:rows.filter(r=>Math.abs(parseNum8770(r.q)||0)>0.000001).length,
     puNonZero:rows.filter(r=>Math.abs(parseNum8770(r.pu)||0)>0.000001).length,
-    total:rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0)
+    total:rows.reduce((s,r)=>s+impPres878733(r),0)
   };
 }
 function certificationStats878215(data={},bid="principal"){
@@ -13144,7 +13148,7 @@ function normalizeBudgetedData8791(data={}){
     const hasMarker=pressupostos.some(p=>(p.budgetId||"principal")===g.id && (String(p.id||"").startsWith("budget-marker-")||p.versio==="Annex"));
     if(!hasMarker){
       const rows=(d.partides||[]).filter(r=>(r.budgetId||"principal")===g.id);
-      const total=rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+      const total=rows.reduce((s,r)=>s+impPres878733(r),0);
       pressupostos.push({id:"budget-marker-"+g.id,budgetId:g.id,versio:"Annex",data:todayShort8713(),nom:g.nom,estat:`${g.tipus||"Pressupost"} · recuperat · ${rows.length} partides`,import:total,createdAt:g.createdAt||"",updatedAt:new Date().toISOString()});
     }
   });
@@ -13275,7 +13279,7 @@ function costPerCapitol878312(rows,despeses){
   const SENSE=i18nT("Sense capítol");
   const caps=new Map();
   const cap=k=>{if(!caps.has(k))caps.set(k,{cap:k,pressupost:0,cost:0,n:0,partides:new Map()});return caps.get(k)};
-  (rows||[]).forEach(r=>{cap(String(r.cap||"").trim()||"—").pressupost+=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0)});
+  (rows||[]).forEach(r=>{cap(String(r.cap||"").trim()||"—").pressupost+=impPres878733(r)});
   const byId=new Map((rows||[]).filter(r=>r.id!=null&&r.id!=="").map(r=>[String(r.id),r]));
   const byCodi=new Map();(rows||[]).forEach(r=>{const k=String(r.codi||"");if(k&&!byCodi.has(k))byCodi.set(k,r)});
   (despeses||[]).forEach(a=>{
@@ -13284,7 +13288,7 @@ function costPerCapitol878312(rows,despeses){
     const r=pid?(byId.get(pid)||byCodi.get(pid.startsWith("codi:")?pid.slice(5):String(a.partidaCodi||""))):null;
     const k=r?(String(r.cap||"").trim()||"—"):(String(a.capitol||"").trim()||SENSE);
     const c=cap(k);c.cost+=base;c.n++;
-    if(pid){const pk=r?String(r.codi||r.id||pid):pid;const p=c.partides.get(pk)||{codi:r?.codi||a.partidaCodi||"",nom:r?.concepte||a.partidaNom||"",pressupost:r?(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0):0,cost:0};p.cost+=base;c.partides.set(pk,p)}
+    if(pid){const pk=r?String(r.codi||r.id||pid):pid;const p=c.partides.get(pk)||{codi:r?.codi||a.partidaCodi||"",nom:r?.concepte||a.partidaNom||"",pressupost:r?impPres878733(r):0,cost:0};p.cost+=base;c.partides.set(pk,p)}
   });
   return [...caps.values()].sort((a,b)=>a.cap===SENSE?1:b.cap===SENSE?-1:String(a.cap).localeCompare(String(b.cap),"ca",{numeric:true}));
 }
@@ -13670,7 +13674,7 @@ function esAlt878437(d={},bid){return !!bid&&bid!=="principal"&&altIds878437(d).
 function okFase878437(d,bid,fase,alt){const b=bid||"";return fase?b===fase:!(alt||altIds878437(d)).has(b)}
 // V87.437 · la fase d'unes hores del tècnic (l'Héctor: «les hores en cadascuna de les fases»): la triada en apuntar-les; les d'abans, la principal
 function faseHores878437(r,d={}){const gs=fasesObra878342(d);if(gs.length<2)return gs[0]?.id||"principal";return r?.budgetId&&gs.some(g=>g.id===r.budgetId)?r.budgetId:"principal"}
-function totalFase878342(d,bid){return (d?.partides||[]).filter(r=>(r.budgetId||"principal")===bid).reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0)}
+function totalFase878342(d,bid){return (d?.partides||[]).filter(r=>(r.budgetId||"principal")===bid).reduce((s,r)=>s+impPres878733(r),0)}
 // amidaments de cada fase: els de la principal, on eren (`amidaments878328`); els de les altres, a `amidamentsFases878342[fase]`
 function amidDe878342(d={},fase="principal"){return (!fase||fase==="principal")?(d.amidaments878328||{}):((d.amidamentsFases878342||{})[fase]||{})}
 function posaAmid878342(d={},fase="principal",am){if(!fase||fase==="principal")return {...d,amidaments878328:am};return {...d,amidamentsFases878342:{...(d.amidamentsFases878342||{}),[fase]:am}}}
@@ -13713,7 +13717,7 @@ function rendimentFase878342(d={},fase="",despeses=[],personal=[],obraId="",opts
   const fDins=x=>okFase878437(d,x.budgetId||certBid.get(x.certId)||"principal",fase,alt437);
   const fo=facturesObraValides878347(d).filter(fDins),ve=(d.facturesVF878285||[]).filter(x=>x.estat!=="Anulada"&&fDins(x));
   const facturat=fo.reduce((s,x)=>s+(+x.base||0),0)+ve.reduce((s,x)=>s+(+x.base||0),0);
-  const pressupost=fase?totalFase878342(d,fase):(d.partides||[]).filter(r=>!alt437.has(r.budgetId||"principal")).reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  const pressupost=fase?totalFase878342(d,fase):(d.partides||[]).filter(r=>!alt437.has(r.budgetId||"principal")).reduce((s,r)=>s+impPres878733(r),0);
   let horesMa=0;
   // V87.426 · els albarans inclosos en una factura (que ja compta) no es tornen a comptar
   const cob426=cobertsPer878311(despeses);
@@ -13747,7 +13751,7 @@ function FasesObra878342({data={},ambTota=false,tota=false,setTota,select,onNova
   const gs=fasesObra878342(data);
   const act=ensureBudgetGroups8786(data).active;
   const pfs=proformesObra878337(data);
-  const info=g=>{const rows=(data.partides||[]).filter(r=>(r.budgetId||"principal")===g.id&&!esFora878410(r));const total=rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);const cert=pfs.filter(f=>(f.budgetId||"principal")===g.id).reduce((s,f)=>s+(+f.base||0),0);
+  const info=g=>{const rows=(data.partides||[]).filter(r=>(r.budgetId||"principal")===g.id&&!esFora878410(r));const total=rows.reduce((s,r)=>s+impPres878733(r),0);const cert=pfs.filter(f=>(f.budgetId||"principal")===g.id).reduce((s,f)=>s+(+f.base||0),0);
     // V87.552 · amb les rajoles, els avisos de cada fase (la targeta del pressupost ja no es veu fins que s'obre)
     const av=obre?avisosVisibles6780(avisosPressupost878320((data.partides||[]).filter(r=>(r.budgetId||"principal")===g.id))).length:0;
     return {n:rows.length,total,pc:total>0.005?cert/total*100:null,av}};
@@ -13896,7 +13900,7 @@ function CapitolsFase878342({data,fase="",despeses=[]}){
   const ds=despeses.filter(a=>okFase878437(data,faseDe878342(a,data),fase,alt437));
   const costCaps=costPerCapitol878312(rows,ds);
   const caps=new Map();
-  rows.forEach(r=>{const k=String(r.cap||"").trim()||"—";if(!caps.has(k))caps.set(k,{cap:k,pres:0,cert:0,rows:[]});const c=caps.get(k);const v=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);c.pres+=v;c.cert+=certQtyTotal8789(r)*parseNum8770(r.pu);c.rows.push(r)});
+  rows.forEach(r=>{const k=String(r.cap||"").trim()||"—";if(!caps.has(k))caps.set(k,{cap:k,pres:0,cert:0,rows:[]});const c=caps.get(k);const v=impPres878733(r);c.pres+=v;c.cert+=certQtyTotal8789(r)*parseNum8770(r.pu);c.rows.push(r)});
   costCaps.forEach(c=>{if(!caps.has(c.cap))caps.set(c.cap,{cap:c.cap,pres:0,cert:0,rows:[]});caps.get(c.cap).cost=c.cost;caps.get(c.cap).partidesCost=c.partides});
   const llista=[...caps.values()].sort((a,b)=>String(a.cap).localeCompare(String(b.cap),"ca",{numeric:true}));
   const tot=llista.reduce((s,c)=>({pres:s.pres+c.pres,cert:s.cert+c.cert,cost:s.cost+(c.cost||0)}),{pres:0,cert:0,cost:0});
@@ -13909,7 +13913,7 @@ function CapitolsFase878342({data,fase="",despeses=[]}){
     <div className="rf-taula-wrap-v878342"><table className="rf-taula-v878342 caps"><thead><tr><th>{t("Capítol")}</th><th>{L.p}</th><th>{L.c}</th><th>{L.e}</th><th>{L.k}</th><th>{L.d}</th></tr></thead>
     <tbody>{llista.map(c=><React.Fragment key={c.cap}>
       <tr className={`cap ${obert[c.cap]?"obert":""}`} onClick={()=>setObert(o=>({...o,[c.cap]:!o[c.cap]}))}><td><button type="button" className="tg" aria-expanded={!!obert[c.cap]}>{obert[c.cap]?"▾":"▸"}</button><b>{nomCap878717(c.cap)}</b><small>{t("{n} partides",{n:c.rows.length})}</small><span className="m-res-v878366"><b>{money(c.cert)}</b><em>{c.pres>0.005?pct(c.cert/c.pres*100):"—"}</em></span></td>{fila(c)}</tr>
-      {obert[c.cap]&&c.rows.map((r,i)=>{const v=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),cv=certQtyTotal8789(r)*parseNum8770(r.pu);const pc=[...(c.partidesCost?.values?.()||[])].find(p=>String(p.codi||"")===String(r.codi||"")&&String(r.codi||""));return <tr key={c.cap+i} className="partida"><td>{[r.codi,r.concepte].filter(Boolean).join(" · ")}</td>{fila({pres:v,cert:cv,cost:pc?.cost||0})}</tr>})}
+      {obert[c.cap]&&c.rows.map((r,i)=>{const v=impPres878733(r),cv=certQtyTotal8789(r)*parseNum8770(r.pu);const pc=[...(c.partidesCost?.values?.()||[])].find(p=>String(p.codi||"")===String(r.codi||"")&&String(r.codi||""));return <tr key={c.cap+i} className="partida"><td>{[r.codi,r.concepte].filter(Boolean).join(" · ")}</td>{fila({pres:v,cert:cv,cost:pc?.cost||0})}</tr>})}
     </React.Fragment>)}</tbody>
     <tfoot><tr><td>{t("Total")}</td>{fila(tot)}</tr></tfoot></table></div>
   </CardOPlega878369>;
@@ -14016,7 +14020,7 @@ function GanttObra878149({data,setData}){
     const cap=String(row.cap||"Sense capítol").trim()||"Sense capítol";
     if(!map[cap])map[cap]={cap,rows:[],budget:0,laborHours:0,certified:0};
     map[cap].rows.push(row);
-    map[cap].budget+=(parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0);
+    map[cap].budget+=impPres878733(row);
     map[cap].laborHours+=laborHoursFromBreakdown87217(row);
     map[cap].certified+=certs.reduce((sum,cert)=>sum+certAmount878223(row,+cert.numero||0),0);
     return map;
@@ -14050,9 +14054,9 @@ function GanttObra878149({data,setData}){
   const width=(a,b)=>Math.max(1.5,(calendarDiff87217(a,b)+1)/totalDays*100);
   const weeks=Array.from({length:Math.ceil(totalDays/7)+1},(_,i)=>({date:addCalendarDays87217(timelineStart,i*7),left:i*7/totalDays*100}));
   const partPlan=(row,capPlan,index)=>{
-    const totalWeight=capPlan.rows.reduce((s,r)=>s+(laborHoursFromBreakdown87217(r)||((parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0))||1),0)||1;
-    const before=capPlan.rows.slice(0,index).reduce((s,r)=>s+(laborHoursFromBreakdown87217(r)||((parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0))||1),0);
-    const weight=laborHoursFromBreakdown87217(row)||((parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0))||1;
+    const totalWeight=capPlan.rows.reduce((s,r)=>s+(laborHoursFromBreakdown87217(r)||(impPres878733(r))||1),0)||1;
+    const before=capPlan.rows.slice(0,index).reduce((s,r)=>s+(laborHoursFromBreakdown87217(r)||(impPres878733(r))||1),0);
+    const weight=laborHoursFromBreakdown87217(row)||(impPres878733(row))||1;
     const start=addWorkDays87217(capPlan.start,Math.floor(before/totalWeight*capPlan.duration));
     const days=Math.max(1,Math.ceil(weight/totalWeight*capPlan.duration));
     const end=addWorkDays87217(start,days-1);
@@ -14091,7 +14095,7 @@ const CERT_SHORT878273=5;
 function budgetName878273(g={}){return g.id==="principal"&&(!g.nom||g.nom==="Pressupost principal")?t("Pressupost principal"):g.nom}
 function BudgetBar878273({data={},groups=[],active,select}){
   if(groups.length<2)return null;
-  const info=g=>{const rows=(data.partides||[]).filter(r=>(r.budgetId||"principal")===g.id);return {n:rows.length,total:rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0)}};
+  const info=g=>{const rows=(data.partides||[]).filter(r=>(r.budgetId||"principal")===g.id);return {n:rows.length,total:rows.reduce((s,r)=>s+impPres878733(r),0)}};
   return <div className="bbar-v878273">
     <div className="bbar-list-v878273" role="tablist" aria-label={t("Pressupostos de l’obra")}>
       {groups.map(g=>{const x=info(g);return <button type="button" role="tab" key={g.id} aria-selected={active===g.id} className={active===g.id?"on":""} onClick={()=>select?.(g.id)}><b>{budgetName878273(g)}</b><span>{t("{n} partides",{n:x.n})} · <i className="imp-v878322">{money(x.total)}</i></span></button>})}
@@ -14136,7 +14140,7 @@ function GestioObra8746({data:data0,setData:setData0,importExcel,deletePressupos
       const groups=ensureBudgetGroups8786(d).groups;
       const g=groups.find(x=>x.id===bid)||{id:bid,nom:"Pressupost",tipus:"Annex"};
       const rows=(d.partides||[]).filter(r=>(r.budgetId||"principal")===bid);
-      const total=rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+      const total=rows.reduce((s,r)=>s+impPres878733(r),0);
       const old=(d.pressupostos||[]).filter(p=>(p.budgetId||"principal")!==bid || !String(p.id||"").startsWith("budget-marker-"));
       const now=new Date().toISOString();
       const previousMarker=(d.pressupostos||[]).find(p=>String(p.id||"")==="budget-marker-"+bid);
@@ -14244,8 +14248,8 @@ function GestioObra8746({data:data0,setData:setData0,importExcel,deletePressupos
   }
   function scopedDeleteCert(id){if(vfTeFactura878285(data,id))return;if(!confirm(avisTreuCert878359(data,id)))return;setData(d=>treuCert878359(d,id))}
   function scopedUpdateCertDate(id,value){setData(d=>({...d,certificacions:(d.certificacions||[]).map(c=>(c.budgetId||"principal")===activeBudgetId&&c.id===id?stampCertificationDate87218(c,value):c)}))}
-  const totalGlobal=(data.partides||[]).reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
-  const totalActive=(activeData.partides||[]).reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  const totalGlobal=(data.partides||[]).reduce((s,r)=>s+impPres878733(r),0);
+  const totalActive=(activeData.partides||[]).reduce((s,r)=>s+impPres878733(r),0);
   return <div className="stack gestio-obra-v8746 gestio-obra-v8786">
     {!senseBarra878342&&<BudgetBar878273 data={data} groups={groups} active={activeBudgetId} select={selectBudget8788}/>}
     {!fixedSub&&<div className="subtabs-v8746"><button className={sub==="Pressupost obra"?"active":""} onClick={()=>setSub("Pressupost obra")}>{t("Pressupost obra")}</button><button className={sub==="Certificacions obra"?"active":""} onClick={()=>setSub("Certificacions obra")}>{t("Certificacions obra")}</button><button className={sub==="Facturació obra"?"active":""} onClick={()=>setSub("Facturació obra")}>{t("Facturació obra")}</button><button className={sub==="Gantt"?"active":""} onClick={()=>setSub("Gantt")}>{t("Gantt")}</button><button className={sub==="Rendibilitat"?"active":""} onClick={()=>setSub("Rendibilitat")}>{t("Seguiment econòmic")}</button></div>}
@@ -14296,7 +14300,7 @@ async function openChatGPTBudget878245(context={}){
 
 function PressupostRapid878150(props){
   const rows=props.data?.partides||[];
-  const total=rows.reduce((sum,r)=>sum+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  const total=rows.reduce((sum,r)=>sum+impPres878733(r),0);
   const parts=rows.length;
   const clientDefaults=useMemo(()=>lsJson8779(clientBudgetDefaultsKey878160(props.client),{}),[props.client?.id,props.client?.nom,props.client?.rao]);
   // V87.580 · sense text propi ni del client, les darreres de l'empresa (les d'Ajustos › Documents, que es posen al dia en escriure-les aquí;
@@ -14529,7 +14533,7 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
   useEffect(()=>{setTotaObra878342(false)},[obra?.id]);
   const directBudgetId878214=directBudgetInfo878214.active||"principal";
   const directBudgetData878214=filterBudgetData8786(data,directBudgetId878214);
-  const directBudgetTotal878214=(directBudgetData878214.partides||[]).reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  const directBudgetTotal878214=(directBudgetData878214.partides||[]).reduce((s,r)=>s+impPres878733(r),0);
   function setDirectBudgetData878214(updater){
     setEconomicData878242?.(globalData=>{
       const bid=ensureBudgetGroups8786(globalData).active||"principal";
@@ -15125,7 +15129,7 @@ function PartesObra878349({obra={},data={},setData,readOnly=false,start=null,ope
   const fs696=fasesObra878342(data),bid696=fs696.length>1?(fs696.some(g=>g.id===data.activeBudgetIdObra)?data.activeBudgetIdObra:"principal"):null;
   const ps=pidsObra878349(data).filter(x=>!bid696||x.bid===bid696);/* V87.696 · de la fase triada: les fases no se sumen mai */
   const ara=fetaAra878349(data);
-  const totalPres=ps.reduce((s,x)=>s+(parseNum8770(x.r.q)||0)*(parseNum8770(x.r.pu)||0),0);
+  const totalPres=ps.reduce((s,x)=>s+impPres878733(x.r),0);
   const totalFet=ps.reduce((s,x)=>s+(ara[x.pid]||0)*(parseNum8770(x.r.pu)||0),0);
   const partes=partesOrdenats878349(data).reverse();
   const gs=ensureBudgetGroups8786(data).groups;
@@ -15872,10 +15876,10 @@ function economicSummary878252(scope={}){
   const lastN=certs.reduce((m,c)=>Math.max(m,c.n),0);
   const amountOf=c=>rows.reduce((s,r)=>s+(certAmount878223(r,c.n)||0),0);
   const certList=certs.map(c=>({...c,amount:amountOf(c)}));
-  const budget=rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  const budget=rows.reduce((s,r)=>s+impPres878733(r),0);
   const certified=certList.reduce((s,c)=>s+c.amount,0);
   const caps={};
-  rows.forEach(r=>{const k=String(r.cap||"Sense capítol").trim()||"Sense capítol";(caps[k]??={cap:k,rows:[],budget:0,byCert:{}});caps[k].rows.push(r);caps[k].budget+=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);certList.forEach(c=>{caps[k].byCert[c.n]=(caps[k].byCert[c.n]||0)+(certAmount878223(r,c.n)||0)})});
+  rows.forEach(r=>{const k=String(r.cap||"Sense capítol").trim()||"Sense capítol";(caps[k]??={cap:k,rows:[],budget:0,byCert:{}});caps[k].rows.push(r);caps[k].budget+=impPres878733(r);certList.forEach(c=>{caps[k].byCert[c.n]=(caps[k].byCert[c.n]||0)+(certAmount878223(r,c.n)||0)})});
   const capList=Object.values(caps).map(c=>({...c,certified:Object.values(c.byCert).reduce((s,v)=>s+v,0)})).sort((a,b)=>capOrder878132(a.cap)-capOrder878132(b.cap)||String(a.cap).localeCompare(String(b.cap),"ca",{numeric:true}));
   return {rows,certs:certList,lastN,budget,certified,pending:Math.max(0,budget-certified),executed:budget?certified/budget*100:0,caps:capList,last:certList[certList.length-1]||null};
 }
@@ -16259,7 +16263,7 @@ function GanttObraVisual878252({data={}}){
   const months=[];for(let d=new Date(t0);d<t1;d=new Date(d.getFullYear(),d.getMonth()+1,1))months.push({d,left:x(d),label:`${d.toLocaleDateString("ca-ES",{month:"short"}).replace(/\.$/,"")} ${String(d.getFullYear()).slice(2)}`});
   const todayX=x(today);
   const lastN=s.lastN;
-  const partRow=r=>{const byCert={};s.certs.forEach(c=>{byCert[c.n]=certAmount878223(r,c.n)||0});const budget=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);return {budget,real:rowTimes(byCert,budget)}};
+  const partRow=r=>{const byCert={};s.certs.forEach(c=>{byCert[c.n]=certAmount878223(r,c.n)||0});const budget=impPres878733(r);return {budget,real:rowTimes(byCert,budget)}};
   const Bar=({real,plan,budget,small})=><div className={`gantt-track-v878252 ${small?"small":""}`}>
     {months.map(m=><i key={m.left} className="grid" style={{left:`${m.left}%`}}/>)}
     {plan&&<span className="plan" style={{left:`${x(plan.from)}%`,width:`${w(plan.from,plan.to)}%`}} title={`${i18nT("Previst")}: ${plan.from.toLocaleDateString(loc878272())} – ${plan.to.toLocaleDateString(loc878272())}`}/>}
@@ -16315,7 +16319,7 @@ function certNumsOfRow878253(r={}){
 function budgetIssues878253(rows=[]){
   const list=(rows||[]).filter(Boolean);
   const over=list.map(r=>{
-    const budget=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);
+    const budget=impPres878733(r);
     const cert=certNumsOfRow878253(r).reduce((s,n)=>s+(certAmount878223(r,n)||0),0);
     return {r,budget,cert,excess:cert-budget,pct:budget?cert/budget*100:0};
   }).filter(x=>x.budget>0.01&&x.cert>x.budget*1.0005+0.01).sort((a,b)=>b.excess-a.excess);
@@ -16328,7 +16332,7 @@ function budgetIssues878253(rows=[]){
 function nomCap878320(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"")}
 function avisosPressupost878320(rows=[],obraId=""){
   const list=(rows||[]).filter(Boolean);
-  const imp=r=>(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);
+  const imp=r=>impPres878733(r);
   const fila=r=>({codi:r.codi,text:r.concepte,cap:r.cap,r});
   const total=list.reduce((s,r)=>s+imp(r),0);
   const {over,dups,excess}=budgetIssues878253(list);
@@ -16630,7 +16634,7 @@ function GanttObraVisual878253({data={},setData,industrials=[]}){
   // Si dues etiquetes de la fila de dalt queden massa juntes, es deixa la segona.
   for(let i=top.length-1;i>0;i--){if(top[i].x-top[i-1].x<110)top.splice(i-1,1)}
   const lastN=s.lastN;
-  const partRow=r=>{const byCert={};s.certs.forEach(c=>{byCert[c.n]=certAmount878223(r,c.n)||0});const budget=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);return {budget,real:realOf(byCert,budget)}};
+  const partRow=r=>{const byCert={};s.certs.forEach(c=>{byCert[c.n]=certAmount878223(r,c.n)||0});const budget=impPres878733(r);return {budget,real:realOf(byCert,budget)}};
   const Track=({real,plan,budget,small,qui})=><div className={`gt-track-v878253 ${small?"small":""}`} style={{width:W}}>
     {bottom.map((b,i)=><i key={i} className={`gl ${b.we?"we":""}`} style={{left:b.x,width:b.w}}/>)}
     {plan&&<span className="plan" style={{left:X(plan.from),width:Wd(plan.from,plan.to)}} title={`Previst: ${plan.from.toLocaleDateString("ca-ES")} – ${plan.to.toLocaleDateString("ca-ES")} (${plan.dur} dies laborables)`}/>}
@@ -16681,7 +16685,7 @@ function GanttObraVisual878253({data={},setData,industrials=[]}){
           {ob&&<div className="parts-v878377">
             {(()=>{const pps=c.rows.map((r,i)=>partPlans878377[pidPlan878377(r,i)]).filter(x=>x&&parseNum8770(x.dur)>0);const q=new Set([...(pl.qui||[]),...pps.flatMap(x=>x.qui||[])].map(nomQui878418).filter(Boolean));
               return <div className="cap-resum-v878503"><span><small>{i18nT("Partides planificades")}</small><b>{pps.length} {i18nT("de")} {c.rows.length}</b></span>{!treb&&<span><small>{i18nT("Pressupost")}</small><b>{eur0878252(c.budget)}</b></span>}<span><small>{i18nT("Dies")}</small><b>{c.plan?.dur||"—"}</b></span>{q.size>0&&<span className="q"><small>{i18nT("Qui hi treballa")}</small><b>{[...q].join(" · ")}</b></span>}</div>})()}
-            {c.rows.map((r,i)=>{const pid=pidPlan878377(r,i);const pp=partPlanOf878377(c.cap,pid);const b=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);
+            {c.rows.map((r,i)=>{const pid=pidPlan878377(r,i);const pp=partPlanOf878377(c.cap,pid);const b=impPres878733(r);
               return <button type="button" key={pid} className={"part"+(pp?"":" sense")} disabled={!canEdit} onClick={()=>canEdit&&setEdPart878377({cap:c.cap,pid,r})}>
                 <span className="cap"><b>{r.codi?<code>{r.codi}</code>:null}{r.concepte||"—"}</b>{!treb&&<small>{eur0878252(b)}</small>}</span>
                 <span className="d"><small>{i18nT("Inici")}</small><b>{pp?fmtD878377(pp.from):"—"}</b></span>
@@ -20571,7 +20575,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     setDescompostModal87173({cap,i,snapshot:cloneJson878176((caps?.[cap]||[])[i]||{})});
   }
 
-  const total=Object.values(caps).flat().reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+  const total=Object.values(caps).flat().reduce((s,r)=>s+impPres878733(r),0);
   // V87.410 · el que no era al pressupost (afegit a les certificacions, partes…) no fa pujar el pressupost original
   // V87.411 · les mateixes xifres que «Previst i imprevistos» (original, fora de pressupost i més amidament)
   const pi878411=previst878410({partides:Object.values(caps).flat(),certificacions:data?.certificacions||[],pressupostos:data?.pressupostos||[],activeBudgetIdObra:data?.activeBudgetIdObra||activeBudgetId});
@@ -20613,7 +20617,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   function persistBudgetCaps878179(nextCaps=capsRef878247.current||caps){
     const normalized=normalizeBudgetCaps878176(nextCaps||{});
     const flat=flattenCapsForBudget878179(normalized);
-    const totalFlat=flat.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+    const totalFlat=flat.reduce((s,r)=>s+impPres878733(r),0);
     const bid=data?.activeBudgetIdObra||activeBudgetId||"principal";
     setData?.(d=>{
       const now=new Date().toISOString();
@@ -20629,8 +20633,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     });
   }
   function budgetPrintDoc878179(){
-    const rows=flattenCapsForBudget878179(capsRef878247.current||caps);
-    const docTotal=rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+    const rows=flattenCapsForBudget878179(capsRef878247.current||caps).filter(r=>!esProv878712(r));/* V87.733 · la provisió de fons no surt al pressupost */
+    const docTotal=rows.reduce((s,r)=>s+impPres878733(r),0);
     return {
       type:"pressupostobra",
       marges878378:margesDoc878378(data),ivaDte878580:ivaDteDoc878580(data),signatura878403:sigPres878403(data,data?.activeBudgetIdObra),
@@ -20753,7 +20757,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     if(n.nouCap){setOpen(o=>({...o,[n.cap]:true}));setGrupObert878336(o=>({...o,[n.main]:true}))}
     if(editBudget8760b)setOpenBudgetRow87173(budgetRowKey87173(n.cap,n.i));else setFitxa426(`${n.cap}__${n.i}`);
     setTimeout(()=>{try{document.querySelector(".partida-pantalla-v878486 .pp-cos")?.scrollTo(0,0)}catch{}},0)}
-  const budgetChapterEntries87226=Object.entries(caps||{}).sort(([capA,itemsA],[capB,itemsB])=>{
+  // V87.733 · el capítol de la provisió de fons (C97) no és pressupost: només surt a Certificacions
+  const budgetChapterEntries87226=Object.entries(caps||{}).filter(([,items])=>!(items||[]).length||!(items||[]).every(esProv878712)).sort(([capA,itemsA],[capB,itemsB])=>{
     const scopeA=String((itemsA||[]).find(row=>row.scopePrincipal)?.scopePrincipal||"");
     const scopeB=String((itemsB||[]).find(row=>row.scopePrincipal)?.scopePrincipal||"");
     const mainA=String((itemsA||[]).find(row=>row.capPrincipal)?.capPrincipal||"");
@@ -20764,12 +20769,12 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     const scope=String((items||[]).find(row=>row.scopePrincipal)?.scopePrincipal||"");
     const main=String((items||[]).find(row=>row.capPrincipal)?.capPrincipal||"");
     const key=`${scope}__${main}`;
-    if(main)totals[key]=(totals[key]||0)+(items||[]).filter(row=>!esFora878410(row)).reduce((sum,row)=>sum+(parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0),0);
+    if(main)totals[key]=(totals[key]||0)+(items||[]).filter(row=>!esFora878410(row)).reduce((sum,row)=>sum+impPres878733(row),0);
     return totals;
   },{});
   const budgetScopeTotals87227=budgetChapterEntries87226.reduce((totals,[,items])=>{
     const scope=String((items||[]).find(row=>row.scopePrincipal)?.scopePrincipal||"");
-    if(scope)totals[scope]=(totals[scope]||0)+(items||[]).filter(row=>!esFora878410(row)).reduce((sum,row)=>sum+(parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0),0);
+    if(scope)totals[scope]=(totals[scope]||0)+(items||[]).filter(row=>!esFora878410(row)).reduce((sum,row)=>sum+impPres878733(row),0);
     return totals;
   },{});
   let lastBudgetScope87227="__none__";
@@ -20835,7 +20840,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     setTimeout(()=>alert(n===1?i18nT("Fet: 1 partida a «{f}».",{f:g.nom}):i18nT("Fet: {n} partides a «{f}».",{n,f:g.nom})),120);
   }
   const mouFaseFin6830=mouFaseCap6830&&potMoureFase6830&&<Modal title={i18nT("Moure a una altra fase")} close={()=>setMouFaseCap6830(null)}><div className="mou-fase-v878683">
-    <p>{(()=>{const rows=(caps?.[mouFaseCap6830]||[]);const tot=rows.reduce((s2,r)=>s2+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);return <><b>{mouFaseCap6830}</b> · {rows.length===1?i18nT("1 partida"):i18nT("{n} partides",{n:rows.length})} · {money(tot)}</>})()}</p>
+    <p>{(()=>{const rows=(caps?.[mouFaseCap6830]||[]);const tot=rows.reduce((s2,r)=>s2+impPres878733(r),0);return <><b>{mouFaseCap6830}</b> · {rows.length===1?i18nT("1 partida"):i18nT("{n} partides",{n:rows.length})} · {money(tot)}</>})()}</p>
     {(fases6830||[]).map(g=><button type="button" key={g.id} className="secondary" onClick={()=>mouAFase6830((caps?.[mouFaseCap6830]||[]).map((row,i)=>({cap:mouFaseCap6830,i,row})),g.id)}><FolderSync size={16} aria-hidden="true"/> {g.nom}</button>)}
   </div></Modal>;
   const[pdfAfegir677,setPdfAfegir677]=useState(false);
@@ -21021,8 +21026,8 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
         {editBudget8760b&&capEdit528&&<div className="cap-sol-v878528"><span>{i18nT("Edites només «{cap}»",{cap:capEdit528})}</span><button type="button" className="link" onClick={()=>setCapEdit528(null)}>{i18nT("Veure tots els capítols")}</button></div>}
         {(editBudget8760b&&capEdit528&&caps?.[capEdit528]?budgetChapterEntries87226.filter(([c])=>c===capEdit528):budgetChapterEntries87226).map(([cap,items])=>{
           // V87.708 · el total del capítol és el del pressupost: les partides fora de pressupost hi surten (en taronja) però no hi sumen
-          const capTotal=items.filter(r=>!esFora878410(r)).reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
-          const capFora708=items.filter(r=>esFora878410(r)).reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
+          const capTotal=items.filter(r=>!esFora878410(r)).reduce((s,r)=>s+impPres878733(r),0);
+          const capFora708=items.filter(r=>esFora878410(r)).reduce((s,r)=>s+impPres878733(r),0);
           const nSP672=editBudget8760b?0:items.filter(r=>marca672(r)==="preu").length;
           if(filtra672&&!items.some(r=>marca672(r)))return null;
           const scopeChapter87227=String((items||[]).find(row=>row.scopePrincipal)?.scopePrincipal||"");
@@ -21065,7 +21070,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
               <div className="budget-v25-line head"><span>{i18nT("Codi")}</span><span>{i18nT("Ut")}</span><span>{i18nT("Concepte")}</span><span>{i18nT("Amid.")}</span><span>{i18nT("Preu/ut")}</span><span>{i18nT("Total")}</span><span>{editBudget8760b?i18nT("Selecció / accions"):""}</span></div>
               {sortPartides8779(items).filter(r=>!filtra672||marca672(r)).map((r)=>{
                 const i=(items||[]).findIndex(x=>x===r);
-                const t=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0);
+                const t=impPres878733(r);
                 const rowOpenV87173=openBudgetRow87173===budgetRowKey87173(cap,i);
                 const rowEditableV87204=editBudget8760b&&(quickMode||rowOpenV87173);
                 const rowDisplayOpenV87204=rowOpenV87173||(quickMode&&editBudget8760b);
@@ -22678,7 +22683,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
       const capOrigin=items.reduce((sum,r)=>sum+certOriginAmount878223(r,certNum,qDraft(r)),0);
       // V87.429 · la fila del capítol amb l'import de cada bloc (l'Héctor, 29/10/2026): el pressupost original del capítol (sense el de fora de
       // pressupost), el d'abans, el d'aquesta certificació i l'executat a origen, cadascun sota la seva columna (al mòbil, la línia d'abans)
-      const capPres878429=items.filter(r=>!esFora878410(r)).reduce((s,r)=>s+(parseNum8770(r.q)||0)*parseNum8770(r.pu),0);
+      const capPres878429=items.filter(r=>!esFora878410(r)).reduce((s,r)=>s+impPres878733(r),0);
       const capPrev878429=items.reduce((s,r)=>s+certAmount878223(r,prevNum),0);
       const pcCap878429=v=>capPres878429>0.005?pct(v/capPres878429*100):"—";
       const giraCap878429=()=>setCertCapsOpen879(o=>({...o,[cap]:!isOpen}));
@@ -22707,7 +22712,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
       <div className="total-label">{i18nT("TOTAL CERTIFICACIÓ")} {prevNum||"ANTERIOR"}</div><div>{money(certTotal(prevNum))}</div>
       <div className="total-label2">{i18nT("TOTAL CERTIFICACIÓ")} {certNum}</div><div>{money(certTotal(certNum))}</div>
       <div className="total-label3">{i18nT("TOTAL A ORIGEN")}</div><div>{money(totalOrigin())}</div>
-      <div className="total-pres-v878708">{i18nT("TOTAL PRESSUPOST")}</div><div className="total-pres-v878708-v">{money(Object.values(caps).flat().filter(r=>!esFora878410(r)).reduce((s,r)=>s+(parseNum8770(r.q)||0)*parseNum8770(r.pu),0))}</div>
+      <div className="total-pres-v878708">{i18nT("TOTAL PRESSUPOST")}</div><div className="total-pres-v878708-v">{money(Object.values(caps).flat().filter(r=>!esFora878410(r)).reduce((s,r)=>s+impPres878733(r),0))}</div>
     </div>
   </div>}
   <Recollir878432/></details>}
@@ -22724,10 +22729,10 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
 }
 
 function ClientBudgetReadOnlyV87235({data={},obra={},client={},openDoc,marques=false}){
-  const rows=sortPartides878132(data.partides||[]);
+  const rows=sortPartides878132((data.partides||[]).filter(r=>!esProv878712(r)));
   const caps=group(rows,"cap")||{};
   const entries=Object.entries(caps);
-  const lineTotal=row=> (parseNum8770(row?.q)||0)*(parseNum8770(row?.pu)||0);
+  const lineTotal=row=> impPres878733(row);
   const total=rows.reduce((sum,row)=>sum+lineTotal(row),0);
   function openBudgetPdf878241(){
     openDoc?.({
@@ -22870,12 +22875,12 @@ function ClientCertSummaryV87235({data={}}){
   const certs=data.certificacions||[];
   const caps=group(rows,"cap")||{};
   const capRows=Object.entries(caps).map(([cap,items])=>{
-    const pressupost=items.reduce((sum,row)=>sum+(parseNum8770(row.q)||0)*parseNum8770(row.pu),0);
+    const pressupost=items.reduce((sum,row)=>sum+impPres878733(row),0);
     const certificat=certs.reduce((sum,cert)=>sum+items.reduce((inner,row)=>inner+certAmount878223(row,+cert.numero),0),0);
     const percent=pressupost?Math.min(certificat/pressupost*100,999):0;
     return {cap,pressupost,certificat,percent,pendent:Math.max(pressupost-certificat,0)};
   });
-  const totalPres=rows.reduce((sum,row)=>sum+(parseNum8770(row.q)||0)*parseNum8770(row.pu),0);
+  const totalPres=rows.reduce((sum,row)=>sum+impPres878733(row),0);
   const totalCerts=certs.map(cert=>importCert878364(rows,cert));
   const totalCert=totalCerts.reduce((sum,value)=>sum+value,0);
   const totalPct=totalPres?Math.min(totalCert/totalPres*100,999):0;
@@ -23020,7 +23025,7 @@ function novaPerMarca878412(r){return esFora878410({...r,noInicial878412:false})
 // V87.413 · marcar a mà una partida com a nova o treure-li la marca (l'Héctor: «si n'hi ha alguna que no ho fa l'app, que la pugui posar jo»)
 function marcaNova878413(v){return v?{nova878413:true,noNova878413:undefined}:{nova878413:undefined,noNova878413:true,noInicial878412:undefined}}
 function qBase878413(r){const q=parseNum8770(r?.q)||0,i=r?.ini878412;return i?Math.max(q,+i.q||0):q}
-function puja878413(r,qc){if(!r||esFora878410(r))return false;const c=qc??certQtyTotal8789(r);if(c>qBase878413(r)+0.0001)return true;const i=r.ini878412;return !!(i&&(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0)>(+i.q||0)*(+i.pu||0)+0.005)}
+function puja878413(r,qc){if(!r||esFora878410(r))return false;const c=qc??certQtyTotal8789(r);if(c>qBase878413(r)+0.0001)return true;const i=r.ini878412;return !!(i&&impPres878733(r)>(+i.q||0)*(+i.pu||0)+0.005)}
 function mesQ878413(r,qc){const c=qc??certQtyTotal8789(r);const d=c-qBase878413(r);return d>0.0001?d:0}
 function taronja878413(r,qc){return esFora878410(r)?" nova-v878413":puja878413(r,qc)?" puja-v878413":""}
 async function partidesArxiu878412(buf,nom){
@@ -23066,7 +23071,7 @@ function TancarPressupost878428({data={},setData,bid="principal",obraId,altres=[
   useHoldSync878266();
   if(comp)return <PressupostInicial878412 data={data} setData={setData} bid={bid} obraId={obraId} altres={altres} close={close}/>;
   const parts=(data.partides||[]).filter(r=>(r.budgetId||"principal")===bid&&!esFora878410(r));
-  const total=tancat?ini.total:parts.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0)+(ini?.tretes||[]).reduce((s,i)=>s+(+i.q||0)*(+i.pu||0),0);
+  const total=tancat?ini.total:parts.reduce((s,r)=>s+impPres878733(r),0)+(ini?.tretes||[]).reduce((s,i)=>s+(+i.q||0)*(+i.pu||0),0);
   const n=tancat?ini.n:parts.length+(ini?.tretes||[]).length;
   const fes=()=>{setData(d=>tancat?reobrePressupost878428(d,bid):tancaPressupost878428(d,bid));close?.()};
   return <Modal title={tancat?t("Reobrir el pressupost"):t("Tancar el pressupost")} close={close}><div className="tancar-v878428">
@@ -23252,7 +23257,7 @@ function resumCert878411(data={}){
   const caps=group(rows,"cap");
   // V87.412 · amb el pressupost inicial fixat, la columna «Pressupost» diu l'import inicial (la quantitat i el preu d'aleshores)
   // V87.423 · una partida que no s'executarà (tota o en part) només té pendent fins a la quantitat que s'executarà
-  const part=r=>{const nova=esFora878410(r),ara=(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),pres=r.ini878412&&!nova?(+r.ini878412.q||0)*(+r.ini878412.pu||0):ara;const vals=certs.map(c=>certAmount878223(r,+c.numero));const total=vals.reduce((s,v)=>s+v,0);const qc=certQtyTotal8789(r),mes=!nova&&qc>qBase878413(r)+0.0001;const qf=qFinal878423(r),fin=qf===null?ara:Math.max(qf,qc)*(parseNum8770(r.pu)||0);return {r,nova,mes,noexec:qf!==null,noImp:qf===null||nova?0:Math.max(0,Math.max(pres,ara)-fin),puja:puja878413(r),canv:!nova&&canviada878412(r),pres,ara,vals,total,pendent:nova?0:Math.max(fin-total,0),percent:pres?Math.min(total/pres*100,999):0}};
+  const part=r=>{const nova=esFora878410(r),ara=impPres878733(r),pres=r.ini878412&&!nova?(+r.ini878412.q||0)*(+r.ini878412.pu||0):ara;const vals=certs.map(c=>certAmount878223(r,+c.numero));const total=vals.reduce((s,v)=>s+v,0);const qc=certQtyTotal8789(r),mes=!nova&&qc>qBase878413(r)+0.0001;const qf=qFinal878423(r),fin=qf===null?ara:Math.max(qf,qc)*(parseNum8770(r.pu)||0);return {r,nova,mes,noexec:qf!==null,noImp:qf===null||nova?0:Math.max(0,Math.max(pres,ara)-fin),puja:puja878413(r),canv:!nova&&canviada878412(r),pres,ara,vals,total,pendent:nova?0:Math.max(fin-total,0),percent:pres?Math.min(total/pres*100,999):0}};
   const capRows=Object.entries(caps).map(([cap,items])=>{
     const parts=sortPartides878132(items).map(part);
     const orig=parts.filter(p=>!p.nova);
@@ -23898,7 +23903,7 @@ function filesPres878562(obres=[],odata={},clients=[]){
       if(!rows.length&&!(g.id==="principal"&&base))continue;
       const sig=sigPres878403(d,g.id),env=(d?.obra?.enviatPres878402||o.enviatPres878402)?.at||"";
       out.push({k:o.id+"|"+g.id,obra:o,d,bid:g.id,num:numPres878528(d,g.id),nf:fs601.length,any:m?m[1]:String(expedientYear878191(o)||""),n:m?+m[2]:0,v:versioPres878528(d,g.id),
-        nom:g.id==="principal"?"":budgetName878273(g),alt:alt.has(g.id),np:rows.length,total:rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0),
+        nom:g.id==="principal"?"":budgetName878273(g),alt:alt.has(g.id),np:rows.length,total:rows.reduce((s,r)=>s+impPres878733(r),0),
         client:nomClientObra878347(o,clients)||o.client||"",estat:estatPres878562(o,d,g.id),sig:sig?.at||"",env:g.id==="principal"?env:(d.estatsPres878562?.[g.id]?.e==="env"?d.estatsPres878562[g.id].at||"":""),
         comp:o.compartida?(o.compartida.ownerNom||o.compartida.ownerUsuari||t("un altre compte")):""});
     }
@@ -25808,8 +25813,8 @@ async function openExcelPreview878245(d){
 }
 function budgetRowsForDocument878245(d){
   const bid=d?.sourceBudgetId878245||d?.budgetId||"principal";
-  const rows=(data.partides||[]).filter(row=>(row.budgetId||"principal")===bid);
-  return {rows,bid,total:rows.reduce((sum,row)=>sum+(parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0),0)};
+  const rows=(data.partides||[]).filter(row=>(row.budgetId||"principal")===bid&&!esProv878712(row));
+  return {rows,bid,total:rows.reduce((sum,row)=>sum+impPres878733(row),0)};
 }
 function exportImportedBudgetCopy878245(d){
   const scope=budgetRowsForDocument878245(d);
@@ -25941,7 +25946,7 @@ function RendimentsClient878247({obres=[],odata={},openObra}){
     const source=odata?.[obra.id]||{};
     const scope=filterBudgetData8786(source,ensureBudgetGroups8786(source).active||"principal");
     const partides=Array.isArray(scope.partides)?scope.partides:[];
-    const pressupost=partides.reduce((sum,row)=>sum+(parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0),0);
+    const pressupost=partides.reduce((sum,row)=>sum+impPres878733(row),0);
     const certificacions=Array.isArray(scope.certificacions)?scope.certificacions:[];
     const last=certificacions.reduce((best,current)=>(+current?.numero||0)>(+best?.numero||0)?current:best,null);
     const certificat=last?partides.reduce((sum,row)=>sum+(+certOriginAmount878223(row,+last.numero)||0),0):0;
@@ -26130,7 +26135,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.732",
+    app_version:"87.733",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -28044,6 +28049,8 @@ function EmailModal({draft,setDraft,close}){
     const id="ct540-"+(x?.ag?._persona878301||k);
     setDraft({...draft,agents:[...ag,{id,nom:a.nom,rol:a.rol,email:a.email,tel:a.mobil||a.telefon}],selected:[...selIds,id]})};
   const [via,setVia0]=useState(viaCorreu878405);
+  // V87.733 · sense el permís de Google (compte que no és usuari de prova), al mòbil el correu del mòbil amb el PDF; a l'ordinador, el Gmail obert
+  const directe733=gmail878405.directe(),nomesAparell733=!directe733&&tactil878405();
   const setVia=v=>{setVia0(v);lsSet8779(VIA_KEY878405,JSON.stringify({via:v}))};
   const [canviar,setCanviar]=useState(false);
   const [adjunta,setAdjunta]=useState(true);
@@ -28061,7 +28068,7 @@ function EmailModal({draft,setDraft,close}){
     // V87.408 · el PDF signat amb certificat: el desat (a l'aparell o al núvol), tal com és
     else if(carrega)Promise.resolve(carrega()).then(blob=>{if(!viu)return;if(blob)setPdf({blob,nom});else setPdfErr(t("No s’ha pogut obrir el PDF signat en aquest aparell."))}).catch(e=>{console.warn(e);if(viu)setPdfErr(t("No s’ha pogut obrir el PDF signat en aquest aparell."))});
     return()=>{viu=false}},[html,fix,carrega]);
-  useEffect(()=>{if(via==="gmail")gmail878405.prepara()},[via]);
+  useEffect(()=>{if(via==="gmail"&&directe733)gmail878405.prepara()},[via,directe733]);
   const ambPdf=(!!html||!!fix||!!carrega)&&adjunta;
   const pdfLlest=!ambPdf||!!pdf;
   const fitxer=()=>pdf?new File([pdf.blob],pdf.nom,{type:"application/pdf"}):null;
@@ -28089,6 +28096,7 @@ function EmailModal({draft,setDraft,close}){
     setAlt(null);setMsg("");
     if(via==="aparell"){correuAparell();return}
     if(!gmail878405.configurat()){obrirGmail();return}
+    if(!directe733){if(tactil878405())correuAparell();else obrirGmail();return}
     setEstat("enviant");
     try{
       await gmail878405.connecta();                       // la finestra de Google (dins del mateix toc), si cal
@@ -28128,8 +28136,8 @@ function EmailModal({draft,setDraft,close}){
     <label className="camp"><span>{t("Assumpte")}</span><input value={draft.title||""} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
     <label className="camp"><span>{t("Missatge")}</span><textarea rows={6} value={draft.message||""} onChange={e=>setDraft({...draft,message:e.target.value})}/></label>
     {(html||fix||carrega)&&<label className={`adjunt-v878405 ${adjunta?"on":""}`}><input type="checkbox" checked={adjunta} onChange={e=>setAdjunta(e.target.checked)}/><FileText size={18} aria-hidden="true"/><span><b>{nom}</b><small>{pdfErr||(pdf?kb(pdf.blob):t("Preparant el PDF…"))}</small></span></label>}
-    <div className="via-v878405">{via==="gmail"?t("S’envia des del teu Gmail"):t("S’obre el correu de l’aparell (Outlook, Mail…)")}
-      {!canviar?<button type="button" className="link" onClick={()=>setCanviar(true)}>{t("Canviar")}</button>
+    <div className="via-v878405">{nomesAparell733?t("S’obre el correu del mòbil (Gmail, Mail…) amb el PDF"):via==="gmail"?(directe733?t("S’envia des del teu Gmail"):t("S’obre el teu Gmail amb el correu escrit")):t("S’obre el correu de l’aparell (Outlook, Mail…)")}
+      {nomesAparell733?null:!canviar?<button type="button" className="link" onClick={()=>setCanviar(true)}>{t("Canviar")}</button>
       :<span className="seg-v878405"><button type="button" className={via==="gmail"?"on":""} aria-pressed={via==="gmail"} onClick={()=>{setVia("gmail");setCanviar(false)}}>Gmail</button><button type="button" className={via==="aparell"?"on":""} aria-pressed={via==="aparell"} onClick={()=>{setVia("aparell");setCanviar(false)}}>{t("Correu de l’aparell")}</button></span>}
     </div>
     {msg&&<p className={`estat-v878405 ${fet?"ok":""}`} role="status">{fet&&<Check size={16} aria-hidden="true"/>}{msg}</p>}
@@ -28138,7 +28146,7 @@ function EmailModal({draft,setDraft,close}){
     <div className="modal-actions">{fet?<button type="button" className="primary" onClick={close}>{t("Tancar")}</button>:<>
       <button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button>
       <button type="button" className="secondary wa-v878402" disabled={!pdfLlest&&ambPdf&&tactil878405()} onClick={whatsapp}><MessageCircle size={16} aria-hidden="true"/> WhatsApp</button>
-      <button type="button" className="primary envia-v878405" disabled={!tos.length||estat==="enviant"||(via==="aparell"&&!pdfLlest)} onClick={enviar}><Send size={16} aria-hidden="true"/> {estat==="enviant"?t("Enviant…"):t("Enviar")}</button></>}
+      <button type="button" className="primary envia-v878405" disabled={!tos.length||estat==="enviant"||((via==="aparell"||!directe733)&&!pdfLlest)} onClick={enviar}><Send size={16} aria-hidden="true"/> {estat==="enviant"?t("Enviant…"):t("Enviar")}</button></>}
     </div>
     {ct540&&<div className="tc-v878413"><FinestraContactes878436 titol={t("Afegir de Contactes")} q={q540} setQ={setQ540} triats={triats540} multi onTria={afegeix540} close={()=>setCt540(false)}/></div>}
   </div></Modal>}
@@ -28175,8 +28183,8 @@ function totalsIvaDte878580(doc,total,D){const x=doc?.ivaDte878580;if(!x||(!x.dt
 function pressupostObraPrintHtml878153(doc,obra,client){entraDocsObra6890(obra);
   const D=(s,v)=>tl(docLang878283(obra),s,v);
   const rows=sortPartides878132(doc.rows||[]);
-  const total=doc.total ?? rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
-  const chapterTotals878230=rows.reduce((map,row)=>{const cap=row.cap||"PRESSUPOST";map[cap]=(map[cap]||0)+(parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0);return map},{});
+  const total=doc.total ?? rows.reduce((s,r)=>s+impPres878733(r),0);
+  const chapterTotals878230=rows.reduce((map,row)=>{const cap=row.cap||"PRESSUPOST";map[cap]=(map[cap]||0)+impPres878733(row);return map},{});
   const chapterSummary878230=Object.entries(chapterTotals878230).map(([cap,amount])=>`<tr><td>${escHtmlV8772(cap==="PRESSUPOST"?D(cap):cap)}</td><td class="num"><b>${money(amount)}</b></td><td class="num">${total?qty2(amount/total*100):"0,00"}%</td></tr>`).join("");
   const tx396=textosPres878396(doc);
   const nd539=!!doc.nomesDesc878539;
@@ -28207,8 +28215,8 @@ function pressupostObraPrintHtml878153(doc,obra,client){entraDocsObra6890(obra);
 }
 function PressupostObraPreview878153({doc}){
   const rows=sortPartides878132(doc.rows||[]);
-  const total=doc.total ?? rows.reduce((s,r)=>s+(parseNum8770(r.q)||0)*(parseNum8770(r.pu)||0),0);
-  const chapterTotals878230=rows.reduce((map,row)=>{const cap=row.cap||"PRESSUPOST";map[cap]=(map[cap]||0)+(parseNum8770(row.q)||0)*(parseNum8770(row.pu)||0);return map},{});
+  const total=doc.total ?? rows.reduce((s,r)=>s+impPres878733(r),0);
+  const chapterTotals878230=rows.reduce((map,row)=>{const cap=row.cap||"PRESSUPOST";map[cap]=(map[cap]||0)+impPres878733(row);return map},{});
   const obs=String(doc.observacions||"").trim()||"Observacions pendents d’indicar.";
   const forma=String(doc.formaPagament||"").trim()||"Forma de pagament pendent d’indicar.";
   const numPres=String(doc.numeroPressupost||"").trim();
