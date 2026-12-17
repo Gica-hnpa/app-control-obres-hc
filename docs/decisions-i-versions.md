@@ -6368,3 +6368,13 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
 - **Sense cap import** (ni preus, ni el cost de les hores, ni el del material, ni el proveïdor): es pot ensenyar al client.
 - `docParte878728` / `partePrintHtml878728` (a `htmlDoc878405`). Notes: es queden com són (l'Héctor les volia treure, però serveixen per a una obra
   que encara no ha començat). Prova `v728test` (7, ordinador i mòbil de 360 px en castellà); també v622.
+
+### V87.729 · Pressupost: «Editar» i «Guardar canvis» sempre a la vista (17/12/2026)
+- L'Héctor, al mòbil: a Certificacions, editant, «Cancel·lar · Guardar canvis» és fix a baix; al Pressupost no, i «si és molt llarg i vaig baixant
+  i després vull editar he de tornar a dalt de tot». «Això s'hauria de quedar a tot allò que editem.»
+- Mòbil, iPad i ordinador petit (≤1280 px o tàctil): la mateixa barra de baix que la certificació (`edita-fix-v878452`), sobre la barra de
+  navegació: el nom del pressupost i el total, i «Editar»; editant, «Cancel·lar · Guardar canvis». A dalt ja no surten (no dues vegades).
+  La barra va a `document.body` (dins de la capçalera es movia amb la pàgina).
+- Ordinador gran: la barra de botons del pressupost ja es quedava fixa a dalt; al final de la pàgina (Fora de pressupost, Resum), on ja no hi és,
+  surt una barra flotant a baix a la dreta amb el total i «Editar» o «Cancel·lar · Guardar canvis».
+- Prova `v729test` (12, còpia de Brava, Llafranc); també v677.
