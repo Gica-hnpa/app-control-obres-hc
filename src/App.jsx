@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.731";
+const APP_VERSION878264="87.732";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -9342,6 +9342,19 @@ function ResumPres878549({pi,onObre}){
     </figure>
   </section>;
 }
+// V87.732 · l'Héctor (17/12/2026, captures del Pressupost i de Certificacions al mòbil): el nom i el total no surten dues vegades a la
+// pantalla. La barra de baix els ensenya només quan els de dalt (la capçalera del pressupost o de la certificació) ja no es veuen.
+function useTotVist878732(getEl,actiu=true,dep=null){
+  const[vist,setVist]=useState(true);
+  useEffect(()=>{if(!actiu)return;let raf=0;
+    const mira=()=>{raf=0;const el=getEl();let v=false;
+      if(el){const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;
+        if(r.width>0&&r.height>0&&y>0&&y<innerHeight&&x>0&&x<innerWidth){const h=document.elementFromPoint(x,y);v=!!h&&(h===el||el.contains(h))}}
+      setVist(o=>o===v?o:v)};
+    const pr=()=>{if(!raf)raf=requestAnimationFrame(mira)};
+    pr();const iv=setInterval(pr,700);addEventListener("scroll",pr,{passive:true,capture:true});addEventListener("resize",pr);
+    return()=>{cancelAnimationFrame(raf);clearInterval(iv);removeEventListener("scroll",pr,{capture:true});removeEventListener("resize",pr)}},[actiu,dep]);
+  return vist}
 function PresCard878427({pleg=true,titol,nom=null,num=null,ident=null,xifra=null,action,obert=false,editant=false,onToggle,tancat=false,nAvisos=0,fix=false,children}){
   if(!pleg)return <Card className="budget-card-v878248" title={titol} action={action}>{children}</Card>;
   // V87.673 · «fix»: sempre obert amb els capítols a la vista; la capçalera ja no plega (l'Héctor, 30/11/2026: «s'hauria de veure la pantalla completa amb els capítols»)
@@ -20574,6 +20587,7 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
   const botons729=React.useCallback(el=>{try{obs729.current?.disconnect()}catch{}obs729.current=null;if(!el||typeof IntersectionObserver==="undefined")return;
     const io=new IntersectionObserver(([e])=>setFora729(!e.isIntersecting&&e.boundingClientRect.top<80),{rootMargin:"-80px 0px 0px 0px"});io.observe(el);obs729.current=io},[]);
   useEffect(()=>()=>{try{obs729.current?.disconnect()}catch{}},[]);
+  const totVist732=useTotVist878732(()=>document.querySelector(".pres-bloc-v878427>summary .xifra"),!quickMode&&!clientMode,editBudget8760b);
   const[ia512,setIa512]=useState({fent:"",err:""});
   const tancat428=!!(pi878411.ini&&!pi878411.ini.obert);
   const buit428=()=>!Object.values(caps||{}).some(a=>(a||[]).length);
@@ -20906,10 +20920,13 @@ function Pressupost({data,setData,importExcel,deletePressupostVersion,duplicateP
     <PresCard878427 pleg={!quickMode&&!clientMode} fix={!quickMode&&!clientMode} tancat={tancat428} nAvisos={budgetWorkTab878180!=="Validar descompostos"&&!nou677/* V87.681 · amb la línia de l'avís a la vista, fora la insígnia ⚠ de la capçalera */?avisos878320.length:0} num={!quickMode&&!clientMode?numPres878528(data,activeBudgetId):null} ident={null} nom={!quickMode&&budgetGroups?.length?budgetName878273(budgetGroups.find(g=>g.id===activeBudgetId)||{id:activeBudgetId}):null} titol={!quickMode&&budgetGroups?.length?titolPres878656(clientMode?"":numPres878528(data,activeBudgetId),budgetGroups.find(g=>g.id===activeBudgetId)||{id:activeBudgetId}):i18nT("Pressupost obra per capítols")} xifra={money(fora878410>0.005||pi878411.imNoExec>0.005?pi878411.previst:total)} obert={presObert427||editBudget8760b} editant={editBudget8760b} onToggle={giraPres427} action={<div className="actions-inline budget-direct-edit-v87211 budget-eines-v878320"><span className={"budget-grand-total budget-total-right-v87196"+(fora878410>0.005||pi878411.imNoExec>0.005||tancat428?"":" sol-v878427")+(tancat428?" tancat-v878451":"")}>{fora878410>0.005||pi878411.imNoExec>0.005||tancat428?<><small>{tancat428?i18nT("Pressupost tancat el {d}",{d:fmtAppDate8748(diaLocal878437(pi878411.ini.at))}):i18nT("Pressupost original")}</small><b>{money(pi878411.previst)}</b>{/* V87.675 · fora el «+ … fora de pressupost» de la barra (l'Héctor, 30/11/2026: dues vegades i amb dos imports; només hi comptava les partides noves): el total, a la targeta «Fora de pressupost» de sota */}{pi878411.imNoExec>0.005&&<em className="fora-tot-v878410 noexec-tot-v878423">− {money(pi878411.imNoExec)} {i18nT("no s’executarà")}</em>}</>:<><small>{i18nT("Total")}</small><b>{money(total)}</b></>}</span>
       {budgetWorkTab878180!=="Validar descompostos"&&(nou677?avisosVisibles6780(avisos878320):avisos878320).length>0&&<div className="avisos-dins-v878549"><AvisosPressupost878320 nou={nou677} avisos={nou677?avisosVisibles6780(avisos878320):avisos878320} dins veure={filtra672} onVeure={()=>setVeure672(v=>!v)} accions={nPreus480>0?{preu:<button type="button" className="secondary buscar-av-v878545" onClick={e=>{e.preventDefault();e.stopPropagation();setPreus480(sensePreu878480(caps))}}><Search size={15} aria-hidden="true"/> {i18nT("Buscar preus")}</button>}:null}/></div>}
       {/* V87.729 · a document.body: dins de la capçalera, un pare la feia moure amb la pàgina en lloc de quedar fixa */}
-      {!quickMode&&!clientMode&&!buit428()&&budgetWorkTab878180!=="Validar descompostos"&&createPortal(<div className={"edita-fix-v878452 pres-fix-v878729"+(fora729?" fora-v878729":"")+(editBudget8760b?" edita-v878729":"")}>
-        <span className="tot-m-v878452"><small>{budgetGroups?.length?budgetName878273(budgetGroups.find(g=>g.id===activeBudgetId)||{id:activeBudgetId}):i18nT("Pressupost")}</small><b>{money(fora878410>0.005||pi878411.imNoExec>0.005?pi878411.previst:total)}</b></span>
+      {!quickMode&&!clientMode&&!buit428()&&budgetWorkTab878180!=="Validar descompostos"&&createPortal(<div className={"edita-fix-v878452 pres-fix-v878729"+(fora729?" fora-v878729":"")+(editBudget8760b?" edita-v878729":"")+(totVist732?" sense-tot-v878732":"")}>
+        {!totVist732&&<span className="tot-m-v878452"><small>{budgetGroups?.length?budgetName878273(budgetGroups.find(g=>g.id===activeBudgetId)||{id:activeBudgetId}):i18nT("Pressupost")}</small><b>{money(fora878410>0.005||pi878411.imNoExec>0.005?pi878411.previst:total)}</b></span>}
         {editBudget8760b?<><button type="button" className="secondary" onClick={cancelBudget8760b}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guarda537}><Save/> {i18nT("Guardar canvis")}</button></>
-          :<button type="button" className="primary" onClick={beginBudgetEdit878176}><PenLine size={16} aria-hidden="true"/> {i18nT("Editar")}</button>}
+          :<>{/* V87.732 · l'Héctor (17/12/2026): «algun accés també per imprimir o enviar sense haver de pujar a dalt» */}
+            <button type="button" className="secondary rapid-v878732" onClick={()=>setImprimir426(true)} aria-label={i18nT("PDF")}><Printer size={16} aria-hidden="true"/><span className="tx">{i18nT("PDF")}</span></button>
+            {openEmail&&<button type="button" className="secondary rapid-v878732" onClick={()=>enviaPres456()} aria-label={i18nT("Enviar")}><Mail size={16} aria-hidden="true"/><span className="tx">{i18nT("Enviar")}</span></button>}
+            <button type="button" className="primary" onClick={beginBudgetEdit878176}><PenLine size={16} aria-hidden="true"/> {i18nT("Editar")}</button></>}
       </div>,document.body)}
       <div className="budget-botons-v878320 pres-accions-v878366" ref={botons729}>
       {/* V87.426 · l'Héctor (29/10/2026): «la targeta d'accions és interminable… els PDF, una d'imprimir que obri una pantalla amb les
@@ -21779,6 +21796,7 @@ const colsRef878582=useRef(null);
 // V87.707 · l'Héctor, 10/12/2026: «a Pressupost es manté a dalt Editar i demés, i a Certificacions no». L'alçada de la barra fixa, perquè
 // els títols de les columnes quedin just a sota
 const capRef878707=useRef(null);
+const totVist732=useTotVist878732(()=>capRef878707.current?.querySelector(":scope>.tot"),true,editing);
 useEffect(()=>{const el=capRef878707.current;if(!el)return;const st=el.closest(".stack")||el.parentElement;if(!st)return;
   const posa=()=>st.style.setProperty("--cert-cap-h-v878707",Math.round(el.getBoundingClientRect().height)+"px");posa();
   const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(posa):null;ro?.observe(el);return()=>ro?.disconnect()});
@@ -22069,7 +22087,7 @@ function botonsCap527(){
 }
 // V87.526 · a dins de «Fer la certificació» (abans «Partides»): «Editar» (o, editant, «Cancel·lar» i «Guardar canvis») i el que és d'omplir-la
 // V87.709 · «Editar» i, editant, «Cancel·lar · Guardar canvis» van a la capçalera de la certificació, que es queda fixa en baixar
-function edita878709(){return <div className="edita-fix-v878452"><span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span><button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>}
+function edita878709(){return <div className={"edita-fix-v878452"+(totVist732?" sense-tot-v878732":"")}>{!totVist732&&<span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span>}<button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>}
 function einesCert527(){
   const pot=!readOnly&&!contrast878424&&!bloq878364;
   if(!pot&&!(hiddenCount878132>0))return null;
@@ -22588,7 +22606,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     {vell527?<>
     {bloq878364?<><span className="bloq-v878364" title={i18nT("Té factura: per canviar-la, cal eliminar la factura")}><Lock size={15} aria-hidden="true"/> {i18nT("Facturada")}</span>{(()=>{const fx=cert&&faDe878364(cert);return fx?.acord544&&+fx.acord544.imp>0?<span className="acord-barra-v878548" title={fx.acord544.motiu||""}>{i18nT("Factura {n} amb acord: −{imp}",{n:fx.numero,imp:money(fx.acord544.imp)})}{fx.acord544.motiu?` · ${fx.acord544.motiu}`:""}</span>:null})()}</>
       :!editing?(readOnly?null:<button type="button" className="primary editar-v878364" onClick={()=>{setEditing(true);setCertMode8711("emplenar")}}><PenLine size={16} aria-hidden="true"/> {i18nT("Editar")}</button>)
-      :<><div className="edita-fix-v878452"><span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span><button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>{!readOnly&&!contrast878424&&<button type="button" className="secondary" onClick={()=>{setExtraOpen878125(true);setCertMode8711("emplenar")}}><Plus size={15} aria-hidden="true"/> {i18nT("Afegir feina")}</button>}</>}
+      :<><div className={"edita-fix-v878452"+(totVist732?" sense-tot-v878732":"")}>{!totVist732&&<span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span>}<button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>{!readOnly&&!contrast878424&&<button type="button" className="secondary" onClick={()=>{setExtraOpen878125(true);setCertMode8711("emplenar")}}><Plus size={15} aria-hidden="true"/> {i18nT("Afegir feina")}</button>}</>}
     {!editing&&<button type="button" className="secondary imprimir-v878426" onClick={()=>setImprimirC426(true)}><Printer size={16} aria-hidden="true"/> {i18nT("Imprimir")}</button>}
     {!editing&&<ActionMenu87213 className="accions-v878364" label={i18nT("Opcions")}>
       {!clientMode&&openEmail&&<button type="button" className="cert-enviar-v878337" onClick={enviar715}><Mail size={15} aria-hidden="true"/> {i18nT("Enviar")}</button>}
@@ -22607,6 +22625,13 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     </>}
     </div>
   </div>
+  {/* V87.732 · sense editar, «PDF · Enviar · Editar» a baix, com al pressupost (l'Héctor, 17/12/2026); a la capçalera ja no surten (no dues vegades) */}
+  {!editing&&createPortal(<div className={"edita-fix-v878452 cert-fix-v878732"+(totVist732?" sense-tot-v878732":"")}>
+    {!totVist732&&<span className="tot-m-v878452"><small>{contrast878424?i18nT("La meva certificació {n}",{n:certNum}):i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certListTotal878215(cert))}</b></span>}
+    <button type="button" className="secondary rapid-v878732" onClick={()=>setImprimirC426(true)} aria-label={i18nT("PDF")}><Printer size={16} aria-hidden="true"/><span className="tx">{i18nT("PDF")}</span></button>
+    {!clientMode&&!!openEmail&&<button type="button" className="secondary rapid-v878732" onClick={()=>fesCert527("enviar")} aria-label={i18nT("Enviar")}><Mail size={16} aria-hidden="true"/><span className="tx">{i18nT("Enviar")}</span></button>}
+    {!readOnly&&!bloq878364&&<button type="button" className="primary" onClick={()=>{setEditing(true);setCertMode8711("emplenar")}}><PenLine size={16} aria-hidden="true"/> {i18nT("Editar")}</button>}
+  </div>,document.body)}
   </div>}
   {imprimirC426&&<Modal title={i18nT("Imprimir")} close={()=>setImprimirC426(false)}><div className="imprimir-modal-v878426">
     <button type="button" className="opcio" onClick={()=>{setImprimirC426(false);openCertPdf87216("actual")}}><Printer size={20} aria-hidden="true"/> {i18nT("PDF · Certificació {n}",{n:certNum})}</button>
@@ -26105,7 +26130,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.731",
+    app_version:"87.732",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

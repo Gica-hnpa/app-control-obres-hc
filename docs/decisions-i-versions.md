@@ -6398,3 +6398,17 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   «PDF», «Enviar»… Ordinador gran: com era (barra fixa de dalt). Els partes ja tenien «Cancel·lar · Desar el parte» enganxat a baix.
 - Mòbil petit: els botons de dalt de l'acta amb menys farciment («PDF de l'acta» tocava la vora).
 - Prova `v731test` (11: nota i acta al mòbil de 360 px, en castellà i a l'ordinador; per a l'acta, la còpia de Brava amb perfil de tècnic).
+
+### V87.732 · Certificació i Pressupost: «PDF · Enviar · Editar» a baix, i el total no dues vegades (17/12/2026)
+- L'Héctor envia dues captures de l'obra de Llafranc a l'iPhone: al Pressupost, el nom i el total surten a dalt (capçalera fixa) i a la barra de
+  baix alhora; a Certificacions, sense editar, no hi ha barra de baix (per editar s'ha de tornar a dalt). Després: «podria haver-hi… algun accés
+  també per imprimir o enviar sense haver de pujar a dalt».
+- Mòbil, iPad i ordinador petit: la certificació i el pressupost tenen la mateixa barra de baix, també sense editar: «PDF · Enviar · Editar»
+  (editant, «Cancel·lar · Guardar canvis», com fins ara). A dalt ja no surten (no dues vegades): a la certificació hi queda «Opcions» i al
+  pressupost «＋ Afegir · Opcions», meitat i meitat. Ordinador gran: com era (al pressupost, la barra flotant també porta PDF i Enviar).
+- El nom i el total van a la barra de baix només quan els de dalt ja no es veuen (`useTotVist878732`: mira si el total de la capçalera és a la
+  pantalla i no queda tapat); llavors PDF i Enviar queden només amb la icona. Sense el total, els tres botons amb el nom, d'un costat a l'altre.
+- Mòbil (fins a 767 px): la barra de botons de dalt del pressupost ja no passa per sobre de la capçalera blava en baixar (styles.css la deixava
+  enganxada a 8 px amb z-index 62 i tapava el nom i el total; a l'iPhone no es veia perquè la capçalera de l'obra és més alta).
+- Prova `capbarra732` (13, a 390 px en català i a 360 px en castellà: botons, res repetit, que tot hi cap, que PDF i Enviar obren el que toca,
+  editar i cancel·lar); `v729test` i `v709test` al dia, `cert364test` en verd.

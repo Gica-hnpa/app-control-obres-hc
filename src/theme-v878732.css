@@ -1,0 +1,40 @@
+/* V87.732 · Certificació i Pressupost al mòbil (l'Héctor, 17/12/2026, captures de l'obra de Llafranc): la mateixa barra de baix a tots dos,
+   també sense editar (abans, a la certificació només editant), amb «PDF · Enviar · Editar» («algun accés també per imprimir o enviar sense
+   haver de pujar a dalt»), i el nom i el total a la barra només quan els de dalt ja no es veuen (no dues vegades a la pantalla). */
+@media (max-width:1280px),(hover:none) and (pointer:coarse){
+  /* «PDF», «Enviar» i «Editar» són a baix: a la capçalera de la certificació i a la barra del pressupost ja no surten */
+  html body .cert-cap-v878426 .editar-v878364,
+  html body:has(.cert-fix-v878732) .cert-cap-v878426 .imprimir-v878426,
+  html body:has(.cert-fix-v878732) .cert-cap-v878426 .cert-enviar-v878337,
+  html body:has(.pres-fix-v878729:not(.edita-v878729)) .pres-accions-v878366>.imprimir-v878426,
+  html body:has(.pres-fix-v878729:not(.edita-v878729)) .pres-accions-v878366>.budget-enviar-v878337{display:none!important}
+  /* a dalt del pressupost queden «＋ Afegir · Opcions», meitat i meitat (la graella era de quatre) */
+  html:root:root:root:root:root:root body:has(.pres-fix-v878729:not(.edita-v878729)) .budget-card-v878248 .budget-botons-v878320.pres-accions-v878366:has(>.mes-v878677){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  /* la barra: el nom i el total (si no es veuen a dalt) i els botons */
+  html body .edita-fix-v878452:has(>.rapid-v878732){display:flex;align-items:center;gap:8px}
+  html body .edita-fix-v878452:has(>.rapid-v878732)>.tot-m-v878452{flex:1 1 auto;min-width:0}
+  html body .edita-fix-v878452>button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0}
+  /* amb el total a la barra, «PDF» i «Enviar» només amb la icona */
+  html body .edita-fix-v878452:not(.sense-tot-v878732)>.rapid-v878732{flex:none;width:44px;min-width:44px;padding:0!important}
+  html body .edita-fix-v878452:not(.sense-tot-v878732)>.rapid-v878732 .tx{display:none}
+  html body .edita-fix-v878452:not(.sense-tot-v878732)>.rapid-v878732 svg{width:19px;height:19px}
+  /* sense el nom i el total: els botons, d'un costat a l'altre */
+  html body .edita-fix-v878452.sense-tot-v878732{display:flex;gap:8px}
+  html body .edita-fix-v878452.sense-tot-v878732>button{flex:1 1 0;min-width:0}
+  html body .edita-fix-v878452.sense-tot-v878732>button.primary{flex-grow:1.4}
+  html body:has(.cert-fix-v878732) .obra-page-v87105{padding-bottom:76px}
+  html body:has(.cert-fix-v878732) .obra-plus-v878302{display:none}
+}
+@media (max-width:380px){
+  html body .edita-fix-v878452:has(>.rapid-v878732){gap:6px;padding-left:10px;padding-right:10px}
+  html body .edita-fix-v878452.sense-tot-v878732>button{padding-left:8px!important;padding-right:8px!important}
+}
+/* Mòbil: la barra «＋ Afegir · Opcions» del pressupost ja no es queda enganxada (styles.css la deixava a 8 px de dalt, amb més z-index que
+   la capçalera blava: en baixar, tapava el nom i el total del pressupost; a l'iPhone ho amagava la capçalera de l'obra, més alta) */
+@media (max-width:767px){
+  html body .obra-page-v87105 .budget-card-v878248.pres-bloc-v878427>.card-head{position:static;z-index:auto}
+}
+/* ordinador gran: la certificació ja té els botons a la seva capçalera fixa */
+@media (min-width:1281px) and (pointer:fine){
+  html body .cert-fix-v878732{display:none!important}
+}
