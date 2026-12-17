@@ -6390,3 +6390,11 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   el nom de cada xifra. Ordinador: la taula amb l'estil de la resta (sense la capçalera blava ni les vores negres) i sense la columna buida de
   «Moure», que només surt en dividir.
 - Prova `v730test` (8, Llafranc 11.19: 801 € + 2 h d'oficial = 863 €); també v708b i v707 (el nom del botó, al dia a v582, v707 i v708b).
+
+### V87.731 · Notes i actes: «Cancel·lar · Desar» a baix al mòbil (17/12/2026)
+- L'Héctor: la barra fixa de baix de la certificació «s'hauria de quedar a tot allò que editem… certificacions, pressupostos, notes, partes».
+- Mòbil, iPad i ordinador petit: editant una nota, a baix «Nota N · Cancel·lar (o Tancar) · Desar la nota»; editant una acta, «Acta N · Tancar ·
+  Guardar acta» (la mateixa barra que la certificació, sobre la barra de navegació). A la barra de dalt ja no surten (no dues vegades); hi queden
+  «PDF», «Enviar»… Ordinador gran: com era (barra fixa de dalt). Els partes ja tenien «Cancel·lar · Desar el parte» enganxat a baix.
+- Mòbil petit: els botons de dalt de l'acta amb menys farciment («PDF de l'acta» tocava la vora).
+- Prova `v731test` (11: nota i acta al mòbil de 360 px, en castellà i a l'ordinador; per a l'acta, la còpia de Brava amb perfil de tècnic).

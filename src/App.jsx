@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.730";
+const APP_VERSION878264="87.731";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -4438,7 +4438,9 @@ function Notes878278({obra={},data={},setData,readOnly=false,start=null,nomesFit
     {obra?.id&&<button type="button" className="opcio" onClick={()=>setEnviar664("signa")}><Signature size={20} aria-hidden="true"/> {t("Enviar-la perquè la tornin signada")}<small>{t("La direcció de l’obra la signa com a vista i conforme")}</small></button>}
   </div></Modal>:draft&&enviar664==="signa"?<SignaturaCert878408 autoEnvia obra={obra} tipus="nota" refId={draft.id} titol={`${t("Nota {n}",{n:draft.numero})} · ${obra?.nom||""}`} rols={rolsNota878664(obra)} fesHtml={()=>htmlDoc878405({...docNota878616(draft,obra),perSignar878408:true},obra,null)} clau={()=>JSON.stringify([draft.numero,draft.data,draft.text,(draft.fotos||[]).length])} close={()=>setEnviar664("")}/>:null;
   // V87.709 · l'Héctor (11/12/2026): «he de poder tancar o guardar des de dalt… s'ha de quedar bloquejada la línia d'opcions en fer scroll»
-  if(draft)return <Card className="notes-edit-v878278 fitxa-barra-v878709" title={draft.isNew?t("Nota nova · {n}",{n:draft.numero}):t("Nota {n}",{n:draft.numero})} action={<div className="barra-v878709">{accions664}<button type="button" className="secondary" onClick={tanca}>{t(!readOnly&&draft.isNew?"Cancel·lar":"Tancar")}</button>{!readOnly&&<button type="button" className="primary" onClick={desar}>{t("Desar la nota")}</button>}</div>}>
+  if(draft)return <Card className="notes-edit-v878278 fitxa-barra-v878709" title={draft.isNew?t("Nota nova · {n}",{n:draft.numero}):t("Nota {n}",{n:draft.numero})} action={<div className="barra-v878709">{accions664}<button type="button" className={"secondary"+(readOnly?"":" tanca-v878731")} onClick={tanca}>{t(!readOnly&&draft.isNew?"Cancel·lar":"Tancar")}</button>{!readOnly&&<button type="button" className="primary desa-v878731" onClick={desar}>{t("Desar la nota")}</button>}</div>}>
+    {/* V87.731 · (l'Héctor, 17/12/2026: «això s'hauria de quedar a tot allò que editem») al mòbil i l'iPad, «Cancel·lar · Desar la nota» a baix, com a la certificació */}
+    {!readOnly&&createPortal(<div className="edita-fix-v878452 desa-fix-v878731"><span className="tot-m-v878452"><b>{t("Nota {n}",{n:draft.numero})}</b></span><button type="button" className="secondary" onClick={tanca}>{t(draft.isNew?"Cancel·lar":"Tancar")}</button><button type="button" className="primary" onClick={desar}><Save size={16} aria-hidden="true"/> {t("Desar la nota")}</button></div>,document.body)}
     {/* V87.620 · cada apartat en una targeta blanca amb vora sobre la safata (l'Héctor, 16/11/2026: «remarca els bordes de cada apartat com en
         d'altres pantalles… els espais entre on has d'escriure la nota, el si es dicta o no, documents… no es separen») */}
     <fieldset disabled={readOnly} className="notes-form-v878278 seccions-v878620">
@@ -4797,7 +4799,8 @@ function Actes8761({obra,client,data,setData,openEmail,openDoc,allAgents=[],star
   function botonsActa878709(){return <>
     <button type="button" className="secondary pdf-acta-v878412" onClick={()=>printableDoc&&openDoc?.(printableDoc)}><Printer size={15} aria-hidden="true"/> {t("PDF de l’acta")}</button>
     <button type="button" className="secondary" onClick={()=>openEmail?.(t("Acta {n}",{n:draft.numero||""}).trim(),sigRec878408?{assistents:selectedAgents,pdf:{carrega:()=>getDocFile(sigRec878408.id,obra?.id),nom:sigRec878408.nom}}:{doc:printableDoc,assistents:selectedAgents})}><Mail size={15} aria-hidden="true"/> {t("Enviar")}</button></>}
-  return <Card className={nomesFitxa?"acta-fitxa-v878709 fitxa-barra-v878709":""} title={nomesFitxa?t("Acta {n}",{n:draft?.numero||"—"}):t("Actes")} action={nomesFitxa?<div className="barra-v878709">{draft&&botonsActa878709()}<button className="secondary" type="button" onClick={()=>{setDraft(null);setEditId(null);onTancar?.()}}>{t("Tancar")}</button>{draft&&<button type="button" className="primary" onClick={save}>{t("Guardar acta")}</button>}</div>:<button className="primary" type="button" onClick={addActa}>{t("+ Nova acta")}</button>}>
+  return <Card className={nomesFitxa?"acta-fitxa-v878709 fitxa-barra-v878709":""} title={nomesFitxa?t("Acta {n}",{n:draft?.numero||"—"}):t("Actes")} action={nomesFitxa?<div className="barra-v878709">{draft&&botonsActa878709()}<button className={"secondary"+(draft?" tanca-v878731":"")} type="button" onClick={()=>{setDraft(null);setEditId(null);onTancar?.()}}>{t("Tancar")}</button>{draft&&<button type="button" className="primary desa-v878731" onClick={save}>{t("Guardar acta")}</button>}</div>:<button className="primary" type="button" onClick={addActa}>{t("+ Nova acta")}</button>}>
+    {nomesFitxa&&draft&&createPortal(<div className="edita-fix-v878452 desa-fix-v878731"><span className="tot-m-v878452"><b>{t("Acta {n}",{n:draft?.numero||"—"})}</b></span><button type="button" className="secondary" onClick={()=>{setDraft(null);setEditId(null);onTancar?.()}}>{t("Tancar")}</button><button type="button" className="primary" onClick={save}><Save size={16} aria-hidden="true"/> {t("Guardar acta")}</button></div>,document.body)}
     <div className={`actes-layout-v8761 ${nomesFitxa?"nomes-fitxa-v878309":""}`}>
       {!nomesFitxa&&<div className="actes-list-v8761">
         {actes.length===0&&<div className="empty-v8761">{t("Encara no hi ha actes.")}</div>}
@@ -26102,7 +26105,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.730",
+    app_version:"87.731",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

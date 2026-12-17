@@ -1,0 +1,22 @@
+/* V87.731 · Notes i actes: «Cancel·lar · Desar» a baix al mòbil i l'iPad, com la certificació i el pressupost (l'Héctor, 17/12/2026:
+   «això s'hauria de quedar a tot allò que editem… certificacions, pressupostos, notes, partes»). Els partes ja el tenien (peu enganxat a baix). */
+@media (max-width:1280px),(hover:none) and (pointer:coarse){
+  html body .fitxa-barra-v878709 .barra-v878709>.tanca-v878731,
+  html body .fitxa-barra-v878709 .barra-v878709>.desa-v878731{display:none!important}
+  html body .desa-fix-v878731>button{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+  html body .desa-fix-v878731 .tot-m-v878452 b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body:has(.desa-fix-v878731) .obra-page-v87105{padding-bottom:76px}
+  html body:has(.desa-fix-v878731) .obra-plus-v878302{display:none}
+}
+@media (max-width:420px){
+  html body .desa-fix-v878731{gap:6px;padding:8px 10px}
+  html body .desa-fix-v878731>button{padding-left:10px!important;padding-right:10px!important}
+}
+/* ordinador gran: els botons ja són a la barra fixa de dalt */
+@media (min-width:1281px) and (pointer:fine){
+  html body .desa-fix-v878731{display:none!important}
+}
+/* mòbil petit: els botons que queden a dalt (PDF, Enviar) no es tallen */
+@media (max-width:420px){
+  html body .fitxa-barra-v878709 .barra-v878709>button{padding-left:10px!important;padding-right:10px!important;gap:5px}
+}
