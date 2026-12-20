@@ -6469,3 +6469,25 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   uns minuts». En castellà també.
 - Prova nova: `v735test.mjs` (10: el missatge sense navegador per a l'Héctor i per a una empresa, castellà, i un albarà de debò sense crèdit,
   amb la IA saturada i amb crèdit). Passades: `v458test` (9/9), `i18ntest`.
+
+### V87.736 · Provisió de fons: resta de l'import pendent i el descompte es tria a cada certificació (20/12/2026)
+- L'Héctor (obra de Socoterm, «Rehabilitación fachada», amb una provisió del 20 % a la certificació 1): «ja sé que és una partida fora
+  pressupost en entrar-ho, però ben bé no és així… no s'ha de sumar al pressupost original, però s'ha de restar de l'import pendent, a banda que
+  es resti de cadascuna de les certificacions segons import o % que escollim, que no ha de ser automàtic com veig que feia… l'import pendent ha
+  de ser el pressupost menys la provisió de fons». Al quadre resum sortia a «Fora de pressupost (1 partida)» i el Total deia pendent 77.519 €.
+- **Quadre resum** (`resumCert878411`, pantalla i mòbil): la provisió ja no compta com a «fora de pressupost» (`prov`); el seu capítol (C97) no
+  té pressupost ni %, i el pendent hi surt en negatiu (− el que se n'ha cobrat i encara no s'ha descomptat). L'import pendent del Total és el
+  pressupost menys tot el certificat amb la provisió (Socoterm: 77.519 − 15.503,80 = 62.015,20 €). El subtotal «Pressupost original» (només amb
+  més d'un capítol de feina) diu el pendent de la feina.
+- **El descompte no és automàtic.** Abans (V87.712/718) es descomptava sol (tot el que es certificava o el «% de cada certificació»). Ara, editant
+  una certificació posterior, sota la fila de la provisió hi ha «Descomptar en aquesta certificació» amb **€ / %** i «En queden …» (el capítol
+  C97 s'obre sol si n'hi ha per descomptar; a l'ordinador, en una línia sencera; amb targetes, dins de la targeta). En viu i desat amb «Guardar
+  canvis» a `provisio878712.tria736` = {núm.: {tipus, v}}. El % és del que s'hi certifica dels seus capítols; en €, mai més del que s'hi
+  certifica (la certificació no queda en negatiu; la nota diu «tot el que s'hi certifica (…)»). Sense triar, res. Les provisions amb descomptes
+  ja fets els conserven com a import triat; el «ritme» ja no es fa servir (fora del formulari i de la fitxa). A tot el núvol només n'hi havia
+  una (la de Socoterm, amb el 50 % i sense cap descompte encara).
+- La fila de la provisió: sense el taronja de «fora de pressupost», l'etiqueta «Provisió de fons» en gris i el bloc «Pressupost» amb «—».
+- Prova nova: `v736test.mjs` (26: provisió del 20 %, quadre resum, certificació següent sense triar, amb el 25 % en viu i desat, 5.000 € → el
+  certificat, 500 €, fitxa, recarregar, mòbil de 360 px amb la casella i el resum). `v718test` (el «ritme») queda substituïda per aquesta.
+- Al mòbil, amb el menú «⋯» d'una certificació de la llista obert, la barra fixa de baix s'amaga (com la de navegació): tapava «Eliminar»
+  (repàs de 360 px en castellà).

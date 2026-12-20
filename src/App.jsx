@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.735";
+const APP_VERSION878264="87.736";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -9632,36 +9632,46 @@ function nomProv878712(caps,pct){const cs=(caps||[]).map(String);const codis=cs.
   const que=cs.length===1?nomCapProv878712(cs[0]):codis.length===cs.length?i18nT("capítols {l}",{l:codis.join(", ")}):cs.map(nomCapProv878712).join(", ");
   return i18nT("Provisió de fons")+" · "+que+(pct!=null&&pct!==""?` (${String(pct).replace(".",",")} %)`:"");}
 function basePressCaps878712(partides,bid,caps){const s=new Set((caps||[]).map(String));return (partides||[]).filter(r=>(r.budgetId||"principal")===bid&&s.has(String(r.cap||""))&&!esProv878712(r)&&!esFora878410(r)).reduce((x,r)=>x+impPres878733(r),0)}
-// V87.718 · com es torna la provisió: tot el que es certifica dels seus capítols (V87.712) o un % de cada certificació (`ritme`), com una
-// bestreta que s'amortitza (l'Héctor, 16/12/2026: «en les posteriors s'ha d'anar restant un % escollit a la base en la següent certificació»).
-function ritmeProv878718(p){const v=parseNum8770(p?.ritme);return v>0&&v<100?v:null}
+// V87.736 · el descompte de la provisió de fons no és automàtic (l'Héctor, 20/12/2026: «que es resti de cadascuna de les certificacions
+// segons import o % que escollim, que no ha de ser automàtic»): a cada certificació posterior, editant-la, es tria a la fila de la provisió un
+// import (€) o un % del que s'hi certifica dels seus capítols; si no es tria res, aquella certificació no en descompta res. Es desa a
+// `provisio878712.tria736` = {«núm. de certificació»: {tipus:"eur"|"pct", v}}. Abans (V87.712 i V87.718) es descomptava sol (tot el que es
+// certificava o el `ritme` %): les que ja tenien descomptes fets els conserven com a import triat, i el `ritme` ja no es fa servir.
+function triaProv878736(p){
+  if(p?.tria736&&typeof p.tria736==="object")return p.tria736;
+  const t={};Object.entries(p?.desc||{}).forEach(([m,v])=>{if(+v>0.004)t[m]={tipus:"eur",v:Math.round(+v*100)/100}});return t;
+}
+// el que quedava per descomptar abans de la certificació m
+function quedaAbans878736(r,m){const p=r?.provisio878712||{};const desc=p.desc||{};const tot=(+p.queda||0)+Object.values(desc).reduce((s,v)=>s+(+v||0),0);
+  return Math.round((tot-Object.entries(desc).filter(([k])=>+k<+m).reduce((s,[,v])=>s+(+v||0),0))*100)/100}
+// V87.736 · posa (o treu, si és 0 o buit) el descompte triat d'una provisió a la certificació m
+function posaTriaProv878736(r,m,t){const tria={...triaProv878736(r?.provisio878712)};const v=Math.round((parseNum8770(t?.v)||0)*100)/100;if(v>0)tria[String(m)]={tipus:t?.tipus==="eur"?"eur":"pct",v};else delete tria[String(m)];return {...r,provisio878712:{...r.provisio878712,tria736:tria}}}
 function provisions878712(d){
   const ps=d?.partides;
   if(!Array.isArray(ps)||!ps.some(esProv878712))return d;
-  let canvi=false;const usat={};
-  const pid=x=>String(x.id||((x.budgetId||"principal")+"|"+(x.cap||"")+"|"+(x.codi||"")));
+  let canvi=false;
+  const nCerts=new Set((d.certificacions||[]).map(c=>+c.numero).filter(n=>n>0));
   const partides=ps.map(r=>{
     if(!esProv878712(r))return r;
     const p=r.provisio878712,n0=+r.createdFromCert||0,pu=parseNum8770(r.pu)||0,bid=r.budgetId||"principal";
     const caps=new Set((p.caps||[]).map(String));
     const fonts=ps.filter(x=>x!==r&&!esProv878712(x)&&(x.budgetId||"principal")===bid&&caps.has(String(x.cap||"")));
-    const nums=new Set();
-    fonts.forEach(x=>{[x.certsByNum,x.certAmountsByNum,x.certAdminMonthlyByNum,x.certAdminLinesByNum,x.certMesuresByNum].forEach(o=>Object.keys(o||{}).forEach(k=>{if(+k>n0)nums.add(+k)}));Object.keys(x).forEach(k=>{const m=/^cert_(\d+)$/.exec(k);if(m&&+m[1]>n0)nums.add(+m[1])})});
-    // el que es va certificar en fer-la; després, cap quantitat pròpia: només el descompte
+    const tria=triaProv878736(p);
+    const nums=Object.keys(tria).map(Number).filter(m=>m>n0&&(!nCerts.size||nCerts.has(m))).sort((a,b)=>a-b);
+    // el que es va certificar en fer-la; després, cap quantitat pròpia: només el descompte triat
     const out={...r};const cbn={};Object.entries(r.certsByNum||{}).forEach(([k,v])=>{if(!(+k>n0))cbn[k]=v});
     Object.keys(out).forEach(k=>{const m=/^cert_(\d+)$/.exec(k);if(m&&+m[1]>n0)delete out[k]});
     if(out.certAmountsByNum&&Object.keys(out.certAmountsByNum).some(k=>+k>n0)){const a={};Object.entries(out.certAmountsByNum).forEach(([k,v])=>{if(!(+k>n0))a[k]=v});out.certAmountsByNum=a}
-    let queda=Math.round((n0?certAmount878223({...out,certsByNum:cbn},n0):0)*100)/100;const desc={},base={};const rit=(ritmeProv878718(p)||100)/100;
-    [...nums].sort((a,b)=>a-b).forEach(m=>{
-      if(!(queda>0.004)||!(pu>0))return;
-      const disp=x=>Math.max(0,certAmount878223(x,m)-(usat[m+"|"+pid(x)]||0));
-      const fet=fonts.reduce((s,x)=>s+disp(x),0);
-      const ded=Math.round(Math.max(0,Math.min(queda,fet*rit))*100)/100;
+    let queda=Math.round((n0?certAmount878223({...out,certsByNum:cbn},n0):0)*100)/100;const desc={},base={};
+    nums.forEach(m=>{
+      const t=tria[String(m)]||{},v=parseNum8770(t.v)||0;
+      const fet=Math.round(fonts.reduce((s,x)=>s+certAmount878223(x,m),0)*100)/100;
+      if(!(queda>0.004)||!(pu>0)||!(v>0))return;
+      const ded=Math.round(Math.max(0,Math.min(queda,t.tipus==="pct"?fet*v/100:Math.min(v,fet)))*100)/100;// en €, mai més del que s'hi certifica (la certificació no queda en negatiu)
       if(!(ded>0.004))return;
-      let rest=ded/rit;for(const x of fonts){if(rest<=0.000001)break;const a=Math.min(rest,disp(x));if(a>0){usat[m+"|"+pid(x)]=(usat[m+"|"+pid(x)]||0)+a;rest-=a}}
-      cbn[String(m)]=-ded/pu;desc[String(m)]=ded;base[String(m)]=Math.round(fet*100)/100;queda=Math.round((queda-ded)*100)/100;
+      cbn[String(m)]=-ded/pu;desc[String(m)]=ded;base[String(m)]=fet;queda=Math.round((queda-ded)*100)/100;
     });
-    out.certsByNum=cbn;out.provisio878712={...p,desc,queda,base};
+    out.certsByNum=cbn;const np={...p,desc,queda,base};if(p.tria736||Object.keys(tria).length)np.tria736=tria;out.provisio878712=np;
     if(JSON.stringify(out)===JSON.stringify(r))return r;
     canvi=true;return out;
   });
@@ -9672,9 +9682,11 @@ function provisions878712(d){
 // de la provisió). null a la certificació on es fa la provisió (100 %) i a les d'abans.
 function pctProv878721(r,m){if(!esProv878712(r))return null;m=+m||0;if(!(m>(+r.createdFromCert||0)))return null;const p=r.provisio878712||{};const d=+p.desc?.[String(m)]||0,b=+p.base?.[String(m)]||0;return b>0.004?-d/b*100:0}
 // «25 % de 2.160,50 €», o «el que quedava» si s'ha acabat la provisió abans d'arribar al %
-function notaProv878721(r,m,tr=i18nT){const pc=pctProv878721(r,m);if(pc==null)return null;const p=r.provisio878712||{};const d=+p.desc?.[String(m)]||0,b=+p.base?.[String(m)]||0;if(!(d>0.004)||!(b>0.004))return null;
-  const rit=ritmeProv878718(p)||100;const f=v=>(Math.round(v*100)/100).toLocaleString(getLang()==="es"?"es-ES":"ca-ES",{maximumFractionDigits:2});
-  return Math.abs(d-b*rit/100)<0.02?tr("{p} % de {b}",{p:f(rit),b:money(b)}):tr("el que quedava ({p} % de {b})",{p:f(d/b*100),b:money(b)})}
+function notaProv878721(r,m,tr=i18nT){const pc=pctProv878721(r,m);if(pc==null)return null;const p=r.provisio878712||{};const d=+p.desc?.[String(m)]||0,b=+p.base?.[String(m)]||0;if(!(d>0.004))return null;
+  // V87.736 · el % o l'import triat a la certificació
+  const t=triaProv878736(p)[String(m)]||{},v=parseNum8770(t.v)||0;const f=v=>(Math.round(v*100)/100).toLocaleString(getLang()==="es"?"es-ES":"ca-ES",{maximumFractionDigits:2});
+  if(t.tipus==="pct"&&b>0.004)return Math.abs(d-b*v/100)<0.02?tr("{p} % de {b}",{p:f(v),b:money(b)}):tr("el que quedava ({p} % de {b})",{p:f(d/b*100),b:money(b)});
+  if(Math.abs(d-v)<0.02)return null;return Math.abs(d-b)<0.02&&b<v?tr("tot el que s’hi certifica ({b})",{b:money(b)}):tr("el que quedava")}
 function notaProvHtml878721(r,m,D){const n=notaProv878721(r,m,D);return n?`<div style="margin-top:2px;font-size:8pt;font-weight:600;color:#B91C1C">${escHtmlV8772(n)}</div>`:""}
 // V87.439 · partides d'administració (1 p.a. amb el total de cada mes): el seu import de cada certificació va a part del preu.
 function esAdminRow878439(r={}){
@@ -21529,10 +21541,10 @@ function CertPartidaModal87216({row,certNum,capOptions=[],editing,close,onNova,o
   // «Hores / administració» només a les partides del pressupost i a les que ja van per hores (a una partida nova, la tornava 1 p.a. a 0 €)
   const potHores711=esAdminRow878439(row)||!(row?.createdFromCert||row?.noPressupost||row?.noInicial878412||row?.foraPressupost878349);
   // V87.712 · provisió de fons: de quins capítols es descompta i el que se n'ha descomptat
-  const prov712=esProv878712(row);const[capsP712,setCapsP712]=useState(()=>row?.provisio878712?.caps||[]);const[rit718,setRit718]=useState(()=>ritmeProv878718(row?.provisio878712)?String(ritmeProv878718(row.provisio878712)).replace(".",","):"");
+  const prov712=esProv878712(row);const[capsP712,setCapsP712]=useState(()=>row?.provisio878712?.caps||[]);
   function save(despres){
     const pu=parseNum8770(f.pu);const canvi=Math.abs(pu-parseNum8770(row?.pu))>0.000001;
-    saveMeta?.(row,{codi:String(f.codi||"").trim(),cap:String(f.cap||"").trim(),ut:String(f.ut||"").trim(),concepte:String(f.concepte||"").trim(),desc:String(f.desc||"").trim(),pu,...(preu711||{}),...((canvi||preu711)&&!ambHores711&&isAdminBornRow878253(row)?{preuPressupost878707:true}:{}),...(prov712?{provisio878712:(()=>{const o={...row.provisio878712,caps:capsP712};const rv=parseNum8770(rit718);if(rv>0&&rv<100)o.ritme=rv;else delete o.ritme;return o})()}:{})});
+    saveMeta?.(row,{codi:String(f.codi||"").trim(),cap:String(f.cap||"").trim(),ut:String(f.ut||"").trim(),concepte:String(f.concepte||"").trim(),desc:String(f.desc||"").trim(),pu,...(preu711||{}),...((canvi||preu711)&&!ambHores711&&isAdminBornRow878253(row)?{preuPressupost878707:true}:{}),...(prov712?{provisio878712:{...row.provisio878712,caps:capsP712}}:{})});
     (despres||close)?.();
   }
   // sortir (Fet, Tornar, Anterior, Següent): si s'ha canviat res editant, es desa abans
@@ -21567,7 +21579,6 @@ function CertPartidaModal87216({row,certNum,capOptions=[],editing,close,onNova,o
       {(editing||libText87196(f.desc))&&<section className="desc"><h4>{t("Descripció")}</h4>{editing?<AutoArea878524 value={f.desc||""} onChange={v=>ch("desc",v)} placeholder={t("Descripció de la partida")}/>:<p className="desc-sencera-v878524">{f.desc}</p>}</section>}
       {prov712&&<div className="prov-fitxa-v878712"><b>{t("Es descompta de")}</b>
         {editing?<div className="prov-caps-v878712">{capOptions.filter(c=>!esCapApp878717(c,"prov")).map(c=><label key={c} className={capsP712.includes(c)?"on":""}><input type="checkbox" checked={capsP712.includes(c)} onChange={()=>{setDirty720(true);setCapsP712(s=>s.includes(c)?s.filter(z=>z!==c):[...s,c])}}/><span>{i18nT(c)}</span></label>)}</div>:<span>{(row.provisio878712.caps||[]).map(c=>i18nT(c)).join(" · ")||"—"}</span>}
-        <div className="prov-ritme-fitxa-v878718"><b>{t("Es descompta")}</b>{editing?<span className="ritme-ed"><NumIn878584 inputMode="decimal" className="prov-ritme-val-v878718" aria-label={t("Percentatge de cada certificació")} value={rit718} placeholder="100" onChange={e=>{setDirty720(true);setRit718(e.target.value)}}/><span>{t("% de cada certificació")}</span></span>:<span>{ritmeProv878718(row.provisio878712)?t("el {p} % de cada certificació",{p:String(ritmeProv878718(row.provisio878712)).replace(".",",")}):t("tot el que es certifica")}</span>}</div>
         <ul>{Object.entries(row.provisio878712.desc||{}).sort((a,b)=>+a[0]-+b[0]).map(([m,v])=><li key={m}><span>{t("Certificació {n}",{n:m})}{notaProv878721(row,m)?<small> · {notaProv878721(row,m)}</small>:null}</span><b>−{money(v)}</b></li>)}<li className="queda"><span>{t("Queda per descomptar")}</span><b>{money(row.provisio878712.queda??row.pu)}</b></li></ul>
       </div>}
       {!ambHores711&&!prov712&&(parts711||editing)&&<section className="preu preu-cert-v878711">
@@ -21905,8 +21916,11 @@ const potFactDe878364=c=>{const pf=pfs878364.find(x=>x.certId===c.id);return !cl
 const ambFact878364=!clientMode&&!!obraData&&(faOk878440||certs.some(c=>faDe878364(c)||vfDe878364(c)));
 // V87.721 · mentre s'escriuen les quantitats, la provisió de fons es descompta en viu (abans, la fila es quedava a 0 fins a «Guardar canvis»):
 // les quantitats de l'esborrany es posen com en desar (updateCert) i es torna a calcular la provisió. Només per veure-ho; es desa igual que abans.
-const viu878721=(()=>{const ps=data.partides||[];if(!editing||!draft||!Object.keys(draft).length||!ps.some(esProv878712))return ps;const bid=data.activeBudgetIdObra||"principal";
-  const amb=ps.map(r=>{if(esProv878712(r)||(r.budgetId||"principal")!==bid||draft[r.codi]===undefined)return r;const v=r2c878521(parseNum8770(draft[r.codi]));return Number.isFinite(v)?posaQCert878439(r,"cert_"+certNum,v):r});
+// V87.736 · el descompte de la provisió en aquesta certificació, mentre s'edita ({id: {tipus, v}}): es veu en viu i es desa amb «Guardar canvis»
+const[provDraft736,setProvDraft736]=useState({});
+useEffect(()=>{if(!editing)setProvDraft736({})},[editing,selected]);
+const viu878721=(()=>{const ps=data.partides||[];if(!editing||(!Object.keys(draft||{}).length&&!Object.keys(provDraft736).length)||!ps.some(esProv878712))return ps;const bid=data.activeBudgetIdObra||"principal";
+  const amb=ps.map(r=>{if(esProv878712(r))return provDraft736[r.id]?posaTriaProv878736(r,certNum,provDraft736[r.id]):r;if((r.budgetId||"principal")!==bid||draft?.[r.codi]===undefined)return r;const v=r2c878521(parseNum8770(draft[r.codi]));return Number.isFinite(v)?posaQCert878439(r,"cert_"+certNum,v):r});
   try{return provisions878712({...data,partides:amb}).partides||amb}catch{return ps}})();
 let allRows878132=sortPartides878132(viu878721);
 let hiddenCount878132=allRows878132.filter(r=>isCertHidden878132(r,certNum)).length;
@@ -22092,6 +22106,19 @@ function botonsCap527(){
 }
 // V87.526 · a dins de «Fer la certificació» (abans «Partides»): «Editar» (o, editant, «Cancel·lar» i «Guardar canvis») i el que és d'omplir-la
 // V87.709 · «Editar» i, editant, «Cancel·lar · Guardar canvis» van a la capçalera de la certificació, que es queda fixa en baixar
+// V87.736 · a la fila de la provisió, editant una certificació posterior: quant se'n descompta en aquesta, en € o en % del que s'hi certifica
+// dels seus capítols, i el que en queda. Sense res, aquesta certificació no en descompta res.
+function provTria878736(r){
+  const x=triaProv878736(r.provisio878712)[String(certNum)];
+  const t=provDraft736[r.id]||(x?{tipus:x.tipus,v:String(x.v).replace(".",",")}:{tipus:"pct",v:""});
+  const pc=t.tipus!=="eur";const posa=o=>setProvDraft736(d=>({...d,[r.id]:{...t,...o}}));
+  return <div className="prov-tria-v878736">
+    <span className="lbl">{i18nT("Descomptar en aquesta certificació")}</span>
+    <span className="ctl"><span className="seg-v878712" role="radiogroup" aria-label={i18nT("Import o percentatge")}><button type="button" role="radio" aria-checked={!pc} className={!pc?"on":""} onClick={()=>posa({tipus:"eur"})}>€</button><button type="button" role="radio" aria-checked={pc} className={pc?"on":""} onClick={()=>posa({tipus:"pct"})}>%</button></span>
+    <NumIn878584 inputMode="decimal" className="prov-tria-val-v878736" aria-label={pc?i18nT("% del que es certifica"):i18nT("Import (€)")} value={t.v} placeholder="0" onChange={e=>posa({v:e.target.value})}/></span>
+    <small>{i18nT("En queden {q}",{q:money(quedaAbans878736(r,certNum))})}</small>
+  </div>;
+}
 function edita878709(){return <div className={"edita-fix-v878452"+(totVist732?" sense-tot-v878732":"")}>{!totVist732&&<span className="tot-m-v878452"><small>{i18nT("Certificació {n}",{n:certNum})}</small><b>{money(certTotal(certNum))}</b></span>}<button type="button" className="secondary" onClick={()=>{setDraft({});setEditing(false)}}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={guardarAmidaments}><Save/> {i18nT("Guardar canvis")}</button></div>}
 function einesCert527(){
   const pot=!readOnly&&!contrast878424&&!bloq878364;
@@ -22113,7 +22140,7 @@ function certPdfDoc878407(mode="origen"){
   return ({type:"certificacio",autoPrint:false,printMode,fin423,certSig878408:printMode==="origen"?sigs408:[],title:printMode==="actual"?`CERTIFICACIÓ ${certNum} · PARTIDES ACTUALS`:`CERTIFICACIÓ ${certNum} · GENERAL A ORIGEN`,subtitle:printMode==="actual"?`Només partides certificades en aquesta certificació · ${money(certTotal(certNum))}`:`Acumulat fins a la Certificació ${certNum} · ${money(totalOrigin())}`,certNum,prevNum,includeMesures:includeMesures8780,descPartides878582:descCert878582,triaDesc878586:triaDesc878582,agents:data.agents||[],rows:printRows,totalActual:certTotal(certNum),totalOrigen:totalOrigin(),data:fmtDate8714(cert?.data)});
 }
 function commitOne(codi,v){let val=parseNum8770(v);if(!Number.isFinite(val))val=0;val=r2c878521(val);/* V87.727 · 2 decimals */updateCert?.(codi,fieldFor(certNum),val)}
-function guardarAmidaments(){Object.entries(draft).forEach(([codi,v])=>commitOne(codi,v));setDraft({});setEditing(false);if(!readOnly&&!clientMode&&!contrast878424)setRevisa713(x=>x+1)}
+function guardarAmidaments(){const pd736=provDraft736;if(Object.keys(pd736).length)setData?.(d=>({...d,partides:(d.partides||[]).map(r=>esProv878712(r)&&pd736[r.id]?posaTriaProv878736(r,certNum,pd736[r.id]):r),updatedAt:new Date().toISOString()}));setProvDraft736({});Object.entries(draft).forEach(([codi,v])=>commitOne(codi,v));setDraft({});setEditing(false);if(!readOnly&&!clientMode&&!contrast878424)setRevisa713(x=>x+1)}
 // V87.713 · en desar, les partides noves que diuen una altra cosa que el que s'ha certificat
 function aplicaIgual713(si){const l=noves713||[];setNoves713(null);if(!l.length)return;const per=new Map(l.map(x=>[x.id,x]));
   setData(d=>({...d,partides:(d.partides||[]).map(r=>{const x=per.get(r.id);if(!x)return r;return si&&x.on?aplicaIgual878713(r,x):{...r,igualNo878713:x.sig}}),updatedAt:new Date().toISOString()}))}
@@ -22473,14 +22500,12 @@ function addExtraCertLine878125(){
     const capsD=capNames878125().filter(c=>!esCapApp878717(c,"prov"));
     const sel=(extraDraft878125.provCaps||(capsD.length===1?capsD:[])).filter(Boolean);
     if(!sel.length)return alert(i18nT("Tria de quins capítols és la provisió."));
-    const ritP=extraDraft878125.provRitme==="pct"?parseNum8770(extraDraft878125.provRitmeVal)||0:null;
-    if(ritP!=null&&!(ritP>0&&ritP<100))return alert(i18nT("Indica quin % de cada certificació es descompta (entre 1 i 99)."));
     const v=parseNum8770(extraDraft878125.provVal)||0;const pct=extraDraft878125.provMode==="pct";
     const imp=Math.round((pct?basePressCaps878712(data.partides,bidP,sel)*v/100:v)*100)/100;
     if(!(imp>0))return alert(i18nT("Indica l’import de la provisió."));
     const capP=capApp878717("prov",capNames878125());const codiP=nextCertExtraCode878125(capP);
     const nomP=String(extraDraft878125.concepte||"").trim()||nomProv878712(sel,pct?v:null);
-    const rowP={id:"prov-cert-"+Date.now(),budgetId:bidP,cap:capP,codi:codiP,ut:"pa",concepte:nomP,desc:"",q:1,pu:imp,certsByNum:{[String(certNum)]:1},tipus:"Provisió de fons certificable",noPressupost:true,createdFromCert:certNum,createdAt:new Date().toISOString(),provisio878712:{caps:sel,pct:pct?v:null,...(ritP?{ritme:ritP}:{}),desc:{},queda:imp}};
+    const rowP={id:"prov-cert-"+Date.now(),budgetId:bidP,cap:capP,codi:codiP,ut:"pa",concepte:nomP,desc:"",q:1,pu:imp,certsByNum:{[String(certNum)]:1},tipus:"Provisió de fons certificable",noPressupost:true,createdFromCert:certNum,createdAt:new Date().toISOString(),provisio878712:{caps:sel,pct:pct?v:null,desc:{},queda:imp}};
     setData?.(d=>({...d,partides:[...(d.partides||[]),rowP],updatedAt:new Date().toISOString()}));
     setCertCapsOpen879(o=>({...o,[capP]:true}));
     setExtraOpen878125(false);
@@ -22532,7 +22557,6 @@ function formProv878712(){
   const selD=capsP.length===1?capsP:[];const sel=x.provCaps||selD;const pct=x.provMode==="pct";const v=parseNum8770(x.provVal)||0;
   const base=basePressCaps878712(data.partides,bidP,sel);const imp=Math.round(base*v)/100;
   const tria=c=>setExtraDraft878125(y=>{const s=y.provCaps||selD;return {...y,provCaps:s.includes(c)?s.filter(z=>z!==c):[...s,c]}});
-  const rit=x.provRitme==="pct";const rv=parseNum8770(x.provRitmeVal)||0;const total=pct?imp:v;
   return <div className="cert-extra-form-v878125 prov-form-v878712">
     <fieldset className="wide prov-caps-v878712"><legend>{i18nT("De quins capítols?")}</legend>
       {capsP.map(c=><label key={c} className={sel.includes(c)?"on":""}><input type="checkbox" checked={sel.includes(c)} onChange={()=>tria(c)}/><span>{i18nT(c)}</span><small>{money(basePressCaps878712(data.partides,bidP,[c]))}</small></label>)}
@@ -22545,15 +22569,6 @@ function formProv878712(){
       </div>
       <NumIn878584 inputMode="decimal" className="prov-val-v878712" aria-label={pct?i18nT("Percentatge"):i18nT("Import (€)")} value={x.provVal||""} placeholder={pct?"10":"10.000,00"} onChange={e=>setExtraDraft878125(y=>({...y,provVal:e.target.value}))}/>
       {pct&&sel.length>0&&v>0&&<span className="calc-v878712">{i18nT("{p} % de {b} = {i}",{p:String(v).replace(".",","),b:money(base),i:money(imp)})}</span>}
-    </div>
-    <div className="wide prov-imp-v878712 prov-ritme-v878718">
-      <span className="lbl">{i18nT("A les certificacions següents es descompta")}</span>
-      <div className="seg-v878712" role="radiogroup" aria-label={i18nT("Com es descompta")}>
-        <button type="button" role="radio" aria-checked={!rit} className={!rit?"on":""} onClick={()=>setExtraDraft878125(y=>({...y,provRitme:"tot"}))}>{i18nT("Tot el que es certifiqui")}</button>
-        <button type="button" role="radio" aria-checked={rit} className={rit?"on":""} onClick={()=>setExtraDraft878125(y=>({...y,provRitme:"pct"}))}>{i18nT("Un % de cada certificació")}</button>
-      </div>
-      {rit&&<NumIn878584 inputMode="decimal" className="prov-val-v878712 prov-ritme-val-v878718" aria-label={i18nT("Percentatge de cada certificació")} value={x.provRitmeVal||""} placeholder="20" onChange={e=>setExtraDraft878125(y=>({...y,provRitmeVal:e.target.value}))}/>}{rit&&<span className="pct-suf-v878718">%</span>}
-      {rit&&rv>0&&rv<100&&<span className="calc-v878712">{total>0?i18nT("el {p} % del que es certifiqui, fins a {i}",{p:String(rv).replace(".",","),i:money(total)}):i18nT("el {p} % del que es certifiqui",{p:String(rv).replace(".",",")})}</span>}
     </div>
     <label className="wide"><span>{i18nT("Concepte")} <em>{i18nT("opcional")}</em></span><input value={x.concepte} onChange={e=>setExtraDraft878125(y=>({...y,concepte:e.target.value}))} placeholder={sel.length?nomProv878712(sel,pct&&v?v:null):i18nT("Provisió de fons")}/></label>
   </div>;
@@ -22678,7 +22693,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     </div>
     </div>
     {Object.entries(caps).map(([cap,items],capIdx)=>{
-      const isOpen=certCapsOpen879[cap]??(capIdx===0&&(!mobil878366||Object.keys(caps).length===1));// V87.589 · amb un sol capítol, obert també al mòbil
+      const isOpen=certCapsOpen879[cap]??((capIdx===0&&(!mobil878366||Object.keys(caps).length===1))||(editing&&items.some(r=>esProv878712(r)&&certNum>(+r.createdFromCert||0)&&quedaAbans878736(r,certNum)>0.004)));/* V87.736 · editant, el de la provisió obert si n'hi ha per descomptar */// V87.589 · amb un sol capítol, obert també al mòbil
       const capCurrent=items.reduce((sum,r)=>sum+certAmount878223(r,certNum,qDraft(r)),0);
       const capOrigin=items.reduce((sum,r)=>sum+certOriginAmount878223(r,certNum,qDraft(r)),0);
       // V87.429 · la fila del capítol amb l'import de cada bloc (l'Héctor, 29/10/2026): el pressupost original del capítol (sense el de fora de
@@ -22698,13 +22713,13 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
       <button type="button" className={"cert-cap-v69 cert-cap-toggle-v879 cap-m-v878429"+(isOpen?" obert":"")} onClick={giraCap878429}><span className="nom"><i className="gl">{isOpen?"▾":"▸"} </i>{nomCap878717(cap)}</span><span className="cert-cap-totals-v87223"><b>{i18nT("Cert.")} {certNum}: {money(capCurrent)}</b>{prevNum?<strong>{i18nT("A origen:")} {money(capOrigin)}</strong>:null/* V87.694 · a la primera, «a origen» és el mateix import */}</span><ChevronRight size={16} className="chev" aria-hidden="true"/></button>
       {isOpen&&items.map((r,rowIdx)=>{
         let qp=qFor(r,prevNum), qa=qDraft(r), ip=certAmount878223(r,prevNum), ia=certAmount878223(r,certNum,qa), qo=qOrigin(r), io=certOriginAmount878223(r,certNum,qa);
-        return <div className={`cert-grid-v69 row${qFinal878423(r)!==null?" noexec-v878423":esFora878410(r)?" fora-row-v878411":puja878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)?" puja-v878413":""}`} key={r.id||`${cap}-${rowIdx}`}>
-          <div>{r.codi}</div><div className="cert-unit-v87216">{r.ut}</div><div className="concept cert-concept-v877 cert-concept-v87216"><div className="concept-line-v877"><span><b className="cod-m-v878452">{r.codi}</b>{r.concepte}{notaProv878721(r,certNum)&&<em className="prov-calc-v878721">{notaProv878721(r,certNum)}</em>}{esFora878410(r)&&<em className="fora-v878410">{etFora878410(r)}</em>}{!esFora878410(r)&&mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)>0&&<em className="fora-v878410 mes-v878411">+{qty2(mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa))} {r.ut||""}</em>}{canviada878412(r)&&<em className="fora-v878410 canv-v878412" title={i18nT("Inicial: {q} × {p}",{q:qty2(r.ini878412.q),p:money(r.ini878412.pu)})}>{i18nT("Canviada")}</em>}{qFinal878423(r)!==null&&<em className="noexec-et-v878423">{etNoExec878423(r)}</em>}</span><button type="button" className="secondary small cert-actions-btn-v878133" onClick={()=>setPartidaPanel87216(r)}>{i18nT("Fitxa / accions")}</button></div></div><div data-l={i18nT("Pressupost")} data-m={i18nT("Pressupost")}>{qty2(r.q)}<i className="ut-m-v878452"> {r.ut}</i></div><div>{money(r.pu)}</div><div>{money((+r.q||0)*parseNum8770(r.pu))}</div>
+        return <React.Fragment key={r.id||`${cap}-${rowIdx}`}><div className={`cert-grid-v69 row${qFinal878423(r)!==null?" noexec-v878423":esProv878712(r)?" prov-row-v878736":esFora878410(r)?" fora-row-v878411":puja878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)?" puja-v878413":""}`} key={r.id||`${cap}-${rowIdx}`}>
+          <div>{r.codi}</div><div className="cert-unit-v87216">{r.ut}</div><div className="concept cert-concept-v877 cert-concept-v87216"><div className="concept-line-v877"><span><b className="cod-m-v878452">{r.codi}</b>{r.concepte}{notaProv878721(r,certNum)&&<em className="prov-calc-v878721">{notaProv878721(r,certNum)}</em>}{esFora878410(r)&&<em className={"fora-v878410"+(esProv878712(r)?" prov-et-v878736":"")}>{etFora878410(r)}</em>}{!esFora878410(r)&&mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa)>0&&<em className="fora-v878410 mes-v878411">+{qty2(mesQ878413(r,certQtyTotal8789(r)-qFor(r,certNum)+qa))} {r.ut||""}</em>}{canviada878412(r)&&<em className="fora-v878410 canv-v878412" title={i18nT("Inicial: {q} × {p}",{q:qty2(r.ini878412.q),p:money(r.ini878412.pu)})}>{i18nT("Canviada")}</em>}{qFinal878423(r)!==null&&<em className="noexec-et-v878423">{etNoExec878423(r)}</em>}</span><button type="button" className="secondary small cert-actions-btn-v878133" onClick={()=>setPartidaPanel87216(r)}>{i18nT("Fitxa / accions")}</button></div>{editing&&esProv878712(r)&&certNum>(+r.createdFromCert||0)&&provTria878736(r)}</div>{esProv878712(r)?<><div data-l={i18nT("Pressupost")} data-m={i18nT("Pressupost")}>—</div><div>—</div><div>—</div></>:<><div data-l={i18nT("Pressupost")} data-m={i18nT("Pressupost")}>{qty2(r.q)}<i className="ut-m-v878452"> {r.ut}</i></div><div>{money(r.pu)}</div><div>{money((+r.q||0)*parseNum8770(r.pu))}</div></>}
           <div className={qp>0?"prev-fill":""} data-l={i18nT("Anterior")}>{qty2(qp)}</div><div className={qp>0?"prev-fill":""}>{pct(pctProv878721(r,prevNum)??pc(qp,r))}</div><div className={qp>0?"prev-fill":""}>{money(ip)}<PreuCert878439 r={r} q={qp} imp={ip}/></div>
           <div className={qa>0?"current-fill":""} data-l={i18nT("Aquesta certificació")} data-m={i18nT("Aquesta")}><div className="cert-current-cell-v8780">{editing&&!esProv878712(r)?<><NumIn878584 className="cert-edit-input-v69" data-codi={r.codi} inputMode="decimal" value={draft[r.codi]??String(r2c878521(qFor(r,certNum)))} onKeyDown={focusNextCertInput878106} onFocus={e=>e.currentTarget.select()} onChange={e=>setDraft(d=>({...d,[r.codi]:e.target.value}))}/><button type="button" className="measure-btn-v8780" title={i18nT("Línies d’amidament")} onClick={()=>setMedicioTarget8780(r)}>∑</button></>:(bloq878364||esProv878712(r)?<span className="cert-q-v878364">{qty2(qFor(r,certNum))}</span>:<button type="button" className="cert-q-v878364 edit" aria-label={i18nT("Quantitat de la partida {c}",{c:r.codi})} onClick={()=>{setEditing(true);setCertMode8711("emplenar");setFocus878364(r.codi)}}>{qty2(qFor(r,certNum))}</button>)}</div></div>
           <div className={qa>0?"current-fill":""}>{pct(pctProv878721(r,certNum)??pc(qa,r))}</div><div className={qa>0?"current-fill":""}>{money(ia)}<PreuCert878439 r={r} q={qa} imp={ia} recalc={!bloq878364&&!readOnly&&!clientMode&&!contrast878424&&!esAdminRow878439(r)?()=>recalcImport878439(r):null}/></div>
           <div className={qo>0?"origin-fill":""} data-l={i18nT("A origen")} data-m={i18nT("A origen")}>{qty2(qo)}</div><div className={qo>0?"origin-fill":""}>{pct(pc(qo,r))}</div><div className={qo>0?"origin-fill":""}>{money(io)}{!esAdminRow878439(r)&&<PreuCert878439 r={r} q={qo} imp={io}/>}</div>
-        </div>
+        </div>{/* V87.736 · a l'ordinador, la casella del descompte en una línia sencera sota la fila (a la columna del concepte no hi cap) */}{editing&&esProv878712(r)&&certNum>(+r.createdFromCert||0)&&<div className="prov-tria-fila-v878736">{provTria878736(r)}</div>}</React.Fragment>
       })}
       {isOpen&&!readOnly&&!clientMode&&!bloq878364&&!contrast878424&&<div className="cert-cap-afegir-v878582"><button type="button" className="secondary small" onClick={()=>afegirAlCap878582(cap)}><Plus size={14} aria-hidden="true"/> {i18nT("Afegir feina en aquest capítol")}</button></div>}
     </div>})}
@@ -23252,30 +23267,33 @@ function imprevistosPrintHtml878411(doc,obra,client){entraDocsObra6890(obra);
 // que no amb el preu a la columna del pressupost, però sense sumar les noves, remarcades en taronja»). La columna «Pressupost» (de cada
 // capítol i del total) només suma el pressupost original; les partides noves surten amb el seu import en taronja («+ …») i, a baix, la
 // fila «Fora de pressupost». L'import pendent es compta partida per partida (només les del pressupost original).
+// V87.736 · la provisió de fons no és «fora de pressupost» (l'Héctor, 20/12/2026: «l'import pendent ha de ser el pressupost menys la provisió
+// de fons»): és un avançament a compte del pressupost, i el que se n'ha cobrat (menys el que ja s'ha descomptat) resta de l'import pendent.
 function resumCert878411(data={}){
   const rows=data.partides||[],certs=data.certificacions||[];
   const caps=group(rows,"cap");
   // V87.412 · amb el pressupost inicial fixat, la columna «Pressupost» diu l'import inicial (la quantitat i el preu d'aleshores)
   // V87.423 · una partida que no s'executarà (tota o en part) només té pendent fins a la quantitat que s'executarà
-  const part=r=>{const nova=esFora878410(r),ara=impPres878733(r),pres=r.ini878412&&!nova?(+r.ini878412.q||0)*(+r.ini878412.pu||0):ara;const vals=certs.map(c=>certAmount878223(r,+c.numero));const total=vals.reduce((s,v)=>s+v,0);const qc=certQtyTotal8789(r),mes=!nova&&qc>qBase878413(r)+0.0001;const qf=qFinal878423(r),fin=qf===null?ara:Math.max(qf,qc)*(parseNum8770(r.pu)||0);return {r,nova,mes,noexec:qf!==null,noImp:qf===null||nova?0:Math.max(0,Math.max(pres,ara)-fin),puja:puja878413(r),canv:!nova&&canviada878412(r),pres,ara,vals,total,pendent:nova?0:Math.max(fin-total,0),percent:pres?Math.min(total/pres*100,999):0}};
+  const part=r=>{const prov=esProv878712(r),nova=esFora878410(r)&&!prov,ara=impPres878733(r),pres=r.ini878412&&!nova?(+r.ini878412.q||0)*(+r.ini878412.pu||0):ara;const vals=certs.map(c=>certAmount878223(r,+c.numero));const total=vals.reduce((s,v)=>s+v,0);const qc=certQtyTotal8789(r),mes=!nova&&qc>qBase878413(r)+0.0001;const qf=qFinal878423(r),fin=qf===null?ara:Math.max(qf,qc)*(parseNum8770(r.pu)||0);return {r,prov,nova,mes,noexec:qf!==null,noImp:qf===null||nova?0:Math.max(0,Math.max(pres,ara)-fin),puja:puja878413(r),canv:!nova&&canviada878412(r),pres,ara,vals,total,pendent:prov?-total:nova?0:Math.max(fin-total,0),percent:pres?Math.min(total/pres*100,999):0}};
   const capRows=Object.entries(caps).map(([cap,items])=>{
     const parts=sortPartides878132(items).map(part);
     const orig=parts.filter(p=>!p.nova);
     const pressupost=orig.reduce((s,p)=>s+p.pres,0);
     const vals=certs.map((c,i)=>parts.reduce((s,p)=>s+p.vals[i],0));
     const total=vals.reduce((s,v)=>s+v,0);
-    return {cap,parts,pressupost,vals,total,pendent:orig.reduce((s,p)=>s+p.pendent,0),percent:pressupost?Math.min(total/pressupost*100,999):0,nNoves:parts.length-orig.length};
+    return {cap,parts,prov:parts.length>0&&parts.every(p=>p.prov),pressupost,vals,total,pendent:orig.reduce((s,p)=>s+p.pendent,0),percent:pressupost?Math.min(total/pressupost*100,999):0,nNoves:parts.length-orig.length};
   });
-  const all=capRows.flatMap(c=>c.parts),noves=all.filter(p=>p.nova);
+  const all=capRows.flatMap(c=>c.parts),noves=all.filter(p=>p.nova),provs=all.filter(p=>p.prov);
   const totalCerts=certs.map(c=>importCert878364(rows,c));
   const nouVals=certs.map((c,i)=>noves.reduce((s,p)=>s+p.vals[i],0));
-  const origVals=totalCerts.map((v,i)=>v-nouVals[i]);
+  const provVals=certs.map((c,i)=>provs.reduce((s,p)=>s+p.vals[i],0)),totalProv=provVals.reduce((s,v)=>s+v,0);
+  const origVals=totalCerts.map((v,i)=>v-nouVals[i]-provVals[i]);
   const totalPres=capRows.reduce((s,c)=>s+c.pressupost,0);
   const presNoves=noves.reduce((s,p)=>s+p.pres,0);
   const totalExec=totalCerts.reduce((s,v)=>s+v,0),totalNou=nouVals.reduce((s,v)=>s+v,0);
   const tretes=iniPres878412(data)?.tretes||[],presTretes=tretes.reduce((s,i)=>s+(+i.q||0)*(+i.pu||0),0);
   const noExec=all.filter(p=>p.noexec&&p.noImp>0.005),presNoExec=noExec.reduce((s,p)=>s+p.noImp,0);
-  return {certs,capRows,noves,noExec,presNoExec,totalCerts,nouVals,origVals,totalPres:totalPres+presTretes,presCaps:totalPres,tretes,presTretes,presNoves,totalExec,totalNou,totalOrig:totalExec-totalNou,pendent:capRows.reduce((s,c)=>s+c.pendent,0)};
+  return {certs,capRows,noves,noExec,presNoExec,totalCerts,nouVals,origVals,totalPres:totalPres+presTretes,presCaps:totalPres,tretes,presTretes,presNoves,totalExec,totalNou,totalOrig:totalExec-totalNou-totalProv,provs,provVals,totalProv,pendent:capRows.reduce((s,c)=>s+c.pendent,0),pendentObra:capRows.reduce((s,c)=>s+c.pendent,0)+totalProv};
 }
 // V87.425 · el quadre resum de les certificacions, plegat a tots els aparells: la línia diu el total i, en obrir-lo, capítols o partides
 function QuadreResum878425({data}){
@@ -23292,20 +23310,21 @@ const R=useMemo(()=>resumCert878411(data),[data]);
 const {certs,capRows,noves}=R;
 const ambPartides=vista!=="capitols";
 const zero=v=>Math.abs(v)<0.005;
+const menys=v=>zero(v)?"—":"− "+money(Math.abs(v));// V87.736 · la provisió resta de l'import pendent
 const etiq=p=><>{p.nova&&<em className="fora-v878410">{etFora878410(p.r)}</em>}{p.canv&&<em className="fora-v878410 canv-v878412" title={i18nT("Ara: {q} × {p}",{q:qty2(p.r.q),p:money(parseNum8770(p.r.pu))})}>{i18nT("Canviada")}</em>}{p.mes&&<em className="fora-v878410 mes-v878411">+{qty2(mesQ878413(p.r))} {p.r.ut||""}</em>}{p.noexec&&<em className="noexec-et-v878423">{etNoExec878423(p.r)}</em>}</>;
-const cls=p=>`${p.noexec?"noexec":p.nova?"nova":p.puja?"puja":p.total>0.005?"feta":"pend"}`;
-if(mobil878386)return <div className="cert-resum-m-v878386">{capRows.map(r=><details key={r.cap}><summary><span className="t"><b>{r.cap}</b><small>{money(r.total)} · {pct(r.percent)}{r.nNoves>0&&<em className="fora-v878410">{r.nNoves===1?i18nT("1 nova"):i18nT("{n} noves",{n:r.nNoves})}</em>}</small></span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos"><div><span>{i18nT("Pressupost")}</span><b>{money(r.pressupost)}</b></div>{certs.map((c,i)=><div key={c.id}><span>{i18nT("Cert. {n}",{n:c.numero})}</span><b>{zero(r.vals[i])?"—":money(r.vals[i])}</b></div>)}<div><span>{i18nT("Total cert.")}</span><b>{money(r.total)}</b></div><div><span>{i18nT("Import pendent")}</span><b>{money(r.pendent)}</b></div><ProgressV69 v={r.percent}/>
-  <ul className="parts-m-v878411">{r.parts.map((p,i)=><li key={p.r.id||i} className={cls(p)}><span className="n"><small>{p.r.codi||""}</small> {p.r.concepte||i18nT("Sense concepte")}{etiq(p)}</span><span className="x"><b>{money(p.total)}</b><small>{p.nova?`+ ${money(p.pres)}`:`${i18nT("de")} ${money(p.pres)} · ${pct(p.percent)}`}</small></span></li>)}</ul></div></details>)}
+const cls=p=>`${p.prov?"prov":p.noexec?"noexec":p.nova?"nova":p.puja?"puja":p.total>0.005?"feta":"pend"}`;
+if(mobil878386)return <div className="cert-resum-m-v878386">{capRows.map(r=><details key={r.cap}><summary><span className="t"><b>{r.cap}</b><small>{money(r.total)}{r.prov?null:<> · {pct(r.percent)}</>}{!r.prov&&r.nNoves>0&&<em className="fora-v878410">{r.nNoves===1?i18nT("1 nova"):i18nT("{n} noves",{n:r.nNoves})}</em>}</small></span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos"><div><span>{i18nT("Pressupost")}</span><b>{r.prov?"—":money(r.pressupost)}</b></div>{certs.map((c,i)=><div key={c.id}><span>{i18nT("Cert. {n}",{n:c.numero})}</span><b>{zero(r.vals[i])?"—":money(r.vals[i])}</b></div>)}<div><span>{i18nT("Total cert.")}</span><b>{money(r.total)}</b></div><div><span>{i18nT("Import pendent")}</span><b>{r.prov?menys(r.pendent):money(r.pendent)}</b></div>{!r.prov&&<ProgressV69 v={r.percent}/>}
+  <ul className="parts-m-v878411">{r.parts.map((p,i)=><li key={p.r.id||i} className={cls(p)}><span className="n"><small>{p.r.codi||""}</small> {p.r.concepte||i18nT("Sense concepte")}{etiq(p)}</span><span className="x"><b>{money(p.total)}</b>{p.prov?null:<small>{p.nova?`+ ${money(p.pres)}`:`${i18nT("de")} ${money(p.pres)} · ${pct(p.percent)}`}</small>}</span></li>)}</ul></div></details>)}
   <div className="tot"><div><span>{i18nT("Pressupost original")}</span><b>{money(R.totalPres)}</b></div>{R.noExec.length>0&&<div className="r"><span>{i18nT("No s’executaran")}</span><b>− {money(R.presNoExec)}</b></div>}{noves.length>0&&<div className="o"><span>{i18nT("Fora de pressupost")}</span><b>+ {money(R.presNoves)}</b></div>}<div><span>{i18nT("Total cert.")}</span><b>{money(R.totalExec)}</b></div>{noves.length>0&&<div className="o"><span>{i18nT("Certificat fora de pressupost")}</span><b>{money(R.totalNou)}</b></div>}<div><span>{i18nT("Import pendent")}</span><b>{money(R.pendent)}</b></div><ProgressV69 v={R.totalPres?R.totalExec/R.totalPres*100:0}/></div></div>;
 return <div className="cert-resum-scroll-v87216"><div className="seg-v878411" role="group" aria-label={i18nT("Vista del resum")}><button type="button" className={ambPartides?"":"on"} aria-pressed={!ambPartides} onClick={()=>triaVista("capitols")}>{i18nT("Capítols")}</button><button type="button" className={ambPartides?"on":""} aria-pressed={ambPartides} onClick={()=>triaVista("partides")}>{i18nT("Totes les partides")}</button></div><div className={`cert-resum-v8717${ambPartides?" amb-parts-v878411":""}`} style={{"--cert-count":certs.length,"--cert-cols":certs.length}}>
   <div className="cert-resum-row-v8717 head">
     <span className="cap">{ambPartides?i18nT("Capítol / partida"):i18nT("Capítol")}</span><span className="pres">{i18nT("Pressupost")}</span>{certs.map(c=><span className="cert" key={c.id}>{i18nT("Cert. {n}",{n:c.numero})}</span>)}<span className="total">{i18nT("Total cert.")}</span><span className="pct">{i18nT("% executat")}</span><span className="pendent">{i18nT("Import pendent")}</span>
   </div>
   {capRows.map(r=><React.Fragment key={r.cap}><div className={`cert-resum-row-v8717${ambPartides?" capr-v878411":""}`}>
-    <b className="cap" title={r.cap}>{r.cap}</b><span className="pres">{money(r.pressupost)}</span>{r.vals.map((v,i)=><span className={`cert ${zero(v)?"zero":""}`} key={i}>{zero(v)?"—":money(v)}</span>)}<strong className="total">{money(r.total)}</strong><ProgressV69 v={r.percent}/><span className="pendent">{money(r.pendent)}</span>
+    <b className="cap" title={r.cap}>{r.cap}</b><span className="pres">{r.prov?"—":money(r.pressupost)}</span>{r.vals.map((v,i)=><span className={`cert ${zero(v)?"zero":""}`} key={i}>{zero(v)?"—":money(v)}</span>)}<strong className="total">{money(r.total)}</strong>{r.prov?<span className="pct">—</span>:<ProgressV69 v={r.percent}/>}<span className="pendent">{r.prov?menys(r.pendent):money(r.pendent)}</span>
   </div>
   {ambPartides&&r.parts.map((p,i)=><div key={p.r.id||`${r.cap}-${i}`} className={`cert-resum-row-v8717 part-v878411 ${cls(p)}`}>
-    <span className="cap" title={p.r.concepte||""}><small className="codi">{p.r.codi||""}</small><span className="nom">{p.r.concepte||i18nT("Sense concepte")}</span>{etiq(p)}</span><span className="pres">{p.nova?<i>+ {money(p.pres)}</i>:money(p.pres)}</span>{p.vals.map((v,j)=><span className={`cert ${zero(v)?"zero":""}`} key={j}>{zero(v)?"—":money(v)}</span>)}<strong className="total">{money(p.total)}</strong>{p.nova?<span className="pct">—</span>:<ProgressV69 v={p.percent}/>}<span className="pendent">{p.nova?"—":money(p.pendent)}</span>
+    <span className="cap" title={p.r.concepte||""}><small className="codi">{p.r.codi||""}</small><span className="nom">{p.r.concepte||i18nT("Sense concepte")}</span>{etiq(p)}</span><span className="pres">{p.prov?"—":p.nova?<i>+ {money(p.pres)}</i>:money(p.pres)}</span>{p.vals.map((v,j)=><span className={`cert ${zero(v)?"zero":""}`} key={j}>{zero(v)?"—":money(v)}</span>)}<strong className="total">{money(p.total)}</strong>{p.nova||p.prov?<span className="pct">—</span>:<ProgressV69 v={p.percent}/>}<span className="pendent">{p.prov?menys(p.pendent):p.nova?"—":money(p.pendent)}</span>
   </div>)}</React.Fragment>)}
   {R.tretes.length>0&&<div className="cert-resum-row-v8717 sub-row-v878411 tretes-row-v878412">
     <b className="cap">{i18nT("Eren al pressupost i ja no hi són")} <small>({R.tretes.length===1?i18nT("1 partida"):i18nT("{n} partides",{n:R.tretes.length})})</small></b><span className="pres">{money(R.presTretes)}</span>{certs.map((c,i)=><span className="cert zero" key={i}>—</span>)}<strong className="total">—</strong><span className="pct">—</span><span className="pendent">—</span>
@@ -23313,8 +23332,8 @@ return <div className="cert-resum-scroll-v87216"><div className="seg-v878411" ro
   {R.noExec.length>0&&<div className="cert-resum-row-v8717 sub-row-v878411 noexec-row-v878423">
     <b className="cap">{i18nT("No s’executaran")} <small>({R.noExec.length===1?i18nT("1 partida"):i18nT("{n} partides",{n:R.noExec.length})})</small></b><span className="pres">− {money(R.presNoExec)}</span>{certs.map((c,i)=><span className="cert zero" key={i}>—</span>)}<strong className="total">—</strong><span className="pct">—</span><span className="pendent">—</span>
   </div>}
-  {(noves.length>0||R.tretes.length>0)&&<div className="cert-resum-row-v8717 sub-row-v878411">
-    <b className="cap">{i18nT("Pressupost original")}</b><span className="pres">{money(R.totalPres)}</span>{R.origVals.map((v,i)=><span className="cert" key={i}>{money(v)}</span>)}<strong className="total">{money(R.totalOrig)}</strong><ProgressV69 v={R.totalPres?R.totalOrig/R.totalPres*100:0}/><span className="pendent">{money(R.pendent)}</span>
+  {(noves.length>0||R.tretes.length>0||(R.provs.length>0&&capRows.filter(c=>!c.prov).length>1))&&<div className="cert-resum-row-v8717 sub-row-v878411">
+    <b className="cap">{i18nT("Pressupost original")}</b><span className="pres">{money(R.totalPres)}</span>{R.origVals.map((v,i)=><span className="cert" key={i}>{money(v)}</span>)}<strong className="total">{money(R.totalOrig)}</strong><ProgressV69 v={R.totalPres?R.totalOrig/R.totalPres*100:0}/><span className="pendent">{money(R.pendentObra)}</span>
   </div>}
   {noves.length>0&&<div className="cert-resum-row-v8717 sub-row-v878411 fora-row-v878411">
     <b className="cap">{i18nT("Fora de pressupost")} <small>({noves.length===1?i18nT("1 partida"):i18nT("{n} partides",{n:noves.length})})</small></b><span className="pres">+ {money(R.presNoves)}</span>{R.nouVals.map((v,i)=><span className={`cert ${zero(v)?"zero":""}`} key={i}>{zero(v)?"—":money(v)}</span>)}<strong className="total">{money(R.totalNou)}</strong><span className="pct">—</span><span className="pendent">—</span>
@@ -26135,7 +26154,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.735",
+    app_version:"87.736",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

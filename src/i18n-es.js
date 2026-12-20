@@ -6962,4 +6962,9 @@ export default {
   "La IA de l'app està aturada: s'ha acabat el crèdit d'Anthropic (platform.claude.com › Facturación). La resta de l'app funciona.": "La IA de la app está parada: se ha acabado el crédito de Anthropic (platform.claude.com › Facturación). El resto de la app funciona.",
   "La IA no està disponible ara mateix. La resta de l'app funciona: torna-ho a provar més tard.": "La IA no está disponible ahora mismo. El resto de la app funciona: vuelve a intentarlo más tarde.",
   "La IA està saturada: torna-ho a provar d'aquí a uns minuts.": "La IA está saturada: vuelve a intentarlo dentro de unos minutos.",
+  "Descomptar en aquesta certificació": "Descontar en esta certificación",
+  "% del que es certifica": "% de lo que se certifica",
+  "En queden {q}": "Quedan {q}",
+  "el que quedava": "lo que quedaba",
+  "tot el que s’hi certifica ({b})": "todo lo que se certifica ({b})",
 };
