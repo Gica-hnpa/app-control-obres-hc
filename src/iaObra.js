@@ -23,12 +23,27 @@ export async function iaQuota() {
   catch { return null; }
 }
 
+// V87.735 · Els errors d'Anthropic arriben en anglès («Your credit balance is too low…»): un missatge clar en lloc seu.
+// Crèdit esgotat: l'Héctor (qui el paga) sap on comprar-ne; els altres comptes, només que la IA no hi és ara.
+export function iaErrorClar(msg) {
+  const s = String(msg || "");
+  if (/credit balance|purchase credits|plans & billing/i.test(s)) {
+    let hector = false;
+    try { hector = sessionStorage.getItem("aco_current_user8779") === "hector"; } catch {}
+    return hector
+      ? "La IA de l'app està aturada: s'ha acabat el crèdit d'Anthropic (platform.claude.com › Facturación). La resta de l'app funciona."
+      : "La IA no està disponible ara mateix. La resta de l'app funciona: torna-ho a provar més tard.";
+  }
+  if (/overloaded|\((?:503|529)\)/i.test(s)) return "La IA està saturada: torna-ho a provar d'aquí a uns minuts.";
+  return s;
+}
+
 export async function iaCrida(accio, cos = {}) {
   if (apagada()) throw new Error("La IA està apagada a Ajustos.");
   let r;
   try { r = await window.__acoCloud.callFunction(FUNCIO, { accio, ...cos }); }
   catch (e) { if (e?.status === 404) activa = false; throw e; }
-  if (r?.error) throw Object.assign(new Error(r.error), { limit: !!r.limit });
+  if (r?.error) throw Object.assign(new Error(iaErrorClar(r.error)), { limit: !!r.limit });
   if (r == null) throw new Error("La IA no ha respost.");
   return r;
 }

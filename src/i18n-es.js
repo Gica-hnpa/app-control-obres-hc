@@ -6959,4 +6959,7 @@ export default {
   "S’obre el correu del mòbil (Gmail, Mail…) amb el PDF": "Se abre el correo del móvil (Gmail, Mail…) con el PDF",
   "S’obre el teu Gmail amb el correu escrit": "Se abre tu Gmail con el correo escrito",
   "Parte d’obra": "Parte de obra",
+  "La IA de l'app està aturada: s'ha acabat el crèdit d'Anthropic (platform.claude.com › Facturación). La resta de l'app funciona.": "La IA de la app está parada: se ha acabado el crédito de Anthropic (platform.claude.com › Facturación). El resto de la app funciona.",
+  "La IA no està disponible ara mateix. La resta de l'app funciona: torna-ho a provar més tard.": "La IA no está disponible ahora mismo. El resto de la app funciona: vuelve a intentarlo más tarde.",
+  "La IA està saturada: torna-ho a provar d'aquí a uns minuts.": "La IA está saturada: vuelve a intentarlo dentro de unos minutos.",
 };

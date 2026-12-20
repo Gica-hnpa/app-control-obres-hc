@@ -35,6 +35,8 @@ Es guarden els **últims 30 dies** i el **dia 1 de cada mes** durant **12 mesos*
    ordinador.
 4. Primera còpia a mà: `node tools/copies/copia-nuvol.mjs`
 5. Programar-la cada dia: `powershell -ExecutionPolicy Bypass -File tools\copies\programar-copia.ps1`
+   (V87.735: la tasca obre `copia-nuvol-amagada.vbs` amb `wscript`, i la còpia es fa **sense cap finestra**; el resultat,
+   a `registre.txt`. Per fer-la a mà i veure-la, el pas 4.)
 
 **Mai** entris a l'app amb el compte de còpies: veuria les dades de tothom.
 

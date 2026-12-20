@@ -6454,3 +6454,18 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
 - Prova nova: `formsbarra733.mjs` (demo-constructor i demo-tecnic, mòbil de 360 px: obre el primer «Nou…/Afegir/Editar» de cada pestanya de
   l'obra i de les pantalles del menú, i «Parte» i «Nota» de la barra de baix, i mira que el botó de desar es vegi a mitja pàgina). Abans: 8
   finestres sense; ara: totes (l'avís de Documentació › «Afegir» és el botó de cada document, no un desar).
+
+### V87.735 · La còpia del núvol sense finestra i l'avís de la IA sense crèdit en català (20/12/2026)
+- L'Héctor (captura de la finestra negra de `node.exe` amb «OK … 11 comptes»): «això de la captura per què surt?»; i «lo d'Anthropic que caducava
+  ahir, què he de fer? L'app encara funciona». El crèdit promocional d'Anthropic que caducava el 19/12 ja s'ha renovat: 100 $ fins al 16/1/2027.
+- **Còpia del núvol sense finestra.** La tasca «APP Control d'Obres - copia del nuvol» obria `node.exe` directament i, amb la sessió de
+  l'usuari, Windows en mostrava la consola uns minuts. Ara obre `wscript.exe //B tools\copies\copia-nuvol-amagada.vbs "<node.exe>"`, que fa
+  córrer `copia-nuvol.mjs` amagat, espera que acabi i torna el seu codi (0 = bé). `programar-copia.ps1` ja la programa així (tornada a
+  programar el 20/12: execució de prova amb resultat 0 i «OK» a `registre.txt`). Per veure-la, a mà: `node tools/copies/copia-nuvol.mjs`.
+- **IA sense crèdit o saturada, en català.** Quan s'acaba el crèdit d'Anthropic, la funció `aco-ia` tornava l'error en anglès («Your credit
+  balance is too low…»). Ara `iaErrorClar` (`src/iaObra.js`, a l'app: la funció del servidor no es toca) el canvia: a l'Héctor, «La IA de l'app
+  està aturada: s'ha acabat el crèdit d'Anthropic (platform.claude.com › Facturación). La resta de l'app funciona.»; als altres comptes, «La IA
+  no està disponible ara mateix. La resta de l'app funciona: torna-ho a provar més tard.»; si és saturada (529/503), «torna-ho a provar d'aquí a
+  uns minuts». En castellà també.
+- Prova nova: `v735test.mjs` (10: el missatge sense navegador per a l'Héctor i per a una empresa, castellà, i un albarà de debò sense crèdit,
+  amb la IA saturada i amb crèdit). Passades: `v458test` (9/9), `i18ntest`.

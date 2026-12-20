@@ -6,8 +6,10 @@
 $ErrorActionPreference = "Stop"
 $name = "APP Control d'Obres - copia del nuvol"
 $node = (Get-Command node).Source
-$script = Join-Path $PSScriptRoot "copia-nuvol.mjs"
-$action = New-ScheduledTaskAction -Execute $node -Argument "`"$script`"" -WorkingDirectory (Split-Path (Split-Path $PSScriptRoot))
+# V87.735 · sense finestra: wscript obre copia-nuvol-amagada.vbs, que fa la còpia amagada i espera que acabi
+$vbs = Join-Path $PSScriptRoot "copia-nuvol-amagada.vbs"
+$wscript = Join-Path $env:WINDIR "System32\wscript.exe"
+$action = New-ScheduledTaskAction -Execute $wscript -Argument "//B //Nologo `"$vbs`" `"$node`"" -WorkingDirectory (Split-Path (Split-Path $PSScriptRoot))
 $trigger = New-ScheduledTaskTrigger -Daily -At 13:00
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
