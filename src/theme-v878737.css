@@ -1,0 +1,17 @@
+/* V87.737 · provisió de fons: «Tots els de:» (els capítols d'un industrial o d'una família, d'un toc) */
+html body .prov-grups-v878737{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 4px;padding:0 0 8px;border-bottom:1px solid var(--co-line,#dbe3ee)}
+html body .prov-grups-v878737>span{font-size:13px;color:#475569;font-weight:600}
+html body .prov-grups-v878737 button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;color:#0F172A;font-weight:600;font-size:13px;max-width:100%}
+html body .prov-grups-v878737 button small{font-weight:500;color:#475569;font-size:12px;white-space:nowrap}
+html body .prov-grups-v878737 button.on{background:var(--co-accent,#1e3a8a);border-color:var(--co-accent,#1e3a8a);color:#fff}
+html body .prov-grups-v878737 button.on small{color:#fff}
+/* V87.737 · peticions per compartir una obra amb algú més */
+html body .peticions-v878737{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;flex:1 1 100%;min-width:0}
+html body .peticions-v878737 li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font-size:13.5px;color:#0F172A}
+html body .peticions-v878737 li>span:first-child{min-width:0;overflow-wrap:anywhere}
+html body .peticions-v878737.al-propietari li{border-color:#F59E0B;background:#FFFBEB}
+html body .peticions-v878737 .bts{display:flex;gap:6px;flex:0 0 auto}
+html body .peticions-v878737 button{min-height:36px}
+html body .demana-v878737 .camp-v878737{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+html body .demana-v878737 .camp-v878737>span{font-weight:600;font-size:13px;color:#334155}
+html body .demana-v878737 .camp-v878737 input,html body .demana-v878737 .camp-v878737 select{width:100%;min-height:40px;box-sizing:border-box}

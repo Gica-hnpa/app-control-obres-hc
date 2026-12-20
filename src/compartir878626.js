@@ -76,11 +76,27 @@ export function filtraDades878626(d, cfg) {
 }
 // el que arriba d'un altre compte, damunt de les dades pròpies: només els apartats «m». V87.633 · les parts que no són de cap apartat
 // (dates i altres) només si la fitxa és «m»; i mai s'esborra una part que no hi és (pot ser d'un aparell que no la tenia).
+// V87.737 · les peticions per compartir l'obra amb algú més (les deixa qui la rep; el propietari les accepta o no): s'ajunten una per una,
+// sigui quin sigui el permís de la fitxa, i guanya la resolta (o la resolta més tard)
+export function ajuntaPeticions878737(loc, rem) {
+  const a = Array.isArray(loc) ? loc : [], b = Array.isArray(rem) ? rem : [];
+  if (!b.length) return a;
+  const m = new Map(a.filter(x => x && x.id).map(x => [x.id, x]));
+  for (const x of b) {
+    if (!x || !x.id) continue;
+    const y = m.get(x.id);
+    if (!y) { m.set(x.id, x); continue; }
+    const rx = x.estat !== "pendent", ry = y.estat !== "pendent";
+    if ((rx && !ry) || (rx && ry && String(x.fiAt || "") > String(y.fiAt || ""))) m.set(x.id, x);
+  }
+  return [...m.values()];
+}
 export function ajuntaDades878626(local, remote, cfg) {
   if (!cfg) return remote;
   if (!remote || typeof remote !== "object" || Array.isArray(remote)) return local;
   const out = { ...(local && typeof local === "object" && !Array.isArray(local) ? local : {}) };
   for (const k of Object.keys(remote)) {
+    if (k === "peticionsCompartir878737") { out[k] = ajuntaPeticions878737(out[k], remote[k]); continue; }
     const p = permis878626(cfg, apartatDe878626(k) || "fitxa");
     if (p === "v" && k === "certificacions") { out[k] = ambValidacions878627(out[k], remote[k]); continue; }
     if (p !== "m") continue;

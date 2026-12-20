@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.736";
+const APP_VERSION878264="87.737";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -9628,9 +9628,25 @@ function esProv878712(r){return !!(r&&r.provisio878712&&typeof r.provisio878712=
 function impPres878733(r){return esProv878712(r)?0:(parseNum8770(r?.q)||0)*(parseNum8770(r?.pu)||0)}
 function nomCapProv878712(c){return String(c||"").replace(/^[A-Za-z]{0,2}\d+(?:[.,]\d+)*\s*[-·.:]?\s*/,"").replace(/^CAP[ÍI]TOL\s+/i,"").trim()||String(c||"")}
 // el nom curt: «Provisió de fons · INSTAL·LACIONS - ELECTRICITAT» o «Provisió de fons · capítols 16, 17, 21 (10 %)»
-function nomProv878712(caps,pct){const cs=(caps||[]).map(String);const codis=cs.map(c=>(/^[A-Za-z]{0,2}(\d+)/.exec(c)||[])[1]).filter(Boolean);
-  const que=cs.length===1?nomCapProv878712(cs[0]):codis.length===cs.length?i18nT("capítols {l}",{l:codis.join(", ")}):cs.map(nomCapProv878712).join(", ");
+function nomProv878712(caps,pct,grup){const cs=(caps||[]).map(String);const codis=cs.map(c=>(/^[A-Za-z]{0,2}(\d+)/.exec(c)||[])[1]).filter(Boolean);
+  const que=grup?String(grup):cs.length===1?nomCapProv878712(cs[0]):codis.length===cs.length?i18nT("capítols {l}",{l:codis.join(", ")}):cs.map(nomCapProv878712).join(", ");
   return i18nT("Provisió de fons")+" · "+que+(pct!=null&&pct!==""?` (${String(pct).replace(".",",")} %)`:"");}
+// V87.737 · «Tots els de»: un toc marca tots els capítols d'un industrial (les partides adjudicades d'una oferta) o d'una mateixa família
+// («16 CAPÍTOL INSTAL·LACIONS - ELECTRICITAT», «17 … INSTAL·LACIONS - FONTANERIA»…). L'Héctor, 20/12/2026 (Llafranc de Brava): «vaig haver de
+// fer un 0,10 sobre la unitat de diverses partides de cada capítol d'instal·lacions… només passarà amb els instal·ladors, que se separen les
+// seves feines en molts capítols».
+function grupProvSel878737(grups,sel){const s=(sel||[]).map(String);return (grups||[]).find(g=>g.caps.length===s.length&&g.caps.every(c=>s.includes(c)))||null}
+function grupsProv878737(partides,bid,caps){
+  const out=[];const cs=(caps||[]).map(String);const dins=new Set(cs);const igual=(a,b)=>a.length===b.length&&a.every(c=>b.includes(c));
+  const ind=new Map();
+  (partides||[]).forEach(r=>{if((r.budgetId||"principal")!==bid||!dins.has(String(r.cap||"")))return;const n=String(r.industrialNom878608||"").trim();if(!n)return;if(!ind.has(n))ind.set(n,new Set());ind.get(n).add(String(r.cap))});
+  ind.forEach((set,n)=>out.push({k:"i:"+n,nom:n,caps:cs.filter(c=>set.has(c))}));
+  const fam=new Map();
+  cs.forEach(c=>{const net=c.replace(/^\s*[A-Za-z]{0,2}\d+[\d.]*\s*[-.·]?\s*/,"").replace(/^cap[ií]tol\s+/i,"").trim();const m=/^(.{3,}?)\s+[-–]\s+\S/.exec(net);if(!m)return;
+    const f=m[1].trim(),k=f.toLocaleLowerCase("ca");if(!fam.has(k))fam.set(k,{nom:f,caps:[]});fam.get(k).caps.push(c)});
+  fam.forEach((g,k)=>{if(g.caps.length<2||out.some(x=>igual(x.caps,g.caps)))return;const n=g.nom===g.nom.toLocaleUpperCase("ca")?g.nom.charAt(0)+g.nom.slice(1).toLocaleLowerCase("ca"):g.nom;out.push({k:"f:"+k,nom:n,caps:g.caps})});
+  return out.filter(g=>g.caps.length&&g.caps.length<cs.length);
+}
 function basePressCaps878712(partides,bid,caps){const s=new Set((caps||[]).map(String));return (partides||[]).filter(r=>(r.budgetId||"principal")===bid&&s.has(String(r.cap||""))&&!esProv878712(r)&&!esFora878410(r)).reduce((x,r)=>x+impPres878733(r),0)}
 // V87.736 · el descompte de la provisió de fons no és automàtic (l'Héctor, 20/12/2026: «que es resti de cadascuna de les certificacions
 // segons import o % que escollim, que no ha de ser automàtic»): a cada certificació posterior, editant-la, es tria a la fila de la provisió un
@@ -14656,7 +14672,7 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
     {!readOnly&&obra?.compartida&&permisTab878626(activeTab,cfgObra878626(obra))==="l"&&<div className="lectura-v878626" role="note"><Eye size={16} aria-hidden="true"/><span>{t("Només lectura: el que hi canviïs no arribarà a {nom}.",{nom:obra.compartida.ownerNom||t("qui l’ha compartida")})}</span></div>}
     {!readOnly&&obra?.compartida&&permisTab878626(activeTab,cfgObra878626(obra))==="v"&&<div className="lectura-v878626 valida-v878627" role="note"><BadgeCheck size={16} aria-hidden="true"/><span>{t("Pots validar les certificacions o tornar-les amb un comentari; no les pots canviar.")}</span></div>}
     {activeTab==="Resum"&&!readOnly&&<AvisosObra878360 obra={obra} data={data} setTab={setTab}/>}
-    {activeTab==="Resum"&&<ObraHero878252 fases696={navigationTabs.includes("Pressupost")?fases673():null} obra={obra} client={client} data={data} scope={directBudgetData878214} tabs={navigationTabs} setTab={setTab} uploadImage={uploadImage}/>}
+    {activeTab==="Resum"&&<ObraHero878252 fases696={navigationTabs.includes("Pressupost")?fases673():null} obra={obra} client={client} data={data} setData={setData} scope={directBudgetData878214} tabs={navigationTabs} setTab={setTab} uploadImage={uploadImage}/>}
     {activeTab==="Resum"&&<EncarrecTecnic878306 obra={obra} client={client} data={data} setData={setData} readOnly={readOnly}/>}
     {activeTab==="Gantt"&&<GanttObraVisual878253 data={directBudgetData878214} setData={strictClientReadOnly878242||esTreballador878326()?undefined:setDirectBudgetData878214} industrials={industrialsObra878341(agentsLib878301||[],clients||[])}/>}
     {activeTab==="Dades"&&<FitxaDadesTab8769 obra={obra} client={client} clients={clients} setClients={setClients} data={data} save={updateObraFitxa8721} allAgents={uniqAgents8768([...(allAgents||[]),...(data.agents||[])])} setData={setData} openAgent={openAgent} keepAgent878303={keepAgent878303} agentsLib878301={agentsLib878301}/>} 
@@ -16164,7 +16180,7 @@ async function fotoCadastre878356(rc){
   if(!b||b.size<500||!/^image\//.test(b.type||"image/jpeg"))throw new Error(i18nT("El Cadastre no té foto de la façana d’aquesta referència."));
   return b;
 }
-function ObraHero878252({obra={},client={},data={},scope={},tabs=[],setTab,uploadImage,fases696=null}){
+function ObraHero878252({obra={},client={},data={},setData,scope={},tabs=[],setTab,uploadImage,fases696=null}){
   const[cadastre878356,setCadastre878356]=useState("");
   const mob878386=useMobil878363();
   const s=useMemo(()=>economicSummary878252(scope),[scope]);
@@ -16190,13 +16206,16 @@ function ObraHero878252({obra={},client={},data={},scope={},tabs=[],setTab,uploa
     {uploadImage&&<><button type="button" onClick={()=>fileRef.current?.click()}>{foto700?t("Canviar foto"):t("Afegir foto de l’obra")}</button><input ref={fileRef} type="file" accept="image/*" hidden onChange={e=>{const f=e.target.files?.[0];if(f)uploadImage(f);e.target.value=""}}/></>}
   </>;
   // V87.464 · primer el que es mira (les xifres); la resta, plegat, a tots els aparells (l’Héctor, 1/11/2026: «continua havent pantalles desplegades quan entres»)
+  // V87.737 · les peticions per compartir-la amb algú més, a dalt (al propietari)
+  const pet737=!obra.compartida&&typeof setData==="function"&&(data?.peticionsCompartir878737||[]).some(p=>p&&p.estat==="pendent");
   return <section className="obra-hero-v878252 net-v878464">
     {/* V87.475 · la foto i «Compartir», a la vista: a la V87.464 havien quedat dins de la targeta plegada i no es trobaven */}
     {/* V87.700 · proposta del 24/11 (aprovada): primer les xifres; a dalt, només la foto (amb «Foto del Cadastre» i «Canviar foto» a sota, V87.694)
         i «Obra compartida per…»; sense foto, «Afegir foto de l’obra» i «Només la veus tu · Compartir» van al final del Resum */}
-    {(foto700||obra.compartida)&&<div className="cap-resum-v878475">
+    {(foto700||obra.compartida||pet737)&&<div className="cap-resum-v878475">
       {foto700&&<div className="obra-hero-photo-v878252"><img src={foto700} alt={`Foto de ${obra.nom||"l’obra"}`}/>{fotoBtns700}</div>}
-      {obra.compartida&&<ShareObra878259 obra={obra}/>}
+      {obra.compartida&&<ShareObra878259 obra={obra} data={data} setData={setData}/>}
+      {pet737&&<PeticionsAlPropietari878737 obra={obra} data={data} setData={setData}/>}
     </div>}
     {fases696/* V87.696 · amb 2 fases o més, es tria aquí quina es mira (les xifres són d'aquella fase; mai sumades) */}
     {hasBudget?<div className="obra-hero-progress-v878252">
@@ -22494,7 +22513,8 @@ function addExtraCertLine878125(){
     setExtraDraft878125({tipus:"modificacio",cap:"",codi:"",ut:"ut",concepte:"",q:"1",pu:"",desc:""});
     return;
   }
-  // V87.712 · provisió de fons: dels capítols triats, un import o un % del seu pressupost; es descompta sola a les certificacions següents
+  // V87.712 · provisió de fons: dels capítols triats, un import o un % del seu pressupost; des de la V87.736, el descompte de les certificacions
+  // següents es tria a cada una (€ o %)
   if(isProv){
     const bidP=data.activeBudgetIdObra||"principal";
     const capsD=capNames878125().filter(c=>!esCapApp878717(c,"prov"));
@@ -22504,7 +22524,7 @@ function addExtraCertLine878125(){
     const imp=Math.round((pct?basePressCaps878712(data.partides,bidP,sel)*v/100:v)*100)/100;
     if(!(imp>0))return alert(i18nT("Indica l’import de la provisió."));
     const capP=capApp878717("prov",capNames878125());const codiP=nextCertExtraCode878125(capP);
-    const nomP=String(extraDraft878125.concepte||"").trim()||nomProv878712(sel,pct?v:null);
+    const nomP=String(extraDraft878125.concepte||"").trim()||nomProv878712(sel,pct?v:null,grupProvSel878737(grupsProv878737(data.partides,bidP,capsD),sel)?.nom);
     const rowP={id:"prov-cert-"+Date.now(),budgetId:bidP,cap:capP,codi:codiP,ut:"pa",concepte:nomP,desc:"",q:1,pu:imp,certsByNum:{[String(certNum)]:1},tipus:"Provisió de fons certificable",noPressupost:true,createdFromCert:certNum,createdAt:new Date().toISOString(),provisio878712:{caps:sel,pct:pct?v:null,desc:{},queda:imp}};
     setData?.(d=>({...d,partides:[...(d.partides||[]),rowP],updatedAt:new Date().toISOString()}));
     setCertCapsOpen879(o=>({...o,[capP]:true}));
@@ -22557,8 +22577,10 @@ function formProv878712(){
   const selD=capsP.length===1?capsP:[];const sel=x.provCaps||selD;const pct=x.provMode==="pct";const v=parseNum8770(x.provVal)||0;
   const base=basePressCaps878712(data.partides,bidP,sel);const imp=Math.round(base*v)/100;
   const tria=c=>setExtraDraft878125(y=>{const s=y.provCaps||selD;return {...y,provCaps:s.includes(c)?s.filter(z=>z!==c):[...s,c]}});
+  const grups=grupsProv878737(data.partides,bidP,capsP);const grupSel=grupProvSel878737(grups,sel);
   return <div className="cert-extra-form-v878125 prov-form-v878712">
     <fieldset className="wide prov-caps-v878712"><legend>{i18nT("De quins capítols?")}</legend>
+      {grups.length>0&&<div className="prov-grups-v878737"><span>{i18nT("Tots els de:")}</span>{grups.map(g=>{const on=grupSel===g;return <button type="button" key={g.k} aria-pressed={on} className={on?"on":""} onClick={()=>setExtraDraft878125(y=>({...y,provCaps:on?[]:g.caps}))}>{g.nom}<small>{g.caps.length===1?i18nT("1 capítol"):i18nT("{n} capítols",{n:g.caps.length})}</small></button>})}</div>}
       {capsP.map(c=><label key={c} className={sel.includes(c)?"on":""}><input type="checkbox" checked={sel.includes(c)} onChange={()=>tria(c)}/><span>{i18nT(c)}</span><small>{money(basePressCaps878712(data.partides,bidP,[c]))}</small></label>)}
     </fieldset>
     <div className="wide prov-imp-v878712">
@@ -22570,7 +22592,7 @@ function formProv878712(){
       <NumIn878584 inputMode="decimal" className="prov-val-v878712" aria-label={pct?i18nT("Percentatge"):i18nT("Import (€)")} value={x.provVal||""} placeholder={pct?"10":"10.000,00"} onChange={e=>setExtraDraft878125(y=>({...y,provVal:e.target.value}))}/>
       {pct&&sel.length>0&&v>0&&<span className="calc-v878712">{i18nT("{p} % de {b} = {i}",{p:String(v).replace(".",","),b:money(base),i:money(imp)})}</span>}
     </div>
-    <label className="wide"><span>{i18nT("Concepte")} <em>{i18nT("opcional")}</em></span><input value={x.concepte} onChange={e=>setExtraDraft878125(y=>({...y,concepte:e.target.value}))} placeholder={sel.length?nomProv878712(sel,pct&&v?v:null):i18nT("Provisió de fons")}/></label>
+    <label className="wide"><span>{i18nT("Concepte")} <em>{i18nT("opcional")}</em></span><input value={x.concepte} onChange={e=>setExtraDraft878125(y=>({...y,concepte:e.target.value}))} placeholder={sel.length?nomProv878712(sel,pct&&v?v:null,grupSel?.nom):i18nT("Provisió de fons")}/></label>
   </div>;
 }
 function openAdminMonthlyForRow878133(r){
@@ -22670,7 +22692,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
   {sigCert408&&<SignaturaCert878408 autoEnvia={sigCert408==="envia"} onSignat={sigCert408==="valida"?r=>{if(!r?.id||!(r.signat878408?.signatures||[]).length)return;const q=qCert878627(data.partides||[],certNum);(setObraData||setData)?.(d=>({...d,certificacions:(d.certificacions||[]).map(x=>String(x?.id)===String(cert?.id)&&x.validacio878627?.estat==="pendent"?{...x,validacio878627:{...x.validacio878627,estat:"validada",per:nomCompte878424(),at:new Date().toISOString(),comentari:"",qv:q,doc:{id:r.id,nom:r.nom||""}}}:x)}))}:undefined} obra={obra} tipus="certificacio" refId={ref408} titol={`${i18nT("Certificació {n}",{n:certNum})} · ${obra?.nom||""}`} rols={ROLS_CERT878408.map(([k,label])=>({k,label,nom:String(k==="df"?(obra?.deo||obra?.do||""):k==="constructor"?(typeof obra?.constructor==="string"?obra.constructor:""):(obra?.propietat||client?.nom||"")).replace(/^pendent$/i,"")}))} fesHtml={()=>htmlDoc878405({...certPdfDoc878407("origen"),certSig878408:[],perSignar878408:true},obra,client)} clau={()=>JSON.stringify([certNum,cert?.data,rows.map(r=>[r.codi,r.q,r.pu,qDraft(r),qOrigin(r)])])} carpeta={carpetaDe878408(obra,obraData||data,"07_CERTIFICACIONS_FACTURACIO_OBRA")} close={()=>setSigCert408(false)}/>}
   {extraOpen878125&&<Modal title={i18nT("Afegir feina · Certificació {n}",{n:certNum})} close={()=>setExtraOpen878125(false)}><div className="cert-extra-modal-v87213"><p className="cert-add-intro-v878255">{i18nT("Què vols afegir a la Certificació")} {certNum}?</p>
   <div className="cert-add-kinds-v878255" role="radiogroup" aria-label={i18nT("Tipus de feina")}>
-    {[["modificacio","Feina nova o extra","Una feina que no era al pressupost, o un canvi. Hi poses la quantitat i el preu, i queda afegida al pressupost."],["provisio","Provisió de fons","Un import a compte d’uns capítols. A les certificacions següents es descompta sol, a mesura que se’n certifica la feina."],["administracio","Hores i materials","Feina pagada per hores. Apuntes les hores d’oficial i de peó i els materials, i l’import se suma sol."]].map(([k,tt,d])=><button type="button" key={k} role="radio" aria-checked={extraDraft878125.tipus===k} className={extraDraft878125.tipus===k?"on":""} onClick={()=>{const tipus=k;setExtraDraft878125(x=>({...x,tipus,cap:tipus==="administracio"?(x.cap||capApp878717("adm",capNames878125())):(esCapApp878717(x.cap,"adm")?"":x.cap),ut:tipus==="administracio"?"€":(x.ut==="€"?"ut":x.ut),q:tipus==="administracio"?"":(x.q||"1"),pu:tipus==="administracio"?"":(x.pu||""),preu711:tipus==="administracio"?null:x.preu711}))}}><b>{i18nT(tt)}</b><span>{i18nT(d)}</span></button>)}
+    {[["modificacio","Feina nova o extra","Una feina que no era al pressupost, o un canvi. Hi poses la quantitat i el preu, i queda afegida al pressupost."],["provisio","Provisió de fons","Un import a compte d’uns capítols. A cada certificació següent, tries quant se’n descompta (€ o %)."],["administracio","Hores i materials","Feina pagada per hores. Apuntes les hores d’oficial i de peó i els materials, i l’import se suma sol."]].map(([k,tt,d])=><button type="button" key={k} role="radio" aria-checked={extraDraft878125.tipus===k} className={extraDraft878125.tipus===k?"on":""} onClick={()=>{const tipus=k;setExtraDraft878125(x=>({...x,tipus,cap:tipus==="administracio"?(x.cap||capApp878717("adm",capNames878125())):(esCapApp878717(x.cap,"adm")?"":x.cap),ut:tipus==="administracio"?"€":(x.ut==="€"?"ut":x.ut),q:tipus==="administracio"?"":(x.q||"1"),pu:tipus==="administracio"?"":(x.pu||""),preu711:tipus==="administracio"?null:x.preu711}))}}><b>{i18nT(tt)}</b><span>{i18nT(d)}</span></button>)}
   </div>
   {extraDraft878125.tipus==="administracio"&&<p className="cert-add-alt-v878255">{i18nT("Si les hores són d’una partida que ja existeix,")} <button type="button" className="link" onClick={()=>{setExtraOpen878125(false);openAdminMonthlyNew878133()}}>{i18nT("apunta-les directament a aquella partida")}</button>.</p>}
   {extraDraft878125.tipus==="provisio"?formProv878712():<div className="cert-extra-form-v878125"><label><span>{i18nT("A quin capítol va?")}</span><select value={extraDraft878125.cap} onChange={e=>setExtraDraft878125(x=>({...x,cap:e.target.value}))}><option value="">{extraDraft878125.tipus==="administracio"?i18nT("Capítol propi de feines per administració (C98)"):i18nT("Capítol d’extres i modificacions (C99)")}</option>{capNames878125().filter(c=>!esCapApp878717(c,"extra")).map(c=><option key={c} value={c}>{nomCap878717(c)}</option>)}{!capNames878125().some(c=>esCapApp878717(c,"adm"))&&<option value={capApp878717("adm")}>{capApp878717("adm")}</option>}</select></label><label><span>{i18nT("Codi")}</span><input value={extraDraft878125.codi} onChange={e=>setExtraDraft878125(x=>({...x,codi:e.target.value}))} placeholder={i18nT("Automàtic")}/></label>{extraDraft878125.tipus!=="administracio"&&<label><span>{i18nT("Unitat")}</span><input value={extraDraft878125.ut} onChange={e=>setExtraDraft878125(x=>({...x,ut:e.target.value}))}/></label>}<label className="wide"><span>{i18nT("Què s’ha fet?")}</span><input value={extraDraft878125.concepte} onChange={e=>setExtraDraft878125(x=>({...x,concepte:e.target.value}))} placeholder={extraDraft878125.tipus==="administracio"?i18nT("Ex.: Feines per administració del juliol"):i18nT("Ex.: Reforç de la biga del menjador")}/></label>{extraDraft878125.tipus==="administracio"?<div className="module-note-v8738 cert-admin-auto-price-v87220 wide"><b>{i18nT("Preu calculat automàticament")}</b><span>{i18nT("A continuació introduiràs totes les feines, hores i materials. La suma de les línies serà l’import certificat de la partida.")}</span></div>:<><label><span>{i18nT("Quantitat feta")}</span><NumIn878584 inputMode="decimal" value={extraDraft878125.q} onChange={e=>setExtraDraft878125(x=>({...x,q:e.target.value}))}/></label><label><span>{i18nT("Preu per unitat (€)")}{extraDraft878125.tipus==="modificacio"&&<> <em>{i18nT("opcional")}</em></>}</span><NumIn878584 inputMode="decimal" value={extraDraft878125.pu} placeholder={extraDraft878125.tipus==="modificacio"?i18nT("Per posar"):"0,00"} onChange={e=>setExtraDraft878125(x=>({...x,pu:e.target.value,preu711:null}))}/></label>{extraDraft878125.tipus==="modificacio"&&(calcNou878711?<div className="wide calc-nou-v878711"><PreuFeina878708 row={{q:parseNum8770(extraDraft878125.q)||1,ut:extraDraft878125.ut||"ut",concepte:extraDraft878125.concepte,...(extraDraft878125.preu711||{})}} defectes={defectesPreu878361(obraData||data)} onAplica={(taula,preu,feina)=>{setExtraDraft878125(x=>({...x,pu:String(preu).replace(".",","),preu711:{descompostTable:taula,descompost:descompostTableToText878174(taula),preuFeina878708:feina||null}}));setCalcNou878711(false)}} onCancel={()=>setCalcNou878711(false)}/></div>:<div className="wide calc-nou-v878711"><button type="button" className="secondary feina-btn-v878708" onClick={()=>setCalcNou878711(true)}><Calculator size={15} aria-hidden="true"/> {extraDraft878125.preu711?i18nT("Canviar els dies i el material"):i18nT("Calcular el preu: dies i material")}</button></div>)}</>}<label className="wide"><span>{i18nT("Descripció completa")} <em>{i18nT("opcional")}</em></span><textarea className="desc-llarga-v878582" rows={5} value={extraDraft878125.desc} onChange={e=>setExtraDraft878125(x=>({...x,desc:e.target.value}))} placeholder={i18nT("Descripció llarga de la partida...")}/></label></div>}</div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setExtraOpen878125(false)}>{i18nT("Cancel·lar")}</button><button type="button" className="primary" onClick={addExtraCertLine878125}>{extraDraft878125.tipus==="administracio"?i18nT("Continuar i apuntar hores"):i18nT("Afegir a la certificació")}</button></div></Modal>}
@@ -26154,7 +26176,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.736",
+    app_version:"87.737",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -30767,24 +30789,67 @@ function shareGent878617(){
 }
 const normNom878617=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
 function useSharedTick878259(){const[t,setT]=useState(0);useEffect(()=>{const h=()=>setT(x=>x+1);window.addEventListener("aco-shared-changed",h);return()=>window.removeEventListener("aco-shared-changed",h)},[]);return t}
-function ShareObra878259({obra}){
+function ShareObra878259({obra,data,setData}){
   useSharedTick878259();
   const c=typeof window!=="undefined"?window.__acoCloud:null;
   const[open,setOpen]=useState(false);
+  const[dem737,setDem737]=useState(false);
   if(!c?.shareObra||!obra?.id)return null;
   if(!obra.compartida&&!c.status?.()?.connected)return <div className="share-bar-v878259"><span>{t("Per compartir aquesta obra cal que entris al núvol amb el teu compte.")}</span><button type="button" className="secondary" onClick={()=>c.connect()}>{t("Entrar al núvol")}</button></div>;
-  if(obra.compartida)return <div className="share-bar-v878259 foreign"><span>{t("Obra compartida per")} <b>{obra.compartida.ownerNom||t("un altre compte")}</b>{obra.compartida.ownerUsuari&&obra.compartida.ownerUsuari!==obra.compartida.ownerNom?<> ({t("usuari")} {obra.compartida.ownerUsuari})</>:null} · {obra.compartida.perm==="edicio"?t("pots fer-hi canvis i els veurà"):t("només consulta: els teus canvis no s’hi desen")}</span></div>;
+  // V87.737 · qui hi pot fer canvis pot demanar al propietari que la comparteixi amb algú més (PeticionsMeves878737)
+  if(obra.compartida){const pot737=obra.compartida.perm==="edicio"&&typeof setData==="function";const own737=obra.compartida.ownerNom||t("un altre compte");
+    return <><div className="share-bar-v878259 foreign"><span>{t("Obra compartida per")} <b>{obra.compartida.ownerNom||t("un altre compte")}</b>{obra.compartida.ownerUsuari&&obra.compartida.ownerUsuari!==obra.compartida.ownerNom?<> ({t("usuari")} {obra.compartida.ownerUsuari})</>:null} · {obra.compartida.perm==="edicio"?t("pots fer-hi canvis i els veurà"):t("només consulta: els teus canvis no s’hi desen")}</span>{pot737&&<button type="button" className="secondary afegir-v878737" onClick={()=>setDem737(true)}>{t("Afegir-hi algú")}</button>}</div>{pot737&&<PeticionsMeves878737 data={data} setData={setData} owner={own737}/>}{dem737&&<DemanaCompartir878737 obra={obra} setData={setData} close={()=>setDem737(false)}/>}</>}
   const shared=!!c.sharedOwned?.()?.has(obra.id);
   return <><div className={`share-bar-v878259${shared?" on":""}`}><span>{shared?t("Obra compartida amb altres comptes."):t("Només la veus tu.")}</span><button type="button" className="secondary" onClick={()=>setOpen(true)}>{shared?t("Amb qui es comparteix"):t("Compartir")}</button></div>{open&&<ShareModal878259 obra={obra} close={()=>setOpen(false)}/>}</>;
 }
-function ShareModal878259({obra,close}){
+// ── V87.737 · L'obra que un altre compte em comparteix: demanar-li que la comparteixi amb algú més (l'Héctor, 20/12/2026: «una obra que ja
+// tinc compartida, com les de Brava, no la podem compartir parcialment, el que ens interessi, amb el tècnic del despatx que valida les
+// certificacions?»). Al núvol només el propietari tria amb qui es comparteix (aco_shared_guard: un editor no ho pot canviar) i ha de ser
+// així: l'obra és seva. Qui hi pot fer canvis li deixa una petició dins l'obra (`peticionsCompartir878737`: qui, amb qui i què veu) i el
+// propietari la veu a dalt del Resum: «Acceptar» obre «Compartir» amb aquella persona ja afegida; «No» la tanca. Les peticions no
+// s'esborren (així no tornen d'un altre aparell): canvien d'estat (pendent, feta, no, anul·lada, vista) i s'ajunten una per una.
+const PERMS878737={pressupost:"Pressupost i certificacions",consulta:"Només lectura",edicio:"Pot modificar"};
+function jo878737(){const st=window.__acoCloud?.status?.()||{};let nom="";try{nom=lsJson8779("aco_empresa_v878259",null)?.nom||""}catch{}return {usuari:String(st.usuari||"").toLowerCase(),nom:String(nom||window.__acoEmpresa?.nom||st.usuari||"").trim()}}
+function estatPeticio878737(setData,id,estat){setData(d=>({...d,peticionsCompartir878737:(d.peticionsCompartir878737||[]).map(x=>x.id===id?{...x,estat,fiAt:new Date().toISOString()}:x),updatedAt:new Date().toISOString()}))}
+function DemanaCompartir878737({obra,setData,close}){
+  const[u,setU]=useState("");const[perm,setPerm]=useState("pressupost");const gent=shareGent878617();
+  const own=obra.compartida?.ownerNom||t("el propietari");
+  const envia=()=>{let usuari=String(u||"").trim();if(!usuari)return;
+    if(!usuari.includes("@")){const q=normNom878617(usuari);const m=gent.filter(g=>normNom878617(g.nom)===q||normNom878617(g.nom).split(/\s+/)[0]===q||g.valor===q);if(m.length===1)usuari=m[0].valor}
+    usuari=usuari.toLowerCase();const j=jo878737();if(usuari===j.usuari)return close();
+    const nomA=gent.find(g=>g.valor===usuari)?.nom||usuari;const ara=new Date().toISOString();
+    setData(d=>({...d,peticionsCompartir878737:[...(d.peticionsCompartir878737||[]).map(x=>x.estat==="pendent"&&x.usuari===usuari&&x.de===j.usuari?{...x,estat:"anullada",fiAt:ara}:x),{id:"pc-"+Date.now(),usuari,nomA,perm,de:j.usuari,deNom:j.nom,at:ara,estat:"pendent"}],updatedAt:ara}));
+    toast878557(t("Petició enviada a {nom}",{nom:own}));close()};
+  return <Modal title={t("Demanar a {nom} que la comparteixi",{nom:own})} close={close}><div className="share-modal-v878259 demana-v878737">
+    <label className="camp-v878737"><span>{t("Amb qui")}</span><input list="gent-v878737" value={u} onChange={e=>setU(e.target.value)} placeholder={t("Usuari o nom")} autoCapitalize="none" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();envia()}}}/></label>
+    <datalist id="gent-v878737">{gent.map(g=><option key={g.valor} value={g.valor}>{g.nom}</option>)}</datalist>
+    <label className="camp-v878737"><span>{t("Què veu")}</span><select value={perm} onChange={e=>setPerm(e.target.value)}>{Object.entries(PERMS878737).map(([k,v])=><option key={k} value={k}>{t(v)}</option>)}</select></label>
+    <div className="modal-actions"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" disabled={!String(u).trim()} onClick={envia}>{t("Enviar la petició")}</button></div>
+  </div></Modal>;
+}
+// les meves peticions d'aquesta obra (a qui la demana): pendents o que el propietari ha dit que no
+function PeticionsMeves878737({data,setData,owner}){
+  const j=jo878737();const ps=(data?.peticionsCompartir878737||[]).filter(p=>p&&p.de===j.usuari&&(p.estat==="pendent"||p.estat==="no"));
+  if(!ps.length)return null;
+  return <ul className="peticions-v878737 meves">{ps.map(p=><li key={p.id}><span>{p.estat==="no"?t("{nom} no l’ha compartida amb {a}",{nom:owner,a:p.nomA||p.usuari}):t("Demanat a {nom}: {a} · {perm}",{nom:owner,a:p.nomA||p.usuari,perm:t(PERMS878737[p.perm]||PERMS878737.consulta)})}</span><button type="button" className="link" onClick={()=>estatPeticio878737(setData,p.id,p.estat==="no"?"vista":"anullada")}>{p.estat==="no"?t("Treure"):t("Anul·lar")}</button></li>)}</ul>;
+}
+// les peticions pendents (al propietari), a dalt del Resum de l'obra
+function PeticionsAlPropietari878737({obra,data,setData}){
+  const[obre,setObre]=useState(null);
+  const ps=(data?.peticionsCompartir878737||[]).filter(p=>p&&p.estat==="pendent");
+  if(!ps.length&&!obre)return null;
+  return <>{ps.length>0&&<ul className="peticions-v878737 al-propietari">{ps.map(p=><li key={p.id}><span><b>{p.deNom||p.de}</b> {t("demana compartir-la amb")} <b>{p.nomA||p.usuari}</b> · {t(PERMS878737[p.perm]||PERMS878737.consulta)}</span><span className="bts"><button type="button" className="primary" onClick={()=>setObre(p)}>{t("Acceptar")}</button><button type="button" className="secondary" onClick={()=>estatPeticio878737(setData,p.id,"no")}>{t("No")}</button></span></li>)}</ul>}
+    {obre&&<ShareModal878259 obra={obra} afegir={obre} onDesat={()=>estatPeticio878737(setData,obre.id,"feta")} close={()=>setObre(null)}/>}</>;
+}
+function ShareModal878259({obra,close,afegir,onDesat}){
   const c=window.__acoCloud;
   const me=String(window.__acoEmpresa?.username||"");
   const[rows,setRows]=useState(null);
   const[err,setErr]=useState("");
   const[busy,setBusy]=useState(false);
   const[nou,setNou]=useState("");
-  const[perm,setPerm]=useState("edicio");
+  const[perm,setPerm]=useState(afegir?.perm||"edicio");
+  const afegit737=useRef(false);
   // V87.626 · què veuen: un model (un toc) i, a sota, cada apartat (No · Lectura · Modificar). Les compartides d'abans: «Tot, com ara».
   const cfg0=cfgObra878626(obra);
   const[model,setModel]=useState(cfg0?.model||"tot");
@@ -30800,6 +30865,8 @@ function ShareModal878259({obra,close}){
     // escrit un nom (p. ex. «hector»): si és d'algú conegut, el seu compte de debò
     if(!u.includes("@")){const q=normNom878617(u);const m=gent617.filter(g=>normNom878617(g.nom)===q||normNom878617(g.nom).split(/\s+/)[0]===q||g.valor===q);if(m.length===1)u=m[0].valor}
     u=u.toLowerCase();if(!u||u===me)return;setRows(r=>[...(r||[]).filter(x=>x.usuari!==u),{usuari:u,perm}]);setNou("")}
+  // V87.737 · en acceptar una petició, la persona ja surt afegida (amb el que es demanava que veiés); es desa amb «Desar», com sempre
+  useEffect(()=>{if(rows&&afegir?.usuari&&!afegit737.current){afegit737.current=true;add(afegir.usuari)}},[rows]);// eslint-disable-line react-hooks/exhaustive-deps
   async function save(){
     setBusy(true);setErr("");
     try{
@@ -30813,7 +30880,7 @@ function ShareModal878259({obra,close}){
       if(!list.length)await c.unshareObra(obra.id);
       else await c.shareObra(obra.id,list.filter(x=>x.perm==="consulta").map(x=>x.usuari),list.filter(x=>x.perm!=="consulta").map(x=>x.usuari));
       try{const h=JSON.parse(lsGet8779(SHARE_HIST878617,"[]"))||[];list.forEach(x=>{const v=String(x.usuari).toLowerCase();if(!h.some(y=>y.valor===v))h.push({valor:v,nom:nomDe617(v)})});lsSet8779(SHARE_HIST878617,JSON.stringify(h.slice(-40)))}catch{}
-      window.dispatchEvent(new CustomEvent("aco-shared-changed"));toast878557(list.length?t("Compartició desada"):t("Ja no es comparteix"));close();
+      window.dispatchEvent(new CustomEvent("aco-shared-changed"));toast878557(list.length?t("Compartició desada"):t("Ja no es comparteix"));close();onDesat?.();
     }catch(e){setErr(e?.message||String(e))}finally{setBusy(false)}
   }
   return <Modal title={`Compartir «${obra.nom||"obra"}»`} close={close}><div className="share-modal-v878259">

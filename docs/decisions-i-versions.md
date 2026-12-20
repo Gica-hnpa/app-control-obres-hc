@@ -6491,3 +6491,23 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
   certificat, 500 €, fitxa, recarregar, mòbil de 360 px amb la casella i el resum). `v718test` (el «ritme») queda substituïda per aquesta.
 - Al mòbil, amb el menú «⋯» d'una certificació de la llista obert, la barra fixa de baix s'amaga (com la de navegació): tapava «Eliminar»
   (repàs de 360 px en castellà).
+
+### V87.737 · Provisió d'un industrial d'un toc i demanar al propietari que comparteixi l'obra amb algú més (20/12/2026)
+- **Provisió de fons, «Tots els de:»** (l'Héctor, Llafranc de Brava: «vaig haver de fer un 0,10 sobre la unitat de diverses partides de cada
+  capítol d'instal·lacions… això no es podria fer automàtic dient que vull fer una provisió de fons d'un dels industrials?… només passarà amb els
+  instal·ladors, que se separen les seves feines en molts capítols»). Al formulari de la provisió, a sobre dels capítols, un botó per industrial
+  (els capítols amb partides adjudicades d'una oferta, `industrialNom878608`) i un per família de capítols (els noms «… INSTAL·LACIONS - X»: la
+  part d'abans del guió, si la comparteixen 2 o més). Un toc els marca (un altre toc, cap); si es marquen a mà els mateixos, el botó es marca
+  sol. El nom que es proposa: «Provisió de fons · Instal·lacions (10 %)» (`grupsProv878737`, `grupProvSel878737`). A Llafranc, els capítols
+  16–23 són «INSTAL·LACIONS - …» (Brava no hi té ofertes adjudicades); la certificació 1 ja és facturada i no es toca.
+- La targeta «Provisió de fons» d'«Afegir feina» deia encara «es descompta sol»: ara «A cada certificació següent, tries quant se'n descompta».
+- **Compartir l'obra d'un altre amb algú més** (l'Héctor: «una obra que ja tinc compartida, com les de Brava, no la podem compartir parcialment,
+  el que ens interessi, amb el tècnic del despatx que valida les certificacions?»). Al núvol només el propietari tria amb qui es comparteix
+  (`aco_shared_guard`) i es queda així: l'obra és seva. Ara, qui hi pot fer canvis té «Afegir-hi algú» a la barra «Obra compartida per…»:
+  «Demanar a {propietari} que la comparteixi» (amb qui i què veu: Pressupost i certificacions, per defecte; Només lectura; Pot modificar). La
+  petició va dins l'obra (`peticionsCompartir878737`) i el propietari la veu a dalt del Resum: «Acceptar» obre «Compartir» amb la persona ja
+  afegida (es desa amb «Desar»); «No» la tanca i qui la demanava ho veu («… no l'ha compartida amb …» · Treure). Les peticions no s'esborren:
+  canvien d'estat i s'ajunten una per una (`ajuntaPeticions878737`, també amb la fitxa de lectura i en ajuntar dues versions).
+- Prova nova: `v737test.mjs` (32: grups de la provisió, compartir amb el tècnic com a «Tècnic que valida», petició, acceptar, «No» des del
+  mòbil de la constructora, el tècnic ho veu, mòbil de 360 px). Trobat de passada: un aparell nou del propietari amb una còpia vella del compte
+  pregunta «Canvis alhora» per l'obra compartida (ja passava abans; no canvia).

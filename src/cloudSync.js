@@ -8,9 +8,21 @@
 import { CLOUD_URL, CLOUD_KEY } from "./cloudConfig.js";
 import { t } from "./i18n.js";
 import { merge3, conflictLabels, diffLabels } from "./merge3.js";
-import { cfgObra878626, filtraDades878626, ajuntaDades878626, ajuntaObra878626, mesEstricta878633, teApartatsNo878633, permis878626, apartatDe878626 } from "./compartir878626.js";
+import { cfgObra878626, filtraDades878626, ajuntaDades878626, ajuntaObra878626, mesEstricta878633, teApartatsNo878633, permis878626, apartatDe878626, ajuntaPeticions878737 } from "./compartir878626.js";
+// V87.737 · les peticions per compartir l'obra que hi ha al núvol no es perden en ajuntar (p. ex. un aparell nou del propietari, sense la
+// versió coneguda, ajuntava la seva còpia amb la del núvol i la petició del tècnic desapareixia)
+function ambPeticions878737(v, remoteDades) {
+  try {
+    const rd = typeof remoteDades === "string" ? JSON.parse(remoteDades || "null") : remoteDades; const rp = rd?.peticionsCompartir878737;
+    if (!Array.isArray(rp) || !rp.length) return v;
+    const vd = JSON.parse(v?.dades || "null"); if (!vd || typeof vd !== "object" || Array.isArray(vd)) return v;
+    const m = ajuntaPeticions878737(vd.peticionsCompartir878737, rp);
+    if (JSON.stringify(m) === JSON.stringify(vd.peticionsCompartir878737 || [])) return v;
+    return { ...v, dades: JSON.stringify({ ...vd, peticionsCompartir878737: m }) };
+  } catch { return v; }
+}
 
-const VERSION = "V87.736";
+const VERSION = "V87.737";
 const APP_KEY = /^aco_/;
 // Claus que són pròpies de cada aparell i no s'han de compartir.
 const EXCLUDE = /(auto_timer|agenda_view|_sync_tick|aco_supabase)/;
@@ -1020,6 +1032,7 @@ async function sharedCycle(canApply, pre = null) {
   };
   // V87.293 · desa al núvol l'obra ajuntada (només si encara hi ha la versió que s'acaba de llegir)
   const pujaAjuntada = async (r, owned, editor, remote, rh, v) => {
+    v = ambPeticions878737(v, remote?.dades);
     applyShared({ ...r, obra: v.obra, dades: v.dades, foto: v.foto }, owned, editor);
     knowSh(r.obra_id, remote, rh, r.updated_at);
     if (owned && esperaCfg(r.obra_id, r.obra)) return;
