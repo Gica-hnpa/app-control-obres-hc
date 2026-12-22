@@ -56,17 +56,17 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.741";
+const APP_VERSION878264="87.742";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
 const LIBRARY_WORK_CATEGORIES878240=["Paleteria","Pintura","Paviments","Mitjans auxiliars","Fusteria","Instal·lacions","Impermeabilització","Enderrocs","Altres"];
 // V87.260 · cap contrasenya escrita al codi. L'Héctor entra amb el seu compte del núvol (o directament
-// en aquest aparell); el portal de client intern fa servir la contrasenya que l'Héctor tria a
-// Configuració, desada xifrada. El compte de prova «pol» ja no existeix.
+// en aquest aparell). El compte de prova «pol» ja no existeix.
+// V87.742 · fora el portal de client intern (client_socoterm, mòdul 2 de l'octubre): l'Héctor, 22/12/2026, «Sí, així». Socoterm té compte
+// propi al núvol i, per a la resta de clients, hi ha l'enllaç per al client (V87.629). Només queda el compte de l'Héctor.
 const DEFAULT_APP_ACCOUNTS878233={
-  hector:{username:"hector",role:"admin",module:"technical",displayName:"Héctor",ownerUser:"hector",clientId:"",readOnly:false,canCreateProject:true,allowedTabs:[]},
-  client_socoterm:{username:"client_socoterm",role:"client",module:"module2",displayName:"SOCOTERM · portal",ownerUser:"hector",clientId:"socoterm",readOnly:true,canCreateProject:true,canEditBudget:true,canEditCertifications:true,canUseClientLibrary:true,clientLibraryMaxPerChapter:3,allowedTabs:CLIENT_MODULE_TABS878235.slice()}
+  hector:{username:"hector",role:"admin",module:"technical",displayName:"Héctor",ownerUser:"hector",clientId:"",readOnly:false,canCreateProject:true,allowedTabs:[]}
 };
 // Contrasenyes que han estat escrites al codi (públiques): mai es poden tornar a fer servir.
 const OLD_PUBLIC_PASSWORDS878260=["0000","1919","socoterm"];
@@ -156,13 +156,10 @@ function migrateAppAccounts878260(){
     let changed=false;const next={};
     for(const [key,acc] of Object.entries(saved)){
       let k=String(key).toLowerCase();
-      if(!acc||typeof acc!=="object"||k==="pol"||k.startsWith("emp_")){changed=true;continue}
+      // V87.742 · només queda el compte de l'Héctor: fora el portal de client intern i els comptes que s'hi havien creat
+      if(!acc||typeof acc!=="object"||k!=="hector"){changed=true;continue}
       const a={...acc};
-      if(k==="socoterm"){changed=true;if(saved.client_socoterm)continue;k="client_socoterm";a.username=k;a.displayName=a.displayName&&a.displayName!=="SOCOTERM · prova"?a.displayName:"SOCOTERM · portal"}
-      if("password" in a){
-        const p=String(a.password||"");delete a.password;changed=true;
-        if(p&&k!=="hector"&&!OLD_PUBLIC_PASSWORDS878260.includes(p)&&!a.passwordHash)a.passwordHash=hashPassword878260(p);
-      }
+      if("password" in a){delete a.password;changed=true}
       if(k==="hector"&&a.passwordHash){delete a.passwordHash;changed=true}
       next[k]=a;
     }
@@ -173,7 +170,7 @@ function readAppAccounts878233(){
   migrateAppAccounts878260();
   let saved={};
   try{saved=JSON.parse(localStorage.getItem(APP_ACCOUNTS_KEY878233)||"{}")||{}}catch{}
-  const merged={...DEFAULT_APP_ACCOUNTS878233,...saved};
+  const merged={hector:{...DEFAULT_APP_ACCOUNTS878233.hector,...(saved&&typeof saved.hector==="object"?saved.hector:{})}};
   // V87.259 · compte d'empresa del núvol (brava, oriol…): administrador del seu propi espai.
   const emp878259=typeof window!=="undefined"?window.__acoEmpresa:null;
   if(emp878259&&!merged[emp878259.internal])merged[emp878259.internal]={username:emp878259.internal,role:"admin",module:"technical",displayName:emp878259.username,ownerUser:emp878259.internal,clientId:"",readOnly:false,canCreateProject:true,allowedTabs:[]};
@@ -3644,12 +3641,16 @@ async function triaCarpeta878520(st){
 function useCopiaPendent878520(){const[p,setP]=useState(!!window.__acoCopiaPendent878520);useEffect(()=>{const f=()=>setP(!!window.__acoCopiaPendent878520);window.addEventListener("aco-copia-878520",f);return()=>window.removeEventListener("aco-copia-878520",f)},[]);return p}
 function useAvisos878520(){
   const[esp,setEsp]=useState([]);const pend=useCopiaPendent878520();const dsp=useDespatx878625();
+  const[pwdTick,setPwdTick]=useState(0);useEffect(()=>{const h=()=>setPwdTick(x=>x+1);window.addEventListener("aco-contrasenya-878742",h);return()=>window.removeEventListener("aco-contrasenya-878742",h)},[]);
+  const pwd742=useMemo(()=>avisPwd878742(),[pwdTick,esp]);
   useEffect(()=>{let viu=true;const t0=setTimeout(()=>espaiAvisos878520().then(l=>{if(viu)setEsp(l)}),2500);return()=>{viu=false;clearTimeout(t0)}},[]);
   return useMemo(()=>[...esp,...(pend?[{k:"copia",ref:"copia",tone:"info",txt:t("Còpia al teu ordinador"),sub:t("Toca per fer la d’avui")}]:[]),
     ...(dsp.permis?[{k:"despatx",ref:"despatx",tone:"info",txt:t("Carpeta del despatx"),sub:t("Toca per continuar")}]:[]),
-    ...(dsp.nous?[{k:"despatx-nous",ref:"despatx-nous",tone:"info",txt:t("Carpeta del despatx: {n} arxius nous",{n:dsp.nous}),sub:t("Toca per afegir-los a l’app")}]:[])],[esp,pend,dsp.permis,dsp.nous]);
+    ...(dsp.nous?[{k:"despatx-nous",ref:"despatx-nous",tone:"info",txt:t("Carpeta del despatx: {n} arxius nous",{n:dsp.nous}),sub:t("Toca per afegir-los a l’app")}]:[]),
+    ...(pwd742?[{k:"contrasenya",ref:"contrasenya-"+pwd742.venc,tone:"info",txt:t("Canviar la contrasenya"),sub:t("Fa gairebé un any que la tens. Toca per canviar-la.")}]:[])],[esp,pend,dsp.permis,dsp.nous,pwd742]);
 }
 function obreAvis878520(a,st){
+  if(a.k==="contrasenya"){window.__acoAjustosBloc878742="usuaris";try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Configuració"}}))}catch{}return true}
   if(a.k==="espai"){window.__acoAjustosEstat878646=true;try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Configuració"}}))}catch{}return true}
   if(a.k==="pagar"||a.k==="pagar-set"||a.k==="caixa"){obreCaixa878521(a.vista);return true}
   if(a.k==="dge"){window.__acoRendDGE878564=true;try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Rendiment empresa"}}))}catch{}return true}
@@ -4884,13 +4885,6 @@ function LoginScreen8778({onLogin}){
     e.preventDefault();
     const u=user.trim().toLowerCase();
     if(!u){setErr("Escriu l’usuari o el correu.");return}
-    const account=u!=="hector"&&!u.startsWith("emp_")?getAppAccount878233(u):null;
-    if(account&&checkAccountPassword878260(account,pwd)){
-      setPortalLock878260(true);
-      try{remember?localStorage.setItem("aco_login_remember_v8798",JSON.stringify({user:u})):localStorage.removeItem("aco_login_remember_v8798")}catch{}
-      try{if(window.PasswordCredential&&navigator.credentials){navigator.credentials.store(new PasswordCredential({id:u,password:pwd,name:u})).catch(()=>{})}}catch{}
-      enter(u);return
-    }
     // V87.258.2 · si no és un usuari intern, es prova com a compte del núvol (correu de l'Héctor,
     // o brava, socoterm, oriol, marti…): si és correcte, l'app canvia de compte sola.
     if(typeof window==="undefined"||!window.__acoCloud?.switchTo){setErr("Usuari o contrasenya incorrectes.");return}
@@ -4912,7 +4906,7 @@ function LoginScreen8778({onLogin}){
     {err&&<div className="login-error-v8778">{err}</div>}
     <button className="primary" type="submit" disabled={busy}>{busy?t("Entrant…"):t("Entrar")}</button>
     {showMine&&<button type="button" className="secondary login-mine-v878260" onClick={()=>enter("hector")}>{locked?t("Sense connexió · entrar al meu espai"):t("Entrar al meu espai")}</button>}
-    <small>{t("Héctor: el teu correu i la contrasenya del núvol. Empreses: l’usuari i la contrasenya de la guia d’inici. Portal de client: l’usuari i la contrasenya que us ha donat el despatx.")}</small>
+    <small>{t("Héctor: el teu correu i la contrasenya del núvol. Empreses: l’usuari i la contrasenya de la guia d’inici.")}</small>
     <button type="button" className="secondary login-repair-v8785" onClick={()=>{
       const u=(user||"hector").trim().toLowerCase();
       sessionStorage.removeItem("aco_current_user8779");
@@ -7332,7 +7326,7 @@ PERFIL878304=perfilEfectiu878653(empresa878259?.perfil);
 // V87.652 · a l'administrador de finques, el grup «Promotors» de Contactes són les comunitats
 GRUPS_CONTACTE878315[0][1]=PERFIL878304==="finques"?"Comunitats":"Promotors";
 const titolPant878664=screen==="Obra"?((obres.find(o=>o.id===obraId)||{}).nom||t("Obra")):comptaItems878658().length>1&&esCompta878658(screen)?t("Comptabilitat"):t((screen==="Treballs / Expedients"?etObres878304():screen==="Traça"?etHores878515():screen==="Pressupostos obra"?etPresObra878562():SCREEN_TITLE878268[screen])||screen);
-return <><div className="user-global-badge-v8782"><span>{currentAccount878233.displayName||"USUARI ACTIU"}</span><b>{authUser8779}</b></div><div className={`app-shell ${collapsed?"nav-collapsed":""}`}>{menuOpen&&<div className="overlay" onClick={()=>setMenuOpen(false)}/>}<aside className={`sidebar ${menuOpen?"open":""}`}><G3CDalt878662/><div className="sidebar-head"><MarcaApp878351 nom={empresa878259?.nom||""}/><div className="active-user-v8780">{t("Usuari:")} <b>{empresa878259?.nom||window.__acoEmpresa?.username||authUser8779}</b></div><button className="logout-mini-v8778" title={t("Sortir")} onClick={()=>{if(window.__acoEmpresa&&window.__acoCloud){window.__acoCloud.logout();return}sessionStorage.removeItem("aco_current_user8779");setClients([]);setObres([]);setOdata({});setPartidaLibrary([]);setAuthUser8779("")}}>{t("Sortir")}</button><button className="collapse-btn" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?t("Desplegar el menú"):t("Plegar el menú")} title={collapsed?t("Desplegar el menú"):t("Plegar el menú")}><Menu size={20} aria-hidden="true"/></button><button className="close-menu" onClick={()=>setMenuOpen(false)} aria-label={t("Tancar el menú")}><X aria-hidden="true"/></button></div><nav className="side-nav"><MB a={screen==="Inici"} i={<Building2/>} l={t("Inici")} on={()=>nav("Inici")}/>{currentAccount878233.role==="admin"&&!esTreballador878326()&&<><MB a={screen==="Clients"||screen==="Fitxa client"||screen==="Agents"} i={<Users/>} l={t("Contactes")} on={()=>nav("Clients")}/></>}<MB a={screen==="Treballs / Expedients"||screen==="Obra"} i={<FolderOpen/>} l={t(etObres878304())} on={()=>nav("Treballs / Expedients")}/>{/* V87.663 · ordre del menú (l'Héctor, 25/11/2026): Inici · Contactes · Obres · Pressupostos · Agenda · Control horari · Comptabilitat · Empresa · Ajustos; Control horari i Empresa, desplegables com Comptabilitat */}{currentAccount878233.role==="admin"&&<><MenuPres878672 screen={screen} nav={nav} MB={MB}/><MB a={screen==="Agenda"} i={<CalendarDays/>} l={t("Agenda")} on={()=>nav("Agenda")}/>{paqHores878653()&&<MenuGrup878663 k="Traça" ic={<Clock/>} l={etHores878515()} items={chItems878663()} screen={screen} nav={nav}/>}{!esTreballador878326()&&<ComptaGrup878658 screen={screen} nav={nav}/>}{menuEmpresa878607()&&<MenuGrup878663 k="Empresa" ic={<Briefcase/>} l="Empresa" items={empItems878663()} screen={screen} nav={nav}/>}</>}{currentAccount878233.role==="client"&&<><MB a={screen==="Llibreria"} i={<BookOpen/>} l={t("Llibreria de preus")} on={()=>nav("Llibreria")}/><MB a={screen==="Rendiments"} i={<ReceiptText/>} l={t("Rendiments")} on={()=>nav("Rendiments")}/><MB a={screen==="Agenda"} i={<CalendarDays/>} l={t("Agenda")} on={()=>nav("Agenda")}/></>}<MB a={screen==="Configuració"} i={<Settings/>} l={t("Ajustos")} on={()=>nav("Configuració")}/><PeuMenu878660/></nav></aside><main className="main">{!["Inici","Obra"].includes(screen)&&<CapPc878664 title={titolPant878664}/>}{/* V87.657 · a l'ordinador, «‹ Inici» no surt (l'Héctor, 24/11/2026, revisió de disseny, tanda D: el menú de l'esquerra ja hi porta); sí el
+return <><div className="user-global-badge-v8782"><span>{currentAccount878233.displayName||"USUARI ACTIU"}</span><b>{authUser8779}</b></div><div className={`app-shell ${collapsed?"nav-collapsed":""}`}>{menuOpen&&<div className="overlay" onClick={()=>setMenuOpen(false)}/>}<aside className={`sidebar ${menuOpen?"open":""}`}><G3CDalt878662/><div className="sidebar-head"><MarcaApp878351 nom={empresa878259?.nom||""}/><div className="active-user-v8780">{t("Usuari:")} <b>{empresa878259?.nom||window.__acoEmpresa?.username||authUser8779}</b></div><button className="logout-mini-v8778" title={t("Sortir")} onClick={()=>{if(window.__acoEmpresa&&window.__acoCloud){window.__acoCloud.logout();return}sessionStorage.removeItem("aco_current_user8779");setDataLoadedUser8781("");setClients([]);setObres([]);setOdata({});setPartidaLibrary([]);setAuthUser8779("")}}>{t("Sortir")}</button><button className="collapse-btn" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?t("Desplegar el menú"):t("Plegar el menú")} title={collapsed?t("Desplegar el menú"):t("Plegar el menú")}><Menu size={20} aria-hidden="true"/></button><button className="close-menu" onClick={()=>setMenuOpen(false)} aria-label={t("Tancar el menú")}><X aria-hidden="true"/></button></div><nav className="side-nav"><MB a={screen==="Inici"} i={<Building2/>} l={t("Inici")} on={()=>nav("Inici")}/>{currentAccount878233.role==="admin"&&!esTreballador878326()&&<><MB a={screen==="Clients"||screen==="Fitxa client"||screen==="Agents"} i={<Users/>} l={t("Contactes")} on={()=>nav("Clients")}/></>}<MB a={screen==="Treballs / Expedients"||screen==="Obra"} i={<FolderOpen/>} l={t(etObres878304())} on={()=>nav("Treballs / Expedients")}/>{/* V87.663 · ordre del menú (l'Héctor, 25/11/2026): Inici · Contactes · Obres · Pressupostos · Agenda · Control horari · Comptabilitat · Empresa · Ajustos; Control horari i Empresa, desplegables com Comptabilitat */}{currentAccount878233.role==="admin"&&<><MenuPres878672 screen={screen} nav={nav} MB={MB}/><MB a={screen==="Agenda"} i={<CalendarDays/>} l={t("Agenda")} on={()=>nav("Agenda")}/>{paqHores878653()&&<MenuGrup878663 k="Traça" ic={<Clock/>} l={etHores878515()} items={chItems878663()} screen={screen} nav={nav}/>}{!esTreballador878326()&&<ComptaGrup878658 screen={screen} nav={nav}/>}{menuEmpresa878607()&&<MenuGrup878663 k="Empresa" ic={<Briefcase/>} l="Empresa" items={empItems878663()} screen={screen} nav={nav}/>}</>}{currentAccount878233.role==="client"&&<><MB a={screen==="Llibreria"} i={<BookOpen/>} l={t("Llibreria de preus")} on={()=>nav("Llibreria")}/><MB a={screen==="Rendiments"} i={<ReceiptText/>} l={t("Rendiments")} on={()=>nav("Rendiments")}/><MB a={screen==="Agenda"} i={<CalendarDays/>} l={t("Agenda")} on={()=>nav("Agenda")}/></>}<MB a={screen==="Configuració"} i={<Settings/>} l={t("Ajustos")} on={()=>nav("Configuració")}/><PeuMenu878660/></nav></aside><main className="main">{!["Inici","Obra"].includes(screen)&&<CapPc878664 title={titolPant878664}/>}{/* V87.657 · a l'ordinador, «‹ Inici» no surt (l'Héctor, 24/11/2026, revisió de disseny, tanda D: el menú de l'esquerra ja hi porta); sí el
   «‹ Ajustos» de la Llibreria */}{iniciRajoles878508()&&!["Inici","Obra","Fitxa client"].includes(screen)&&tornaA878562(screen)[0]!=="Inici"&&<button type="button" className="torna-inici-v878495 pc-v878495" onClick={()=>nav(tornaA878562(screen)[0])}><ChevronLeft size={20} aria-hidden="true"/> {t(tornaA878562(screen)[1])}</button>}<AppHead878268 title={titolPant878664} onBack={/* V87.700 · l'Héctor (proposta del 24/11): «Tornar» de dalt només dins d'una obra o d'un apartat; a les pantalles del menú, ☰ i el logo (a baix ja hi ha «Inici») */!["Obra","Fitxa client"].includes(screen)&&tornaA878562(screen)[0]==="Inici"?null:()=>{if(screen==="Obra")nav("Treballs / Expedients");else if(screen==="Fitxa client")nav("Clients");else nav(tornaA878562(screen)[0])}} onMenu={()=>setMenuOpen(true)} icona={screen==="Obra"||screen==="Inici"?null:iconaPantalla878507(screen)}/><ComptaTabs878658 screen={screen} nav={nav}/>
 
 {screen==="Inici"&&<Inici obreMenu={()=>setMenuOpen(true)} obrirPaquet={(pk,st="")=>{setOs(st?t(st):"");setOc("");setOy("");setOt("");setOst("");setOpk(pk);nav("Treballs / Expedients")}} clients={viewClients878233} setClients={setClients} obres={viewObres878233} setObres={setObres} odata={viewOdata878233} setOdata={setOdata} events={[...Object.values(viewOdata878233).flatMap(d=>d.events||[])]} setScreen={nav} openObra={openObra} openObraTab={openObraTab} newObra={currentAccount878233.canCreateProject?()=>setModal("obra"):undefined}/>}
@@ -11634,9 +11628,9 @@ const kmObra878434=(obres,obraId)=>{const a=acordObra878434(obres,obraId);return
 // les quotes per facturar: cada mes des de «quotaDes» fins ara que encara no té cap factura de quota (de cap expedient del client)
 function quotesPendents878434(clients,obres,odata){
   const fetes=new Set();Object.values(odata||{}).forEach(d=>(d?.facturesTecnic||[]).forEach(f=>{if(f?.quota878434&&!/anul/i.test(String(f.estat||"")))fetes.add(f.quota878434.client+"|"+f.quota878434.mes)}));
-  const ara=mesAra878434(),out=[];
+  const ara=mesAra878434(),out=[];const fora=quotesFora878742();
   for(const c of clients||[]){const ac=acordClient878434(c);if(!ac||!(ac.quota>0)||!ac.quotaDes)continue;const os=(obres||[]).filter(o=>!o.compartida&&o.client===c.id);if(!os.length)continue;
-    let[y,m]=ac.quotaDes.split("-").map(Number);for(let i=0;i<36&&y&&m;i++){const k=`${y}-${String(m).padStart(2,"0")}`;if(k>ara)break;if(!fetes.has(c.id+"|"+k))out.push({c,ac,mes:k,import:ac.quota,obres:os});m++;if(m>12){m=1;y++}}}
+    let[y,m]=ac.quotaDes.split("-").map(Number);for(let i=0;i<36&&y&&m;i++){const k=`${y}-${String(m).padStart(2,"0")}`;if(k>ara)break;if(!fetes.has(c.id+"|"+k)&&!fora[c.id+"|"+k])out.push({c,ac,mes:k,import:ac.quota,obres:os});m++;if(m>12){m=1;y++}}}
   return out;
 }
 function rendQuota878430(client,obres){
@@ -26122,7 +26116,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.741",
+    app_version:"87.742",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -26235,91 +26229,41 @@ function BioAparell878665(){
     {err&&<p className="err-v878665" role="alert">{err}</p>}
   </Card>;
 }
-function AccountAccessPanel878233({clients=[],authUser=""}){
-  const currentAccount=getAppAccount878233(authUser)||{};
-  const admin=appAccountIsAdmin878233(currentAccount);
-  const [accounts,setAccounts]=useState(()=>readAppAccounts878233());
-  const [selected,setSelected]=useState(()=>String(authUser||"").toLowerCase());
-  const [newMode,setNewMode]=useState(false);
-  const [form,setForm]=useState(()=>accountDraft878233(getAppAccount878233(authUser)||{},clients,authUser||"hector"));
+// V87.742 · a «Contrasenya i entrada» només hi ha la contrasenya del núvol (abans: «Usuaris, clients i permisos», el portal de client intern;
+// l'Héctor, 22/12/2026: «per què surt així… no hauria de sortir el llistat de contactes aquí»). Es desa quan es canvia (aco_contrasenya_v878742,
+// va amb el compte) i, si fa un any, l'Inici ho recorda 15 dies abans («cada 12 mesos», l'Héctor, 22/12/2026). Sense data, es compta des de la V87.742.
+const PWD_KEY878742="aco_contrasenya_v878742";
+const PWD_INICI878742="2026-12-23";
+function dataPwd878742(){const d=lsJson8779(PWD_KEY878742,{})||{};const c=String(d.canviada||"").slice(0,10);return {canviada:c,ref:c||PWD_INICI878742}}
+function terminiPwd878742(){const [y,m,d]=dataPwd878742().ref.split("-").map(Number);return {venc:isoDate8776(new Date(y+1,m-1,d)),avis:isoDate8776(new Date(y+1,m-1,d-15))}}
+function compteNuvol878742(u=currentAppUser8779()){const x=String(u||"").toLowerCase();return x==="hector"||x.startsWith("emp_")}
+function avisPwd878742(){try{if(!compteNuvol878742()||esTreballador878326())return null;const tm=terminiPwd878742();return todayISO8743()>=tm.avis?tm:null}catch{return null}}
+function AccountAccessPanel878233({authUser=""}){
   const [newPwd,setNewPwd]=useState("");
   const [newPwd2,setNewPwd2]=useState("");
-  useEffect(()=>{
-    if(!newMode){
-      const account=accounts[selected];
-      if(account)setForm(accountDraft878233(account,clients,authUser||"hector"));
-    }
-  },[selected,accounts,newMode,clients,authUser]);
-  function change(k,v){setForm(prev=>({...prev,[k]:v}))}
-  function toggleTab(tab){
-    setForm(prev=>({...prev,allowedTabs:prev.allowedTabs.includes(tab)?prev.allowedTabs.filter(x=>x!==tab):[...prev.allowedTabs,tab]}));
-  }
-  function newAccount(){
-    setNewMode(true);
-    setSelected("");
-    setForm(accountDraft878233({role:"client",module:"module2",readOnly:true,canCreateProject:false,canEditBudget:true,canEditCertifications:true,canUseClientLibrary:true,clientLibraryMaxPerChapter:3,allowedTabs:CLIENT_MODULE_TABS878235.slice()},clients,authUser||"hector"));
-  }
-  function saveAccount(e){
-    const username=accountUsernameSlug878233(form.username||form.displayName);
-    if(!username){alert(t("Escriu un usuari o un nom de client."));return}
-    if(newMode&&accounts[username]){alert(t("Aquest usuari ja existeix."));return}
-    // V87.260 · contrasenya desada xifrada; l'Héctor no en té (entra amb el núvol).
-    const pwdNew=String(form.password||"");
-    if(username!=="hector"&&!pwdNew&&!accounts[username]?.passwordHash){alert(t("Cal indicar una contrasenya."));return}
-    if(pwdNew&&OLD_PUBLIC_PASSWORDS878260.includes(pwdNew)){alert(t("Aquesta contrasenya era pública. Tria'n una altra."));return}
-    if(pwdNew&&pwdNew.length<10){alert(t("La contrasenya ha de tenir com a mínim 10 caràcters."));return}
-    const requestedClientTabs=form.allowedTabs||[];
-    const requiredFeatureTabs=[form.canEditBudget?"Pressupost obra":"",form.canEditCertifications?"Certificacions obra":""].filter(Boolean);
-    const normalized={...form,username,password:undefined,passwordHash:username==="hector"?"":(pwdNew?hashPassword878260(pwdNew):String(accounts[username]?.passwordHash||"")),role:form.role==="admin"?"admin":"client",module:form.role==="admin"?"technical":"module2",ownerUser:String(form.ownerUser||authUser||"hector").toLowerCase(),clientId:String(form.clientId||""),allowedTabs:form.role==="admin"?[]:[...new Set([...(requestedClientTabs.length?requestedClientTabs:["Resum"]),...requiredFeatureTabs])],readOnly:form.role==="admin"?false:!!form.readOnly,canCreateProject:form.role==="admin"?true:!!form.canCreateProject,canEditBudget:form.role==="admin"?false:!!form.canEditBudget,canEditCertifications:form.role==="admin"?false:!!form.canEditCertifications,canUseClientLibrary:form.role==="admin"?false:!!form.canUseClientLibrary,clientLibraryMaxPerChapter:form.role==="admin"?3:Math.max(1,Math.min(20,parseNum8770(form.clientLibraryMaxPerChapter)||3)),clientTabsFixedV878239:form.role==="admin"?false:!!form.clientTabsFixedV878239};
-    const next=Object.fromEntries(Object.entries({...accounts,[username]:normalized}).filter(([k])=>!k.startsWith("emp_")).map(([k,v])=>{const {password,...rest}=v||{};return [k,rest]}));
-    if(!saveAppAccounts878233(next)){alert(t("No s'ha pogut guardar el compte."));return}
-    setAccounts(readAppAccounts878233());setSelected(username);setNewMode(false);setForm(f=>({...f,password:""}));tancaDesat878617(e,t("Usuari guardat."));
-  }
-  // V87.260 · l'Héctor i les empreses canvien la contrasenya del núvol; els comptes interns, la seva (xifrada).
-  const cloudUser878260=String(authUser||"").toLowerCase()==="hector"||String(authUser||"").startsWith("emp_");
-  const [pwdBusy878260,setPwdBusy878260]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [pw,setPw]=useState(()=>dataPwd878742());
+  if(!compteNuvol878742(authUser))return null;
   async function changeMyPassword(e){const ev={currentTarget:e?.currentTarget};
     if(!newPwd||newPwd!==newPwd2){alert(t("Les dues contrasenyes han de coincidir."));return}
     if(newPwd.length<10){alert(t("La contrasenya ha de tenir com a mínim 10 caràcters."));return}
     if(OLD_PUBLIC_PASSWORDS878260.includes(newPwd)){alert(t("Aquesta contrasenya era pública. Tria'n una altra."));return}
-    if(cloudUser878260){
-      if(!window.__acoCloud?.changePassword||!window.__acoCloud.status().email){alert(t("Cal estar connectat al núvol per canviar la contrasenya."));return}
-      setPwdBusy878260(true);
-      try{await window.__acoCloud.changePassword(newPwd);setNewPwd("");setNewPwd2("");tancaDesat878617(ev,t("Contrasenya del núvol canviada. Fes-la servir a partir d'ara a tots els aparells."))}
-      catch(e){const codi646=String(e?.body?.code||e?.body?.error_code||"");
-        // V87.646 · Supabase diu «weak_password» (massa curta, massa fàcil o filtrada) amb un missatge que també porta «different»: es mira abans
-        alert(e?.offline?"No hi ha connexió amb el núvol. Torna-ho a provar més tard.":(codi646==="weak_password"||e?.body?.weak_password)?t("Aquesta contrasenya surt en filtracions d’internet o és massa fàcil. Tria’n una altra."):(codi646==="same_password"||/different from the old/i.test(e?.message||""))?"La contrasenya nova ha de ser diferent de l'actual.":"No s'ha pogut canviar: "+(e?.message||e))}
-      finally{setPwdBusy878260(false)}
-      return;
-    }
-    const username=String(authUser||"").toLowerCase();
-    const {password,...rest}=accounts[username]||currentAccount;
-    const next=Object.fromEntries(Object.entries({...accounts,[username]:{...rest,username,passwordHash:hashPassword878260(newPwd)}}).filter(([k])=>!k.startsWith("emp_")).map(([k,v])=>{const {password,...r}=v||{};return [k,r]}));
-    if(!saveAppAccounts878233(next)){alert(t("No s'ha pogut guardar la contrasenya."));return}
-    setAccounts(readAppAccounts878233());setNewPwd("");setNewPwd2("");tancaDesat878617(ev,t("Contrasenya canviada."));
+    if(!window.__acoCloud?.changePassword||!window.__acoCloud.status().email){alert(t("Cal estar connectat al núvol per canviar la contrasenya."));return}
+    setBusy(true);
+    try{await window.__acoCloud.changePassword(newPwd);setNewPwd("");setNewPwd2("");
+      lsSet8779(PWD_KEY878742,JSON.stringify({canviada:todayISO8743()}));setPw(dataPwd878742());try{window.dispatchEvent(new Event("aco-contrasenya-878742"))}catch{}
+      tancaDesat878617(ev,t("Contrasenya del núvol canviada. Fes-la servir a partir d'ara a tots els aparells."))}
+    catch(e){const codi646=String(e?.body?.code||e?.body?.error_code||"");
+      // V87.646 · Supabase diu «weak_password» (massa curta, massa fàcil o filtrada) amb un missatge que també porta «different»: es mira abans
+      alert(e?.offline?"No hi ha connexió amb el núvol. Torna-ho a provar més tard.":(codi646==="weak_password"||e?.body?.weak_password)?t("Aquesta contrasenya surt en filtracions d’internet o és massa fàcil. Tria’n una altra."):(codi646==="same_password"||/different from the old/i.test(e?.message||""))?"La contrasenya nova ha de ser diferent de l'actual.":"No s'ha pogut canviar: "+(e?.message||e))}
+    finally{setBusy(false)}
   }
-  const linkedClient=clients.find(c=>String(c.id)===String(currentAccount.clientId||""));
-  return <Card title={t("Usuaris, clients i permisos")}>
-    {admin&&<div className="module-note-v8738 account-note-v878233"><b>{t("Portal de client intern")}</b><span>{t("Només funciona en els teus aparells i amb les teves dades: fes-lo servir amb el client al davant. La contrasenya es desa xifrada. Si s'hi entra en un aparell, per tornar al teu espai caldrà la contrasenya del núvol (o no tenir connexió).")}</span></div>}
-    {admin&&<div className="account-admin-panel-v878233">
-      <div className="account-admin-head-v878233"><div><b>{t("Comptes disponibles")}</b><span>{t("Crea un usuari amb el nom del client o edita’n els permisos.")}</span></div><div className="actions-inline"><select aria-label={t("Compte")} value={newMode?"":selected} onChange={e=>{setNewMode(false);setSelected(e.target.value)}}><option value="">{t("Selecciona un usuari")}</option>{Object.values(accounts).map(a=><option key={a.username} value={a.username}>{a.displayName||a.username} · {a.username}</option>)}</select><button type="button" className="secondary" onClick={newAccount}>{t("+ Nou usuari")}</button></div></div>
-      <div className="form-grid account-form-grid-v878233">
-        <label><span>{t("Usuari")}</span><input value={form.username||""} readOnly={!newMode} onChange={e=>change("username",e.target.value)} placeholder={t("ex. socoterm")}/></label>
-        <label><span>{t("Nom visible")}</span><input value={form.displayName||""} onChange={e=>change("displayName",e.target.value)} placeholder={t("Nom del client")}/></label>
-        {(newMode||selected!=="hector")&&<label><span>{!newMode&&accounts[selected]?.passwordHash?t("Contrasenya nova (buit = no canviar-la)"):t("Contrasenya")}</span><input type="password" autoComplete="new-password" value={form.password||""} onChange={e=>change("password",e.target.value)} placeholder={!newMode&&accounts[selected]?.passwordHash?t("Deixa-ho buit per no canviar-la"):t("Mínim 10 caràcters")}/></label>}
-        <label><span>{t("Tipus d’usuari")}</span><select value={form.role||"client"} onChange={e=>change("role",e.target.value)}><option value="client">{t("Client")}</option><option value="admin">{t("Despatx / administrador")}</option></select></label>
-        <label><span>{t("Client associat")}</span><select value={form.clientId||""} onChange={e=>change("clientId",e.target.value)}><option value="">{t("Selecciona client")}</option>{clients.map(c=><option key={c.id} value={c.id}>{c.nom||c.rao||c.id}</option>)}</select></label>
-        <label><span>{t("Propietari de les dades")}</span><input value={form.ownerUser||""} onChange={e=>change("ownerUser",e.target.value)} placeholder={t("hector")}/></label>
-        {form.role!=="admin"&&<><label className="check-label-v878233"><input type="checkbox" checked={!!form.readOnly} onChange={e=>change("readOnly",e.target.checked)}/><span>{t("Només lectura general")}</span></label><label className="check-label-v878233"><input type="checkbox" checked={!!form.canCreateProject} onChange={e=>change("canCreateProject",e.target.checked)}/><span>{t("Pot obrir un expedient nou")}</span></label><label className="check-label-v878233"><input type="checkbox" checked={!!form.canEditBudget} onChange={e=>change("canEditBudget",e.target.checked)}/><span>{t("Pot crear / modificar pressupostos")}</span></label><label className="check-label-v878233"><input type="checkbox" checked={!!form.canEditCertifications} onChange={e=>change("canEditCertifications",e.target.checked)}/><span>{t("Pot emplenar certificacions")}</span></label><label className="check-label-v878233"><input type="checkbox" checked={!!form.canUseClientLibrary} onChange={e=>change("canUseClientLibrary",e.target.checked)}/><span>{t("Pot utilitzar la llibreria validada")}</span></label><label><span>{t("Recomanades per capítol")}</span><input type="number" min="1" max="20" value={form.clientLibraryMaxPerChapter||3} onChange={e=>change("clientLibraryMaxPerChapter",e.target.value)}/><small className="field-help-v878194">{t("Per defecte: 3. Les altres no apareixen al client fins que les validis.")}</small></label></>}
-        {form.role!=="admin"&&<div className="span-all account-tabs-picker-v878233"><b>{t(CLIENT_MODULE_LABEL878235)} {t("· pestanyes activables")}</b><small className="account-module-help-v87235">{t("El portal client parteix del Mòdul 2. Pots activar altres funcions quan les comercialitzis, sense exposar les pestanyes tècniques del despatx.")}</small><div>{CLIENT_TAB_OPTIONS878233.map(tab=><label key={tab}><input type="checkbox" checked={(form.allowedTabs||[]).includes(tab)} onChange={()=>toggleTab(tab)}/><span>{t(tab)}</span></label>)}</div></div>}
-      </div>
-      <div className="modal-actions"><button type="button" className="primary" onClick={e=>saveAccount(e)}>{t("Guardar usuari i permisos")}</button></div>
-    </div>}
-    {!admin&&<div className="module-note-v8738"><b>{CLIENT_MODULE_LABEL878235} · {currentAccount.displayName||authUser}</b><span>{linkedClient?"Client associat: "+(linkedClient.nom||linkedClient.rao||linkedClient.id)+".":t("Aquest compte encara no té cap client associat.")} {t("La vista de client no mostra la llibreria ni les pantalles tècniques generals.")}</span></div>}
+  const tm=terminiPwd878742();
+  return <Card title={t("Contrasenya del núvol")} className="pwd-card-v878742">
     <div className="password-change-panel-v878233">
-      <div><b>{cloudUser878260?t("Canviar la meva contrasenya del núvol"):t("Canviar la meva contrasenya")}</b><span>{cloudUser878260?t("És la que fas servir per entrar al núvol des de qualsevol aparell. Cal connexió."):t("El canvi queda guardat per a aquest accés.")}</span></div>
-      <div className="form-grid"><label><span>{t("Nova contrasenya")}</span><input type="password" value={newPwd} onChange={e=>setNewPwd(e.target.value)} /></label><label><span>{t("Repetir contrasenya")}</span><input type="password" value={newPwd2} onChange={e=>setNewPwd2(e.target.value)} /></label></div>
-      <button type="button" className="secondary" disabled={pwdBusy878260} onClick={e=>changeMyPassword(e)}>{pwdBusy878260?t("Canviant…"):t("Canviar contrasenya")}</button>
+      <div><b>{t("Canviar la meva contrasenya")}</b><span>{t("És la que fas servir per entrar des de qualsevol aparell. Cal connexió.")}</span><span className="pwd-dates-v878742">{pw.canviada?t("Canviada el {d}.",{d:fmtAppDate8748(pw.canviada)})+" ":""}{t("Et recordarem de canviar-la el {d}.",{d:fmtAppDate8748(tm.avis)})}</span></div>
+      <div className="form-grid"><label><span>{t("Nova contrasenya")}</span><input type="password" autoComplete="new-password" value={newPwd} onChange={e=>setNewPwd(e.target.value)} /></label><label><span>{t("Repetir contrasenya")}</span><input type="password" autoComplete="new-password" value={newPwd2} onChange={e=>setNewPwd2(e.target.value)} /></label></div>
+      <button type="button" className="secondary" disabled={busy} onClick={e=>changeMyPassword(e)}>{busy?t("Canviant…"):t("Canviar contrasenya")}</button>
     </div>
   </Card>;
 }
@@ -26394,6 +26338,7 @@ function save(){
 // Se n'obre una alhora a cada nivell; una subtargeta que s'obre sola (un avís, «Canviar el % de…») obre també el seu grup.
 const ajRef878366=useRef(null);
 // V87.646 · l'avís de l'espai de l'Inici obre «Estat del núvol» (abans, només Ajustos)
+useEffect(()=>{const k=window.__acoAjustosBloc878742;if(!k)return;const id=setTimeout(()=>{window.__acoAjustosBloc878742="";const d=ajRef878366.current?.querySelector(`details.ajustos-bloc-v878366[data-k="${k}"]`);if(!d)return;const g=d.parentElement?.closest("details.aj-g-v878637");if(g)g.open=true;d.open=true;d.scrollIntoView({block:"start"})},400);return()=>clearTimeout(id)},[]);
 useEffect(()=>{if(!window.__acoAjustosEstat878646)return;const id=setTimeout(()=>{window.__acoAjustosEstat878646=false;const d=ajRef878366.current?.querySelector('details.ajustos-bloc-v878366[data-k="estat"]');if(!d)return;const g=d.parentElement?.closest("details.aj-g-v878637");if(g)g.open=true;d.open=true;d.scrollIntoView({block:"start"})},400);return()=>clearTimeout(id)},[]);
 useEffect(()=>{const el=ajRef878366.current;if(!el)return;
   const h=e=>{const sm=e.target?.closest?.("summary");const d=sm?.parentElement;if(!d||!d.classList.contains("ajustos-grup-v878354")||!el.contains(d)||d.open)return;const abans=sm.getBoundingClientRect().top;
@@ -26403,7 +26348,7 @@ useEffect(()=>{const el=ajRef878366.current;if(!el)return;
   el.addEventListener("click",h,true);el.addEventListener("toggle",tg,true);return()=>{el.removeEventListener("click",h,true);el.removeEventListener("toggle",tg,true)}},[]);
 const role878366=(getAppAccount878233(authUser)||{}).role||"admin";
 // V87.438 · com les targetes de dins de l'obra: la icona, el títol i la fletxa
-const IC438={privadesa:ShieldCheck,comptes:KeyRound,exemples:GraduationCap,copia:FolderDown,despatx:FolderSync,proves:CalendarCheck,marca:IdCard,docs:FileText,dades:Building2,perfil:LayoutDashboard,verifactu:Receipt,marges:Percent,idioma:BookOpen,enllacos:ExternalLink,programes:Monitor,aspecte:Eye,accessos:SlidersHorizontal,usuaris:Users,copies:Cloud};
+const IC438={privadesa:ShieldCheck,comptes:KeyRound,exemples:GraduationCap,copia:FolderDown,despatx:FolderSync,proves:CalendarCheck,marca:IdCard,docs:FileText,dades:Building2,perfil:LayoutDashboard,verifactu:Receipt,marges:Percent,idioma:BookOpen,enllacos:ExternalLink,programes:Monitor,aspecte:Eye,accessos:SlidersHorizontal,usuaris:KeyRound,copies:Cloud};
 const icAj438=k=>{const I=IC438[k]||Settings;return <I size={18} aria-hidden="true"/>};
 const bloc878366=(k,tit,cont,sub=false,cls="")=><details key={k} className={"card bloc-v878426 ajustos-grup-v878354 ajustos-bloc-v878366"+(sub?" aj-sub-v878637":"")+(cls?" "+cls:"")} data-k={k}><summary>{icAj438(k)}<span className="t"><b>{tit}</b></span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos">{cont}</div><Recollir878432/></details>;
 const tr637=esTreballador878326(),emp637=!!window.__acoEmpresa;
@@ -26436,7 +26381,7 @@ const grups637=[
     !tr637&&["enllacos",programes637?t("Enllaços i programes"):t("Enllaços de les obres"),programes637?<><EnllacosAjustos878305/><Card title={t("Programes de l’ordinador")} className="programes-card-v878637"><ProgramesPc878442/></Card></>:<EnllacosAjustos878305/>],
     emp637&&!tr637&&["exemples",t("Exemples per començar"),<ExemplesAjustos878605/>]]},
   {g:"acces",tit:t("Usuaris i accés"),Ic:Lock,items:[
-    ["usuaris",t("Usuaris i contrasenyes"),<><BioAparell878665/><AccountAccessPanel878233 clients={clients} authUser={authUser}/></>],
+    ["usuaris",t("Contrasenya i entrada"),<><BioAparell878665/><AccountAccessPanel878233 authUser={authUser}/></>],
     (comptes637||proves637)&&[comptes637?"comptes":"proves",comptes637?t("Comptes del núvol"):t("Comptes de prova"),comptes637&&proves637?<><Card title={t("Comptes d’empresa")} className="comptes-card-v878637"><ComptesNuvol878613/></Card><Card title={t("Paquets dels comptes")} className="paquets-card-v878653"><PaquetsComptes878653/></Card><Card title={t("Comptes de prova")} className="proves-card-v878637"><ProvesAjustos878519/></Card></>:comptes637?<ComptesNuvol878613/>:<ProvesAjustos878519/>],
     estat646&&["estat",t("Estat del núvol"),<EstatNuvol878646/>],
     ["privadesa",textos640?t("Privadesa i avisos legals"):t("Privadesa"),<Privadesa878640 admin={role878366==="admin"&&!tr637} textos={textos640} ambCopia={!tr637}/>]]},
@@ -27102,7 +27047,7 @@ function FacturesGeneral8738({obres,clientList=[],odata,setOdata,openObra,openOb
       cols={[{k:"num",l:i18nT("Número")},{k:"data",l:i18nT("Data"),tipus:"data"},{k:"client",l:i18nT("Client")},{k:"nif",l:i18nT("NIF"),def:false},{k:"obra",l:i18nT("Expedient")},{k:"concepte",l:i18nT("Concepte"),def:false},{k:"base",l:i18nT("Base"),tipus:"diners",suma:true},{k:"iva",l:i18nT("IVA"),tipus:"diners",suma:true},{k:"ret",l:i18nT("Retenció"),tipus:"diners",suma:true},{k:"total",l:i18nT("Total"),tipus:"diners",suma:true},{k:"estat",l:i18nT("Estat")},{k:"dataCobrament",l:i18nT("Cobrada el"),tipus:"data",def:false}]}
       files={all.filter(vigent873).map((f,i)=>{const m=imps395(f);return {_k:(f.id||"")+":"+i,num:f.displayNumero,data:toInputDate8743(f.data)||"",client:i18nT(f.clientNom||""),nif:nifDe395(f),obra:f.obra?.nom||"",concepte:conceptTr878299(f.concepte||""),base:m.base,iva:m.iva,ret:m.ret,total:m.total,estat:estat395(f),dataCobrament:(f.dataCobrament?toInputDate8743(f.dataCobrament):"")}})}/>}
     <div className="fe-head">{dins?<span/>:<h1>{i18nT("Facturació")}</h1>}<div className="fe-head-acc-v878395">{all.length>0&&<button type="button" className="secondary llistat-btn-v878501" onClick={()=>setLlistat501(true)}><Printer size={15} aria-hidden="true"/> <span className="tx-v878471">{i18nT("Llistat")}</span></button>}{base873.length>0&&<ActionMenu87213 className="gestoria-v878390" label={<><Download size={15} aria-hidden="true"/> {i18nT("Per a la gestoria")}</>}><button type="button" className="paquet-v878522" onClick={obrePaquetGestoria878522}><FolderDown size={15} aria-hidden="true"/> {i18nT("Paquet per a la gestoria…")}</button><button type="button" onClick={()=>exporta395(excelTactil878710())}><Download size={15} aria-hidden="true"/> {i18nT("Exportar Excel")}</button></ActionMenu87213>}<button type="button" className="primary" onClick={()=>setNewOpen(true)}><Plus size={16} aria-hidden="true"/> {i18nT("Nova factura")}</button></div></div>
-    <HoursToInvoice878256 obres={obres} clients={clientList} onCreate={createFacturaGlobal8778} odata={odata} openObraTab={openObraTab}/>
+    <HoursToInvoice878256 obres={obres} clients={clientList} onCreate={createFacturaGlobal8778} odata={odata} setOdata={setOdata} openObraTab={openObraTab}/>
     <div className={`fe-filtres ${filtresM471?"obert-v878471":""}`}>
       <div className="anys" role="group" aria-label={i18nT("Any")}>{anys873.map(a=><button type="button" key={a} aria-pressed={!cercant470&&anyF873===a} onClick={()=>{setAnyF873(a);setCercaF470("")}}>{a}</button>)}<button type="button" aria-pressed={!cercant470&&anyF873==="tots"} onClick={()=>{setAnyF873("tots");setCercaF470("")}}>{i18nT("Tots")}</button></div>
       {(()=>{const n=[mesOk390,client,obra,cercaF470.trim()].filter(Boolean).length;return <button type="button" className="secondary filtres-m-v878471" aria-expanded={filtresM471} onClick={()=>setFiltresM471(v=>!v)}>{i18nT("Filtres")}{n?` (${n})`:""}</button>})()}
@@ -29122,7 +29067,7 @@ function honorarisPendents878307(obres=[],odata={}){
   for(const o of obres||[]){
     const d=odata?.[o.id]||{};const fet=facturatPres6910(d);
     for(const p of d.pressupostosTecnic||[]){
-      if(!/^(acceptat|acceptada|facturat)$/i.test(String(p.estat||"").trim()))continue;
+      if(!/^(acceptat|acceptada|facturat)$/i.test(String(p.estat||"").trim())||p.facturatFora878742)continue;
       const facturat=Math.round((fet.get(p.id)||0)*100)/100;
       const pend=Math.round(((+p.base||0)-facturat)*100)/100;
       if(pend>0.004)out.push({o,p,pend,facturat});
@@ -29130,11 +29075,15 @@ function honorarisPendents878307(obres=[],odata={}){
   }
   return out.sort((a,b)=>b.pend-a.pend);
 }
-function HoursToInvoice878256({obres=[],clients=[],onCreate,odata,openObraTab}){
+// V87.742 · «Pendent de facturar» (l'Héctor, 22/12/2026: «com puc anul·lar avisos de pendent de facturació?… molta cosa era de prova»; «obrir i
+// tancar targeta… una fletxa com a altres targetes»; «i apuntar una visita què pinta aquí»): és una targeta plegable com les altres (fletxa, el
+// total a la capçalera) en lloc de «Veure-ho / Amagar»; «Ja facturat» també a les quotes (es desa al compte, aco_quotes_fora_v878742) i als honoraris
+// (el pressupost passa a «Facturat» amb facturatFora878742); fora «+ Apuntar visita o feina», que ja és a Hores.
+const QUOTES_FORA878742="aco_quotes_fora_v878742";
+function quotesFora878742(){try{return lsJson8779(QUOTES_FORA878742,{})||{}}catch{return {}}}
+function HoursToInvoice878256({obres=[],clients=[],onCreate,odata,setOdata,openObraTab}){
   const[tick,setTick]=useState(0);
-  const mobil878369=useMobil878363();const[veure878369,setVeure878369]=useState(false);
   useEffect(()=>{const h=()=>setTick(t=>t+1);window.addEventListener("aco-time-rows-changed",h);return()=>window.removeEventListener("aco-time-rows-changed",h)},[]);
-  const[manual,setManual]=useState(null);
   const[invoice,setInvoice]=useState(null);
   const[clientF,setClientF]=useState("");
   const cName=o=>(clients||[]).find(c=>c.id===o?.client)?.nom||o?.propietat||"Sense client";
@@ -29143,7 +29092,12 @@ function HoursToInvoice878256({obres=[],clients=[],onCreate,odata,openObraTab}){
   function marcarFacturat(g){if(!confirm(t("Marcar com a facturades les {n} entrades de «{obra}» sense fer cap factura (p. ex. si ja les has facturat per un altre camí)?",{n:g.rows.length,obra:g.o.nom})))return;const ids=new Set(g.rows.map(r=>r.id));const at=new Date().toISOString();writeTimeRows878255(g.o.id,readTimeRows878255(g.o.id).map(x=>ids.has(x.id)?{...x,facturat:true,facturatAt:at}:x))}
   const groups=(()=>{const m={};rows.forEach(r=>{const k=r._obra.id;(m[k]??={o:r._obra,rows:[],h:0,v:0,from:null,to:null});const g=m[k];g.rows.push(r);if(isHoursRow878255(r))g.h+=timeBillHours878291(r);g.v+=timeBillImport878291(r);if(r._d&&(!g.from||r._d<g.from))g.from=r._d;if(r._d&&(!g.to||r._d>g.to))g.to=r._d});return Object.values(m).sort((a,b)=>b.v-a.v)})();
   const hon=useMemo(()=>odata?honorarisPendents878307(obres,odata):[],[obres,odata]);
-  const quotes=useMemo(()=>quotesPendents878434(clients,obres,odata),[clients,obres,odata]);const[fQuota,setFQuota]=useState(null);
+  const quotes=useMemo(()=>quotesPendents878434(clients,obres,odata),[clients,obres,odata,tick]);const[fQuota,setFQuota]=useState(null);
+  function quotaFeta(q){if(!confirm(t("Donar per facturada la quota de {mes} de {client} sense fer cap factura (p. ex. si ja l’has facturada per un altre camí)?",{mes:nomMes878430(q.mes).toLowerCase(),client:q.c.nom})))return;
+    const m=quotesFora878742();m[q.c.id+"|"+q.mes]=new Date().toISOString();lsSet8779(QUOTES_FORA878742,JSON.stringify(m));setTick(x=>x+1)}
+  function honFet(x){if(!setOdata||!confirm(t("Donar per facturats els honoraris de «{obra}» ({imp}) sense fer cap factura (p. ex. si ja els has facturat per un altre camí)? El pressupost passarà a «Facturat».",{obra:x.o.nom,imp:money(x.pend)})))return;
+    const ara=new Date().toISOString();
+    setOdata(prev=>{const d=prev?.[x.o.id]||{};return {...prev,[x.o.id]:{...d,pressupostosTecnic:(d.pressupostosTecnic||[]).map(p=>p.id===x.p.id?{...p,estat:"Facturat",facturat:true,facturatFora878742:ara,updatedAt:ara}:p)}}})}
   const visible=groups.filter(g=>!clientF||cName(g.o)===clientF);
   const honV=hon.filter(x=>!clientF||cName(x.o)===clientF);
   const quotesV=quotes.filter(q=>!clientF||q.c.nom===clientF);
@@ -29151,25 +29105,22 @@ function HoursToInvoice878256({obres=[],clients=[],onCreate,odata,openObraTab}){
   const hours=visible.reduce((s,g)=>s+g.h,0);
   const nExp=new Set([...visible.map(g=>g.o.id),...honV.map(x=>x.o.id)]).size;
   const clientNames=[...new Set([...groups.map(g=>cName(g.o)),...hon.map(x=>cName(x.o)),...quotes.map(q=>q.c.nom)])].sort((a,b)=>a.localeCompare(b,"ca"));
-  return <section className="tobill-v878256">
-    <header>
-      <div><h2>{i18nT("Pendent de facturar")}</h2></div>
-      <button type="button" className="secondary" onClick={()=>setManual({})}>{i18nT("+ Apuntar visita o feina")}</button>
-    </header>
-    <div className="tobill-sum"><b>{money(total)}</b><span>{nExp} {i18nT("expedient")}{nExp===1?"":"s"}{hours>0.004?` · ${hours.toLocaleString(loc878272(),{maximumFractionDigits:2})} h`:""}</span>{clientNames.length>1&&veure878369&&<select value={clientF} onChange={e=>setClientF(e.target.value)} aria-label={i18nT("Client")}><option value="">{t("Tots els clients")}</option>{clientNames.map(c=><option key={c} value={c}>{i18nT(c)}</option>)}</select>}{(honV.length+visible.length+quotesV.length)>0&&<button type="button" className="secondary tobill-veure-v878369" aria-expanded={veure878369} onClick={()=>{if(veure878369)setClientF("");setVeure878369(v=>!v)}}>{veure878369?i18nT("Amagar"):i18nT("Veure-ho")}</button>}</div>
-    {(veure878369||(honV.length+visible.length+quotesV.length)===0)&&<>
+  const nPend=honV.length+visible.length+quotesV.length;
+  return <><CartaLlista878518 className="tobill-v878742" icona={ReceiptText} title={i18nT("Pendent de facturar")} xifra={money(total)}>
+    <div className="tobill-v878256 tobill-cos-v878742">
+    {(nPend>0||clientNames.length>1)&&<div className="tobill-sum"><span>{nExp} {i18nT("expedient")}{nExp===1?"":"s"}{hours>0.004?` · ${hours.toLocaleString(loc878272(),{maximumFractionDigits:2})} h`:""}</span>{clientNames.length>1&&<select value={clientF} onChange={e=>setClientF(e.target.value)} aria-label={i18nT("Client")}><option value="">{t("Tots els clients")}</option>{clientNames.map(c=><option key={c} value={c}>{i18nT(c)}</option>)}</select>}</div>}
     {quotesV.length>0&&<div className="tobill-list tobill-quota-v878434">{quotesV.map(q=><div key={q.c.id+q.mes} className="tobill-row">
       <span className="nm"><b>{i18nT("Quota · {mes}",{mes:nomMes878430(q.mes)})}</b><small>{q.c.nom}</small></span>
       <span className="num">—</span>
       <span className="num"><b>{money(q.import)}</b></span>
-      <span className="tobill-btns-v878291"><button type="button" className="primary" onClick={()=>setFQuota(q)}>{i18nT("Fer factura")}</button></span>
+      <span className="tobill-btns-v878291"><button type="button" className="primary" onClick={()=>setFQuota(q)}>{i18nT("Fer factura")}</button><button type="button" className="secondary" onClick={()=>quotaFeta(q)}>{i18nT("Ja facturat")}</button></span>
     </div>)}</div>}
-    {honV.length>0&&<div className="tobill-list tobill-hon-v878307">{honV.map(({o,p,pend,facturat})=><div key={p.id} className="tobill-row">
+    {honV.length>0&&<div className="tobill-list tobill-hon-v878307">{honV.map(x=>{const{o,p,pend,facturat}=x;return <div key={p.id} className="tobill-row">
       <span className="nm"><b>{o.nom}</b><small>{cName(o)} · {i18nT("Honoraris acceptats")}{p.numero?` ${p.numero}`:""}{facturat>0.004?` · ${i18nT("ja facturat {x}",{x:money(facturat)})}`:""}</small></span>
       <span className="num">—</span>
       <span className="num"><b>{money(pend)}</b></span>
-      <span className="tobill-btns-v878291">{openObraTab&&<button type="button" className="primary" onClick={()=>openObraTab(o.id,"Honoraris")}>{i18nT("Fer factura")}</button>}</span>
-    </div>)}</div>}
+      <span className="tobill-btns-v878291">{openObraTab&&<button type="button" className="primary" onClick={()=>openObraTab(o.id,"Honoraris")}>{i18nT("Fer factura")}</button>}{setOdata&&<button type="button" className="secondary" onClick={()=>honFet(x)}>{i18nT("Ja facturat")}</button>}</span>
+    </div>})}</div>}
     {visible.length===0?(honV.length===0&&quotesV.length===0&&<p className="tobill-empty">{i18nT("No hi ha res pendent de facturar.")}</p>)
     :<div className="tobill-list">{visible.map(g=><div key={g.o.id} className="tobill-row">
       <span className="nm"><b>{g.o.nom}</b><small>{cName(g.o)} · {g.rows.length} {i18nT("registre")}{g.rows.length===1?"":"s"}{g.from?` · ${g.from.toLocaleDateString("ca-ES")}${g.to&&g.to-g.from>0?` – ${g.to.toLocaleDateString("ca-ES")}`:""}`:""}</small></span>
@@ -29177,12 +29128,12 @@ function HoursToInvoice878256({obres=[],clients=[],onCreate,odata,openObraTab}){
       <span className="num"><b>{money(g.v)}</b></span>
       <span className="tobill-btns-v878291"><button type="button" className="primary" onClick={()=>setInvoice(g)}>{i18nT("Fer factura")}</button><button type="button" className="secondary" onClick={()=>marcarFacturat(g)}>{i18nT("Ja facturat")}</button></span>
     </div>)}</div>}
-    </>}
     {enQuota>0&&<p className="tobill-quota-v878291">{i18nT("{n} entrades de clients amb quota fixa no surten aquí: ja estan pagades amb la quota.",{n:enQuota})}</p>}
-    {manual&&<ManualHours878256 obres={obres} clients={clients} initial={manual} close={()=>setManual(null)}/>}
+    </div>
+  </CartaLlista878518>
     {invoice&&<InvoiceFromHours878256 group={invoice} clientName={cName(invoice.o)} acord={acordClient878434((clients||[]).find(c=>c.id===invoice.o?.client))} onCreate={onCreate} close={()=>setInvoice(null)}/>}
     {fQuota&&<InvoiceQuota878434 q={fQuota} onCreate={onCreate} close={()=>setFQuota(null)}/>}
-  </section>;
+  </>;
 }
 function InvoiceQuota878434({q,onCreate,close}){
   const tancada=x=>/tancat|anul/i.test(String(x.estat||""))?1:0;

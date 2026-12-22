@@ -6665,3 +6665,29 @@ amb les còpies del núvol del 22/12 (només llegir; guions a la carpeta de treb
 - Repàs abans de publicar (22/12): `repas411` dels 4 comptes (demo-tecnic, demo-constructor, demo-gestio, hector) a l'ordinador i al mòbil, 410
   pantalles: només 1 problema, el menú «Opcions» de les factures de l'Héctor al mòbil («Anul·lar» tapat pel botó de la fila de sota, que també
   és a z-index 40); la fila del menú obert passa a 61. `repas6761` a 360 px en castellà, els 4 comptes: 0 problemes.
+
+### V87.742 · Fora el portal de client intern, avís de la contrasenya i «Pendent de facturar» (22/12/2026)
+
+L'Héctor, 22/12: «per què surt així… no hauria de sortir el llistat de contactes aquí» (Ajustos › Usuaris i contrasenyes, amb «Client associat»
+LAIA SABRIÀ al seu compte i «Propietari de les dades: hector»), «al cap de 6 mesos o abans… t'avisi 15 dies abans per canviar la contrasenya»,
+«com puc anul·lar avisos de pendent de facturació?… molta cosa era de prova», «obrir i tancar targeta no vull que posi això d'amagar… una fletxa
+com a altres targetes» i «apuntar una visita què pinta aquí». Proposta acceptada amb «Sí, així» (avís cada 12 mesos, el que recomana el NIST).
+
+- **Fora el portal de client intern** (mòdul 2 de l'octubre, `client_socoterm`): només funcionava als aparells de l'Héctor i ja el substitueixen el
+  compte de Socoterm al núvol i l'enllaç per al client (V87.629). Només queda el compte `hector` (els desats es netegen en obrir l'app); la
+  pantalla d'entrar ja no prova comptes interns ni en parla. La marca vella de l'aparell (`portal-bloqueig-app-control-obres`) es manté: on s'havia
+  fet servir el portal, cal la contrasenya del núvol. «Client associat» posava el primer contacte (Laia Sabrià) quan el compte no en tenia cap.
+- **Ajustos › «Contrasenya i entrada»** (abans «Usuaris i contrasenyes»): el Face ID / l'empremta i «Contrasenya del núvol», que diu quan es va
+  canviar i quan es recordarà. En canviar-la es desa la data al compte (`aco_contrasenya_v878742`); sense data, es compta des del 23/12/2026.
+  **15 dies abans de fer un any**, l'Inici avisa «Canviar la contrasenya» (no als treballadors) i, en tocar-lo, obre aquest bloc. L'avís es pot
+  treure o ajornar com els altres i torna l'any següent.
+- **«Pendent de facturar»** (Facturació del tècnic): targeta plegable com les altres (`CartaLlista878518`: icona, títol, el total i la fletxa) en
+  lloc de «Veure-ho / Amagar»; fora «+ Apuntar visita o feina» (ja és a Hores). **«Ja facturat» també a les quotes** (es desa al compte,
+  `aco_quotes_fora_v878742`, client|mes) **i als honoraris** (el pressupost passa a «Facturat» amb `facturatFora878742` i ja no surt com a pendent
+  enlloc), per al que ja s'ha facturat fora de l'app o era de prova.
+- **«Sortir» i tornar a entrar sense recarregar**: «Sortir» ja oblida que les dades eren carregades (`setDataLoadedUser8781("")`). Abans, en tornar
+  a entrar, el desat automàtic podia escriure la llista d'obres buida abans de tornar-la a carregar (la prova de contrasenyes, sense connexió, en
+  veia 0 de 16).
+- Ajustos › «Contrasenya i entrada» amb la icona d’una clau.
+- Proves: `v742test` (18, nova: amb un client de prova amb quota i uns honoraris acceptats a la còpia de DADES; captures a `D:/aco-tmp/v742-captures`)
+  i `contrasenyestest` posada al dia (33: sense portal, la marca vella de l'aparell i «Sortir» + «Entrar al meu espai» amb totes les obres).
