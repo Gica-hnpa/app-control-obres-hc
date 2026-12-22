@@ -6537,3 +6537,21 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
 - Límits coneguts: les paraules en castellà no troben les partides escrites en català («plato de ducha» ≠ «plat de dutxa»; el codi sí); una
   feina que no és al pressupost no es crea com a partida fora de pressupost (va a la nota). Amb IA (funció `aco-ia`) s'entendria millor, però
   cal una acció nova al servidor.
+
+### V87.739 · Llistat de les feines fora de pressupost i per administració (22/12/2026)
+- L'Héctor, Llafranc de Brava: «per què quan llisto la certificació no surten totes les partides fetes per administració… a imprimir ha de sortir
+  clar llistar feines per administració». **Per què:** a la certificació 1 de Llafranc hi ha 9 feines afegides (02.14–02.16, 06.06, 11.19–11.22,
+  25.03; 17.514,27 €), totes amb quantitat × preu i cap amb hores. «Imprimir › Administració» (Document únic, Escollir una partida) només
+  llistava les partides amb hores d'administració (`adminPrintableRows87221`): a Llafranc no sortia ni l'apartat. Al PDF de la certificació hi
+  són, però barrejades dins dels capítols amb l'etiqueta petita.
+- **Imprimir › «Feines fora de pressupost i per administració»** (i al «⋯» de cada certificació de la llista): `certPdfDoc878407("fora")` →
+  `certForaPrintHtml878739`. A4 vertical amb la capçalera de sempre; títol «CERTIFICACIÓ N · FEINES FORA DE PRESSUPOST», per capítols, amb
+  €/ut, «Cert. N» (quantitat i import) i «A origen» (quantitat i import), el total de les dues columnes i, sota el concepte, d'on surt
+  (`origenFora878739`: Per administració, Afegida a la cert. N, Des d'un parte, A compte, Partida nova). Totes les partides fora del pressupost
+  original (`esFora878410`) certificades fins a aquella certificació; la provisió de fons nova (`esProv878712`) no hi va (no és feina); les
+  provisions velles («Provisió de fons certificable») hi surten com «A compte», com al resum de la certificació. A les que van per hores, a sota,
+  «Hores i material de la cert. N» (data, concepte, hores d'oficial i d'ajudant, material i import). L'opció surt si n'hi ha alguna (`teFora739`).
+- El grup «Administració» d'Imprimir es diu «Quadre d'hores i material» (els dos quadres horitzontals amb els preus de l'hora no canvien).
+- Proves: nova `v739test` (20: Verbania cert. 4 amb ADM.04 per hores i 07.09 afegida, suma de les files = total, «⋯» de la cert. 1, mòbil de
+  390 px, DADES real intacte); `repro738llaf` (còpia del núvol de Brava al Supabase de proves: Llafranc surt amb les 9 i 17.514,27 €);
+  `v527test` 14/14, `i18ntest`.
