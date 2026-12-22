@@ -1,0 +1,24 @@
+/* V87.740 · Repàs de Comptabilitat */
+
+/* Despeses: la que hi és dues vegades (mateix número i proveïdor), per trobar-la i eliminar-ne una */
+html body .fila-v878348 .pr em.rep-v878740{align-self:flex-start;display:inline-block;margin:2px 0 1px;padding:1px 8px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:700;line-height:1.5;white-space:nowrap;background:#B91C1C;color:#fff}
+@media (max-width:760px){html body .fila-v878348 .pr em.rep-v878740{font-size:11px}}
+
+/* Caixa i bancs a l'ordinador: des de la V87.664 les rajoles són pestanyes petites i l'import (Per cobrar, Per pagar, Previsió, Bancs) no
+   hi sortia; ara surt al costat del nom, com al mòbil, i l'avís («1 vençuda») al final */
+@media (min-width:1281px) and (hover:hover),(min-width:1281px) and (pointer:fine),(min-width:900px) and (hover:hover) and (pointer:fine){
+  html:root:root body .caixa-v878521>.ch-rajoles-v878515>button[data-sub]::after{display:inline!important;content:attr(data-sub);order:1;font-size:13.5px;font-weight:600;line-height:1.2;color:var(--co-ink-3,#58667A);white-space:nowrap;overflow:visible;-webkit-line-clamp:none;max-width:none;grid-column:auto;align-self:center}
+  html:root:root body .caixa-v878521>.ch-rajoles-v878515>button[aria-pressed="true"][data-sub]::after{color:#fff}
+  html:root:root body .caixa-v878521>.ch-rajoles-v878515>button .avis-v878529{order:2}
+}
+/* V87.740 · Comptabilitat amb les rajoles dels apartats de l'obra (mateixes classes: obra-rajoles-v878485 / rajoles-v878485) */
+html body .compta-rajoles-v878740{margin:0 0 14px}
+html body .compta-rajoles-v878740 .rajoles-v878485{margin:0!important}
+/* V87.740 · Facturació de l'empresa: «Factura directa · Llistat · Per a la gestoria» junts a la dreta, com a la del tècnic (abans, amb
+   justify-content:space-between, escampats per la fila a les pantalles amples) */
+html body .facturacio-v878337>.fe-head{justify-content:flex-end!important;column-gap:12px!important}
+html body .facturacio-v878337>.fe-head>h1{margin-right:auto!important}
+/* V87.740 · el títol de la barra de dalt del mòbil ja no es parteix a mig mot («Comptabilita / t», a 360 px): només als espais, i una mica més
+   petit als mòbils estrets (on hi ha ☰, el logo i G3C) */
+html:root:root body .app-head-v878268 .title-v878268:not(.pant-v878507){overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important}
+@media (max-width:400px){html:root:root body .app-head-v878268 .title-v878268:not(.pant-v878507){font-size:20px!important}}

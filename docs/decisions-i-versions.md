@@ -6555,3 +6555,65 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
 - Proves: nova `v739test` (20: Verbania cert. 4 amb ADM.04 per hores i 07.09 afegida, suma de les files = total, «⋯» de la cert. 1, mòbil de
   390 px, DADES real intacte); `repro738llaf` (còpia del núvol de Brava al Supabase de proves: Llafranc surt amb les 9 i 17.514,27 €);
   `v527test` 14/14, `i18ntest`.
+
+### V87.740 · Repàs de Comptabilitat, PDF més ràpid, feines noves de la certificació i rajoles de Comptabilitat (22/12/2026)
+
+L'Héctor, després de la V87.739: «I després darem repàs de comptabilitat que estigui tot bé». Repàs amb les còpies del núvol del 22/12 (només
+llegir: factures, despeses, caixa i bancs de l'Héctor, Brava, Socoterm, Oriol i Martí) i 13 proves de Facturació, Despeses, Caixa i Rendiment.
+- **La mateixa factura dues vegades**: a Verbania, la F2026-026 (cert. 2 del P1, 18/11/2026, el dia de la V87.642) hi era dues vegades, una
+  cobrada i l'altra no (fetes en dos aparells i ajuntades pel núvol). La Facturació la llistava dues vegades (+43.144,76 €), el Rendiment del P1
+  en sumava la base dues vegades (113.967,95 € facturats en lloc de 74.745,44 €) i «Per cobrar» la tenia pendent. Ara una factura amb el mateix
+  número i la mateixa certificació compta un cop (`facturesUniques878740`, a `facturesObraValides878347`, `facturesCobrar878496`,
+  `cobradesItems878529` i la certificació) i es queda la cobrada; «Eliminar» (a la certificació) treu les dues (`bessona878740`). Les dades no
+  es toquen.
+- **Cèntims**: «Fer factura» desava l'IVA, la retenció i el total sense arrodonir (p. ex. 3.517,811 € a la F2026-028 de Llafranc); ara
+  arrodonits al cèntim, com la factura directa (V87.559). La Facturació (i l'Excel per a la gestoria) i «Per facturar» sumen les files
+  arrodonides: amb les factures de Brava, l'IVA de 2026 sumava 81.884,74 € i les files, 81.884,76 €.
+- **Despeses entrades dues vegades** (d'abans del bloqueig de la V87.602): la fila porta «Entrada dues vegades» (`repetidesIds878740`: mateix
+  tipus, número, proveïdor o NIF, data i import; no les línies d'un Excel —`importat`—, que són una sola factura, ni la mà d'obra dels partes).
+  A Brava, la factura 23 d'HORTAL RETURN (18.322,30 €, 30/1/2026) entrada el 10/11 amb dos PDF: no s'elimina sola, ho ha de fer Brava.
+- **Caixa i bancs a l'ordinador**: des de la V87.664 (Control horari en pestanyes petites) les rajoles de Caixa també eren pestanyes, sense
+  l'import; ara cada pestanya el porta al costat del nom (Per cobrar 1.815,00 € · 1 vençuda), com al mòbil (`theme-v878740.css`).
+- **Dades a revisar** (no són de l'app): a la sèrie F2025- de Brava, la 033 (25/11/2025) té data anterior a la 032 (23/12/2025).
+- Proves: nova `v740test` (13); `v529test` al dia (a l'ordinador, pestanyes); `fact397test` (al desembre les seves dades no servien: ara l'app
+  es passa al 15 de juny fora de març–novembre); `facturacio337test` (sense el Gmail —V87.733—, «Enviar» s'activa quan el PDF és fet: espera).
+- **El PDF de les certificacions, molt més ràpid** (l'Héctor: «per què triga tant a carregar un PDF per imprimir de les certificacions de
+  Llafranc (la 11)?» = DAVID FUSTER, 11 certificacions). La vista prèvia ja s'obria de pressa (0,2–1 s); el que trigava era fer el fitxer PDF
+  («Descarregar el PDF», «Enviar», compartir al mòbil): la certificació 11 (3–4 pàgines) 4,8 s, la general a origen (12 pàgines) 49–52 s, i
+  amb un processador 4 vegades més lent (com un mòbil) 33 s i més de 3 minuts. Dues causes a html2canvas, que dibuixa cada pàgina:
+  (1) mesurava les lletres a la pàgina de l'app de darrere (la certificació sencera) i cada mesura la recalculava tota: ara es mesuren al
+  document del PDF i un cop per a totes les pàgines (`src/vendor/html2canvas-1.4.1.esm.js`, còpia de l'1.4.1 amb aquest canvi);
+  (2) llegia el document sencer per a cada pàgina: ara, a la còpia de cada tros, el que és d'altres pàgines queda amagat
+  (`visibility:hidden`, no es mou res) i es fan fins a 4 pàgines d'un cop (el màxim que dibuixa l'iPhone en una imatge), que després es
+  retallen. Ara: 1,1–1,5 s, 5,7–6,8 s i 1,5–2,4 s; les pàgines surten iguals punt per punt (només 60 punts d'una línia en 1 de 12 pàgines).
+- **«Feines noves i per administració»** (l'Héctor, DAVID FUSTER, cert. 11: «em surten totes les anteriors… hauria de sortir només la de
+  la certificació, en un llistat tipus el document únic però canviant-li el nom… falten en aquest document únic les feines per exemple del
+  pintor, que eren noves… la descripció de les noves feines hauria de sortir per acabar de comprovar què és»). El llistat de la V87.739
+  passa a dur només el que es certifica en aquella certificació: les partides fora de pressupost (afegides, d'un parte, a compte, per
+  administració) i les del pressupost amb hores, en horitzontal com el «Document únic», cada una amb d'on surt, la descripció sencera i
+  la quantitat × preu o, les que van per hores, el quadre d'hores i material. El «Document únic» ja no surt a part (és a dins);
+  «Escollir una partida» es diu «Hores i material d'una partida». Les provisions de fons no hi van, tampoc les fetes com a partida abans
+  de la V87.712 (13.34 i 13.35 de DAVID FUSTER). Cada partida, amb el títol, la quantitat × preu i la descripció junts (no es parteixen entre
+  dues pàgines). A la cert. 11 de DAVID FUSTER: 54 partides, 102.391,70 €, en 9 pàgines.
+- **Partides amb el mateix codi a la certificació**: la quantitat es desava per codi i, si dues partides el compartien, el que s'escrivia
+  en una es posava a totes dues. A DAVID FUSTER, la cert. 11 va afegir la 09.04 «diversos», la 09.05 «repassos varis» i la 09.06 «mur
+  perimetral» (capítol 09, quantitat 1), i les 09.04, 09.05 i 09.06 del capítol 31 (afegides a la cert. 10: pintura de la piscina,
+  pegats, sacs) van agafar també un 1 a la cert. 11: **87,40 € de més** (21,73 + 27,50 + 38,17 €). Ara les partides amb el codi repetit
+  es desen cadascuna per separat (clau «codi␁id»: `casaQ878740` a les tres funcions que desen —l'obra, l'apartat de l'obra i el
+  pressupost directe— i `kq740` a la certificació), el codi que proposa l'app per a una feina nova no és el de cap altra partida del
+  pressupost (de cap capítol) i, si se n'escriu un que ja existeix, avisa i no l'afegeix. **L'Héctor (o Brava) ha de posar a 0 la cert. 11
+  de les 09.04, 09.05 i 09.06 del capítol 31** de DAVID FUSTER (si no s'havien de tornar a certificar); ara ja es pot fer sense tocar les altres.
+- **Comptabilitat amb les rajoles de l'obra** (l'Héctor, amb dues captures: «per què l'encapçalament no surt igual a cada apartat… a Obres surt
+  així i a Comptabilitat surt més petit… dic les targetes de dalt»). Facturació · Despeses · Caixa i bancs · Rendiment ja no són pestanyes
+  petites (V87.658): són les mateixes rajoles que Fitxa · Dia a dia · Control d'obra · Comptabilitat de l'obra (mateixes classes
+  `obra-rajoles-v878485`/`rajoles-v878485`, `ComptaTabs878658`), amb icona, nom i què hi ha («factures i cobraments», «albarans i factures» o
+  «les meves despeses», «cobrar, pagar i previsió», «benefici de les obres» o «facturat i hores»); al mòbil i fins a 1.280 px, quatre en fila
+  amb la icona a sobre, com a l'obra. A la Facturació de l'empresa, «Factura directa · Llistat · Per a la gestoria» van junts a la dreta (a
+  1.630 px eren escampats per la fila: 676, 1.072 i 1.418 px). Al mòbil, el títol de la barra de dalt ja no es parteix a mig mot
+  («Comptabilita / t» a 360 px): només als espais i, als mòbils de fins a 400 px, a 20 px.
+- Proves noves: `v740rajolestest` (25: rajoles de Comptabilitat i de l'obra a l'ordinador i al mòbil, Brava a 1.630 i 1.280 px, títol del mòbil);
+  `v507test`/`v521test` busquen també les rajoles noves. `v740pdftest` (17: el PDF d'abans i el d'ara, temps i punts, el llistat nou a les cert. 10 i 11), `v740codistest` (13: les
+  dues 09.04 de DAVID FUSTER, desar, recarregar, codi repetit en una feina nova), amb la còpia del núvol de l'Héctor; `pdftemps.mjs` mesura
+  el temps de cada PDF. `v739test` al llistat nou (cert. 4 de Verbania: només les d'aquella certificació). `v711`–`v714` amb la còpia de Brava
+  d'abans del 16–18/12 (Brava va posar igual i renumerar les 11.18–11.20 de Llafranc); `v712`/`v713` busquen «Editar» i «Guardar canvis» també a la
+  barra fixa de baix del mòbil (V87.732: la prova ja fallava amb la V87.739).

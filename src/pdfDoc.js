@@ -29,12 +29,30 @@ function marc(html) {
   });
 }
 
+// V87.740 · a la còpia que html2canvas fa del document per a cada pàgina, el que cau fora d'aquella pàgina es deixa amagat (visibility:hidden:
+// no es mou res de lloc i html2canvas no llegeix el que és amagat). Abans llegia el document sencer per a cada pàgina: amb les 14 pàgines de la
+// general a origen de DAVID FUSTER, 14 vegades les 14 pàgines (40 s). No s'amaga el que no té alçada (pot dur flotants a dins) ni el que en surt.
+function nomesLaPagina(cdoc, y0, y1) {
+  const sy = cdoc.defaultView?.scrollY || 0, amaga = [];
+  const mira = el => {
+    for (const c of el.children) {
+      const r = c.getBoundingClientRect(), top = r.top + sy, bot = r.bottom + sy;
+      if ((bot < y0 - 2 || top > y1 + 2) && r.height >= 1 && c.scrollHeight <= c.clientHeight + 1) amaga.push(c);
+      else mira(c);
+    }
+  };
+  if (cdoc.body) mira(cdoc.body);
+  for (const c of amaga) c.style.setProperty("visibility", "hidden", "important");
+}
+
 // cada pàgina com una imatge JPEG ({src, l, wMm, hMm}); també la fan servir les proves per mirar com queda
 export async function paginesImatge(html, { escala = 2, qualitat = 0.82 } = {}) {
-  const { default: html2canvas } = await import("html2canvas");
+  // V87.740 · la còpia de src/vendor: mesura les lletres al document del PDF (doc), no a la pàgina de l'app, i un sol cop per a totes les pàgines
+  const { default: html2canvas, mesuraLletresA878740 } = await import("./vendor/html2canvas-1.4.1.esm.js");
   const f = await marc(html);
   try {
     const doc = f.contentDocument, win = doc.defaultView;
+    mesuraLletresA878740(doc);
     const { fulls } = prepara(doc, { pdf: true });
     const total = Math.ceil(Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight));
     // el marc fa l'alçada de tot el document: així html2canvas ho veu tot
@@ -50,12 +68,37 @@ export async function paginesImatge(html, { escala = 2, qualitat = 0.82 } = {}) 
       const p = fulls[i];
       out.signes.push({ rol: el.getAttribute("data-signa"), pag: i + 1, x: (left - p.x) / PX_MM, y: (top - p.y) / PX_MM, w: r.width / PX_MM, h: r.height / PX_MM, ph: p.l ? 210 : 297 });
     }
+    // V87.740 · fins a 4 pàgines seguides (la mateixa amplada i orientació) en una sola imatge, que després es retalla: html2canvas copia
+    // el document sencer a cada crida, i ara en fa una per cada 4 pàgines. 4 pàgines a escala 2 són uns 14 milions de punts: l'iPhone
+    // no en dibuixa més de 16,7 en una sola imatge.
+    const R = v => Math.round(v), MAX = 15e6, grups = [];
     for (const p of fulls) {
-      const cv = await html2canvas(doc.body, { x: Math.round(p.x), y: Math.round(p.y), width: Math.round(p.w), height: Math.round(p.h), windowWidth: MARC, windowHeight: total, scrollX: 0, scrollY: 0, scale: escala, backgroundColor: "#ffffff", useCORS: true, logging: false });
-      out.push({ src: cv.toDataURL("image/jpeg", qualitat), l: p.l, wMm: p.l ? 297 : 210, hMm: p.l ? 210 : 297 });
+      const g = grups[grups.length - 1], u = g && g[g.length - 1];
+      const segueix = u && R(u.x) === R(p.x) && R(u.w) === R(p.w) && u.l === p.l && Math.abs(R(p.y) - (R(u.y) + R(u.h))) <= 1;
+      const alt = g ? R(p.y) + R(p.h) - R(g[0].y) : 0;
+      if (segueix && R(p.w) * escala * alt * escala <= MAX) g.push(p); else grups.push([p]);
+    }
+    for (const g of grups) {
+      const y0 = R(g[0].y), alt = Math.max(...g.map(p => R(p.y) - y0 + R(p.h)));
+      const cv = await html2canvas(doc.body, { x: R(g[0].x), y: y0, width: R(g[0].w), height: alt, onclone: c => nomesLaPagina(c, y0, y0 + alt), windowWidth: MARC, windowHeight: total, scrollX: 0, scrollY: 0, scale: escala, backgroundColor: "#ffffff", useCORS: true, logging: false });
+      for (const p of g) {
+        let src;
+        if (g.length === 1) src = cv.toDataURL("image/jpeg", qualitat);
+        else {
+          const w = Math.floor(R(p.w) * escala), h = Math.floor(R(p.h) * escala), c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const x = c.getContext("2d");
+          x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h);
+          x.drawImage(cv, 0, (R(p.y) - y0) * escala, w, h, 0, 0, w, h);
+          src = c.toDataURL("image/jpeg", qualitat);
+          c.width = c.height = 0;
+        }
+        out.push({ src, l: p.l, wMm: p.l ? 297 : 210, hMm: p.l ? 210 : 297 });
+      }
+      cv.width = cv.height = 0; // l'iPhone allibera la memòria de la imatge gran
     }
     return out;
-  } finally { f.remove(); }
+  } finally { mesuraLletresA878740(null); f.remove(); }
 }
 
 async function fesPdf(html, opts = {}) {
