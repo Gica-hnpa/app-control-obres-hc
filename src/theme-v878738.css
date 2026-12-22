@@ -1,0 +1,38 @@
+/* V87.738 · El parte per veu: «Dictar el parte» a dalt del parte i la pantalla amb el que s'ha entès */
+html body .parte-ed-v878349 .pe-dicta-v878738{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:68px;margin:4px 0 12px;padding:10px 14px;background:#fff;border:1.5px solid #93C5FD;border-radius:16px}
+html body .parte-ed-v878349 .pe-dicta-v878738:active{transform:scale(.99);background:#F8FAFC}
+html body .parte-ed-v878349 .pe-dicta-v878738:focus-visible{outline:2px solid var(--co-accent);outline-offset:2px}
+html body .parte-ed-v878349 .pe-dicta-v878738 .ico{width:44px;height:44px;border-radius:50%;background:var(--co-accent,#1D4ED8);color:#fff;display:grid;place-items:center;flex:none}
+html body .parte-ed-v878349 .pe-dicta-v878738 .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .parte-ed-v878349 .pe-dicta-v878738 .tt b{font-size:16.5px;font-weight:700;color:var(--co-ink,#152328)}
+html body .parte-ed-v878349 .pe-dicta-v878738 .tt small{font-size:13px;color:#475569}
+html body .parte-ed-v878349 .pe-dicta-v878738 .chev{color:#94A3B8;flex:none}
+
+html body .dicta-parte-v878738 .ps-cos{display:flex;flex-direction:column;gap:14px}
+html body .dicta-parte-v878738 .dp-dicta-v878738{display:flex;flex-direction:column;gap:8px}
+html body .dicta-parte-v878738 .dp-dicta-v878738 .dictat-v878263{margin:0}
+html body .dicta-parte-v878738 .dp-dicta-v878738 .dictat-bar-v878263>button{min-height:48px;font-size:16px;padding:0 18px}
+html body .dicta-parte-v878738 .dp-dicta-v878738 textarea{width:100%;box-sizing:border-box;min-height:104px;font-size:16px;line-height:1.45;padding:10px 12px;border:1px solid #C3CED6;border-radius:8px;resize:vertical}
+html body .dicta-parte-v878738 .dp-entes-v878738{display:flex;flex-direction:column;gap:12px}
+html body .dicta-parte-v878738 .dp-entes-v878738>h4{margin:0;font-size:15px;font-weight:700;color:var(--co-ink,#152328)}
+html body .dicta-parte-v878738 .dp-entes-v878738 section{background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:8px 12px}
+html body .dicta-parte-v878738 .dp-entes-v878738 h5{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.02em}
+html body .dicta-parte-v878738 .dp-l-v878738{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #F1F5F9}
+html body .dicta-parte-v878738 .dp-l-v878738:first-of-type{border-top:0}
+html body .dicta-parte-v878738 .dp-l-v878738 .chk{flex:none;display:grid;place-items:center;width:36px;height:36px;cursor:pointer}
+html body .dicta-parte-v878738 .dp-l-v878738 .chk input{width:20px;height:20px;margin:0}
+html body .dicta-parte-v878738 .dp-l-v878738 .dp-c{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+html body .dicta-parte-v878738 .dp-l-v878738 .dp-c select{flex:1;min-width:0;min-height:40px;font-size:15px}
+html body .dicta-parte-v878738 .dp-l-v878738 .dp-c .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .dicta-parte-v878738 .dp-l-v878738 .dp-c .tt b{font-size:15px;color:var(--co-ink,#152328);overflow-wrap:anywhere}
+html body .dicta-parte-v878738 .dp-l-v878738 .dp-c .tt small{font-size:13px;color:#475569;overflow-wrap:anywhere}
+html body .dicta-parte-v878738 .dp-l-v878738 .dp-c .xf{flex:none;font-size:14.5px;font-weight:700;color:#1D4ED8;white-space:nowrap}
+html body .dicta-parte-v878738 .dp-l-v878738.fora .dp-c{opacity:.45}
+html body .dicta-parte-v878738 .dp-nota textarea{width:100%;box-sizing:border-box;font-size:15px;padding:8px 10px;border:1px solid #C3CED6;border-radius:8px;resize:vertical}
+html body .dicta-parte-v878738 .ps-peu .posa-v878738{min-height:48px;font-size:16px}
+html body .dicta-parte-v878738 .ps-peu .secondary{min-height:48px}
+@media (max-width:560px){
+  html body .dicta-parte-v878738 .dp-feina .dp-c{flex-wrap:wrap}
+  html body .dicta-parte-v878738 .dp-feina .dp-c select{flex-basis:100%}
+  html body .dicta-parte-v878738 .ps-peu .posa-v878738{flex:1}
+}

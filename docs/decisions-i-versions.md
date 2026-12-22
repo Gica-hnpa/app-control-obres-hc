@@ -6511,3 +6511,29 @@ V87.696 · Les fases no se sumen mai (4/12/2026)
 - Prova nova: `v737test.mjs` (32: grups de la provisió, compartir amb el tècnic com a «Tècnic que valida», petició, acceptar, «No» des del
   mòbil de la constructora, el tècnic ho veu, mòbil de 360 px). Trobat de passada: un aparell nou del propietari amb una còpia vella del compte
   pregunta «Canvis alhora» per l'obra compartida (ja passava abans; no canvia).
+
+### V87.738 · El parte per veu (20/12/2026)
+- **Del comparatiu amb Pillar** (`docs/competidor-pillar-2026-12-17.md`, punt 2; l'Héctor: «la part de veu»). A dalt de cada parte, «Dictar el
+  parte» (Hores, feina, material i despeses) obre una pantalla on es dicta el dia d'una tirada (cada pausa, una frase; `DictatActa878263` amb
+  `separador="; "`) o s'escriu. Al mòbil i l'iPad escolta de seguida (`autoStart`, només amb pantalla tàctil); a l'ordinador, «Dictar».
+- **`src/dictatParte.js`** (`llegirParte`, funcions pures, català i castellà, sense IA ni servidor; aprofita `numeroA`, `neteja` i `sense` de
+  `dictatPartides.js`):
+  - **Hores:** els treballadors de la llista pel nom («en Pere i en Joan 8 hores», «Joan Puig vuit hores i mitja», «en Marc tot el dia» = la
+    jornada del calendari, «mitja jornada»); dos amb el mateix nom → «Tria qui és…»; un nom que no hi és («la Laia 5 hores») → «(no és a la
+    llista)». El que es diu a més de les hores («fent l'alicatat del bany») va a la nota.
+  - **Feina de les partides:** «acabat/terminado» = acabada; «la meitat», «tres quarts», «al 60 per cent» = %; «10 m2 de…» = quantitat d'avui;
+    pel codi («la 3.09 acabada») o per les paraules del concepte i del capítol (les menys repetides pesen més). Sense partida clara, a la nota.
+  - **Material:** quantitat i unitat (sacs, palets, bosses, kg, litres…), preu per unitat («a 6 euros») o import («per 35 euros»), proveïdor
+    (els de les despeses o «de BigMat»). **Altres despeses:** combustible, peatges i aparcament, dietes, lloguer, transport, amb l'import.
+  - **Nota:** tot el que no és res d'això («Demà venen els fusters.»).
+- «Això he entès»: cada línia amb la casella; la persona i la partida es poden canviar amb un desplegable. «Posar-ho al parte (N)» ho afegeix al
+  parte obert (les hores d'una persona que ja hi era es canvien; el material i les despeses s'hi afegeixen; la nota, a continuació). Després
+  es revisa i es desa com sempre.
+- **Trobat de passada:** «Altres despeses» del parte (V87.555) només sortia amb els blocs de les proves (`parte-blocs-prova-v878489`): a les
+  targetes, que és el que veuen els usuaris, no hi era. Ara és dins la targeta «Material», que diu «1 material · 1 despesa» (abans el gasoil
+  comptava com a material). Un dictat que s'atura i es torna a engegar ja no deixa un segon reconeixedor escoltant.
+- Estils `src/theme-v878738.css`. Proves: `dictatparteunit.mjs` (27, sense navegador; també provat amb les partides de tres obres de
+  l'Héctor, només llegint) i `v738test.mjs` (ordinador; mòbil de 360 px en castellà amb la veu simulada).
+- Límits coneguts: les paraules en castellà no troben les partides escrites en català («plato de ducha» ≠ «plat de dutxa»; el codi sí); una
+  feina que no és al pressupost no es crea com a partida fora de pressupost (va a la nota). Amb IA (funció `aco-ia`) s'entendria millor, però
+  cal una acció nova al servidor.

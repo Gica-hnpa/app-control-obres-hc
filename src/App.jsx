@@ -23,6 +23,7 @@ import {normUt as normUt878714,llegirBancBc3,taulaDescomp,fesIndex,buscaPreu,par
 import {ipcPct} from "./ipc.js";
 import {TARIFES_HECTOR as TARIFES_HECTOR878693,tarifesAra as tarifesAra878693,preuTarifa as preuTarifa878693,tarifesDelsEncarrecs as tarifesDelsEncarrecs878693} from "./tarifes878693.js";
 import {llegirDictat} from "./dictatPartides.js";
+import {llegirParte} from "./dictatParte.js";
 import {cercaOk as cercaOk878470,dataIso as dataIso878470} from "./cercaLlistes.js";
 import {capsRepetits,ajuntaCaps} from "./capsRepetits.js";
 import {esNorma43,llegirNorma43,llegirFilesBanc,candidats as candidatsBanc,aparellaSols as aparellaSolsBanc,saldoCompte as saldoCompteBanc,clauApunt as clauApuntBanc} from "./bancs.js";
@@ -57,7 +58,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.737";
+const APP_VERSION878264="87.738";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -3682,13 +3683,15 @@ function sigPres878403(data={},budgetId){const l=(data?.signatures878403||[]).fi
 // El dictat el fa el navegador (Chrome/Edge a Android i ordinador, Safari a iPhone/iPad): és gratuït i
 // necessita connexió. Sense connexió, el micròfon del teclat del mòbil sovint funciona igualment.
 const DICTAT_IDIOMA_KEY878263="dictat-idioma-app-control-obres";// només en aquest aparell (no es sincronitza)
-function DictatActa878263({value="",onChange,separador=" "}){
+function DictatActa878263({value="",onChange,separador=" ",autoStart=false}){
   const SR=typeof window!=="undefined"?(window.SpeechRecognition||window.webkitSpeechRecognition):null;
   const[lang,setLang]=useState(()=>{const def=getLang()==="es"?"es-ES":"ca-ES";try{return localStorage.getItem(DICTAT_IDIOMA_KEY878263)||def}catch{return def}});
   const[on,setOn]=useState(false),[interim,setInterim]=useState(""),[msg,setMsg]=useState("");
   const recRef=useRef(null),wantRef=useRef(false),valueRef=useRef(value);
   useEffect(()=>{valueRef.current=value},[value]);
   useEffect(()=>()=>{wantRef.current=false;try{recRef.current?.stop()}catch{}},[]);
+  // V87.738 · «Dictar el parte» al mòbil: escolta de seguida (el toc que l'ha obert ja dona permís al micròfon)
+  useEffect(()=>{if(autoStart&&SR)start()},[]);
   // Mentre es dicta (sense tocar res), l'app no es recarrega sola per canvis d'un altre aparell.
   useEffect(()=>{if(!on)return;try{window.__acoCloud?.hold?.(true)}catch{}return()=>{try{window.__acoCloud?.hold?.(false)}catch{}}},[on]);
   function chooseLang(l){setLang(l);try{localStorage.setItem(DICTAT_IDIOMA_KEY878263,l)}catch{};if(on){stop();setTimeout(()=>start(l),300)}}
@@ -3706,14 +3709,15 @@ function DictatActa878263({value="",onChange,separador=" "}){
     if(!SR){setMsg("Aquest navegador no permet dictar. Fes servir el micròfon del teclat del mòbil.");return}
     if(typeof navigator!=="undefined"&&navigator.onLine===false){setMsg("Sense connexió: el dictat de l’app necessita internet. Fes servir el micròfon del teclat del mòbil (en molts mòbils funciona sense connexió).");return}
     const r=new SR();r.lang=l;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
-    r.onresult=e=>{let fin="",tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0]?.transcript||"";if(e.results[i].isFinal)fin+=s;else tmp+=s}if(fin)append(fin);setInterim(tmp)};
+    // V87.738 · un reconeixedor vell (el que s'atura en tancar i tornar a obrir) ja no escriu ni es torna a engegar
+    r.onresult=e=>{if(recRef.current!==r)return;let fin="",tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0]?.transcript||"";if(e.results[i].isFinal)fin+=s;else tmp+=s}if(fin)append(fin);setInterim(tmp)};
     r.onerror=e=>{
       const m={"not-allowed":"Cal donar permís al micròfon (configuració del navegador).","service-not-allowed":"Cal donar permís al micròfon (configuració del navegador).","network":"Sense connexió: fes servir el micròfon del teclat del mòbil.","audio-capture":"No es troba cap micròfon.","language-not-supported":"Aquest aparell no permet dictar en aquest idioma. Prova l’altre idioma o el micròfon del teclat."}[e.error];
       if(m)setMsg(m);
       if(e.error!=="no-speech"&&e.error!=="aborted")stop();
     };
     // Alguns mòbils aturen el dictat després d'un silenci: es torna a engegar sol mentre estigui actiu.
-    r.onend=()=>{if(wantRef.current){try{r.start()}catch{stop()}}else{setOn(false);setInterim("")}};
+    r.onend=()=>{if(recRef.current!==r)return;if(wantRef.current){try{r.start()}catch{stop()}}else{setOn(false);setInterim("")}};
     recRef.current=r;wantRef.current=true;setMsg("");
     try{r.start();setOn(true)}catch{wantRef.current=false;setMsg("No s’ha pogut engegar el dictat.")}
   }
@@ -15410,7 +15414,57 @@ function PartSheet878349({x,prev=0,lin,treb,onAplica,onTreu,onMesures,close}){
     {lin&&<button type="button" className="secondary treu" onClick={onTreu}>{t("Treure el que s’ha marcat avui")}</button>}
   </div></Modal>;
 }
+// V87.738 · El parte per veu (l'Héctor, 20/12/2026, del comparatiu amb Pillar: «la part de veu»). «Dictar el parte» a dalt del parte: es
+// dicta el dia d'una tirada (cada pausa, una frase) o s'escriu, i a sota surt el que s'ha entès (src/dictatParte.js): les hores de cada
+// persona, la feina de les partides del pressupost (acabada, un % o la quantitat d'avui), el material, les altres despeses i la nota. Cada
+// línia amb la seva casella; la persona i la partida es poden canviar. «Posar-ho al parte» ho afegeix al parte obert (les hores d'una persona
+// que ja hi era es canvien; el material i les despeses s'hi afegeixen; la nota, a continuació).
+function DictaParte878738({part={},ps=[],prev={},treballadors=[],proveidors=[],treb,onPosa,onTorna}){
+  const[txt,setTxt]=useState("");
+  const[fora,setFora]=useState(()=>new Set());
+  const[qui,setQui]=useState({}),[pidSel,setPidSel]=useState({}),[nota,setNota]=useState(null);
+  const tactil=useMemo(()=>{try{return matchMedia("(pointer:coarse)").matches}catch{return false}},[]);
+  const parts=useMemo(()=>ps.map(x=>{const q0=parseNum8770(x.r.q)||0;return {pid:x.pid,codi:x.r.codi,concepte:x.r.concepte,cap:x.r.cap,acabada:q0>0&&(prev[x.pid]||0)>=q0-0.0001}}),[ps,prev]);
+  const r=useMemo(()=>llegirParte(txt,{treballadors:treballadors.map(w=>({id:w.id,nom:w.nom})),partides:parts,proveidors,jornada:jornadaDia878506(part.data||todayISO8743())||8}),[txt,parts,treballadors,proveidors,part.data]);
+  const kH=h=>"h:"+(h.treballadorId||String(h.nom||"").toLowerCase()),kF=f=>"f:"+f.pid,kM=(m,i)=>"m:"+i+":"+m.concepte,kA=(a,i)=>"a:"+i+":"+a.cat;
+  const quiDe=h=>qui[kH(h)]??(h.treballadorId||(h.dubte?"":"nou:"+h.nom));
+  const pidDe=f=>pidSel[kF(f)]||f.pid;
+  const dins=k=>!fora.has(k);
+  const tog=k=>setFora(x=>{const n=new Set(x);if(n.has(k))n.delete(k);else n.add(k);return n});
+  const nota0=nota??r.nota;
+  const hOk=r.hores.filter(h=>dins(kH(h))&&quiDe(h)),fOk=r.feina.filter(f=>dins(kF(f))),mOk=r.material.filter((m,i)=>dins(kM(m,i))),aOk=r.altres.filter((a,i)=>dins(kA(a,i)));
+  const n=hOk.length+fOk.length+mOk.length+aOk.length+(String(nota0||"").trim()?1:0);
+  const nomPart=pid=>{const x=ps.find(y=>y.pid===pid);return x?[x.r.codi,x.r.concepte].filter(Boolean).join(" "):"—"};
+  const queF=f=>{const x=ps.find(y=>y.pid===pidDe(f));const ut=x?.r.ut||x?.r.u||"";return f.mode==="fet"?t("Acabada"):f.mode==="pct"?t("Fet: {p} %",{p:f.val}):t("Avui: +{q}",{q:`${f.val} ${ut}`.trim()})};
+  function posa(){
+    onPosa({hores:hOk.map(h=>{const v=quiDe(h);return v.startsWith("nou:")?{treballadorId:"",nom:v.slice(4),hores:h.hores}:{treballadorId:v,hores:h.hores}}),
+      feina:fOk.map(f=>({pid:pidDe(f),mode:f.mode,val:f.val})),material:mOk,altres:aOk,nota:String(nota0||"").trim()});
+    onTorna();
+  }
+  const fila=(k,cos,extra=null)=><div key={k} className={"dp-l-v878738"+(dins(k)?"":" fora")}><label className="chk"><input type="checkbox" checked={dins(k)} onChange={()=>tog(k)} aria-label={t("Posar-ho al parte")}/></label><div className="dp-c">{cos}{extra}</div></div>;
+  const res=r.hores.length+r.feina.length+r.material.length+r.altres.length;
+  return <PantallaSencera878489 titol={t("Dictar el parte")} sub={fmtAppDate8748(part.data||todayISO8743())} onTorna={onTorna} senseFet className="dicta-parte-v878738"
+    peu={<><button type="button" className="secondary" onClick={onTorna}>{t("Cancel·lar")}</button><button type="button" className="primary posa-v878738" disabled={!n} onClick={posa}>{n?t("Posar-ho al parte ({n})",{n}):t("Posar-ho al parte")}</button></>}>
+    <div className="dp-dicta-v878738">
+      <DictatActa878263 value={txt} onChange={setTxt} separador="; " autoStart={tactil}/>
+      <textarea rows={4} value={txt} onChange={e=>setTxt(e.target.value)} placeholder={t("Ex.: En Joan i en Pere 8 hores. Hem acabat l’alicatat del bany. 10 sacs de morter a 6 euros. Gasoil 40 euros.")} aria-label={t("El que s’ha fet avui")}/>
+    </div>
+    {txt.trim()?<div className="dp-entes-v878738">
+      <h4>{t("Això he entès")}</h4>
+      {r.hores.length>0&&<section className="dp-hores"><h5><Users size={16} aria-hidden="true"/>{t("Personal")}</h5>{r.hores.map(h=>{const k=kH(h),v=quiDe(h);return fila(k,<>
+        <select value={v} onChange={e=>setQui(q=>({...q,[k]:e.target.value}))} aria-label={t("Qui")}>{!v&&<option value="">{t("Tria qui és…")}</option>}{h.nou&&<option value={"nou:"+h.nom}>{t("{nom} (no és a la llista)",{nom:h.nom})}</option>}{treballadors.map(w=><option key={w.id} value={w.id}>{w.nom}</option>)}</select>
+        <b className="xf">{h.hores.replace(/,00$/,"")} h</b></>)})}</section>}
+      {r.feina.length>0&&<section className="dp-feina"><h5><Calculator size={16} aria-hidden="true"/>{t("Feina de les partides")}</h5>{r.feina.map(f=>{const k=kF(f),p=pidDe(f);return fila(k,<>
+        <select value={p} onChange={e=>setPidSel(q=>({...q,[k]:e.target.value}))} aria-label={t("Partida")}>{[...new Set([p,...(f.cand||[])])].map(x=><option key={x} value={x}>{nomPart(x)}</option>)}</select>
+        <b className="xf">{queF(f)}</b></>)})}</section>}
+      {r.material.length>0&&<section className="dp-mat"><h5><Package size={16} aria-hidden="true"/>{t("Material")}</h5>{r.material.map((m,i)=>fila(kM(m,i),<><span className="tt"><b>{m.concepte}</b><small>{[m.q?`${m.q} ${m.ut}`.trim():"",m.proveidor].filter(Boolean).join(" · ")}</small></span>{!treb&&m.import?<b className="xf">{money(parseNum8770(m.import)||0)}</b>:null}</>))}</section>}
+      {r.altres.length>0&&<section className="dp-altres"><h5><Receipt size={16} aria-hidden="true"/>{t("Altres despeses")}</h5>{r.altres.map((a,i)=>fila(kA(a,i),<><span className="tt"><b>{i18nT(a.cat)}</b><small>{[a.concepte,a.proveidor].filter(Boolean).join(" · ")}</small></span>{!treb?<b className="xf">{money(parseNum8770(a.import)||0)}</b>:null}</>))}</section>}
+      <section className="dp-nota"><h5><NotebookPen size={16} aria-hidden="true"/>{t("Nota")}</h5><textarea rows={2} value={nota0} onChange={e=>setNota(e.target.value)} placeholder={res?t("Res més"):""} aria-label={t("Nota del dia")}/></section>
+    </div>:null}
+  </PantallaSencera878489>;
+}
 function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,onCertifica,onTanca,onPreus}){
+  const[dicta738,setDicta738]=useState(false);
   const[sec,setSec]=useState("feina");
   const[cerca,setCerca]=useState("");
   const[filtre,setFiltre]=useState("perfer");
@@ -15475,11 +15529,13 @@ function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,on
       {ex.on&&<label className="px"><span>{t("Preu de l’hora extra (€/h)")}</span><NumIn878584 inputMode="decimal" value={ex.preu||""} disabled={readOnly} placeholder={String(Math.round((costHoraA878340(obraId,w,null)||0)*100)/100).replace(".",",")} onChange={e=>posaExt506(w,{preu:e.target.value})}/></label>}</div>};
   const jornadaOk506=()=>{const mal=(treballadors||[]).filter(w=>{const h=horesDe(w);return h&&!h.extres878506?.on&&diaW506(w).tot>jorn506+0.001});if(!mal.length)return true;
     alert(t("{noms}: passa de la jornada del dia ({j}). Corregeix les hores o marca que són hores extres.",{noms:mal.map(w=>w.nom).join(", "),j:fhMa878348(jorn506)}));return false};
-  const nMat=(part.material||[]).filter(m=>String(m.concepte||"").trim()||parseNum8770(m.import)>0).length;
+  // V87.738 · el material sense les altres despeses (el gasoil no és «1 material»)
+  const nMat=(part.material||[]).filter(m=>!m.altra878555&&(String(m.concepte||"").trim()||parseNum8770(m.import)>0)).length;
+  const nAlt738=(part.material||[]).filter(m=>m.altra878555&&(String(m.concepte||"").trim()||parseNum8770(m.import)>0)).length;
   const costH=(part.hores||[]).reduce((s,h)=>{const w=h.treballadorId?treballadors.find(x=>x.id===h.treballadorId):null;return s+(parseNum8770(h.hores)||0)*costHoraA878340(obraId,w,h)},0);
   const imp=importParte878349(data,part);
   const nFotos=(part.fotos||[]).length;
-  const res=nMarcades+nNoves+(hTot>0?1:0)+nMat+(String(part.nota||"").trim()?1:0)+nFotos;
+  const res=nMarcades+nNoves+(hTot>0?1:0)+nMat+nAlt738+(String(part.nota||"").trim()?1:0)+nFotos;
   // la foto d'un albarà: va a Despeses amb la despesa del material (mateix id) i, si hi ha IA, se n'omplen les dades
   async function fotoAlbara483(file){
     const mid="m-"+Date.now();let src="";
@@ -15493,6 +15549,27 @@ function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,on
     catch(e){console.warn(e)}finally{setLlegint483(false)}
   }
   const proveidors=useMemo(()=>[...new Set(readAlbarans878259().map(a=>String(a.proveidor||"").trim()).filter(Boolean))].slice(0,80),[]);
+  // V87.738 · el que s'ha dictat, al parte
+  function posaDictat738(sel){
+    const ara=Date.now(),mi=s=>String(s||"").trim().toLowerCase();
+    setPart(p=>{
+      let hs=[...(p.hores||[])];
+      sel.hores.forEach((h,i)=>{
+        const w=h.treballadorId?treballadors.find(x=>x.id===h.treballadorId):null;
+        if(w){const ant=hs.find(x=>x.treballadorId===w.id);hs=hs.filter(x=>x.treballadorId!==w.id);hs.push({id:"h-"+w.id,treballadorId:w.id,nom:w.nom,categoria:w.ofici||"",hores:h.hores,...(ant?.extres878506?{extres878506:ant.extres878506}:{})});return}
+        const ant=hs.find(x=>!x.treballadorId&&mi(x.nom)===mi(h.nom));
+        if(ant)hs=hs.map(x=>x===ant?{...x,hores:h.hores}:x);else hs.push({id:"h-"+ara+"-"+i,treballadorId:"",nom:h.nom,categoria:"",hores:h.hores});
+      });
+      let lin=[...(p.linies||[])];
+      sel.feina.forEach(f=>{const x=ps.find(y=>y.pid===f.pid);if(!x)return;const q0=q0De(x),pv=prev[x.pid]||0,v=parseNum8770(f.val)||0;
+        const feta=f.mode==="fet"?q0:f.mode==="pct"?q0*v/100:pv+v;lin=[...lin.filter(l=>l.pid!==x.pid),{pid:x.pid,mode:f.mode==="avui"?"avui":f.mode,val:f.mode==="fet"?"":f.val,feta:Math.round(feta*10000)/10000}]});
+      const mat=[...(p.material||[]),
+        ...sel.material.map((m,i)=>({id:"m-"+ara+"-"+i,concepte:m.concepte,q:m.q,ut:m.ut,pu:m.pu,proveidor:m.proveidor,import:m.import})),
+        ...sel.altres.map((a,i)=>({id:"m-"+ara+"-a"+i,altra878555:true,tipus:"Altres",cat878555:a.cat,concepte:a.concepte,proveidor:a.proveidor,import:a.import}))];
+      const nota=sel.nota?[String(p.nota||"").trim(),sel.nota].filter(Boolean).join("\n"):p.nota;
+      return {...p,hores:hs,linies:lin,material:mat,nota};
+    });
+  }
   // V87.489 · El parte en targetes (l'Héctor: «fes-la amb targetes desplegables… i en entrar a alguna d'elles, pantalla sencera i botó
   // tornar»): Personal · Material · Nota i fotos · Feina per partides; cada una s'obre a pantalla sencera (a l'ordinador, un plafó al mig).
   // Les proves d'abans posen «parte-blocs-prova-v878489» i hi troben els blocs de sempre.
@@ -15594,7 +15671,7 @@ function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,on
   const fpN494=fpObert?(part.noves||[]).find(n=>n.id===fpObert):null;
   const cartes489=[
     {k:"personal",tt:t("Personal"),ico:<Users size={22} aria-hidden="true"/>,xf:hTot>0?fhMa878348(hTot):"",cos:secPersonal},
-    {k:"material",tt:t("Material"),ico:<Package size={22} aria-hidden="true"/>,xf:nMat?(nMat===1?t("1 material"):t("{n} materials",{n:nMat})):"",cos:secMaterial},
+    {k:"material",tt:t("Material"),ico:<Package size={22} aria-hidden="true"/>,xf:[nMat?(nMat===1?t("1 material"):t("{n} materials",{n:nMat})):"",nAlt738?(nAlt738===1?t("1 despesa"):t("{n} despeses",{n:nAlt738})):""].filter(Boolean).join(" · "),cos:<>{secMaterial}{secAltres}</>},
     {k:"nota",tt:t("Nota i fotos"),ico:<NotebookPen size={22} aria-hidden="true"/>,xf:[String(part.nota||"").trim()?t("nota"):"",nFotos?(nFotos===1?t("1 foto"):t("{n} fotos",{n:nFotos})):""].filter(Boolean).join(" · "),cos:secNota},
     {k:"feina",tt:ps.length>0?t("Feina feta per partides"):t("Feina fora de pressupost"),ico:<Calculator size={22} aria-hidden="true"/>,xf:nMarcades+nNoves?(nMarcades+nNoves===1?t("1 marcada avui"):t("{n} marcades avui",{n:nMarcades+nNoves})):"",cos:cosFeina}
   ];
@@ -15605,6 +15682,8 @@ function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,on
       <label><span>{t("Dia")}</span><input type="date" value={part.data||""} onChange={e=>setPart(p=>({...p,data:e.target.value}))}/></label>
       <label><span>{t("Qui el fa")}</span><input list="partes-qui-v878349" value={part.qui||""} onChange={e=>setPart(p=>({...p,qui:e.target.value}))} placeholder={t("Encarregat")}/><datalist id="partes-qui-v878349">{treballadors.map(w=><option key={w.id} value={w.nom}/>)}</datalist></label>
     </div>
+    {!readOnly&&<button type="button" className="pe-dicta-v878738" onClick={()=>setDicta738(true)}><span className="ico"><Mic size={22} aria-hidden="true"/></span><span className="tt"><b>{t("Dictar el parte")}</b><small>{t("Hores, feina, material i despeses")}</small></span><ChevronRight size={20} className="chev" aria-hidden="true"/></button>}
+    {dicta738&&<DictaParte878738 part={part} ps={ps} prev={prev} treballadors={treballadors} proveidors={proveidors} treb={treb} onPosa={posaDictat738} onTorna={()=>setDicta738(false)}/>}
     {blocs489?<>{secPersonal}{secMaterial}{secAltres}{secNota}    {<details className="pe-feina-v878483" open={feinaOberta}><summary onClick={e=>{e.preventDefault();setFeinaOberta(v=>!v)}}><Calculator size={18} aria-hidden="true"/><span className="t"><b>{t("Feina feta per partides")}</b>{nMarcades+nNoves?<small>{nMarcades+nNoves===1?t("1 marcada avui"):t("{n} marcades avui",{n:nMarcades+nNoves})}</small>:<small>{t("Opcional: el que s’ha avançat del pressupost")}</small>}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary>{cosFeina}
     </details>}</>
     :<div className="pe-cartes-v878489">{cartes489.map(c=><button type="button" key={c.k} className={"pe-carta-v878489 "+c.k+(c.xf?" ple":"")} onClick={()=>setObert489(c.k)}><span className="ico">{c.ico}</span><span className="tt">{c.tt}</span>{c.xf?<span className="xf">{c.xf}</span>:null}<ChevronRight size={20} className="chev" aria-hidden="true"/></button>)}</div>}
@@ -15612,7 +15691,7 @@ function ParteEditor878349({data={},obraId,part,setPart,treb,readOnly,onDesar,on
     {fpN494&&<FPPantalla878494 n={fpN494} d={data} gs={gs} treb={treb} treballadors={treballadors} posa={patch=>posaNova(fpN494.id,patch)} treu={()=>{treuNova(fpN494.id);setFpObert(null)}} onPreus={onPreus} onTorna={()=>setFpObert(null)}/>}
 
     <div className="pe-peu">
-      <span className="resum">{res?<>{t("Avui:")} <b>{[nMarcades?(nMarcades===1?t("1 partida"):t("{n} partides",{n:nMarcades})):"",nNoves?t("{n} fora de pressupost",{n:nNoves}):"",hTot?fhMa878348(hTot):"",nMat?(nMat===1?t("1 material"):t("{n} materials",{n:nMat})):"",String(part.nota||"").trim()?t("nota"):"",nFotos?(nFotos===1?t("1 foto"):t("{n} fotos",{n:nFotos})):""].filter(Boolean).join(" · ")}</b>{!treb&&imp?<b> · {txtImpParte878697(impFasesParte878697(data,part))}</b>:null}</>:t("Encara no has posat res.")}</span>
+      <span className="resum">{res?<>{t("Avui:")} <b>{[nMarcades?(nMarcades===1?t("1 partida"):t("{n} partides",{n:nMarcades})):"",nNoves?t("{n} fora de pressupost",{n:nNoves}):"",hTot?fhMa878348(hTot):"",nMat?(nMat===1?t("1 material"):t("{n} materials",{n:nMat})):"",nAlt738?(nAlt738===1?t("1 despesa"):t("{n} despeses",{n:nAlt738})):"",String(part.nota||"").trim()?t("nota"):"",nFotos?(nFotos===1?t("1 foto"):t("{n} fotos",{n:nFotos})):""].filter(Boolean).join(" · ")}</b>{!treb&&imp?<b> · {txtImpParte878697(impFasesParte878697(data,part))}</b>:null}</>:t("Encara no has posat res.")}</span>
       <div className="bts">
         <button type="button" className="secondary cancel" onClick={onTanca}><b>{t("Cancel·lar")}</b></button>
         {certificat?<button type="button" className="primary ok" onClick={onCertifica}><b>{t("Guardar canvis")}</b><small>{t("I posar al dia la certificació")}</small></button>:<>
@@ -26176,7 +26255,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.737",
+    app_version:"87.738",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

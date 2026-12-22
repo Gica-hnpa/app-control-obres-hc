@@ -49,6 +49,7 @@ Només pàgines públiques (web, condicions, premsa, Trustpilot); cap compte ni 
 
 1. **Simplicitat del missatge i de les pantalles:** quatre blocs clars; a G3C hi ha molt i es nota (l'Héctor: «caòtic»).
 2. **L'obra sense app:** parte i albarà per WhatsApp o nota de veu (ja és a la llista d'espera del full de ruta).
+   **V87.738:** el parte per veu dins l'app («Dictar el parte»: hores, partides, material, despeses i nota). Falta WhatsApp (servidor).
 3. **IA de lectura:** existeix (`aco-ia`), però gairebé no s'ha provat de debò, i el crèdit d'Anthropic caduca el 19/12/2026.
 4. **Previsió de caixa a 30, 60 i 90 dies** a Caixa i bancs (avui hi ha «Previsió», però no aquest calendari).
 5. **Factures rebudes per correu:** una adreça on reenviar-les.

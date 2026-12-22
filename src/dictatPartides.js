@@ -104,3 +104,6 @@ export function llegirDictat(text = "") {
   });
   return trossos.map(partidaDe).filter(Boolean);
 }
+
+// V87.738 · per al parte per veu (src/dictatParte.js)
+export { numeroA, neteja, sense };
