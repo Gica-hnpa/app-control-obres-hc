@@ -1,0 +1,21 @@
+/* V87.741 · Comptabilitat i dades reals fora del programa */
+
+/* Llibreria de preus a l'ordinador: el primer desplegable («Tota la llibreria validada (241)») sortia tallat a 1440 px; ara les columnes
+   són prou amples perquè hi càpiga (en una fila n'hi caben quatre i la resta passa a la de sota) */
+html body .library-primary-filters-v87230.library-primary-filters-v878240{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+/* Facturació al mòbil: el menú «Opcions» d'una factura s'obria per sota de la fila següent i el seu botó tapava l'última opció («Anul·lar»);
+   la fila amb el menú obert passa per damunt de les altres */
+html:root:root body details.action-menu-v87213[open]{z-index:60}
+/* el botó «Opcions» de la fila de sota també és a 40: la fila del menú obert ha d’anar per sobre (61) */
+html:root:root body :is(.fe-row,.fila-v878348):has(details.action-menu-v87213[open]){position:relative;z-index:61}
+
+/* Despeses: la retenció d'IRPF sota el total (base + IVA − retenció = total), com a la Facturació del tècnic */
+html body .fila-v878348 .imp.tot .ret-v878420{display:block;font:500 12px var(--app-font);font-style:normal;color:var(--co-ink-3,#5F7075);white-space:nowrap}
+
+/* Despeses a les pantalles de 761 a 1279 px (iPad, portàtil petit amb el menú al costat): les columnes fixes no hi cabien (782 px en 718) i el
+   proveïdor quedava a 0 px, sense nom i amb «Per pagar» damunt de la base. Aquí no hi surt la data d'entrada (es veu a «Editar») */
+@media (min-width:761px) and (max-width:1279px){
+  html body :not(.taula-meva-v878375)>.cap-v878348,html body .fila-v878348:not(.meva-v878375)>.l{grid-template-columns:28px minmax(110px,.5fr) 84px minmax(0,1.6fr) minmax(92px,.35fr) minmax(76px,.3fr) minmax(100px,.35fr) 32px}
+  html body :not(.taula-meva-v878375)>.cap-v878348>span:nth-child(4),html body .fila-v878348:not(.meva-v878375)>.l>.dt.ent{display:none}
+}

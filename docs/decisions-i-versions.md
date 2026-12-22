@@ -6617,3 +6617,51 @@ llegir: factures, despeses, caixa i bancs de l'Héctor, Brava, Socoterm, Oriol i
   el temps de cada PDF. `v739test` al llistat nou (cert. 4 de Verbania: només les d'aquella certificació). `v711`–`v714` amb la còpia de Brava
   d'abans del 16–18/12 (Brava va posar igual i renumerar les 11.18–11.20 de Llafranc); `v712`/`v713` busquen «Editar» i «Guardar canvis» també a la
   barra fixa de baix del mòbil (V87.732: la prova ja fallava amb la V87.739).
+
+### V87.741 · Dades reals fora del programa i Comptabilitat a fons (22/12/2026)
+
+L'Héctor, 22/12: «auditoria de la part de comptabilitat» i, després de l'informe de l'app, «Sí, comença-la quan acabi el repàs». Auditoria
+amb les còpies del núvol del 22/12 (només llegir; guions a la carpeta de treball de la sessió, amb noms de clients, que no es pugen).
+
+- **Dades reals fora del programa públic.** El programa (el JS que es baixa abans d'entrar) portava dades de clients de quan l'app era només de
+  l'Héctor: la fitxa de Socoterm (NIF, contacte i correu), Brava i COPROCAT com a clients d'exemple, la recuperació de juliol de DAVID FUSTER
+  (`economicRecoveryV87214.js`, `certificationRecoveryV87215.js`, esborrats), les obres d'exemple `clients0`/`obres0`/`partidesMaricel` (CP EDIFICI
+  MARICEL amb el NIF), dues tasques d'exemple de Maricel al tauler d'avisos vell, l'agent «Héctor Cubero» amb el correu del despatx a les obres
+  de tots els comptes, els correus dels comptes de la prova pilot (`PILOT878543`) i `SHARE_SUGGEST878259` (sense fer servir des de la V87.674,
+  no surt a ningú). Ara: l'agent de l'Héctor i el «Tècnic / despatx» de l'acta, només al compte `hector` (els altres, el nom de la seva empresa);
+  els comptes pilot del banc comú es reconeixen per una empremta (`PILOT_H878741`, FNV) i es busquen a `aco_paquets_llista()`; el logo de
+  Socoterm és un arxiu a part (`logoSocoterm878741.js`) que només es carrega al compte de l'Héctor; els exemples dels camps són inventats («Ex.
+  Joan Serra Puig», «Ex. Construccions Exemple SL»…). Queda al programa el portal intern `client_socoterm` (nom del client, sense dades) i les
+  contrasenyes velles `0000`/`1919`/`socoterm` (només per reconèixer-les i demanar-ne una de nova). Les dades del núvol no canvien.
+- **Retenció d'IRPF a les despeses.** Les 9 factures de l'Héctor a Brava (F2026-00002 … 00040, base 11.600 €) porten un 15 % de retenció: l'app
+  hi posava d'IVA el total menys la base (60 € en lloc de 210 € cada una) i la retenció no sortia enlloc; el paquet del 4t trimestre (14/12)
+  hi portava la F2026-00035 i la 00040. Ara la retenció es troba sola (15, 7, 19 o 1 % si base + IVA − retenció = total), es pot escriure
+  («Retenció IRPF %»; el total es diu «Total a pagar»), surt sota el total de la fila («retenció −150,00 €») i a l'Excel de la gestoria hi ha
+  «Retenció %» i «Retenció». Si l'import de l'IVA no quadra amb el % (factures amb suplidos, IVA mixt), l'Excel hi posa «Diversos».
+- **Despesa entrada dues vegades**: les sumes en compten una (`noCompten878741`: les cobertes per una factura i la segona de cada parella de
+  `repetidesIds878740`): Despeses, Per pagar, banc, paquet de la gestoria, Rendiment de l'obra i de l'empresa. A la llista surten totes dues amb
+  «Entrada dues vegades». A Brava, la factura 23 d'HORTAL RETURN: el 1r trimestre de la gestoria passa de 23.779,00 € a 20.599,10 € d'IVA i el cost
+  de CALA ROVIRA baixa 15.142,40 €.
+- **Paquet de la gestoria del tècnic** (també amb gestió): només les seves despeses, com Caixa (V87.639). Al de l'Héctor del 2026 hi anaven el
+  material de CALA ROVIRA i un albarà de DAVID FUSTER (4.055,24 €); ara 56,40 €.
+- **Avisos de cobrament de l'Inici = Caixa «Per cobrar»** (`cobraAqui878741`): les factures de l'obra, només la constructora; els honoraris, el
+  tècnic i no en obres compartides. L'Inici de l'Héctor demanava cobrar la F2026-027 i la 028 de Brava (50.610,44 €) i Caixa deia 0 €.
+- **Rendiment amb els acords i les rebaixes** (`certNet878741`): de cada certificació, la base de la factura si n'hi ha i, si no, la de la
+  proforma (abans, el màxim entre tot el certificat i tot el facturat, i l'acord no restava res). Brava 2026: ingressos de 991.744,24 € a
+  927.852,25 € (DAVID FUSTER −30.000 €, Verbania −33.892 €). També el gràfic per mesos.
+- **Llistats de factures**: les pendents ja no surten «cobrades avui» (la data de cobrament buida es convertia en la d'avui: a Socoterm,
+  el llistat de desembre deia 44.091,52 € cobrats i eren 38.523,32 €).
+- **Facturació del tècnic**: una factura amb data de cobrament compta com a cobrada, com a Caixa. La targeta de Facturació de l'obra arrodoneix
+  cada factura abans de sumar (DAVID FUSTER: 643.987,94 € a l'obra i 643.987,95 € a Facturació).
+- **Fer factura i Factura directa**: sense NIF del client, pregunta «Fer-la igualment?» i marca el camp en vermell (a Cala Rovira hi ha 8
+  factures sense NIF); si la data és anterior a la d'una factura de la mateixa sèrie amb un número més baix, també pregunta (la F2025-033 és
+  del 25/11/2025 i la F2025-032, del 23/12/2025).
+- **Pantalles**: Despeses de 761 a 1.279 px sense la data d'entrada (el proveïdor quedava a 0 px i «Per pagar» damunt de la base); Llibreria de
+  preus amb el desplegable sencer a 1.440 px; al mòbil, el menú «Opcions» d'una factura ja no queda tapat per la fila següent («Anul·lar»).
+- **Per decidir o per mirar (no fet)**: el material dels partes no va al paquet de la gestoria ni a «Per pagar» (Socoterm 2026: 47 despeses,
+  3.949,63 € de base); les factures de VeriFactu no entrarien a la gestoria ni a Caixa (no passa: VeriFactu ATURAT); KMAG 009933, 008852 i 005919
+  i ARIÑO OIL amb el total més petit que la base (lectura del PDF); números de factura que falten a les sèries F2026 i F2025 (fetes fora de l'app?).
+- Prova nova: `v741test` (18, sense navegador: treu les funcions d'App.jsx i les passa amb un localStorage fals).
+- Repàs abans de publicar (22/12): `repas411` dels 4 comptes (demo-tecnic, demo-constructor, demo-gestio, hector) a l'ordinador i al mòbil, 410
+  pantalles: només 1 problema, el menú «Opcions» de les factures de l'Héctor al mòbil («Anul·lar» tapat pel botó de la fila de sota, que també
+  és a z-index 40); la fila del menú obert passa a 61. `repas6761` a 360 px en castellà, els 4 comptes: 0 problemes.
