@@ -26,9 +26,9 @@ import {llegirDictat} from "./dictatPartides.js";
 import {llegirParte} from "./dictatParte.js";
 import {cercaOk as cercaOk878470,dataIso as dataIso878470} from "./cercaLlistes.js";
 import {capsRepetits,ajuntaCaps} from "./capsRepetits.js";
-import {esNorma43,llegirNorma43,llegirFilesBanc,candidats as candidatsBanc,aparellaSols as aparellaSolsBanc,saldoCompte as saldoCompteBanc,clauApunt as clauApuntBanc} from "./bancs.js";
+import {esNorma43,llegirNorma43,llegirFilesBanc,candidats as candidatsBanc,aparellaSols as aparellaSolsBanc,saldoCompte as saldoCompteBanc,clauApunt as clauApuntBanc,MOVS as MOVS878743,movPerK as movPerK878743,clauText as clauTextBanc,proposta as propostaBanc,fetsSols as fetsSolsBanc,fixosDelBanc} from "./bancs.js";
 import {fesZip,nomNet} from "./zip.js";
-import {previsio as previsioCaixa,previsioMesos as previsioMesosCaixa,grupData as grupDataCaixa,dilluns as dillunsCaixa} from "./caixa.js";
+import {previsio as previsioCaixa,previsioMesos as previsioMesosCaixa,grupData as grupDataCaixa,dilluns as dillunsCaixa,previsioLinia as previsioLiniaCaixa} from "./caixa.js";
 import {iaCridable,iaActiva,iaSabuda,iaQuota,iaCrida,arxiuDeDataUrl,arxiuDeFitxer,partidesDeIa,pressupostDeIa,despesaDeIa,albaransDeFactura,reglesPartides} from "./iaObra.js";
 import {compara as comparaInicial878412,importLinia} from "./pressupostInicial.js";
 import {perFamilies as perFamilies878456,perCategories as perCategories878456} from "./familiesRecursos.js";
@@ -56,7 +56,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.742";
+const APP_VERSION878264="87.743";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -3652,7 +3652,7 @@ function useAvisos878520(){
 function obreAvis878520(a,st){
   if(a.k==="contrasenya"){window.__acoAjustosBloc878742="usuaris";try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Configuració"}}))}catch{}return true}
   if(a.k==="espai"){window.__acoAjustosEstat878646=true;try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Configuració"}}))}catch{}return true}
-  if(a.k==="pagar"||a.k==="pagar-set"||a.k==="caixa"){obreCaixa878521(a.vista);return true}
+  if(a.k==="pagar"||a.k==="pagar-set"||a.k==="caixa"||a.k==="extracte"){obreCaixa878521(a.vista);return true}
   if(a.k==="dge"){window.__acoRendDGE878564=true;try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Rendiment empresa"}}))}catch{}return true}
   if(a.k==="contactes-nous"){try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Clients"}}))}catch{}return true}
   if(a.k==="fitx-no"){window.__acoCHVista878523="fitxatge";try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Traça"}}))}catch{}return true}
@@ -7885,7 +7885,7 @@ function TriaObraAccio878484({accio,obres=[],clients=[],close,tria}){
 // d'un, i els apunts com un programa de comptabilitat de gestoria»). Comptes bancaris i els seus apunts (importats de l'extracte del banc: Norma 43 o
 // CSV/Excel), aparellats amb les factures emeses (cobrament) i les despeses (pagament), i el saldo previst. Es desa al compte (aco_bancs_v878514).
 const BANCS_KEY878514="aco_bancs_v878514";
-function llegeixBancs878514(){const v=lsJson8779(BANCS_KEY878514,null)||{};return {comptes:Array.isArray(v.comptes)?v.comptes:[],apunts:Array.isArray(v.apunts)?v.apunts:[]}}
+function llegeixBancs878514(){const v=lsJson8779(BANCS_KEY878514,null)||{};return {...v,comptes:Array.isArray(v.comptes)?v.comptes:[],apunts:Array.isArray(v.apunts)?v.apunts:[],regles743:Array.isArray(v.regles743)?v.regles743:[]}}
 function desaBancs878514(b){lsSet8779(BANCS_KEY878514,JSON.stringify(b));try{window.dispatchEvent(new Event("aco-bancs-changed"))}catch{}}
 function docsBanc878514(obres=[],odata={}){
   const nom=new Map((obres||[]).map(o=>[String(o.id),o.nom||""]));const factures=[],despeses=[];
@@ -7896,83 +7896,162 @@ function docsBanc878514(obres=[],odata={}){
   for(const a of albs){if((a.pagada878514&&!(a.pagada878514.manual&&!a.pagada878514.apunt))||coberts[a.id])continue;const tot=despesaTotal878311(a);if(!(tot>0))continue;despeses.push({clau:`d:${a.id}`,id:a.id,numero:a.numero||"",data:isoData878292(a.data),total:tot,obra:nom.get(String(a.obraId))||"",qui:a.proveidor||""})}
   return {factures,despeses};
 }
+// V87.743 · Caixa i bancs, fase 1 (l'Héctor, 23/12/2026: «Sí, fes la fase 1» de la proposta del 22/12 amb maquetes). En importar l'extracte,
+// l'app aparella sola el que és segur (una regla apresa, un sol document amb el mateix import que cap altre moviment vol, o una comissió del
+// banc): «Fets sols» amb «Desfer». La resta va a «Per revisar», amb una proposta («✓ Sí» / «Canviar») o un desplegable (factures, despeses,
+// provisió de fons d'una obra i els tipus sense factura: Nòmines, Seguretat Social, Impostos, Comissions del banc, Préstec, Traspàs entre
+// comptes). Quan s'accepta un tipus, s'aprèn pel text del banc (regles743) i la propera vegada es fa sol. Fora el quadre de quatre xifres
+// (el saldo, per cobrar i el previst ja són a les rajoles), «Sense document» a cada moviment i «Aparellar N apunts».
+function etAparellat878743(p){if(!p)return "";if(p.tipus==="cap")return t("Sense document");if(p.tipus==="mov"){const m=movPerK878743(p.mov);return [m?t(m.nom):"",p.obra].filter(Boolean).join(" · ")}
+  return [p.numero||(p.tipus==="factura"?t("Factura"):t("Despesa")),p.qui,p.obra].filter(Boolean).join(" · ")}
+function marcaDoc878743(apunt,doc,extra={}){
+  if(doc.tipus==="factura")window.__acoPatchFactura878496?.(doc.obraId,doc.camp,doc.id,doc.camp==="facturesTecnic"?{estat:"Cobrada",dataCobrament:apunt.data}:{cobrada:true,dataCobrament:apunt.data});
+  else writeAlbarans878259(readAlbarans878259().map(x=>x.id===doc.id?{...x,pagada878514:{data:apunt.data,apunt:apunt.id}}:x));
+  return {...apunt,aparellat:{tipus:doc.tipus,clau:doc.clau,numero:doc.numero,obra:doc.obra,qui:doc.qui,obraId:doc.obraId||"",camp:doc.camp||"",id:doc.id,at:new Date().toISOString(),...extra}};
+}
+function desfesApunt878743(a){const p=a?.aparellat;if(!p)return a;
+  if(p.tipus==="factura"&&p.obraId)window.__acoPatchFactura878496?.(p.obraId,p.camp,p.id,p.camp==="facturesTecnic"?{estat:"Pendent",dataCobrament:""}:{cobrada:false,dataCobrament:""});
+  if(p.tipus==="despesa")writeAlbarans878259(readAlbarans878259().map(x=>x.id===p.id?(({pagada878514,...r})=>r)(x):x));
+  const {aparellat,...r}=a;return r}
+// fins a quin dia arriba l'últim extracte d'un compte (Norma 43: el dia final del fitxer; Excel o CSV: el dia que s'ha importat; els d'abans de la V87.743, l'últim moviment)
+function dataExtracte878743(c,apunts=[]){const e=c?.extracte743;if(e)return e.n43?(e.fins||e.at||""):(e.at||e.fins||"");return apunts.filter(a=>a.compte===c?.id).reduce((m,a)=>String(a.data||"")>m?String(a.data):m,"")}
+const money0878743=v=>money(Math.round(+v||0)).replace(/,\d\d(\s*€)$/,"$1");
+function SelMov878743({a,docs,usats,obres=[],provisio=false,onTria,onCancel}){
+  const pos=a.import>0,imp=Math.abs(a.import),ob=diuObra878326();
+  const llista=(pos?docs.factures.map(f=>({...f,tipus:"factura"})):docs.despeses.map(f=>({...f,tipus:"despesa"}))).filter(x=>!usats.has(x.clau)).sort((x,y)=>Math.abs(x.total-imp)-Math.abs(y.total-imp)).slice(0,30);
+  const tipus=MOVS878743.filter(m=>!m.obra&&(!m.signe||(m.signe<0?!pos:pos)));
+  return <span className="sel-v878743"><select autoFocus={!!onCancel} aria-label={t("Triar")} value="" onChange={e=>onTria(e.target.value)}>
+    <option value="">{provisio?(ob?t("Triar l’obra…"):t("Triar l’expedient…")):t("Triar…")}</option>
+    {pos&&obres.length>0&&<optgroup label={ob?t("Provisió de fons de l’obra"):t("Provisió de fons de l’expedient")}>{obres.map(o=><option key={o.id} value={"prov:"+o.id}>{[codiCurt878270(o),o.nom].filter(Boolean).join(" · ")}</option>)}</optgroup>}
+    {llista.length>0&&<optgroup label={pos?t("Factures per cobrar"):t("Despeses per pagar")}>{llista.map(x=><option key={x.clau} value={"doc:"+x.clau}>{[x.numero||t("Sense número"),x.qui,money(x.total)].filter(Boolean).join(" · ")}</option>)}</optgroup>}
+    <optgroup label={t("Sense factura")}>{tipus.map(m=><option key={m.k} value={"mov:"+m.k}>{t(m.nom)}</option>)}<option value="cap">{t("Sense document")}</option></optgroup>
+  </select>{onCancel&&<button type="button" className="link" onClick={onCancel}>{t("Cancel·lar")}</button>}</span>;
+}
+// «Cada mes pagues…»: els pagaments que es repeteixen al banc, per posar-los a la previsió (Sí / No). A Banc i a la previsió.
+function SugFixos878743(){
+  const[tick,setTick]=useState(0);
+  useEffect(()=>{const h=()=>setTick(x=>x+1);const ev=["aco-bancs-changed","aco-caixa-changed"];ev.forEach(e=>window.addEventListener(e,h));return()=>ev.forEach(e=>window.removeEventListener(e,h))},[]);
+  const s=useMemo(()=>{const b=llegeixBancs878514(),c=llegeixCaixa878521();return fixosDelBanc(b.apunts,{avui:todayISO8743(),fixos:c.fixos,no:c.noFix743||[],regles:b.regles743||[]})},[tick]);
+  if(!s.length)return null;
+  const nom=f=>f.mov?t(f.concepte):f.concepte;
+  const txt=s.map(f=>t("{c} (≈ {i} el dia {d})",{c:nom(f),i:money0878743(f.import),d:f.dia}));
+  const l=txt.length===1?txt[0]:t("{a} i {b}",{a:txt.slice(0,-1).join(", "),b:txt[txt.length-1]});
+  const si=()=>{const c=llegeixCaixa878521(),des=mesLocal878360(),st=Date.now().toString(36);desaCaixa878521({...c,fixos:[...c.fixos,...s.map((f,i)=>({id:"fx-"+st+i,concepte:nom(f),import:f.import,dia:f.dia,cada:1,des,fins:"",clau743:f.clau}))]})};
+  const no=()=>{const c=llegeixCaixa878521();desaCaixa878521({...c,noFix743:[...new Set([...(c.noFix743||[]),...s.map(f=>f.clau)])]})};
+  return <div className="sug-fix-v878743" role="status"><Repeat size={17} aria-hidden="true"/><p>{t("Cada mes pagues: {l}. Posar-ho a la previsió?",{l})}</p><div className="bt"><button type="button" className="primary" onClick={si}>{t("Sí")}</button><button type="button" className="secondary" onClick={no}>{t("No")}</button></div></div>;
+}
 function Bancs878514({obres=[],odata={},openObraTab}){
   const[b,setB]=useState(llegeixBancs878514);
   useEffect(()=>{const h=()=>setB(llegeixBancs878514());window.addEventListener("aco-bancs-changed",h);window.addEventListener("aco-albarans-changed",h);return()=>{window.removeEventListener("aco-bancs-changed",h);window.removeEventListener("aco-albarans-changed",h)}},[]);
   const desa=n=>{desaBancs878514(n);setB(n)};
-  const[nou,setNou]=useState(null);const[csv,setCsv]=useState(null);const[msg,setMsg]=useState("");const[nomes,setNomes]=useState("per");const[veure,setVeure]=useState(60);
+  const[nou,setNou]=useState(null);const[csv,setCsv]=useState(null);const[msg,setMsg]=useState("");const[veure,setVeure]=useState(60);const[veureR,setVeureR]=useState(40);
+  const[canvia,setCanvia]=useState("");const[veureSols,setVeureSols]=useState(false);
   const docs=useMemo(()=>docsBanc878514(obres,odata),[obres,odata,b]);
   const usats=useMemo(()=>new Set(b.apunts.filter(a=>a.aparellat?.clau).map(a=>a.aparellat.clau)),[b]);
-  const saldos=b.comptes.map(c=>saldoCompteBanc(c,b.apunts));const saldo=saldos.reduce((x,y)=>x+y,0);
-  const perCobrar=docs.factures.reduce((x,f)=>x+f.total,0);
-  const perAparellar=b.apunts.filter(a=>!a.aparellat).length;
-  const auto=useMemo(()=>aparellaSolsBanc(b.apunts,{...docs,usats:[...usats]}),[b,docs,usats]);
-  function marca(apunt,doc){
-    if(doc.tipus==="factura")window.__acoPatchFactura878496?.(doc.obraId,doc.camp,doc.id,doc.camp==="facturesTecnic"?{estat:"Cobrada",dataCobrament:apunt.data}:{cobrada:true,dataCobrament:apunt.data});
-    else writeAlbarans878259(readAlbarans878259().map(x=>x.id===doc.id?{...x,pagada878514:{data:apunt.data,apunt:apunt.id}}:x));
-    return {...apunt,aparellat:{tipus:doc.tipus,clau:doc.clau,numero:doc.numero,obra:doc.obra,qui:doc.qui,obraId:doc.obraId||"",camp:doc.camp||"",id:doc.id,at:new Date().toISOString()}};
-  }
-  const aparella=(apunt,doc)=>desa({...b,apunts:b.apunts.map(a=>a.id===apunt.id?marca(a,doc):a)});
-  const aparellaTots=()=>{const m=new Map(auto.map(x=>[x.apunt,x.doc]));desa({...b,apunts:b.apunts.map(a=>m.has(a.id)?marca(a,m.get(a.id)):a)});setMsg(auto.length===1?t("1 apunt aparellat."):t("{n} apunts aparellats.",{n:auto.length}))};
-  const desfes=apunt=>{const p=apunt.aparellat;if(!p)return;
-    if(p.tipus==="factura"&&p.obraId)window.__acoPatchFactura878496?.(p.obraId,p.camp,p.id,p.camp==="facturesTecnic"?{estat:"Pendent",dataCobrament:""}:{cobrada:false,dataCobrament:""});
-    if(p.tipus==="despesa")writeAlbarans878259(readAlbarans878259().map(x=>x.id===p.id?(({pagada878514,...r})=>r)(x):x));
-    desa({...b,apunts:b.apunts.map(a=>a.id===apunt.id?(({aparellat,...r})=>r)(a):a)})};
-  const senseDoc=apunt=>desa({...b,apunts:b.apunts.map(a=>a.id===apunt.id?{...a,aparellat:{tipus:"cap",at:new Date().toISOString()}}:a)});
-  // importar: Norma 43 (un o diversos comptes) o CSV/Excel (a un compte)
-  const afegeixApunts=(bb,compteId,llista,arxiu)=>{const ja=new Set(bb.apunts.filter(a=>a.compte===compteId).map(clauApuntBanc));const st=Date.now().toString(36);let n=0;
-    const nous=llista.filter(a=>{const k=clauApuntBanc(a);if(ja.has(k))return false;ja.add(k);return true}).map((a,i)=>{n++;return {...a,id:`ap-${st}-${i}`,compte:compteId,arxiu}});
-    return [{...bb,apunts:[...bb.apunts,...nous]},n]};
+  const regles=b.regles743||[];
+  const avui=todayISO8743(),multi=b.comptes.length>1;
+  const saldos=b.comptes.map(c=>saldoCompteBanc(c,b.apunts));
+  const nomCompte=id=>b.comptes.find(c=>c.id===id)?.nom||"";
+  const perRevisar=useMemo(()=>b.apunts.filter(a=>!a.aparellat).sort((x,y)=>String(y.data).localeCompare(String(x.data))),[b]);
+  const obresSel=useMemo(()=>(obres||[]).filter(o=>o?.id&&!o.amagada&&!o.compartida).sort((x,y)=>(isExpedientOpen878136(y.estat)?1:0)-(isExpedientOpen878136(x.estat)?1:0)||String(y.lastWorkedAt||y.updatedAt||"").localeCompare(String(x.lastWorkedAt||x.updatedAt||""))).slice(0,80),[obres]);
+  const posa=(apunt,ap)=>desa({...b,apunts:b.apunts.map(a=>a.id===apunt.id?{...a,aparellat:ap}:a)});
+  const aparella=(apunt,doc)=>{setMsg("");desa({...b,apunts:b.apunts.map(a=>a.id===apunt.id?marcaDoc878743(a,doc):a)})};
+  // un tipus sense factura: s'aprèn pel text (la provisió de fons no, perquè cada vegada és d'una obra) i es posa als altres per revisar amb el mateix text
+  const posaMov=(apunt,k,obraId="")=>{const m=movPerK878743(k);if(!m)return;const at=new Date().toISOString();setMsg("");
+    if(m.obra){const o=(obres||[]).find(x=>String(x.id)===String(obraId));posa(apunt,{tipus:"mov",mov:k,obraId:obraId||"",obra:o?.nom||"",at});return}
+    const clau=clauTextBanc(apunt.concepte),sg=apunt.import<0?-1:1;let n=0;
+    const apunts=b.apunts.map(a=>{if(a.id===apunt.id)return {...a,aparellat:{tipus:"mov",mov:k,at}};
+      if(clau&&!a.aparellat&&(a.import<0?-1:1)===sg){const kk=clauTextBanc(a.concepte);if(kk===clau||kk.startsWith(clau+" ")){n++;return {...a,aparellat:{tipus:"mov",mov:k,at}}}}return a});
+    desa({...b,apunts,regles743:clau?[...regles.filter(r=>!(r.clau===clau&&r.signe===sg)),{clau,mov:k,signe:sg}]:regles});
+    if(n)setMsg(n===1?t("També s’hi ha posat 1 moviment més amb el mateix text."):t("També s’hi han posat {n} moviments més amb el mateix text.",{n}))};
+  const senseDoc=apunt=>{setMsg("");posa(apunt,{tipus:"cap",at:new Date().toISOString()})};
+  const desfes=apunt=>desa({...b,apunts:b.apunts.map(a=>a.id===apunt.id?desfesApunt878743(a):a)});
+  const tria=(apunt,v)=>{setCanvia("");if(!v)return;const i=v.indexOf(":"),k=i<0?v:v.slice(0,i),x=i<0?"":v.slice(i+1);
+    if(k==="doc"){const d=[...docs.factures.map(f=>({...f,tipus:"factura"})),...docs.despeses.map(f=>({...f,tipus:"despesa"}))].find(d=>d.clau===x);if(d)aparella(apunt,d)}
+    else if(k==="mov")posaMov(apunt,x);else if(k==="prov")posaMov(apunt,"provisio",x);else if(k==="cap")senseDoc(apunt)};
+  // importar: Norma 43 (un o diversos comptes) o CSV/Excel (a un compte); el que és segur, sol
+  const afegeixApunts=(bb,compteId,llista,arxiu)=>{const ja=new Set(bb.apunts.filter(a=>a.compte===compteId).map(clauApuntBanc));const st=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    const nous=llista.filter(a=>{const k=clauApuntBanc(a);if(ja.has(k))return false;ja.add(k);return true}).map((a,i)=>({...a,id:`ap-${st}-${i}`,compte:compteId,arxiu}));
+    return [{...bb,apunts:[...bb.apunts,...nous]},nous]};
+  const marcaExtracte=(bb,compteId,ext)=>({...bb,comptes:bb.comptes.map(x=>x.id===compteId?{...x,extracte743:ext}:x)});
+  const aplicaSols=(bb,nous)=>{if(!nous.length)return [bb,0];const lot="lot-"+Date.now().toString(36),at=new Date().toISOString();
+    const us=new Set(bb.apunts.filter(a=>a.aparellat?.clau).map(a=>a.aparellat.clau));
+    const m=fetsSolsBanc(nous,{...docs,usats:us,regles:bb.regles743||[]});if(!m.size)return [bb,0];
+    const desp=new Map();
+    const apunts=bb.apunts.map(a=>{const x=m.get(a.id);if(!x)return a;
+      if(x.mov)return {...a,aparellat:{tipus:"mov",mov:x.mov,at,sol:lot}};
+      const d=x.doc;
+      if(d.tipus==="factura")window.__acoPatchFactura878496?.(d.obraId,d.camp,d.id,d.camp==="facturesTecnic"?{estat:"Cobrada",dataCobrament:a.data}:{cobrada:true,dataCobrament:a.data});
+      else desp.set(d.id,{data:a.data,apunt:a.id});
+      return {...a,aparellat:{tipus:d.tipus,clau:d.clau,numero:d.numero,obra:d.obra,qui:d.qui,obraId:d.obraId||"",camp:d.camp||"",id:d.id,at,sol:lot}}});
+    if(desp.size)writeAlbarans878259(readAlbarans878259().map(x=>desp.has(x.id)?{...x,pagada878514:desp.get(x.id)}:x));
+    return [{...bb,apunts,lot743:{id:lot,at}},m.size]};
+  const msgNous=n=>n===1?t("1 moviment nou."):t("{n} moviments nous.",{n});
   async function importa(f){
-    if(!f)return;setMsg("");
+    if(!f)return;setMsg("");setVeureSols(false);
     try{const buf=await f.arrayBuffer();const txt=new TextDecoder("latin1").decode(new Uint8Array(buf));
-      if(esNorma43(txt)){const r=llegirNorma43(txt);let bb=b,total=0;
+      if(esNorma43(txt)){const r=llegirNorma43(txt);let bb=b,tots=[];
         for(const k of r.comptes){const num=k.entitat+k.oficina+k.compte;let c=bb.comptes.find(x=>String(x.iban||"").replace(/\s/g,"").includes(num)||x.num43===num);
           if(!c){c={id:"cb-"+Date.now().toString(36)+"-"+num.slice(-4),nom:k.nom||t("Compte {n}",{n:num.slice(-4)}),entitat:k.entitat,iban:"",num43:num,saldoIni:k.saldoIni,dataIni:k.dataIni};bb={...bb,comptes:[...bb.comptes,c]}}
           else if(!c.dataIni||k.dataIni<c.dataIni){bb={...bb,comptes:bb.comptes.map(x=>x.id===c.id?{...x,saldoIni:k.saldoIni,dataIni:k.dataIni,num43:num}:x)}}
-          const [n2,n]=afegeixApunts(bb,c.id,k.apunts,f.name);bb=n2;total+=n}
-        desa(bb);setMsg(total===1?t("1 apunt nou."):t("{n} apunts nous.",{n:total}));return}
+          const [n2,nous]=afegeixApunts(bb,c.id,k.apunts,f.name);bb=n2;tots=tots.concat(nous);
+          const fins=k.dataFi||k.apunts.reduce((m,a)=>String(a.data||"")>m?String(a.data):m,"");const ant=c.extracte743?.fins||"";
+          bb=marcaExtracte(bb,c.id,{fins:fins>ant?fins:ant,at:avui,n43:true})}
+        const [bb2]=aplicaSols(bb,tots);desa(bb2);setMsg(msgNous(tots.length));return}
       const wb=llegeixLlibre(await carregaXlsx878649(),buf);const files=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
       const r=llegirFilesBanc(files);if(!r.apunts.length){setMsg(r.avisos.join(" · "));return}
-      if(b.comptes.length===1){const [bb,n]=afegeixApunts(b,b.comptes[0].id,r.apunts,f.name);desa(bb);setMsg(n===1?t("1 apunt nou."):t("{n} apunts nous.",{n}));return}
+      if(b.comptes.length===1){const cid=b.comptes[0].id;let [bb,nous]=afegeixApunts(b,cid,r.apunts,f.name);bb=marcaExtracte(bb,cid,{fins:r.apunts.reduce((m,a)=>a.data>m?a.data:m,""),at:avui,n43:false});const [bb2]=aplicaSols(bb,nous);desa(bb2);setMsg(msgNous(nous.length));return}
       setCsv({nom:f.name,apunts:r.apunts,compte:b.comptes[0]?.id||""});
     }catch(e){setMsg(t("No s’ha pogut llegir l’extracte: {e}",{e:String(e?.message||e)}))}
   }
   const importaCsv=()=>{let bb=b,cid=csv.compte;if(!cid){const c={id:"cb-"+Date.now().toString(36),nom:t("Compte principal"),entitat:"",iban:"",saldoIni:0,dataIni:""};bb={...bb,comptes:[...bb.comptes,c]};cid=c.id}
-    const [n2,n]=afegeixApunts(bb,cid,csv.apunts,csv.nom);desa(n2);setCsv(null);setMsg(n===1?t("1 apunt nou."):t("{n} apunts nous.",{n}))};
+    let [n2,nous]=afegeixApunts(bb,cid,csv.apunts,csv.nom);n2=marcaExtracte(n2,cid,{fins:csv.apunts.reduce((m,a)=>a.data>m?a.data:m,""),at:avui,n43:false});const [bb2]=aplicaSols(n2,nous);desa(bb2);setCsv(null);setMsg(msgNous(nous.length))};
   const desaCompte=()=>{const c={...nou,saldoIni:parseNum8770(nou.saldoIni)||0};if(!String(c.nom||"").trim()){alert(t("Posa el nom del compte."));return}
     desa({...b,comptes:c.id?b.comptes.map(x=>x.id===c.id?c:x):[...b.comptes,{...c,id:"cb-"+Date.now().toString(36)}]});setNou(null)};
-  const treuCompte=c=>{if(!confirm(t("Eliminar el compte «{n}» i els seus apunts? Les factures i les despeses no canvien.",{n:c.nom})))return;desa({comptes:b.comptes.filter(x=>x.id!==c.id),apunts:b.apunts.filter(a=>a.compte!==c.id)})};
+  const treuCompte=c=>{if(!confirm(t("Eliminar el compte «{n}» i els seus apunts? Les factures i les despeses no canvien.",{n:c.nom})))return;desa({...b,comptes:b.comptes.filter(x=>x.id!==c.id),apunts:b.apunts.filter(a=>a.compte!==c.id)})};
   const fitxer=<input type="file" hidden accept=".n43,.aeb,.txt,.q43,.csv,.xlsx,.xls,.ods" onChange={e=>{const f=e.target.files?.[0];e.target.value="";importa(f)}}/>;
-  const fila=a=>{const k=a.aparellat?[]:candidatsBanc(a,{...docs,usats});
-    return <div key={a.id} className={"ap-v878514"+(a.aparellat?" fet":"")}>
-      <span className="d">{fmtAppDate8748(a.data)}</span><span className="c">{a.concepte}</span><b className={"i "+(a.import<0?"neg":"pos")}>{money(a.import)}</b>
-      <div className="m">{a.aparellat?<>{a.aparellat.tipus==="cap"?<em>{t("Sense document")}</em>:<em className="ok"><Check size={14} aria-hidden="true"/> {[a.aparellat.numero||(a.aparellat.tipus==="factura"?t("Factura"):t("Despesa")),a.aparellat.qui,a.aparellat.obra].filter(Boolean).join(" · ")}</em>}<button type="button" className="link" onClick={()=>desfes(a)}>{t("Desfer")}</button></>
-        :<>{k.slice(0,3).map(x=><button type="button" key={x.clau} className="secondary cand" onClick={()=>aparella(a,x)}>{x.tipus==="factura"?t("Cobrament de {n}",{n:x.numero||t("la factura")}):t("Pagament de {n}",{n:x.numero||x.qui||t("la despesa")})}{x.obra?<small>{x.obra}</small>:null}</button>)}<button type="button" className="link" onClick={()=>senseDoc(a)}>{t("Sense document")}</button></>}</div>
+  const btImp=<label className="button primary"><Upload size={15} aria-hidden="true"/> {t("Importar l’extracte")}{fitxer}</label>;
+  const btCompte=<button type="button" className="secondary" onClick={()=>setNou({nom:"",entitat:"",iban:"",saldoIni:"",dataIni:isoDay878255(new Date())})}><Plus size={15} aria-hidden="true"/> {t("Compte")}</button>;
+  // els fets sols de l'última importació (fins a 14 dies), amb «Veure’ls» i «Desfer»
+  const sols=b.lot743&&String(b.lot743.at||"").slice(0,10)>=sumaDies878496(avui,-14)?b.apunts.filter(a=>a.aparellat?.sol===b.lot743.id):[];
+  const etSol=a=>{const p=a.aparellat,i=money(Math.abs(a.import));if(p.tipus==="factura")return t("Cobrament de {n}",{n:p.numero||t("la factura")})+` (${i})`;if(p.tipus==="despesa")return t("Pagament de {n}",{n:p.numero||p.qui||t("la despesa")})+` (${i})`;return etAparellat878743(p)+` (${i})`};
+  const desfesSols=()=>{const id=b.lot743?.id;if(!id)return;desa({...b,apunts:b.apunts.map(a=>a.aparellat?.sol===id?desfesApunt878743(a):a)});setVeureSols(false)};
+  const fila=a=>{const p=propostaBanc(a,{...docs,usats,regles});const m=p?.mov?movPerK878743(p.mov):null;const imp=money(Math.abs(a.import));let txt="",si=null;
+    if(p?.kind==="doc"){const d=p.doc;txt=d.tipus==="factura"?t("Proposta: cobrament de {n}",{n:[d.numero||t("la factura"),d.qui].filter(Boolean).join(" · ")}):t("Proposta: pagament de {n}",{n:[d.numero||d.qui||t("la despesa"),d.numero?d.qui:""].filter(Boolean).join(" · ")});si=()=>aparella(a,d)}
+    else if(m&&!m.obra){txt=t("Proposta: {t} · la propera vegada, sol",{t:t(m.nom)});si=()=>posaMov(a,m.k)}
+    else if(a.import>0)txt=t("No hi ha cap factura de {i}. És una provisió de fons o una bestreta?",{i:imp});
+    else txt=t("No hi ha cap despesa de {i}.",{i:imp});
+    const sel=!si||canvia===a.id;
+    return <div key={a.id} className="rev-v878743">
+      <span className="d">{dm878521(a.data)}</span>
+      <span className="c"><b>{a.concepte}</b><em>{[multi?nomCompte(a.compte):"",txt].filter(Boolean).join(" · ")}</em></span>
+      <b className={"i "+(a.import<0?"neg":"pos")}>{money(a.import)}</b>
+      <div className="bt">{!sel?<><button type="button" className="primary si" onClick={si}><Check size={15} aria-hidden="true"/> {t("Sí")}</button><button type="button" className="secondary" onClick={()=>setCanvia(a.id)}>{t("Canviar")}</button></>
+        :<SelMov878743 a={a} docs={docs} usats={usats} obres={obresSel} provisio={!si&&a.import>0} onTria={v=>tria(a,v)} onCancel={si?()=>setCanvia(""):null}/>}</div>
     </div>};
-  return <div className="bancs-v878514">
-    <div className="xifres-v878426 bancs-xif-v878514">
-      <div><small>{t("Saldo")}</small><b>{money(saldo)}</b></div>
-      <div><small>{t("Per cobrar")}</small><b>{money(perCobrar)}</b></div>
-      <div className="tot"><small>{t("Saldo previst")}</small><b>{money(saldo+perCobrar)}</b></div>
-      <div><small>{t("Per aparellar")}</small><b>{perAparellar}</b></div>
-    </div>
-    <div className="bancs-bts-v878514">
-      <label className="button primary"><Upload size={15} aria-hidden="true"/> {t("Importar l’extracte")}{fitxer}</label>
-      <button type="button" className="secondary" onClick={()=>setNou({nom:"",entitat:"",iban:"",saldoIni:"",dataIni:isoDay878255(new Date())})}><Plus size={15} aria-hidden="true"/> {t("Compte")}</button>
-      {auto.length>0&&<button type="button" className="secondary auto-v878514" onClick={aparellaTots}><Check size={15} aria-hidden="true"/> {auto.length===1?t("Aparellar 1 apunt"):t("Aparellar {n} apunts",{n:auto.length})}</button>}
-    </div>
-    <p className="formats-v878529">{t("Norma 43 (el fitxer de moviments de la banca en línia), Excel o CSV. Un compte per banc: s’hi importa el seu extracte.")}</p>
+  const filaTot=a=>{const p=a.aparellat;return <div key={a.id} className={"ap-v878514"+(p?" fet":"")}>
+    <span className="d">{fmtAppDate8748(a.data)}</span><span className="c">{a.concepte}</span><b className={"i "+(a.import<0?"neg":"pos")}>{money(a.import)}</b>
+    <div className="m">{p?<><em className={p.tipus==="cap"?"":"ok"}>{p.tipus!=="cap"&&<Check size={14} aria-hidden="true"/>} {etAparellat878743(p)}</em><button type="button" className="link" onClick={()=>desfes(a)}>{t("Desfer")}</button></>:<em className="per-v878743">{t("Per revisar")}</em>}</div>
+  </div>};
+  const ext1=!multi&&b.comptes[0]?dataExtracte878743(b.comptes[0],b.apunts):"";
+  return <div className="bancs-v878514 bancs-v878743">
+    {!b.comptes.length&&!csv?<div className="fe-buit bancs-buit-v878743"><b>{t("Encara no hi ha cap compte.")}</b><p className="formats-v878529">{t("Norma 43 (el fitxer de moviments de la banca en línia), Excel o CSV. Un compte per banc: s’hi importa el seu extracte.")}</p><div className="bancs-bts-v878514">{btImp}{btCompte}</div></div>
+      :<div className="bancs-bts-v878514">{btImp}{btCompte}{ext1&&<span className="ext-v878743">{t("Extracte fins al {d}",{d:fmtAppDate8748(ext1)})}</span>}</div>}
     {msg&&<p className="msg-v878514" role="status">{msg}</p>}
     {csv&&<div className="csv-v878514"><b>{t("{n} apunts de «{f}»",{n:csv.apunts.length,f:csv.nom})}</b><label><span>{t("Compte")}</span><select value={csv.compte} onChange={e=>setCsv(x=>({...x,compte:e.target.value}))}>{b.comptes.map(c=><option key={c.id} value={c.id}>{c.nom}</option>)}<option value="">{t("Un compte nou")}</option></select></label><div className="bt"><button type="button" className="secondary" onClick={()=>setCsv(null)}>{t("Cancel·lar")}</button><button type="button" className="primary" onClick={importaCsv}>{t("Importar")}</button></div></div>}
-    {!b.comptes.length&&!csv?<div className="fe-buit"><b>{t("Encara no hi ha cap compte.")}</b></div>:b.comptes.map((c,ci)=>{const ap=b.apunts.filter(a=>a.compte===c.id).sort((x,y)=>String(y.data).localeCompare(String(x.data)));const vis=(nomes==="per"?ap.filter(a=>!a.aparellat):ap);
+    {sols.length>0&&<div className="fets-v878743"><CircleCheck size={17} aria-hidden="true"/><p><b>{t("Fets sols en importar:")}</b> {sols.slice(0,3).map(etSol).join(" · ")}{sols.length>3?" · "+t("i {n} més",{n:sols.length-3}):""}</p>
+      <div className="bt"><button type="button" className="link" aria-expanded={veureSols} onClick={()=>setVeureSols(x=>!x)}>{veureSols?t("Amagar-los"):t("Veure’ls")}</button><button type="button" className="link" onClick={desfesSols}>{t("Desfer")}</button></div>
+      {veureSols&&<div className="aps-v878514 sols-v878743">{sols.map(filaTot)}</div>}</div>}
+    <SugFixos878743/>
+    {perRevisar.length>0&&<details className="card bloc-v878426 rev-card-v878743" open><summary><ListChecks size={18} aria-hidden="true"/><span className="t"><b>{t("Per revisar ({n})",{n:perRevisar.length})}</b></span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary>
+      <div className="cos"><div className="revs-v878743">{perRevisar.slice(0,veureR).map(fila)}</div>{perRevisar.length>veureR&&<button type="button" className="link" onClick={()=>setVeureR(v=>v+40)}>{t("Veure’n més")}</button>}</div><Recollir878432/></details>}
+    {b.comptes.map((c,ci)=>{const ap=b.apunts.filter(a=>a.compte===c.id).sort((x,y)=>String(y.data).localeCompare(String(x.data)));const ext=multi?dataExtracte878743(c,b.apunts):"";
       return <details key={c.id} className="card bloc-v878426 compte-v878514" open={(provaOberta878518()&&b.comptes.length===1)||undefined}>
-        <summary><Landmark size={18} aria-hidden="true"/><span className="t"><b>{c.nom}</b></span><span className="xifra">{money(saldos[ci])}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary>
+        <summary><Landmark size={18} aria-hidden="true"/><span className="t"><b>{c.nom}</b></span><span className="xifra">{multi?money(saldos[ci]):(ap.length===1?t("1 moviment"):t("{n} moviments",{n:ap.length}))}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary>
         <div className="cos">
-          <p className="dades-v878514">{[c.entitat,c.iban,c.dataIni?t("Saldo inicial {s} el {d}",{s:money(+c.saldoIni||0),d:fmtAppDate8748(c.dataIni)}):""].filter(Boolean).join(" · ")}</p>
-          <div className="seg vista-v878514" role="group" aria-label={t("Apunts")}><button type="button" aria-pressed={nomes==="per"} onClick={()=>setNomes("per")}>{t("Per aparellar")} ({ap.filter(a=>!a.aparellat).length})</button><button type="button" aria-pressed={nomes==="tots"} onClick={()=>setNomes("tots")}>{t("Tots")} ({ap.length})</button></div>
-          {vis.length?<div className="aps-v878514">{vis.slice(0,veure).map(fila)}</div>:<p className="buit">{ap.length?t("Tot aparellat."):t("Encara no hi ha apunts: importa l’extracte del banc.")}</p>}
-          {vis.length>veure&&<button type="button" className="link" onClick={()=>setVeure(v=>v+100)}>{t("Veure’n més")}</button>}
+          <p className="dades-v878514">{[c.entitat,c.iban,c.dataIni?t("Saldo inicial {s} el {d}",{s:money(+c.saldoIni||0),d:fmtAppDate8748(c.dataIni)}):"",ext?t("Extracte fins al {d}",{d:fmtAppDate8748(ext)}):""].filter(Boolean).join(" · ")}</p>
+          {ap.length?<div className="aps-v878514">{ap.slice(0,veure).map(filaTot)}</div>:<p className="buit">{t("Encara no hi ha apunts: importa l’extracte del banc.")}</p>}
+          {ap.length>veure&&<button type="button" className="link" onClick={()=>setVeure(v=>v+100)}>{t("Veure’n més")}</button>}
           <div className="peu-v878514"><button type="button" className="link" onClick={()=>setNou({...c,saldoIni:String(c.saldoIni??"").replace(".",",")})}>{t("Editar el compte")}</button><button type="button" className="link danger-text-v87229" onClick={()=>treuCompte(c)}>{t("Eliminar el compte")}</button></div>
         </div><Recollir878432/>
       </details>})}
@@ -8060,9 +8139,21 @@ function saldoCaixa878521(c=llegeixCaixa878521()){
   const m=c.saldoMa;if(m&&m.import!==""&&m.import!=null&&!isNaN(+m.import))return {ok:true,banc:false,saldo:+m.import,data:m.data||""};
   return {ok:false,banc:false,saldo:0,data:""};
 }
+// V87.743 · una sola previsió («D'aquí a 3 mesos», o 6 o 12; abans n'hi havia tres de diferents): banc + per cobrar − per pagar − pagaments fixos,
+// i mai el que ja és al banc encara per revisar (la factura o la despesa que hi lliga no es torna a comptar: abans, la F2026-951 ja cobrada el 2/12
+// sortia com si encara hagués d'entrar)
+function mesosPrev878743(c){const n=+c?.prev743;return [3,6,12].includes(n)?n:3}
+function alBanc878743(obres,odata,c){
+  const b=llegeixBancs878514(),fora=new Set(c?.fora529||[]),ini=new Map(b.comptes.map(k=>[k.id,k.dataIni||""]));
+  const pend=b.apunts.filter(a=>!a.aparellat&&!fora.has(a.compte)&&!(ini.get(a.compte)&&String(a.data)<ini.get(a.compte)));const out=new Set();if(!pend.length)return out;
+  const docs=docsBanc878514(obres,odata),usats=new Set(b.apunts.filter(a=>a.aparellat?.clau).map(a=>a.aparellat.clau));
+  for(const a of pend){const k=candidatsBanc(a,{...docs,usats});if(k.length)out.add(k[0].clau)}
+  return out;
+}
 function previsio878521(obres,odata,clients,c=llegeixCaixa878521()){
-  const sb=saldoCaixa878521(c);const cob=cobrarItems878521(obres,odata,clients),pag=pagarItems878521(obres,{caixa:true});
-  return {sb,cob,pag,p:previsioCaixa({saldo:sb.saldo,entrades:cob.map(x=>({...x,import:x.total})),sortides:pag.map(x=>({...x,import:x.total})),fixos:c.fixos,avui:todayISO8743()})};
+  const sb=saldoCaixa878521(c);const cob=cobrarItems878521(obres,odata,clients),pag=pagarItems878521(obres,{caixa:true}),al=alBanc878743(obres,odata,c),mesos=mesosPrev878743(c);
+  const ent=cob.filter(x=>!al.has(x.clau)).map(x=>({...x,import:x.total})),sor=pag.filter(x=>!al.has(x.clau)).map(x=>({...x,import:x.total}));
+  return {sb,cob,pag,al,mesos,p:previsioLiniaCaixa({saldo:sb.saldo,entrades:ent,sortides:sor,fixos:c.fixos,avui:todayISO8743(),mesos})};
 }
 // els avisos de l'Inici (només si ja s'ha obert la pantalla alguna vegada: abans, «Per pagar» no té data d'inici)
 function avisosCaixa878521(obres,odata,clients){
@@ -8071,7 +8162,10 @@ function avisosCaixa878521(obres,odata,clients){
   const venc=pag.filter(x=>x.data<avui),set=pag.filter(x=>grupDataCaixa(x.data,avui)==="setmana");
   if(venc.length)out.push({k:"pagar",vista:"pagar",ref:String(venc.length),tone:"bad",txt:venc.length===1?t("1 pagament vençut"):t("{n} pagaments vençuts",{n:venc.length}),extra:suma(venc)});
   if(set.length)out.push({k:"pagar-set",vista:"pagar",ref:dillunsCaixa(avui)+":"+set.length,tone:"warn",txt:set.length===1?t("1 pagament aquesta setmana"):t("{n} pagaments aquesta setmana",{n:set.length}),extra:suma(set)});
-  if(sb.ok&&p.negatiu)out.push({k:"caixa",vista:"previsio",ref:p.negatiu.ini,tone:"bad",txt:t("La caixa queda en negatiu la setmana del {d}",{d:fmtAppDate8748(p.negatiu.ini)}),extra:money(p.min.saldo)});
+  if(sb.ok&&p.negatiu){const dl=dillunsCaixa(p.negatiu.data);out.push({k:"caixa",vista:"previsio",ref:dl,tone:"bad",txt:t("La caixa queda en negatiu la setmana del {d}",{d:fmtAppDate8748(dl)}),extra:money(p.min.saldo)})}
+  // V87.743 · l'extracte del banc té més d'una setmana (el saldo i la previsió es queden vells sense avisar)
+  const b=llegeixBancs878514();if(b.comptes.length){const fora=new Set(c.fora529||[]);const ds=b.comptes.filter(k=>!fora.has(k.id)).map(k=>dataExtracte878743(k,b.apunts)).filter(Boolean).sort();
+    if(ds[0]&&ds[0]<sumaDies878496(avui,-7))out.push({k:"extracte",vista:"bancs",ref:"ext-"+ds[0],tone:"info",txt:t("Importar l’extracte del banc"),extra:t("fins al {d}",{d:fmtAppDate8748(ds[0])})})}
   return out;
 }
 function obreCaixa878521(vista){window.__acoCaixaVista878521=vista||"";try{window.dispatchEvent(new CustomEvent("aco-nav",{detail:{screen:"Bancs"}}));window.dispatchEvent(new Event("aco-caixa-vista"))}catch{}}
@@ -8088,17 +8182,51 @@ function MovCaixa878521({kind,x,close,openObraTab}){
     {x.obraId&&openObraTab&&<button type="button" className="link" onClick={()=>{close();openObraTab(x.obraId,cob?x.tab:"Albarans")}}>{diuObra878326()?t("Obrir l’obra"):t("Obrir l’expedient")}</button>}
   </div></Modal>;
 }
-function GraficaCaixa878521({setmanes=[],etq=w=>dm878521(w.ini),nom=w=>t("Setmana del {d}",{d:dm878521(w.ini)})}){
-  const mob=useMobil878363(),W=mob?360:640,H=mob?170:190,P={l:6,r:6,t:22,b:24},n=setmanes.length||1,vals=setmanes.map(w=>w.saldo);
-  const mx=Math.max(0,...vals),mn=Math.min(0,...vals),span=(mx-mn)||1,y=v=>P.t+(mx-v)/span*(H-P.t-P.b),bw=(W-P.l-P.r)/n,y0=y(0);
-  const iMin=vals.indexOf(Math.min(...vals)),iUlt=vals.length-1;
-  return <figure className="graf-caixa-v878521"><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{aspectRatio:`${W}/${H}`}} role="img" aria-label={t("Saldo previst setmana a setmana")}>
-    <line x1={P.l} x2={W-P.r} y1={y0} y2={y0} className="zero"/>
-    {setmanes.map((w,i)=>{const x=P.l+i*bw+bw*.2,top=w.saldo>=0?y(w.saldo):y0,h=Math.max(1.5,Math.abs(y(w.saldo)-y0));
-      return <g key={w.ini}><rect x={x} y={top} width={bw*.6} height={h} rx="3" className={w.saldo<0?"neg":"pos"}><title>{nom(w)}: {money(w.saldo)}</title></rect>
-        {(i===iMin||i===iUlt)&&<text x={x+bw*.3} y={w.saldo>=0?top-6:top+h+13} textAnchor="middle" className="val">{money(w.saldo).replace(/,\d\d\s*€$/," €")}</text>}
-        {(n<=8||i%(mob?3:2)===0)&&<text x={x+bw*.3} y={H-6} textAnchor="middle" className="eix">{etq(w)}</text>}</g>})}
+// V87.743 · la línia del saldo setmana a setmana (abans, barres des de zero gairebé iguals), amb la ratlla del zero en vermell, el saldo d'avui i
+// el del final, i el mínim si queda en negatiu
+const niceNum878743=v=>{if(!(v>0))return 0;const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
+function GraficaCaixa878521({p}){
+  const mob=useMobil878363(),W=mob?340:960,H=mob?190:250;
+  const pts=p?.punts||[];if(pts.length<2)return null;
+  const ms=s=>new Date(String(s).slice(0,10)+"T12:00:00").getTime();
+  const d0=ms(pts[0].data),d1=ms(pts[pts.length-1].data),span=(d1-d0)||1,vals=pts.map(x=>x.saldo);
+  let top=niceNum878743(Math.max(0,...vals)),bot=Math.min(0,...vals)<0?-niceNum878743(-Math.min(...vals)):0;if(top===bot)top=bot+1;
+  const ticks=bot<0?[bot,0,top]:[0,top/2,top];
+  // el marge de l'esquerra, segons l'etiqueta més llarga («−20.000» no hi cabia al mòbil i se'n tallava el signe)
+  const etq=v=>v===0?"0 €":money0878743(v).replace(/\s*€$/,""),llarg=Math.max(...ticks.map(v=>etq(v).length));
+  const P={l:Math.round(llarg*(mob?6.6:7.6)+(mob?12:16)),r:mob?12:18,t:28,b:26};
+  const x=d=>P.l+(ms(d)-d0)/span*(W-P.l-P.r),y=v=>P.t+(top-v)/(top-bot)*(H-P.t-P.b),y0=y(0);
+  const path=pts.map((q,i)=>(i?"L":"M")+x(q.data).toFixed(1)+" "+y(q.saldo).toFixed(1)).join(" ");
+  const area=path+` L ${x(pts[pts.length-1].data).toFixed(1)} ${y0.toFixed(1)} L ${x(pts[0].data).toFixed(1)} ${y0.toFixed(1)} Z`;
+  const mesos=[];{const a=new Date(d0);a.setDate(1);a.setMonth(a.getMonth()+1);for(let i=0;i<14&&a.getTime()<=d1;i++){mesos.push(new Date(a));a.setMonth(a.getMonth()+1)}}
+  const pas=mesos.length>7?(mob?3:2):(mob&&mesos.length>4?2:1);
+  const fi=pts[pts.length-1],iMin=vals.indexOf(Math.min(...vals)),mn=pts[iMin];
+  const id="cx743-"+(mob?"m":"d");
+  return <figure className="graf-caixa-v878521 linia-v878743"><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{aspectRatio:`${W}/${H}`}} role="img" aria-label={t("Saldo previst setmana a setmana")}>
+    <defs><clipPath id={id+"-dalt"}><rect x="0" y="0" width={W} height={Math.max(0,y0)}/></clipPath><clipPath id={id+"-baix"}><rect x="0" y={y0} width={W} height={Math.max(0,H-y0)}/></clipPath></defs>
+    {ticks.map((v,i)=><g key={v}><line x1={P.l} x2={W-P.r} y1={y(v)} y2={y(v)} className={v===0?"zero":"grid"}/>{(v===0||ticks.every(w=>w===v||Math.abs(y(w)-y(v))>=15||(w!==0&&ticks.indexOf(w)>i)))&&<text x={P.l-6} y={y(v)+4} textAnchor="end" className="eix">{etq(v)}</text>}</g>)}
+    {mesos.map((m,i)=>i%pas?null:<text key={i} x={x(m.toISOString().slice(0,10))} y={H-6} textAnchor="middle" className="eix">{mesCurt878529(m.toISOString().slice(0,10))}</text>)}
+    <path d={area} className="area pos" clipPath={`url(#${id}-dalt)`}/><path d={area} className="area neg" clipPath={`url(#${id}-baix)`}/>
+    <path d={path} className="ln pos" clipPath={`url(#${id}-dalt)`}/><path d={path} className="ln neg" clipPath={`url(#${id}-baix)`}/>
+    {pts.map((q,i)=><circle key={i} cx={x(q.data)} cy={y(q.saldo)} r={i===0||i===pts.length-1?3.5:0} className={q.saldo<0?"neg":"pos"}><title>{fmtAppDate8748(q.data)}: {money(q.saldo)}</title></circle>)}
+    <text x={x(pts[0].data)+4} y={y(pts[0].saldo)+(pts[0].saldo>=0?-9:16)} textAnchor="start" className="val">{t("{s} avui",{s:money0878743(pts[0].saldo)})}</text>
+    <text x={x(fi.data)-2} y={y(fi.saldo)+(fi.saldo>=0?-9:16)} textAnchor="end" className={"val"+(fi.saldo<0?" neg":"")}>{money0878743(fi.saldo)}</text>
+    {mn.saldo<0&&iMin!==pts.length-1&&iMin!==0&&Math.abs(x(fi.data)-x(mn.data))>(mob?70:90)&&Math.abs(y(fi.saldo)-y(mn.saldo))+Math.abs(x(fi.data)-x(mn.data))>20&&<text x={x(mn.data)} y={y(mn.saldo)+16} textAnchor="middle" className="val neg">{money0878743(mn.saldo)}</text>}
   </svg></figure>;
+}
+// V87.743 · els pròxims moviments per data (factures per cobrar i per pagar, pagaments fixos), que és el que es fa servir per decidir: el primer mes, i «Veure’ls tots»
+function ProximsMovs878743({p,avui,onTria}){
+  const[tots,setTots]=useState(false);
+  const all=p?.items||[],lim=sumaDies878496(avui,31),vis=tots?all:all.filter(it=>it.data<=lim);
+  const sum=vis.reduce((x,it)=>x+(it.tipus==="entrada"?it.import:-it.import),0),ult=vis.length?vis[vis.length-1].data:"";
+  return <details className="card bloc-v878426 prox-card-v878743" open><summary><CalendarDays size={18} aria-hidden="true"/><span className="t"><b>{t("Pròxims moviments")}</b></span>{vis.length?<span className="xifra">{(sum<0?"−":"+")+money(Math.abs(sum))}<small> · {t("fins al {d}",{d:dm878521(ult)})}</small></span>:null}<ChevronRight size={18} className="chev" aria-hidden="true"/></summary>
+    <div className="cos">{vis.length?<div className="prox-llista-v878743">{vis.map((it,i)=><button type="button" key={(it.clau||it.id||"")+":"+it.data+":"+i} className={"prox-v878743 "+it.tipus} onClick={()=>onTria(it)}>
+      <span className="d">{dm878521(it.data)}</span>
+      <span className="t"><b>{it.tipus==="fix"?it.concepte:([it.numero,it.qui].filter(Boolean).join(" · ")||t("Sense número"))}</b><small>{it.tipus==="fix"?txtFix878521(it.fix||{}):[it.vencut?(it.tipus==="entrada"?t("vençuda"):t("vençut")):"",it.obra].filter(Boolean).join(" · ")}</small></span>
+      <b className={"x "+(it.tipus==="entrada"?"pos":"neg")}>{(it.tipus==="entrada"?"+":"−")+money(it.import)}</b></button>)}</div>
+      :<p className="buit-v878521">{t("Cap moviment previst.")}</p>}
+      {!tots&&all.length>vis.length&&<button type="button" className="link" onClick={()=>setTots(true)}>{t("Veure’ls tots ({n})",{n:all.length})}</button>}
+    </div><Recollir878432/></details>;
 }
 function mesNom878529(ini){const d=new Date(String(ini).slice(0,10)+"T12:00:00");if(isNaN(d))return "";const s=d.toLocaleDateString(loc878272(),{month:"long",year:"numeric"});return s.charAt(0).toUpperCase()+s.slice(1)}
 function mesCurt878529(ini){const d=new Date(String(ini).slice(0,10)+"T12:00:00");return isNaN(d)?"":d.toLocaleDateString(loc878272(),{month:"short"}).replace(".","")}
@@ -8151,8 +8279,16 @@ function TotesPagades878581({items=[]}){
   return <div className="totes-pag-v878581">{!ob?<button type="button" className="secondary" onClick={()=>setOb(true)}><CheckCheck size={15} aria-hidden="true"/> {items.length===1?t("Marcar-la com a pagada"):t("Marcar-les totes com a pagades ({n})",{n:items.length})}</button>
     :<><span>{t("Pagades:")}</span><button type="button" className="primary" onClick={()=>marca("data")}>{t("El dia de cada factura")}</button><button type="button" className="secondary" onClick={()=>marca("avui")}>{t("Avui")}</button><span className="dia-v878711"><input type="date" aria-label={t("Un altre dia")} value={dia||todayISO8743()} onChange={e=>setDia(e.target.value)}/><button type="button" className="secondary" onClick={()=>marca(dia||todayISO8743())}>{t("Aquest dia")}</button></span><button type="button" className="link" onClick={()=>setOb(false)}>{t("Cancel·lar")}</button></>}</div>;
 }
+// V87.743 · els dies de cobrament i de pagament de sèrie, a Ajustos › Comptabilitat (abans, un «Ajustos» dins de cada llista de Caixa: es veia
+// cada vegada i es toca un cop a l'any)
+function DiesCaixa878743(){
+  const[c,setC]=useState(llegeixCaixa878521);
+  const set=(k,v)=>{const n={...llegeixCaixa878521(),[k]:v};desaCaixa878521(n);setC(n)};
+  return <div className="dies-caixa-v878743">{["cobrar","pagar"].map(k=><label key={k} className="dies-v878521"><span>{k==="cobrar"?t("Dies de cobrament de sèrie"):t("Dies de pagament de sèrie")}</span><input type="number" min="0" max="365" inputMode="numeric" value={c[k]??(k==="cobrar"?AVIS_COBR_DIES878496:30)} onChange={e=>set(k,e.target.value)}/></label>)}</div>;
+}
 function Caixa878521({obres=[],odata={},clients=[],openObraTab}){
-  const[v,setV]=useState(()=>{const x=window.__acoCaixaVista878521;window.__acoCaixaVista878521="";return x||"cobrar"});
+  // V87.743 · amb un compte del banc, s'obre a «Banc» (la primera rajola)
+  const[v,setV]=useState(()=>{const x=window.__acoCaixaVista878521;window.__acoCaixaVista878521="";return x||(llegeixBancs878514().comptes.length?"bancs":"cobrar")});
   const[tick,setTick]=useState(0);const[ed,setEd]=useState(null);const[fix,setFix]=useState(null);const[saldoEd,setSaldoEd]=useState(false);
   useEffect(()=>{const h=()=>setTick(x=>x+1);const ev=["aco-caixa-changed","aco-albarans-changed","aco-bancs-changed","aco-avisos-changed"];ev.forEach(e=>window.addEventListener(e,h));
     const nv=()=>{const x=window.__acoCaixaVista878521;if(x){window.__acoCaixaVista878521="";setV(x)}};window.addEventListener("aco-caixa-vista",nv);
@@ -8160,57 +8296,40 @@ function Caixa878521({obres=[],odata={},clients=[],openObraTab}){
     return()=>{ev.forEach(e=>window.removeEventListener(e,h));window.removeEventListener("aco-caixa-vista",nv)}},[]);
   const c=useMemo(()=>llegeixCaixa878521(),[tick]);
   const avui=todayISO8743();
-  const {sb,cob,pag,p}=useMemo(()=>previsio878521(obres,odata,clients,c),[obres,odata,clients,c,tick]);
   const bancs=useMemo(()=>llegeixBancs878514(),[tick]);
+  const {sb,cob,pag,p,mesos}=useMemo(()=>previsio878521(obres,odata,clients,c),[obres,odata,clients,c,tick]);
   const sum=l=>l.reduce((x,y)=>x+y.total,0),nV=l=>l.filter(x=>x.data<avui).length;
-  const vc=nV(cob),vp=nV(pag);
-  // V87.529 · la previsió per mesos (de sèrie, 6) o per setmanes, i quins comptes del banc hi compten (l'Héctor: «la previsió és d'aquí a 13
-  // setmanes, on ho hem marcat i on ho canviem? potser haurien de ser mensuals»; «tinc diversos comptes i bancs… decideixo des d'on tira?»)
-  const pv529=c.prev529||{},per529=pv529.per==="setmana"?"setmana":"mes",n529=per529==="mes"?([3,6,12].includes(+pv529.n)?+pv529.n:6):([4,8,13,26].includes(+pv529.n)?+pv529.n:13);
-  const posaPrev529=x=>desaCaixa878521({...llegeixCaixa878521(),prev529:{...pv529,...x}});
-  const pp=useMemo(()=>{const a={saldo:sb.saldo,entrades:cob.map(x=>({...x,import:x.total})),sortides:pag.map(x=>({...x,import:x.total})),fixos:c.fixos,avui};return per529==="mes"?previsioMesosCaixa({...a,mesos:n529}):previsioCaixa({...a,setmanes:n529})},[sb,cob,pag,c,per529,n529,avui]);
-  const periodes=pp.mesos||pp.setmanes||[];
-  const etPer=w=>per529==="mes"?mesNom878529(w.ini):t("Setmana del {d}",{d:dm878521(w.ini)});
-  const fiTxt=per529==="mes"?(n529===1?t("D’aquí a 1 mes"):t("D’aquí a {n} mesos",{n:n529})):t("D’aquí a {n} setmanes",{n:n529});
+  const vc=nV(cob),vp=nV(pag),nRev=bancs.apunts.filter(a=>!a.aparellat).length;
+  const posaMesos=n=>desaCaixa878521({...llegeixCaixa878521(),prev743:n});
+  const mesLl=d=>{const x=new Date(String(d).slice(0,10)+"T12:00:00");return isNaN(x)?"":x.toLocaleDateString(loc878272(),{month:"long"})};
   const cobF=useMemo(()=>cobradesItems878529(obres,odata,clients),[obres,odata,clients,tick]);
   const pagF=useMemo(()=>pagadesItems878529(obres,90,{caixa:true}),[obres,tick]);
   const desfes529=(kind,x)=>{if(!confirm(kind==="cobrar"?t("Tornar a posar la factura {n} per cobrar?",{n:x.numero||""}):t("Tornar a posar «{n}» per pagar?",{n:x.numero||x.qui||""})))return;
     if(kind==="cobrar")window.__acoPatchFactura878496?.(x.obraId,x.camp,x.id,x.camp==="facturesTecnic"?{estat:"Pendent",dataCobrament:""}:{cobrada:false,dataCobrament:""});
     else writeAlbarans878259(readAlbarans878259().map(a=>a.id===x.id?(({pagada878514,...r})=>r)(a):a));
     try{window.dispatchEvent(new Event("aco-caixa-changed"));window.dispatchEvent(new Event("aco-avisos-changed"))}catch{}};
-  const ajustos529=k=><details className="card bloc-v878426 aj-caixa-v878529"><summary><Settings size={18} aria-hidden="true"/><span className="t"><b>{t("Ajustos")}</b></span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos">{dies(k)}</div></details>;
-  const TILES=[["cobrar",HandCoins,"Per cobrar",money(sum(cob)),vc?(vc===1?t("1 vençuda"):t("{n} vençudes",{n:vc})):""],
-    ["pagar",Receipt,"Per pagar",money(sum(pag)),vp?(vp===1?t("1 vençut"):t("{n} vençuts",{n:vp})):""],
-    ["previsio",TrendingUp,"Previsió",!sb.ok?t("Falta el saldo d’avui"):pp.negatiu?t("En negatiu: {d}",{d:per529==="mes"?mesNom878529(pp.negatiu.ini):dm878521(pp.negatiu.ini)}):money(pp.final),""],
-    ["bancs",Landmark,"Bancs",bancs.comptes.length?money(bancs.comptes.reduce((x,k)=>x+saldoCompteBanc(k,bancs.apunts),0)):t("Importar l’extracte"),""]];
-  const dies=k=><label className="dies-v878521"><span>{k==="cobrar"?t("Dies de cobrament de sèrie"):t("Dies de pagament de sèrie")}</span><input type="number" min="0" max="365" inputMode="numeric" value={c[k]??(k==="cobrar"?AVIS_COBR_DIES878496:30)} onChange={e=>desaCaixa878521({...llegeixCaixa878521(),[k]:e.target.value})}/></label>;
+  // V87.743 · Banc · Per cobrar · Per pagar · D'aquí a N mesos: cada xifra surt un sol cop (a la rajola) i «previst» vol dir el mateix a tot arreu
+  const TILES=[["bancs",Landmark,t("Banc"),bancs.comptes.length?money(bancs.comptes.reduce((x,k)=>x+saldoCompteBanc(k,bancs.apunts),0)):t("Importar l’extracte"),nRev?(nRev===1?t("1 per revisar"):t("{n} per revisar",{n:nRev})):"","info"],
+    ["cobrar",HandCoins,t("Per cobrar"),money(sum(cob)),vc?(vc===1?t("1 vençuda"):t("{n} vençudes",{n:vc})):"",""],
+    ["pagar",Receipt,t("Per pagar"),money(sum(pag)),vp?(vp===1?t("1 vençut"):t("{n} vençuts",{n:vp})):"",""],
+    ["previsio",TrendingUp,t("D’aquí a {n} mesos",{n:mesos}),!sb.ok?t("Falta el saldo d’avui"):money(p.final),sb.ok&&p.negatiu?t("En negatiu: {d}",{d:mesLl(p.negatiu.data)}):"",""]];
   const perMes=c.fixos.reduce((x,f)=>x+(+f.import||0)/(+f.cada||1),0);
   const desaFix=f=>{const n=llegeixCaixa878521();desaCaixa878521({...n,fixos:n.fixos.some(x=>x.id===f.id)?n.fixos.map(x=>x.id===f.id?f:x):[...n.fixos,f]});setFix(null)};
   const treuFix=f=>{if(!confirm(t("Eliminar «{n}»?",{n:f.concepte})))return;const n=llegeixCaixa878521();desaCaixa878521({...n,fixos:n.fixos.filter(x=>x.id!==f.id)});setFix(null)};
-  return <div className="caixa-v878521">
-    <div className="fe-vistes ch-rajoles-v878515" role="group" aria-label={t("Caixa i bancs")}>{TILES.map(([k,Ic,l,sub,avis])=><button type="button" key={k} aria-pressed={v===k} onClick={()=>setV(k)} data-sub={sub||undefined}><span className="ico" aria-hidden="true"><Ic size={20}/></span><b>{t(l)}</b>{avis?<em className="avis-v878529">{avis}</em>:null}</button>)}</div>
-    <BarraFixa878530 nom={t("Caixa i bancs")} actiu={v} onTria={setV} items={TILES.map(([k,Ic,l])=>[k,<Ic size={17} aria-hidden="true"/>,t(l)])}/>
-    {v==="cobrar"&&<div className="caixa-vista-v878521 cobrar">{llistaMovs878521(cob,"cobrar",avui,x=>setEd({kind:"cobrar",x}))}<FetsCaixa878529 items={cobF} kind="cobrar" onDesfes={x=>desfes529("cobrar",x)}/>{ajustos529("cobrar")}</div>}
-    {v==="pagar"&&<div className="caixa-vista-v878521 pagar">{llistaMovs878521(pag,"pagar",avui,x=>setEd({kind:"pagar",x}))}<FetsCaixa878529 items={pagF} kind="pagar" onDesfes={x=>desfes529("pagar",x)}/>{ajustos529("pagar")}</div>}
-    {v==="previsio"&&<div className="caixa-vista-v878521 previsio">
-      <div className="prev-tria-v878529" role="group" aria-label={t("Previsió")}>
-        <div className="seg">{[["mes","Per mesos"],["setmana","Per setmanes"]].map(([k,l])=><button type="button" key={k} className={per529===k?"on":""} aria-pressed={per529===k} onClick={()=>posaPrev529({per:k,n:k==="mes"?6:13})}>{t(l)}</button>)}</div>
-        <label><span className="sr-only-v878269">{t("Termini")}</span><select value={n529} onChange={e=>posaPrev529({per:per529,n:+e.target.value})}>{(per529==="mes"?[3,6,12]:[4,8,13,26]).map(x=><option key={x} value={x}>{per529==="mes"?t("{n} mesos",{n:x}):t("{n} setmanes",{n:x})}</option>)}</select></label>
-      </div>
-      <div className="xifres-v878426 cx-xif-v878521">
-        <div className={"x act"+(!sb.ok?" falta":"")}><small>{t("Saldo d’avui")}</small><b>{sb.ok?money(sb.saldo):"—"}</b>{!sb.banc&&sb.ok&&<button type="button" className="link" onClick={()=>setSaldoEd(true)}>{t("Canviar")}</button>}</div>
-        <div className="x exe"><small>{t("Entrades")}</small><b>{money(pp.entrades)}</b></div>
-        <div className="x pen"><small>{t("Sortides")}</small><b>{money(pp.sortides)}</b></div>
-        <div className={"x "+(pp.final<0?"neg":"fin")}><small>{fiTxt}</small><b>{money(pp.final)}</b></div>
-      </div>
+  return <div className="caixa-v878521 caixa-v878743">
+    <div className="fe-vistes ch-rajoles-v878515" role="group" aria-label={t("Caixa i bancs")}>{TILES.map(([k,Ic,l,sub,avis,cls])=><button type="button" key={k} data-k={k} aria-pressed={v===k} onClick={()=>setV(k)} data-sub={sub||undefined}><span className="ico" aria-hidden="true"><Ic size={20}/></span><b>{l}</b>{avis?<em className={"avis-v878529"+(cls?" "+cls:"")}>{avis}</em>:null}</button>)}</div>
+    <BarraFixa878530 nom={t("Caixa i bancs")} actiu={v} onTria={setV} items={TILES.map(([k,Ic,l])=>[k,<Ic size={17} aria-hidden="true"/>,l])}/>
+    {v==="cobrar"&&<div className="caixa-vista-v878521 cobrar">{llistaMovs878521(cob,"cobrar",avui,x=>setEd({kind:"cobrar",x}))}<FetsCaixa878529 items={cobF} kind="cobrar" onDesfes={x=>desfes529("cobrar",x)}/></div>}
+    {v==="pagar"&&<div className="caixa-vista-v878521 pagar">{llistaMovs878521(pag,"pagar",avui,x=>setEd({kind:"pagar",x}))}<FetsCaixa878529 items={pagF} kind="pagar" onDesfes={x=>desfes529("pagar",x)}/></div>}
+    {v==="previsio"&&<div className="caixa-vista-v878521 previsio prev-v878743">
+      <div className="prev-cap-v878743"><b>{t("Com anirem de diners")}</b><div className="seg" role="group" aria-label={t("Termini")}>{[3,6,12].map(n=><button type="button" key={n} className={mesos===n?"on":""} aria-pressed={mesos===n} onClick={()=>posaMesos(n)}>{t("{n} mesos",{n})}</button>)}</div></div>
       {bancs.comptes.length>1&&<div className="comptes-v878529"><span>{t("Compten per a la previsió:")}</span>{bancs.comptes.map(k=>{const on=!(c.fora529||[]).includes(k.id);return <label key={k.id} className={on?"on":""}><input type="checkbox" checked={on} onChange={()=>{const n=llegeixCaixa878521(),fo=new Set(n.fora529||[]);if(on)fo.add(k.id);else fo.delete(k.id);desaCaixa878521({...n,fora529:[...fo]})}}/> {k.nom||k.entitat||t("Compte")} <small>{money(saldoCompteBanc(k,bancs.apunts))}</small></label>})}</div>}
       {!sb.ok&&<div className="falta-v878521"><b>{t("Falta el saldo d’avui")}</b><div className="bt"><button type="button" className="primary" onClick={()=>setSaldoEd(true)}>{t("Posar el saldo d’avui")}</button></div></div>}
-      {sb.ok&&pp.negatiu&&<p className="neg-v878521" role="status"><AlertTriangle size={16} aria-hidden="true"/> {per529==="mes"?t("La caixa queda en negatiu el {d}",{d:mesNom878529(pp.negatiu.ini)}):t("La caixa queda en negatiu la setmana del {d}",{d:fmtAppDate8748(pp.negatiu.ini)})} · {money(pp.min.saldo)}</p>}
-      <GraficaCaixa878521 setmanes={periodes} etq={w=>per529==="mes"?mesCurt878529(w.ini):dm878521(w.ini)} nom={etPer}/>
-      <CartaLlista878518 className="setmanes-v878521" icona={CalendarRange} title={per529==="mes"?t("Mes a mes"):t("Setmana a setmana")} xifra={money(pp.final)}>
-        {periodes.map(w=><details key={w.ini} className="sub-v878426 setm-v878521"><summary><span className="t"><b>{etPer(w)}</b><small>{"+"+money(w.entrades)} · {"−"+money(w.sortides)}</small></span><span className={"xifra"+(w.saldo<0?" neg":"")}>{money(w.saldo)}</span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary>
-          <div className="cos">{w.items.length?<div className="its-v878521">{w.items.map((it,i)=><div key={i} className={"it-v878521 "+it.tipus}><span className="t"><b>{it.tipus==="fix"?it.concepte:[it.numero,it.qui].filter(Boolean).join(" · ")}</b><small>{[fmtAppDate8748(it.data),it.vencut?(it.tipus==="entrada"?t("vençuda"):t("vençut")):"",it.obra].filter(Boolean).join(" · ")}</small></span><b className="x">{(it.tipus==="entrada"?"+":"−")+money(it.import)}</b></div>)}</div>:<p className="buit-v878521">{t("Sense moviments.")}</p>}</div></details>)}
-      </CartaLlista878518>
+      {sb.ok&&!sb.banc&&<p className="saldo-ma-v878743">{t("Saldo d’avui: {s}",{s:money(sb.saldo)})} <button type="button" className="link" onClick={()=>setSaldoEd(true)}>{t("Canviar")}</button></p>}
+      {sb.ok&&p.negatiu&&<p className="neg-v878521" role="status"><AlertTriangle size={16} aria-hidden="true"/> {t("La caixa queda en negatiu el {d}",{d:fmtAppDate8748(p.negatiu.data)})} · {money(p.min.saldo)}</p>}
+      {sb.ok&&<GraficaCaixa878521 p={p}/>}
+      <ProximsMovs878743 p={p} avui={avui} onTria={it=>{if(it.tipus==="fix")setFix(it.fix);else setEd({kind:it.tipus==="entrada"?"cobrar":"pagar",x:{...it,data:it.dataOrig||it.data}})}}/>
+      <SugFixos878743/>
       <CartaLlista878518 className="fixos-v878521" icona={Repeat} title={t("Pagaments fixos")} xifra={c.fixos.length?t("{s} al mes",{s:money(perMes)}):null}>
         {c.fixos.length?<div className="its-v878521">{c.fixos.map(f=><button type="button" key={f.id} className="it-v878521 fix" onClick={()=>setFix(f)}><span className="t"><b>{f.concepte}</b><small>{txtFix878521(f)}{f.fins?" · "+t("fins al {m}",{m:f.fins}):""}</small></span><b className="x">{money(f.import)}</b></button>)}</div>:<p className="buit-v878521">{t("Encara no hi ha cap pagament fix.")}</p>}
         <button type="button" className="secondary fix-nou-v878521" onClick={()=>setFix({})}><Plus size={15} aria-hidden="true"/> {t("Pagament fix")}</button>
@@ -26116,7 +26235,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.742",
+    app_version:"87.743",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -26348,7 +26467,7 @@ useEffect(()=>{const el=ajRef878366.current;if(!el)return;
   el.addEventListener("click",h,true);el.addEventListener("toggle",tg,true);return()=>{el.removeEventListener("click",h,true);el.removeEventListener("toggle",tg,true)}},[]);
 const role878366=(getAppAccount878233(authUser)||{}).role||"admin";
 // V87.438 · com les targetes de dins de l'obra: la icona, el títol i la fletxa
-const IC438={privadesa:ShieldCheck,comptes:KeyRound,exemples:GraduationCap,copia:FolderDown,despatx:FolderSync,proves:CalendarCheck,marca:IdCard,docs:FileText,dades:Building2,perfil:LayoutDashboard,verifactu:Receipt,marges:Percent,idioma:BookOpen,enllacos:ExternalLink,programes:Monitor,aspecte:Eye,accessos:SlidersHorizontal,usuaris:KeyRound,copies:Cloud};
+const IC438={compta:Wallet,privadesa:ShieldCheck,comptes:KeyRound,exemples:GraduationCap,copia:FolderDown,despatx:FolderSync,proves:CalendarCheck,marca:IdCard,docs:FileText,dades:Building2,perfil:LayoutDashboard,verifactu:Receipt,marges:Percent,idioma:BookOpen,enllacos:ExternalLink,programes:Monitor,aspecte:Eye,accessos:SlidersHorizontal,usuaris:KeyRound,copies:Cloud};
 const icAj438=k=>{const I=IC438[k]||Settings;return <I size={18} aria-hidden="true"/>};
 const bloc878366=(k,tit,cont,sub=false,cls="")=><details key={k} className={"card bloc-v878426 ajustos-grup-v878354 ajustos-bloc-v878366"+(sub?" aj-sub-v878637":"")+(cls?" "+cls:"")} data-k={k}><summary>{icAj438(k)}<span className="t"><b>{tit}</b></span><ChevronRight size={18} className="chev" aria-hidden="true"/></summary><div className="cos">{cont}</div><Recollir878432/></details>;
 const tr637=esTreballador878326(),emp637=!!window.__acoEmpresa;
@@ -26373,7 +26492,8 @@ const grups637=[
     !tr637&&emp637&&!menuEmpresa878607()&&["dades",t("Dades de l’empresa"),<DadesEmpresa878337 sub/>],
     !tr637&&["docs",t("Documents"),<DocsAjustos878396/>],
     !tr637&&preusAjustos878654()&&["marges",t("Preus i marges"),<MargesAjustos878378/>],
-    !tr637&&["verifactu",t("Factures amb VERI*FACTU"),<VerifactuCompte878286 admin={admin}/>]]},
+    !tr637&&["verifactu",t("Factures amb VERI*FACTU"),<VerifactuCompte878286 admin={admin}/>],
+    !tr637&&["compta",t("Comptabilitat"),<DiesCaixa878743/>]]},
   {g:"pref",tit:t("Preferències"),Ic:Settings,items:[
     ["perfil",t("Perfil i mòduls"),<PerfilModuls878326/>],
     role878366==="admin"&&["accessos",t("Accessos ràpids"),<AccessosRapids878366 role={role878366} perfil={empresaInfo878259()?.perfil||""}/>],

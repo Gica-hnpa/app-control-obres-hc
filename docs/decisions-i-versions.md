@@ -6691,3 +6691,41 @@ com a altres targetes» i «apuntar una visita què pinta aquí». Proposta acce
 - Ajustos › «Contrasenya i entrada» amb la icona d’una clau.
 - Proves: `v742test` (18, nova: amb un client de prova amb quota i uns honoraris acceptats a la còpia de DADES; captures a `D:/aco-tmp/v742-captures`)
   i `contrasenyestest` posada al dia (33: sense portal, la marca vella de l'aparell i «Sortir» + «Entrar al meu espai» amb totes les obres).
+
+### V87.743 · Caixa i bancs, fase 1 (23/12/2026)
+
+L'Héctor, 22/12: «mira com tenim tema bancs i fes-me propostes de com hauria de quedar millor… possibilitat de connectar-se a banc, és segur?».
+Proposta `docs/Caixa i bancs proposta 2026-12-22.pdf` (7 problemes, maquetes de la fase 1, estudi de la connexió amb el banc i 4 preguntes).
+23/12: «Sí, fes la fase 1» i «ho penges tot». Les preguntes 2–4 no s'han respost: es fa servir la llista de tipus de la proposta i **els tipus
+no van al paquet de la gestoria** (pregunta 2). La **fase 2** (connexió amb el banc, PSD2) **no s'ha començat**: cal el seu sí i triar proveïdor.
+Per a tots els perfils alhora (constructora, gestió total i tècnic).
+
+- **Aparellar sol en importar** (`fetsSols` a `src/bancs.js`): en importar l'extracte (Norma 43 o CSV), el que és segur es fa sol (una sola factura
+  o despesa possible pel número o l'import, una regla apresa, o les comissions del banc) i surt una línia verda «Fets sols en importar: …» amb
+  «Veure'ls» i **«Desfer»** (desfà tot el lot, `lot743`; cada moviment també té el seu «Desfer»). Fora el botó «Aparellar N apunts».
+- **«Per revisar (N)»**: una targeta oberta amb la resta, cada moviment amb la proposta («Proposta: cobrament de F2026-951», «Proposta: Nòmines ·
+  la propera vegada, sol») i **«✓ Sí» / «Canviar»** (un desplegable amb la provisió de fons de cada obra oberta, les factures per cobrar i les
+  despeses per pagar més acostades a l'import, els tipus sense factura i «Sense document»). Fora «Sense document» a cada fila, el quadre de quatre
+  xifres i el commutador «Per aparellar / Tots». La rajola «Banc» diu el saldo i «N per revisar».
+- **Tipus sense factura** (`MOVS`): Comissions del banc (es fan soles), Nòmines, Seguretat Social, Impostos, Préstec, Traspàs entre comptes i
+  Provisió de fons d'un client (amb l'obra). Es reconeixen pel text del banc (`tipusMov`) i **s'aprenen** (`regles743`: les primeres paraules del
+  concepte, sense números ni mesos, i el signe): en dir «Sí» a una, els altres pendents amb el mateix text també s'hi posen i, el mes següent, es
+  fan sols. La provisió no s'aprèn (cada vegada és d'una obra).
+- **«Cada mes pagues: Nòmines (≈ 1.850 € el dia 10) i Seguretat Social (≈ 620 € el dia 12). Posar-ho a la previsió?»** (`fixosDelBanc`): els
+  pagaments que es repeteixen cada mes (2 mesos o més, ±15 %) i encara no són als pagaments fixos; «Sí» els hi posa (`clau743`), «No» no els torna
+  a proposar (`noFix743`).
+- **Una sola previsió** (`previsioLinia` a `src/caixa.js`): **«D'aquí a 3 mesos»** (3 · 6 · 12, es desa a `prev743`) = el banc + el que s'ha de
+  cobrar − el que s'ha de pagar − els pagaments fixos fins a l'últim dia del mes. **No compta dues vegades el que ja és al banc**: una factura o
+  despesa que surt a un moviment del banc pendent de revisar ja no es compta com a per cobrar o per pagar (`alBanc878743`). Fora «Per mesos / Per
+  setmanes», el quadre de xifres, les barres i «Mes a mes».
+- **Les xifres, només a les rajoles**: Banc · Per cobrar · Per pagar · D'aquí a N mesos (amb «En negatiu: mes» si cal). Sense compte del banc,
+  Caixa s'obre a «Per cobrar».
+- **La línia del saldo** setmana a setmana (abans, barres), amb la ratlla del zero en vermell, «… avui», l'import del final i el mínim si queda en
+  negatiu; i **«Pròxims moviments»** (els dels pròxims 31 dies, per data, amb «Veure'ls tots»).
+- **Els dies de cobrament i de pagament de sèrie, a Ajustos › «Comptabilitat»** (abans, una targeta «Ajustos» dins de Caixa).
+- **L'Inici avisa «Importar l'extracte del banc»** quan l'extracte més vell dels comptes que compten té més d'una setmana; en tocar-lo, s'obre Banc.
+  La data de l'extracte («Extracte fins al …») es desa a cada compte (`extracte743`).
+- Al mòbil, el nom de les rajoles i les etiquetes es parteixen en dues línies (abans «D'aquí a 3 …» i «En negatiu: desembre» sortien per la dreta),
+  i la gràfica deixa lloc a «−20.000».
+- Proves: `bancs743unit` (19, nova: tipus, regles, propostes, fets sols, fixos i la previsió), `v743test` (36, nova; captures a
+  `D:/aco-tmp/v743-captures`), i `v514test`, `v521test` i `v529test` posades al dia; `bancsunit` i `caixa521unit` igual.

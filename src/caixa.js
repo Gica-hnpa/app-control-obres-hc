@@ -58,6 +58,32 @@ function omple(W, on, { saldo, entrades, sortides, fixos, avui, fi }) {
   return { periodes: W, final: r2(s), min, negatiu, entrades: r2(W.reduce((x, w) => x + w.entrades, 0)), sortides: r2(W.reduce((x, w) => x + w.sortides, 0)) };
 }
 
+// V87.743 · la previsió d'una sola manera («D'aquí a 3 mesos», o 6 o 12): fins a l'últim dia del mes que fa N a partir d'aquest (avui 23/12 i 3
+// mesos → 31/3). Cada moviment per data (els vençuts, avui) amb el saldo que queda després; la línia, un punt avui, un cada diumenge i l'últim dia.
+// El saldo = banc (o el saldo escrit a mà) + per cobrar − per pagar − pagaments fixos.
+export function previsioLinia({ saldo = 0, entrades = [], sortides = [], fixos = [], avui, mesos = 3 } = {}) {
+  const y0 = +String(avui).slice(0, 4), m0 = +String(avui).slice(5, 7);
+  let y = y0, m = m0 + Math.max(0, Math.round(+mesos || 0)); while (m > 12) { m -= 12; y++; }
+  const fi = y + "-" + pad(m) + "-" + pad(new Date(y, m, 0).getDate());
+  const items = [];
+  for (const e of entrades) { const d = !e.data || e.data < avui ? avui : e.data; if (d > fi) continue; items.push({ ...e, tipus: "entrada", data: d, dataOrig: e.data || "", vencut: !e.data || e.data < avui, import: r2(e.import) }); }
+  for (const s of sortides) { const d = !s.data || s.data < avui ? avui : s.data; if (d > fi) continue; items.push({ ...s, tipus: "sortida", data: d, dataOrig: s.data || "", vencut: !s.data || s.data < avui, import: r2(s.import) }); }
+  for (const f of fixos) { if (!(+f.import > 0)) continue; for (const d of datesFix(f, avui, fi)) items.push({ tipus: "fix", data: d, import: r2(f.import), concepte: f.concepte || "", id: f.id, fix: f }); }
+  items.sort((a, b) => a.data.localeCompare(b.data) || (b.vencut ? 1 : 0) - (a.vencut ? 1 : 0) || (a.tipus === "entrada" ? -1 : 1));
+  let s = r2(saldo), min = { saldo: s, data: avui }, negatiu = null, ent = 0, sor = 0;
+  for (const it of items) {
+    const v = it.tipus === "entrada" ? it.import : -it.import; if (v > 0) ent += v; else sor -= v;
+    s = r2(s + v); it.saldo = s;
+    if (s < min.saldo) min = { saldo: s, data: it.data };
+    if (s < 0 && !negatiu) negatiu = { saldo: s, data: it.data };
+  }
+  const punts = [{ data: avui, saldo: r2(saldo) }];
+  const saldoA = d => { let x = r2(saldo); for (const it of items) { if (it.data > d) break; x = it.saldo; } return x; };
+  for (let d = sumaDies(dilluns(avui), 6); d && d < fi; d = sumaDies(d, 7)) if (d > avui) punts.push({ data: d, saldo: saldoA(d) });
+  if (fi > avui) punts.push({ data: fi, saldo: r2(s) });
+  return { items, punts, final: r2(s), fi, min, negatiu, entrades: r2(ent), sortides: r2(sor) };
+}
+
 // La previsió: setmanes de dilluns a diumenge des d'aquesta. entrades/sortides = [{data, import, ...}] (import positiu). Els pagaments
 // fixos només compten des d'avui (els dies d'abans d'aquesta setmana es donen per pagats).
 export function previsio({ saldo = 0, entrades = [], sortides = [], fixos = [], avui, setmanes = 13 } = {}) {

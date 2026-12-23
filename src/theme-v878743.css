@@ -1,0 +1,103 @@
+/* V87.743 · Caixa i bancs, fase 1: «Per revisar», «Fets sols», «Cada mes pagues…», la previsió en línia i els pròxims moviments */
+
+/* la rajola «Banc»: «3 per revisar» en blau (no és cap error, com «1 vençuda») */
+html body .caixa-v878521>.fe-vistes.ch-rajoles-v878515>button .avis-v878529.info{background:#EAF1FD;color:#1D4ED8;border-color:#BFD3F6}
+html body .caixa-v878521>.fe-vistes.ch-rajoles-v878515>button[aria-pressed="true"] .avis-v878529.info{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)}
+
+/* Banc */
+html body .bancs-v878743{display:flex;flex-direction:column;gap:12px}
+html body .bancs-v878743 .ext-v878743{margin-left:auto;font-size:13.5px;color:var(--co-ink-3,#58667A);white-space:nowrap}
+html body .bancs-buit-v878743{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;background:#fff;border:1.5px dashed #AEBBCA;border-radius:14px}
+html body .bancs-buit-v878743 .formats-v878529{margin:0}
+html body .fets-v878743{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:10px 14px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;color:#14532D}
+html body .fets-v878743>svg{margin-top:2px;color:#15803D}
+html body .fets-v878743 p{margin:0;font-size:14px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+html body .fets-v878743 .bt{display:flex;gap:12px;align-items:center;white-space:nowrap}
+html body .fets-v878743 .sols-v878743{grid-column:1/-1;background:#fff;border-radius:10px;padding:0 10px}
+html body .sug-fix-v878743{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:12px 14px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;color:#1E3A8A}
+html body .sug-fix-v878743>svg{color:#1D4ED8}
+html body .sug-fix-v878743 p{margin:0;font-size:14px;line-height:1.45;min-width:0}
+html body .sug-fix-v878743 .bt{display:flex;gap:8px}
+html body .sug-fix-v878743 .bt button{min-height:36px;min-width:56px}
+
+/* Per revisar: data · concepte i proposta · import · Sí / Canviar (o el desplegable) */
+html body .revs-v878743{display:flex;flex-direction:column}
+html body .rev-v878743{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;align-items:center;gap:4px 12px;padding:10px 2px;border-top:1px solid var(--co-line,#E2E8F0)}
+html body .rev-v878743:first-child{border-top:0}
+html body .rev-v878743 .d{font-size:13.5px;color:var(--co-ink-3,#58667A);font-variant-numeric:tabular-nums}
+html body .rev-v878743 .c{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .rev-v878743 .c b{font-size:14.5px;font-weight:600;color:var(--co-ink,#16263D);overflow-wrap:anywhere}
+html body .rev-v878743 .c em{font-style:normal;font-size:13px;color:var(--co-ink-2,#3F4E63);overflow-wrap:anywhere}
+html body .rev-v878743 .i{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body .rev-v878743 .i.pos{color:#15803D}
+html body .rev-v878743 .i.neg{color:#B42318}
+html body .rev-v878743 .bt{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+html body .rev-v878743 .bt>button{min-height:36px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+html body .sel-v878743{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+html body .sel-v878743 select{min-height:36px;max-width:260px;padding:4px 8px;border:1.5px solid #8FA0B3;border-radius:8px;background:#fff;font:inherit;font-size:14px;color:var(--co-ink,#16263D)}
+html body .ap-v878514 .m em.per-v878743{color:#B45309;font-weight:600}
+@media (max-width:760px){
+  html body .rev-v878743{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  html body .rev-v878743 .d{grid-column:1/-1;font-size:12.5px}
+  html body .rev-v878743 .bt{grid-column:1/-1;justify-content:flex-start}
+  html body .sel-v878743{justify-content:flex-start;width:100%}
+  html body .sel-v878743 select{max-width:100%;flex:1 1 200px}
+  html body .bancs-v878743 .ext-v878743{margin-left:0;flex-basis:100%}
+  html body .sug-fix-v878743,html body .fets-v878743{grid-template-columns:auto minmax(0,1fr)}
+  html body .sug-fix-v878743 .bt,html body .fets-v878743 .bt{grid-column:2}
+}
+
+/* Previsió: «Com anirem de diners» 3 · 6 · 12 mesos */
+html body .prev-v878743 .prev-cap-v878743{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+html body .prev-v878743 .prev-cap-v878743>b{font-family:var(--app-font-tit,inherit);font-size:18px;color:var(--co-ink,#16263D)}
+html body .prev-v878743 .prev-cap-v878743 .seg{display:inline-flex;padding:3px;gap:3px;border:1.5px solid #AEBBCA;border-radius:12px;background:#fff}
+html body .prev-v878743 .prev-cap-v878743 .seg>button{all:unset;cursor:pointer;padding:7px 14px;border-radius:9px;font:700 14px var(--app-font);color:var(--co-ink-2,#334155);min-height:22px}
+html body .prev-v878743 .prev-cap-v878743 .seg>button.on{background:#1D4ED8;color:#fff}
+html body .prev-v878743 .prev-cap-v878743 .seg>button:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+html body .prev-v878743 .saldo-ma-v878743{margin:0;font-size:14px;color:var(--co-ink-2,#3F4E63)}
+html body .linia-v878743 line.grid{stroke:#E2E8F0;stroke-width:1}
+html body .linia-v878743 line.zero{stroke:#DC2626;stroke-width:1.2;stroke-dasharray:5 4}
+html body .linia-v878743 path.ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+html body .linia-v878743 path.ln.pos{stroke:#2563EB}
+html body .linia-v878743 path.ln.neg{stroke:#DC2626}
+html body .linia-v878743 path.area{stroke:none}
+html body .linia-v878743 path.area.pos{fill:rgba(37,99,235,.10)}
+html body .linia-v878743 path.area.neg{fill:rgba(220,38,38,.12)}
+html body .linia-v878743 circle.pos{fill:#2563EB}
+html body .linia-v878743 circle.neg{fill:#DC2626}
+html body .linia-v878743 text.val.neg{fill:#B91C1C}
+
+/* Pròxims moviments */
+html body .prox-card-v878743 summary .xifra small{font-weight:600;font-size:.85em;opacity:.85}
+html body .prox-llista-v878743{display:flex;flex-direction:column}
+html body .prox-v878743{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--co-line,#E2E8F0)}
+html body .prox-v878743:first-child{border-top:0}
+html body .prox-v878743:hover .t b{color:#1D4ED8}
+html body .prox-v878743:focus-visible{outline:3px solid #1D4ED8;outline-offset:1px;border-radius:6px}
+html body .prox-v878743 .d{font-size:13.5px;color:var(--co-ink-3,#58667A);font-variant-numeric:tabular-nums}
+html body .prox-v878743 .t{display:flex;flex-direction:column;gap:1px;min-width:0}
+html body .prox-v878743 .t b{font-size:14.5px;font-weight:600;color:var(--co-ink,#16263D);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .prox-v878743 .t small{font-size:12.5px;color:var(--co-ink-3,#58667A);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .prox-v878743 .x{font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body .prox-v878743 .x.pos{color:#15803D}
+html body .prox-v878743 .x.neg{color:#B42318}
+
+/* Ajustos › Comptabilitat */
+html body .dies-caixa-v878743{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+html body .dies-caixa-v878743 .dies-v878521{justify-content:space-between;color:var(--co-ink-2,#3F4E63);font-size:14.5px}
+
+/* «Veure’ls tots» i «Veure’n més» dins de les targetes: enllaç, no un botó gris d'amplada sencera */
+html:root body .caixa-v878743 details .cos>button.link{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;margin:8px 4px 2px;padding:4px 2px;color:#1D4ED8;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+html:root body .caixa-v878743 details .cos>button.link:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px;border-radius:4px}
+/* al mòbil, el nom de la rajola en dues línies («D’aquí a 3 mesos» no hi cabia: «D’aquí a 3 …») */
+@media (max-width:760px){
+  html:root:root body .caixa-v878743>.fe-vistes.ch-rajoles-v878515>button b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important}
+}
+/* al mòbil, l'etiqueta de la rajola («En negatiu: desembre», «3 per revisar») es parteix en dues línies en lloc de sortir per la dreta */
+@media (max-width:760px){
+  html:root:root body .caixa-v878743>.fe-vistes.ch-rajoles-v878515>button{min-width:0}
+  html:root:root body .caixa-v878743>.fe-vistes.ch-rajoles-v878515>button .avis-v878529{max-width:100%;min-width:0;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25;text-align:left}
+}
+/* «Saldo d’avui: 500,00 € · Canviar»: enllaç, no el botó gris del navegador */
+html:root body .caixa-v878743 .saldo-ma-v878743 button.link{all:unset;box-sizing:border-box;cursor:pointer;margin-left:6px;padding:4px 2px;color:#1D4ED8;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+html:root body .caixa-v878743 .saldo-ma-v878743 button.link:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px;border-radius:4px}

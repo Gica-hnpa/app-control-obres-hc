@@ -117,6 +117,92 @@ export function aparellaSols(apunts = [], docs = {}) {
   for (const [id, c] of proposta) if (perDoc.get(c.clau) === 1) out.push({ apunt: id, doc: c });
   return out;
 }
+// ───────────── V87.743 · moviments sense factura ─────────────
+// (l'Héctor, 23/12/2026: «Sí, fes la fase 1» de la proposta de Caixa i bancs). Nòmines, Seguretat Social, comissions… no tenen cap factura ni
+// cap despesa: es reconeixen pel text del banc (la primera vegada, una proposta; quan l'usuari l'accepta, una regla i la propera vegada, sol).
+// signe: -1 només càrrecs, 1 només abonaments, 0 tots dos. sol: es posa sol la primera vegada (les comissions del banc, sense dubte).
+export const MOVS = [
+  { k: "comissions", nom: "Comissions del banc", signe: -1, sol: true, re: /comissi|comisi|\bcom\.? ?mant|manteniment|mantenimiento|quota (de )?(la )?(targeta|tarjeta)|cuota (de )?(la )?tarjeta|despeses bancaries|gastos bancarios/ },
+  { k: "nomines", nom: "Nòmines", signe: -1, re: /\bnomin|\bsalari|\bsueldo/ },
+  { k: "ss", nom: "Seguretat Social", signe: -1, re: /\btgss\b|seguretat social|seguridad social|\bseg\.? soc/ },
+  { k: "impostos", nom: "Impostos", signe: -1, re: /\baeat\b|agencia tributaria|agencia estatal|hisenda|hacienda|\bimpost|\bimpuesto|\bmodel[o]? ?\d{3}\b|\bibi\b|\biae\b|\batc\b/ },
+  { k: "prestec", nom: "Préstec", signe: 0, re: /prestec|prestamo|amortitzaci|amortizaci|hipoteca|leasing|renting/ },
+  { k: "traspas", nom: "Traspàs entre comptes", signe: 0, re: /traspas|traspaso|entre comptes|entre cuentas/ },
+  { k: "provisio", nom: "Provisió de fons d’un client", signe: 1, obra: true, re: /provisi|bestreta|anticip/ },
+];
+export const movPerK = k => MOVS.find(m => m.k === k) || null;
+const signeOk = (m, imp) => !m.signe || (m.signe < 0 ? imp < 0 : imp > 0);
+// el tipus pel text (o pel concepte comú 15 de la Norma 43, «Nòmina»)
+export function tipusMov(a = {}) {
+  const imp = r2(a.import), s = net(a.concepte);
+  if (a.concepteComu === "15" && imp < 0) return movPerK("nomines");
+  return MOVS.find(m => signeOk(m, imp) && m.re.test(s)) || null;
+}
+// la clau del text per aprendre: sense números, mesos ni signes («NOMINA DESEMBRE» i «NOMINA GENER» → «nomina»)
+const MESOS = /\b(gener|febrer|marc|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre|enero|febrero|marzo|mayo|junio|julio|agosto|septiembre|setiembre|noviembre|diciembre|gen|feb|febr|mar|abr|jun|jul|ago|set|sep|oct|nov|des|dic)\b/g;
+export function clauText(concepte = "") {
+  return net(concepte).replace(/[^a-z ]/g, " ").replace(MESOS, " ").split(" ").filter(w => w.length > 1).slice(0, 4).join(" ");
+}
+// una regla apresa ({clau, mov, signe}) que val per a aquest apunt
+export function reglaPer(a = {}, regles = []) {
+  const k = clauText(a.concepte), sg = r2(a.import) < 0 ? -1 : 1;
+  if (!k) return null;
+  return regles.find(r => r && r.clau && r.signe === sg && (k === r.clau || k.startsWith(r.clau + " "))) || null;
+}
+// la proposta per a un apunt per revisar: una regla apresa, un sol document amb el mateix import o un tipus pel text
+export function proposta(a = {}, { factures = [], despeses = [], usats = new Set(), regles = [] } = {}) {
+  const r = reglaPer(a, regles);
+  if (r && movPerK(r.mov)) return { kind: "regla", mov: r.mov };
+  const c = candidats(a, { factures, despeses, usats });
+  if (c.length) return { kind: "doc", doc: c[0], n: c.length };
+  const m = tipusMov(a);
+  if (m) return { kind: "tipus", mov: m.k, sol: !!m.sol };
+  return null;
+}
+// en importar: el que es pot fer sol (una regla, un sol document que cap altre apunt vol, o una comissió del banc)
+export function fetsSols(nous = [], docs = {}) {
+  const regles = docs.regles || [], out = new Map();
+  for (const a of nous) { if (a.aparellat) continue; const r = reglaPer(a, regles); if (r && movPerK(r.mov)) out.set(a.id, { mov: r.mov }); }
+  for (const x of aparellaSols(nous.filter(a => !out.has(a.id)), docs)) out.set(x.apunt, { doc: x.doc });
+  for (const a of nous) { if (a.aparellat || out.has(a.id)) continue; if (candidats(a, docs).length) continue; const m = tipusMov(a); if (m && m.sol) out.set(a.id, { mov: m.k }); }
+  return out;
+}
+
+// ───────────── V87.743 · «Cada mes pagues…» ─────────────
+// Els pagaments que es repeteixen cada mes, trets del banc: les nòmines i la Seguretat Social (ja amb un sol mes) i qualsevol altre càrrec amb
+// el mateix text en dos mesos o més i un import semblant (±15 %). L'import és el del mes més recent; el dia, el de l'últim. Només el que s'ha
+// vist els últims 45 dies; no proposa el que ja és a «Pagaments fixos» (clau o mateix nom) ni el que s'ha dit que no.
+export function fixosDelBanc(apunts = [], { avui, fixos = [], no = [], regles = [] } = {}) {
+  const des = sumaD(avui, -120), recent = sumaD(avui, -45), G = new Map();
+  for (const a of apunts) {
+    const imp = r2(a.import); if (!(imp < 0) || !a.data || a.data < des || a.data > avui) continue;
+    if (a.aparellat && a.aparellat.tipus !== "mov" && a.aparellat.tipus !== "cap") continue;
+    let mk = a.aparellat?.tipus === "mov" ? a.aparellat.mov : null;
+    if (!mk && !a.aparellat) { const r = reglaPer(a, regles); mk = r ? r.mov : (tipusMov(a)?.k || null); }
+    const clau = mk === "nomines" || mk === "ss" || mk === "prestec" ? "t:" + mk : (mk === "comissions" || mk === "impostos" || mk === "traspas" ? "" : "c:" + clauText(a.concepte));
+    if (!clau || clau === "c:") continue;
+    const g = G.get(clau) || { clau, mov: mk, nom: a.concepte, mesos: new Map(), ult: "" };
+    const m = a.data.slice(0, 7); g.mesos.set(m, r2((g.mesos.get(m) || 0) - imp));
+    if (a.data >= g.ult) { g.ult = a.data; if (clau.startsWith("c:")) g.nom = a.concepte; }
+    G.set(clau, g);
+  }
+  const noms = new Set(fixos.map(f => net(f.concepte))), claus = new Set(fixos.map(f => f.clau743).filter(Boolean)), out = [];
+  for (const g of G.values()) {
+    if (g.ult < recent || claus.has(g.clau) || no.includes(g.clau)) continue;
+    const ms = [...g.mesos.keys()].sort(), imp = g.mesos.get(ms[ms.length - 1]);
+    if (g.clau.startsWith("c:")) {
+      if (ms.length < 2) continue;
+      const vals = ms.map(m => g.mesos.get(m)), mx = Math.max(...vals), mn = Math.min(...vals);
+      if (mn <= 0 || (mx - mn) / mx > 0.15) continue;
+    }
+    const nom = g.mov ? (movPerK(g.mov)?.nom || g.nom) : String(g.nom || "").trim();
+    if (noms.has(net(nom))) continue;
+    out.push({ clau: g.clau, mov: g.mov || "", concepte: nom, import: Math.round(imp), dia: +g.ult.slice(8, 10) || 1 });
+  }
+  return out.sort((a, b) => b.import - a.import);
+}
+function sumaD(s, n) { const d = new Date(String(s || "").slice(0, 10) + "T12:00:00"); if (isNaN(d)) return ""; d.setDate(d.getDate() + n); const p = x => String(x).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+
 // el saldo de cada compte: el saldo inicial i els apunts des d'aquell dia
 export function saldoCompte(c = {}, apunts = []) {
   const des = c.dataIni || "";
