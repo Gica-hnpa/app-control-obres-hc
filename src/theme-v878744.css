@@ -1,0 +1,35 @@
+/* V87.744 · repàs dels comptes de demostració al mòbil (360 px, castellà) */
+
+/* La factura dins de l'obra, al mòbil: «Pendiente de cobro» trepitjava l'import («F2026-001 [Pendiente de cobro] 1.657,92 €» no hi cabia en una
+   fila). A dalt, el número i l'import; a sota, la data i la certificació, i l'estat a la dreta */
+@media (max-width:640px){
+  html body .fa-fila-v878426>summary{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"num xifra chev" "t cob cob"!important}
+  html body .fa-fila-v878426>summary>.cob-v878589{justify-self:end!important}
+}
+
+/* Comptabilitat › Facturació: el menú «⋯» d'una factura feia 71 px d'ample i «Abrir en la obra» sortia en tres línies */
+html body .facturacio-v878337 .fe-row .acc .action-menu-v87213 .action-menu-panel-v87213{width:max-content;min-width:170px;max-width:calc(100vw - 40px)}
+html body .facturacio-v878337 .fe-row .acc .action-menu-v87213 .action-menu-panel-v87213>button{white-space:nowrap}
+
+/* Les quatre rajoles de dalt de Comptabilitat, als mòbils estrets: «Facturación» (71 px) i «Rendimiento» (75 px) no hi cabien (68 px) i
+   sortien tallades («Facturació», «Rendimient») */
+@media (max-width:400px){
+  html body .compta-rajoles-v878740.obra-rajoles-v878485:not(.pc-v878490) .rajoles-v878485>button{padding-left:2px!important;padding-right:2px!important}
+  html body .compta-rajoles-v878740.obra-rajoles-v878485:not(.pc-v878490) .rajoles-v878485>button .t .curt-v878504{font-size:12px!important;letter-spacing:-.02em}
+}
+
+/* Amb un menú obert, el text del botó sortia capgirat («Per a la gestoria» de Facturació, a l'ordinador): una regla vella de styles.css
+   (`.action-menu-v87213[open]>summary span{transform:rotate(180deg)}`) era per a una fletxa d'abans i girava qualsevol <span> del botó.
+   La fletxa d'ara (.fl-v878385) té la seva pròpia regla */
+html body .action-menu-v87213[open]>summary span:not(.fl-v878385){transform:none}
+
+/* «Dades del client» d'una factura ja feta */
+html body .dades-fa-v878744{display:flex;flex-direction:column;gap:12px;padding:16px}
+html body .dades-fa-v878744 .form-grid{padding:0!important}
+html body .dades-fa-v878744 .actions button,html body .dades-fa-v878744 .fitxa-v878744{justify-content:center;text-align:center}
+@media (min-width:701px){html body .dades-fa-v878744 .form-grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+html body .dades-fa-v878744 .fitxa-v878744{align-self:flex-start;min-height:40px}
+html body .dades-fa-v878744 .nota{font-size:12.5px;color:var(--co-ink-3,#5F7075)}
+html body .dades-fa-v878744 .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+html body .botons-v878426 .dades-btn-v878744.falta{border-color:#B45309!important;color:#92400E!important}
+@media (max-width:700px){html body .dades-fa-v878744 .actions button{flex:1 1 40%}html body .dades-fa-v878744 .fitxa-v878744{align-self:stretch}}

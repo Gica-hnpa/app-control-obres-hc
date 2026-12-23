@@ -49,6 +49,7 @@ import {repairImportedBudgetHierarchyV87226,importedBudgetHierarchyLabelV87226} 
 import {parseCertificationWorkbookV87231,matchCertificationItemsV87231} from "./certificationExcelImportV87231.js";
 import {recalculateBreakdownTableV87232} from "./breakdownRecalculationV87232.js";
 import {persistObraFiles,loadObraFiles,fillObraFiles,enqueueDoc,scanPending,fetchObraFiles,fetchDoc,cloudHasFile,recorreArxius,fitxersObra878630,dadesFitxer878630,camiArxiu878631} from "./fileStore.js";
+import {CLOUD_URL as CLOUD_URL878744} from "./cloudConfig.js";
 import {fotosHtml878636,CSS_FOTOS878636} from "./fotosDoc878636.js";
 import {APARTATS878626,MODELS878626,cfgObra878626,permis878626,tabsPermeses878626,permisTab878626} from "./compartir878626.js";
 // V87.644 · pdf.js 6.5 es queda les dades que rep (les deixa a 0 bytes): sempre una còpia, perquè l'app les pugui desar després (Documents…)
@@ -56,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.743";
+const APP_VERSION878264="87.744";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -7661,8 +7662,8 @@ const ENCARRECS878653=["Certificat energètic","Cèdula d’habitabilitat","ITE 
 // V87.607 · el menú «Empresa» (dades, treballadors, industrials): constructora i tècnic amb gestió
 function menuEmpresa878607(){return !!PERFIL878304&&!esTreballador878326()&&(teModul878326("empresa")||PERFIL878304==="complet")}
 function diuObra878326(){return !!PERFIL878304&&PERFIL878304!=="tecnic"&&PERFIL878304!=="complet"}
-// perfil de sèrie dels comptes de prova (demo-tecnic, demo-constructor, demo-gestio, demo-treballador)
-function perfilDemo878326(u){const n=String(u||"").toLowerCase();return /tecnic/.test(n)?"tecnic":/treball|operari/.test(n)?"treballador":/gestio|complet|total/.test(n)?"complet":/constru/.test(n)?"constructor":""}
+// perfil de sèrie dels comptes de prova (demo-tecnic, demo-constructor, demo-gestio, demo-treballador i, des de la V87.744, demo-finques)
+function perfilDemo878326(u){const n=String(u||"").toLowerCase();return /finques|administra/.test(n)?"finques":/tecnic/.test(n)?"tecnic":/treball|operari/.test(n)?"treballador":/gestio|complet|total/.test(n)?"complet":/constru/.test(n)?"constructor":""}
 // Pestanyes de l'obra segons el perfil (taula «Dins de l'obra» del 10.4). El tipus de treball continua decidint les que tenen sentit.
 function tabsPerfil878326(tabs){
   const m=moduls878326();if(!m)return tabs;
@@ -14520,6 +14521,10 @@ function Obra({crono878376=null,agentsLib878301=null,keepAgent878303=null,obra,c
     // V87.366 · l'Héctor (23/10/2026): «a hores, si ja ho tenim a despeses, no sobra?». A la constructora (sense el mòdul tècnic) les
     // hores del personal són a Despeses › Mà d'obra (des de la V87.355), i s'apunten amb el parte o a Hores (menú)
     if(!tecnic&&PERFIL878304&&ambEmpresa878338()&&!esTreballador878326()&&hi("Gestió temps")&&hi("Albarans"))ALIAS878308["Gestió temps"]="Albarans";
+    // V87.744 · la constructora té «Facturació» (la de l'obra, dins de la gestió) i no «Facturació obra»: «Obrir a l'obra» de la llista de
+    // factures i els avisos «Cobrament de la factura…» de l'obra hi portaven i l'obra quedava al Resum (trobat amb les factures d'exemple)
+    if(hi("Facturació")&&!hi("Facturació obra"))ALIAS878308["Facturació obra"]="Facturació";
+    else if(hi("Facturació obra")&&!hi("Facturació"))ALIAS878308["Facturació"]="Facturació obra";
   }
   const tabsAmbAlies878308=tabs;
   tabs=tabs.filter(x=>!ALIAS878308[x]);
@@ -23442,6 +23447,7 @@ const [enviarFa426,setEnviarFa426]=useState(null);
 const [cobraFa589,setCobraFa589]=useState(null);
 function posaCobra878589(fa,dia){setData(d=>({...d,facturesObra878297:(d.facturesObra878297||[]).map(x=>x.id===fa.id?{...x,cobrada:!!dia,dataCobrament:dia||""}:x),updatedAt:new Date().toISOString()}));setCobraFa589(null)}
 const [signaFa426,setSignaFa426]=useState(null);
+const [destFa744,setDestFa744]=useState(null);
 const [llistat610,setLlistat610]=useState(false);
 function openFactura878297(fa,f){openDoc({type:"proforma",autoPrint:false,esFactura:true,title:`Factura ${fa.numero}`,subtitle:`Certificació ${f.numeroCert} · ${fmtDate8714(fa.data)}`,proforma:f,agents:data.agents||[],iva:fa.iva,ret:fa.ret,ded:fa.ded,total:fa.total,base:fa.base,ivaImp:fa.ivaImp,retImp:fa.retImp,factura878297:fa})}
 function eliminarFactura878297(fa){
@@ -23535,6 +23541,7 @@ return <div className={`fact-layout-v61 fact-layout-v87101 fact-v878426 ${readOn
         {canEdit&&!fa.importada&&<button type="button" className={"secondary cobra-btn-v878589"+(fa.cobrada||fa.dataCobrament?"":" pend")} onClick={()=>setCobraFa589({fa,total:c.total})}><Wallet size={15} aria-hidden="true"/> {fa.cobrada||fa.dataCobrament?t("Cobrament"):t("Apuntar el cobrament")}</button>}
         <button type="button" className="secondary" onClick={()=>openFactura878297(fa,f)}><Printer size={15} aria-hidden="true"/> {t("PDF factura")}</button>
         {openEmail&&<button type="button" className="secondary" onClick={()=>setEnviarFa426({fa,f})}><Mail size={15} aria-hidden="true"/> {t("Enviar")}</button>}
+        {canEdit&&potDades744(fa,obra)&&<button type="button" className={"secondary dades-btn-v878744"+(buit878413(fa.destinatari?.nif)?" falta":"")} onClick={()=>setDestFa744(fa)}><UserRound size={15} aria-hidden="true"/> {buit878413(fa.destinatari?.nif)?t("Posar el NIF del client"):t("Dades del client")}</button>}
         {obra?.id&&<button type="button" className="secondary" onClick={()=>setSignaFa426({fa,f})}><Signature size={15} aria-hidden="true"/> {signada?t("Justificant signat"):t("Signatura del client")}</button>}
         {canEdit&&<button type="button" className="secondary fa-del-v878297" onClick={()=>eliminarFactura878297(fa)}><Trash2 size={15} aria-hidden="true"/> {t("Eliminar factura")}</button>}
       </>}
@@ -23542,6 +23549,7 @@ return <div className={`fact-layout-v61 fact-layout-v87101 fact-v878426 ${readOn
   </div></details>})}
 </div><Recollir878432/></details>
 {cobraFa589&&<CobramentFactura878472 numero={cobraFa589.fa.numero} total={cobraFa589.total} dia={cobraFa589.fa.dataCobrament} close={()=>setCobraFa589(null)} onDesa={d=>posaCobra878589(cobraFa589.fa,d)} onPendent={cobraFa589.fa.cobrada||cobraFa589.fa.dataCobrament?()=>posaCobra878589(cobraFa589.fa,""):null}/>}
+{destFa744&&<DadesClientFactura744 fa={destFa744} data={data} obra={obra} client={client} close={()=>setDestFa744(null)} onDesa={x=>{setData(d=>posaDest744(d,destFa744,x));setDestFa744(null)}}/>}
 {enviarFa426&&<Modal title={t("Enviar la factura {n}",{n:enviarFa426.fa.numero})} close={()=>setEnviarFa426(null)}><div className="imprimir-modal-v878426">
   <button type="button" className="opcio" onClick={()=>{const x=enviarFa426;setEnviarFa426(null);openEmail(`${t("Factura")} ${x.fa.numero}`,{doc:docFactura878337(x.fa,x.f,data)})}}><Mail size={20} aria-hidden="true"/> {t("Enviar la factura")}</button>
   {obra?.id&&<button type="button" className="opcio" onClick={()=>{const x=enviarFa426;setEnviarFa426(null);setSignaFa426(x)}}><Signature size={20} aria-hidden="true"/> {t("Enviar-la perquè la tornin signada")}</button>}
@@ -23714,11 +23722,41 @@ function destFactura878472(data,obra,client,emp){
   const deClient=!uOk&&!!nomClient&&(!pd.nom||esClient(pd.nom));
   const d=uOk?{nom:net(u.nom),nif:net(u.nif),adreca:net(u.adreca)}
     :deClient?{nom:nomClient,nif:net(client.nif),adreca:net(adrDe878396(client))}
-    :{nom:pd.nom,nif:pd.nif,adreca:pd.adreca};
+    :{nom:net(pd.nom),nif:net(pd.nif),adreca:net(pd.adreca)};
   if(d.nom&&d.nif&&d.adreca)return d;
   let font=null;try{font=contacteDe878413((window.__acoContactes878406?.()||[]).map(dadesContacte878413),{nom:d.nom,nif:d.nif,clientId:deClient?client.id:""})}catch(e){console.warn(e)}
   if(!font)return d;
   return {nom:d.nom||net(font.empresa)||net(font.nom),nif:d.nif||net(font.nif),adreca:d.adreca||net(adrDe878396(font))};
+}
+// V87.744 · l'Héctor, 23/12/2026: «he posat el NIE a la fitxa i a la certificació canvia, però a la factura 28 no». La factura desa les dades del
+// client del dia que es fa (és un document, no pot canviar sola) i no hi havia manera de corregir-les. Ara es poden canviar des de la factura; el
+// que hi falta (o hi va quedar amb un farciment, «Xxxx…») ja surt omplert amb la fitxa. No si el client l'ha signada ni a les de VeriFactu.
+function destFitxa744(fa,data,obra,client){
+  const net=v=>buit878413(v)?"":String(v).trim(),nn=x=>normalizeSearch878191(x||"");
+  const nom=net(fa?.destinatari?.nom);
+  const x=destFactura878472({...(data||{}),facturesObra878297:[]},obra,client,esEmpresaFactura878337());
+  if(!nom||nn(nom)===nn(x.nom))return x;
+  try{const f=contacteDe878413((window.__acoContactes878406?.()||[]).map(dadesContacte878413),{nom});if(f)return {nom,nif:net(f.nif),adreca:net(adrDe878396(f))}}catch(e){console.warn(e)}
+  return {nom,nif:"",adreca:""};
+}
+function potDades744(fa,obra){return !!fa&&!fa.importada&&!(obra?.id&&(signatDe878408(obra.id,"factura",fa.id)?.signat878408?.signatures||[]).some(x=>x.rol==="client"))}
+function posaDest744(d,fa,dest){return {...d,facturesObra878297:(d.facturesObra878297||[]).map(x=>bessona878740(fa)(x)?{...x,destinatari:dest}:x),updatedAt:new Date().toISOString()}}
+function DadesClientFactura744({fa,data,obra,client,close,onDesa}){
+  const net=v=>buit878413(v)?"":String(v).trim();
+  const [fx]=useState(()=>destFitxa744(fa,data,obra,client));
+  const a=fa.destinatari||{};
+  const [d,setD]=useState(()=>({nom:net(a.nom)||fx.nom||"",nif:net(a.nif)||fx.nif||"",adreca:net(a.adreca)||fx.adreca||""}));
+  const camb=["nif","adreca"].some(k=>fx[k]&&fx[k]!==d[k]);
+  return <Modal title={`${t("Client")} · ${fa.numero}`} close={close}><div className="dades-fa-v878744">
+    <div className="form-grid compact-v87151 no-pad">
+      <label><span>{t("Client (a qui es factura)")}</span><input value={d.nom} onChange={e=>setD(x=>({...x,nom:e.target.value}))}/></label>
+      <label><span>{t("NIF del client")}</span><input className="nif-fa-v878744" value={d.nif} onChange={e=>setD(x=>({...x,nif:e.target.value}))}/></label>
+      <label className="span-all"><span>{t("Adreça del client")}</span><input value={d.adreca} onChange={e=>setD(x=>({...x,adreca:e.target.value}))}/></label>
+    </div>
+    {camb&&<button type="button" className="secondary fitxa-v878744" onClick={()=>setD(x=>({...x,nif:fx.nif||x.nif,adreca:fx.adreca||x.adreca}))}>{t("Posar-hi les de la fitxa del client")}</button>}
+    <small className="nota">{t("Fes-ho només si encara no has enviat la factura.")}</small>
+    <div className="actions"><button type="button" className="secondary" onClick={close}>{t("Cancel·lar")}</button><button type="button" className="primary" disabled={!d.nom.trim()} onClick={()=>onDesa({nom:d.nom.trim(),nif:d.nif.trim().toUpperCase(),adreca:d.adreca.trim()})}>{t("Desar")}</button></div>
+  </div></Modal>;
 }
 function calcPf878337(data,f,legacy,client){const p=paramsPf878337(data,f,legacy);const df=defFactura878472(data,client);const iva=ivaNum878472(p.iva,df.iva),ret=+(p.ret??df.ret),ded=+(p.ded??0),base=(+f.base||0)*(1-ded/100),ivaImp=base*iva/100,retImp=base*ret/100;return {iva,ret,ded,base,ivaImp,retImp,total:base+ivaImp-retImp,...motiuPf878472(iva,p.motiu0??df.motiu0,p.motiu0Text??df.motiu0Text)}}
 function docFactura878337(fa,f,data){const pf=f||{numeroCert:fa.certNum,numero:fa.pfNumero,rows:[],allRows:[],base:fa.base};return {type:"proforma",autoPrint:false,esFactura:true,title:`Factura ${fa.numero}`,subtitle:`Certificació ${pf.numeroCert} · ${fmtDate8714(fa.data)}`,proforma:pf,agents:data?.agents||[],iva:fa.iva,ret:fa.ret,ded:fa.ded,total:fa.total,base:fa.base,ivaImp:fa.ivaImp,retImp:fa.retImp,factura878297:fa}}
@@ -23774,11 +23812,11 @@ function FerFactura878297({f,c:c0,obra,client,setClients,data,setData,close}){
   function crear(){
     if(!(+num>0)){alert(t("Posa un número de factura."));return}
     if(jaHiEs){alert(t("La factura {n} ja existeix.",{n:numero}));return}
-    if(iva===0&&motiu0==="isp"&&!netV878304(dest.nif)){alert(t("Amb inversió del subjecte passiu, la factura ha de portar el NIF del client."));return}
+    if(iva===0&&motiu0==="isp"&&buit878413(dest.nif)){alert(t("Amb inversió del subjecte passiu, la factura ha de portar el NIF del client."));return}
     if(iva===0&&motiu0==="altre"&&!netV878304(motiuTx)){alert(t("Escriu el motiu de l’IVA 0 %: surt a la factura."));return}
     // V87.741 · una factura completa porta el NIF del client (a Cala Rovira, 8 factures sense) i, dins d'una sèrie, les dates van per ordre
     // del número (la F2025-033 era del 25/11/2025 i la F2025-032, d'abans, del 23/12/2025)
-    if(!netV878304(dest.nif)){setFaltaNif741(true);if(!confirm(t("La factura no porta el NIF del client i una factura l’ha de portar. Fer-la igualment?"))){setTimeout(()=>{const i=document.querySelector(".nif-client-v878741");if(i){i.scrollIntoView({block:"center",behavior:"smooth"});i.focus()}},30);return}}
+    if(buit878413(dest.nif)){setFaltaNif741(true);if(!confirm(t("La factura no porta el NIF del client i una factura l’ha de portar. Fer-la igualment?"))){setTimeout(()=>{const i=document.querySelector(".nif-client-v878741");if(i){i.scrollIntoView({block:"center",behavior:"smooth"});i.focus()}},30);return}}
     {const ant=usades.filter(x=>x.numero!==numero&&String(x.numero||"").startsWith(prefix)&&(+x.num||0)<(+num||0)&&String(toInputDate8743(x.data)||"")>String(dataF||"")).sort((x,y)=>(+y.num||0)-(+x.num||0))[0];
       if(ant&&!confirm(t("La factura {n} és del {d}, i aquesta en seria anterior amb un número més alt: dins d’una sèrie, les dates van per ordre. Fer-la igualment?",{n:ant.numero,d:fmtAppDate8748(ant.data)})))return}
     if(acord544.on&&!(acordImp>0)){alert(t("Posa l’import que no es factura."));return}
@@ -23811,7 +23849,7 @@ function FerFactura878297({f,c:c0,obra,client,setClients,data,setData,close}){
       {iva===0&&<label className="span-all motiu-v878472"><span>{t("Motiu de l’IVA 0 %")}</span><select value={motiu0} onChange={e=>setMotiu0(e.target.value)}><option value="isp">{t("Inversió del subjecte passiu")}</option><option value="altre">{t("Un altre motiu")}</option></select></label>}
       {iva===0&&motiu0==="altre"&&<label className="span-all"><span>{t("Text que surt a la factura")}</span><input value={motiuTx} onChange={e=>setMotiuTx(e.target.value)} placeholder={t("p. ex. Operació exempta d’IVA (art. 20 de la Llei 37/1992)")}/></label>}
       <label><span>{t("Client (a qui es factura)")}</span><input value={dest.nom} onChange={e=>setDest(d=>({...d,nom:e.target.value}))}/></label>
-      <label className={faltaNif741&&!netV878304(dest.nif)?"falta-v878594":""}><span>{t("NIF del client")}</span><input className="nif-client-v878741" value={dest.nif} onChange={e=>setDest(d=>({...d,nif:e.target.value}))}/></label>
+      <label className={faltaNif741&&buit878413(dest.nif)?"falta-v878594":""}><span>{t("NIF del client")}</span><input className="nif-client-v878741" value={dest.nif} onChange={e=>setDest(d=>({...d,nif:e.target.value}))}/></label>
       <label className="span-all"><span>{t("Adreça del client")}</span><input value={dest.adreca} onChange={e=>setDest(d=>({...d,adreca:e.target.value}))}/></label>
     </div>
     {falten&&<div className="emp-falten-v878337"><b>{t("Dades de l’empresa per a la factura")}</b>
@@ -24077,7 +24115,7 @@ function FacturacioEmpresa878337({obres=[],clientList=[],odata={},setOdata,openO
   const [doc,setDoc]=useState(null);
   const [fer,setFer]=useState(null);
   const [correu,setCorreu]=useState(null);
-  const [cobraR878472,setCobraR878472]=useState(null);
+  const [cobraR878472,setCobraR878472]=useState(null);const [destFa744,setDestFa744]=useState(null);
   const [llistat501,setLlistat501]=useState(false);
   const clientDe=o=>(clientList||[]).find(c=>c.id===clientIdObra878347(o))||{id:"",nom:nomClientObra878347(o,clientList),rao:nomClientObra878347(o,clientList)};
   const setObraData=id=>up=>setOdata?.(prev=>({...prev,[id]:typeof up==="function"?up(prev?.[id]||{}):up}));
@@ -24168,7 +24206,7 @@ function FacturacioEmpresa878337({obres=[],clientList=[],odata={},setOdata,openO
           <span className="imp iva"><small>{t("IVA")}</small>{money(r.ivaImp)}</span>
           <span className="imp tot"><small>{t("Total")}</small><b>{money(r.total)}</b></span>
           <button type="button" className={`cobra ${r.cobrada?"on":""}`} onClick={()=>cobra(r)}>{r.cobrada?t("Cobrada {d}",{d:r.dataCobrament?fmtAppDate8748(r.dataCobrament):""}).trim():t("Pendent de cobrar")}</button>
-          <span className="acc">{r.x?.importada?<em className="importada-v878345">{t("Importada")}</em>:<><button type="button" className="secondary small" onClick={()=>obreDoc(r)}><FileText size={15} aria-hidden="true"/> {t("PDF")}</button><button type="button" className="secondary small" onClick={async()=>correuDe(`${t("Factura")} ${r.numero}`,r.obra,await docDe878407(r))}><Mail size={15} aria-hidden="true"/> {t("Enviar")}</button></>}<ActionMenu87213 label="⋯"><button type="button" onClick={()=>openObraTab?.(r.obra.id,"Facturació obra")}>{t("Obrir a l’obra")}</button>{r.x?.importada&&<button type="button" className="danger-text-v87229" onClick={()=>{if(!confirm(t("Eliminar la factura importada {n}?",{n:r.numero||""}).replace("  "," ")))return;setObraData(r.obra.id)(d=>({...d,facturesObra878297:(d.facturesObra878297||[]).filter(y=>y.id!==r.x.id),updatedAt:new Date().toISOString()}))}}>{t("Eliminar")}</button>}</ActionMenu87213></span>
+          <span className="acc">{r.x?.importada?<em className="importada-v878345">{t("Importada")}</em>:<><button type="button" className="secondary small" onClick={()=>obreDoc(r)}><FileText size={15} aria-hidden="true"/> {t("PDF")}</button><button type="button" className="secondary small" onClick={async()=>correuDe(`${t("Factura")} ${r.numero}`,r.obra,await docDe878407(r))}><Mail size={15} aria-hidden="true"/> {t("Enviar")}</button></>}<ActionMenu87213 label="⋯"><button type="button" onClick={()=>openObraTab?.(r.obra.id,"Facturació obra")}>{t("Obrir a l’obra")}</button>{r.tipus==="app"&&potDades744(r.x,r.obra)&&<button type="button" onClick={()=>setDestFa744(r)}>{t("Dades del client")}</button>}{r.x?.importada&&<button type="button" className="danger-text-v87229" onClick={()=>{if(!confirm(t("Eliminar la factura importada {n}?",{n:r.numero||""}).replace("  "," ")))return;setObraData(r.obra.id)(d=>({...d,facturesObra878297:(d.facturesObra878297||[]).filter(y=>y.id!==r.x.id),updatedAt:new Date().toISOString()}))}}>{t("Eliminar")}</button>}</ActionMenu87213></span>
         </div>})}
       </div>
       {rows.length>0&&<div className="fe-total-v878390"><div className="tit"><b>{t("Total")}</b><small>{periode} · {rows.length===1?t("1 factura"):t("{n} factures",{n:rows.length})}</small></div><div className="fe-kpis"><div><small>{t("Base")}</small><b>{money(sum("base"))}</b></div><div><small>{t("IVA")}</small><b>{money(sum("ivaImp"))}</b></div>{Math.abs(sum("retImp"))>0.005&&<div><small>{t("Retenció")}</small><b>{money(sum("retImp"))}</b></div>}<div><small>{t("Total")}</small><b>{money(sum("total"))}</b></div><div className={pendent>0.005?"warn":""}><small>{t("Pendent de cobrar")}</small><b>{money(pendent)}</b></div></div></div>}</CartaLlista878518>}
@@ -24187,6 +24225,7 @@ function FacturacioEmpresa878337({obres=[],clientList=[],odata={},setOdata,openO
     {vista==="hon"&&honoraris}
     {doc&&<DocViewer doc={doc.doc} obra={doc.obra} client={doc.client} close={()=>setDoc(null)} email={(title,x)=>correuDe(title,doc.obra,x?.doc)}/>}
     {fer&&<FerFactura878297 f={fer.f} c={fer.c} obra={fer.obra} client={fer.client} data={fer.d} setData={setObraData(fer.obra.id)} close={()=>setFer(null)}/>}
+    {destFa744&&<DadesClientFactura744 fa={destFa744.x} data={odata?.[destFa744.obra.id]} obra={destFa744.obra} client={clientDe(destFa744.obra)} close={()=>setDestFa744(null)} onDesa={x=>{setObraData(destFa744.obra.id)(d=>posaDest744(d,destFa744.x,x));setDestFa744(null)}}/>}
     {cobraR878472&&<CobramentFactura878472 numero={cobraR878472.numero} total={cobraR878472.total} dia={cobraR878472.dataCobrament} close={()=>setCobraR878472(null)} onDesa={d=>posaCobra878472(cobraR878472,d)} onPendent={cobraR878472.cobrada?()=>posaCobra878472(cobraR878472,""):null}/>}
     {correu&&<EmailModal draft={correu} setDraft={setCorreu} close={()=>setCorreu(null)}/>}
   </div>;
@@ -26235,7 +26274,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.743",
+    app_version:"87.744",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -29509,7 +29548,7 @@ function empresaInfo878259(){if(!currentAppUser8779())return null;return lsJson8
 try{localStorage.removeItem("aco_v8782__nouser__aco_empresa_v878259")}catch{}
 // V87.328 · omple un compte de prova amb les dades d'exemple del seu perfil (obres amb codi i plantilla, clients, cites, tasques,
 // notes, pressupostos i certificacions, honoraris, hores i despeses)
-const NOMS_DEMO878328={tecnic:"Despatx Tècnic Prova",constructor:"Construccions Prova",complet:"Gestió Integral Prova",treballador:"Pere Prova · Construccions Prova"};
+const NOMS_DEMO878328={tecnic:"Despatx Tècnic Prova",constructor:"Construccions Prova",complet:"Gestió Integral Prova",treballador:"Pere Prova · Construccions Prova",finques:"Administració de Finques Prova"};
 // V87.605 · també als comptes de debò («Exemples per començar», l'Héctor, 12/11/2026: «per començar a ensenyar-ho… i al final de cada xerrada
 // entrar algun expedient seu com a cas real»): `inici` tria els exemples curts del perfil i `afegir` (o `inici`) els afegeix sense trepitjar res
 // del compte; la direcció d'execució dels exemples és el mateix despatx. Es treuen a Ajustos (`treuExemples878605`).
@@ -29524,8 +29563,12 @@ function facturesDemoF878614(c=[],d={}){
     return [id,{...v,facturesObra878297:fs.map(f=>demo(f)?{...f,numero:nou(f.numero),...(f.prefix?{prefix:nou(f.prefix)}:{})}:f)}]}));
   return {c:cs,d:canvi?ds:d};
 }
+// V87.744 · comptes de demostració de les visites (full de ruta, 24–26/12): amb el núvol de debò, la constructora d'exemple porta també les
+// factures de les certificacions, un parte per revisar i el compte del banc. Amb el Supabase de proves (localhost), no, llevat de
+// «aco-proves-demo-v878744» = "1" (v744test): moltes proves compten amb les dades d'exemple d'abans.
+function demoVisita878744(){try{return !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(CLOUD_URL878744)||localStorage.getItem("aco-proves-demo-v878744")==="1"}catch{return false}}
 function omplenaDemo878328(perfil,{inici=false,afegir=false}={}){
-  const {clients,obres,despeses,treballadors,ajudes}=dadesDemo(perfil,{inici});
+  const {clients,obres,despeses,treballadors,ajudes,bancs}=dadesDemo(perfil,{inici,visita:demoVisita878744()});
   const any=new Date().getFullYear(),createdAt=new Date().toISOString();
   const llista=[],odata={};
   const suma=inici||afegir;
@@ -29552,6 +29595,8 @@ function omplenaDemo878328(perfil,{inici=false,afegir=false}={}){
     lsSet8779("aco_odata",JSON.stringify({...(lsJson8779("aco_odata",{})||{}),...odata}));
     const al=readAlbarans878259();writeAlbarans878259([...al,...despeses.filter(a=>!al.some(x=>x?.id===a.id))]);
     if(treballadors?.length&&!lsJson8779("aco_treballadors_v878339",[]).length)lsSet8779("aco_treballadors_v878339",JSON.stringify(treballadors));
+    // V87.744 · «Afegir els exemples» d'un compte de demostració: també el compte del banc, si encara no n'hi ha cap
+    if(bancs&&!llegeixBancs878514().comptes.length)desaBancs878514(bancs);
     lsSet8779("aco_demo_v878328",JSON.stringify({perfil,at:createdAt,inici}));
     return;
   }
@@ -29563,6 +29608,8 @@ function omplenaDemo878328(perfil,{inici=false,afegir=false}={}){
   lsSet8779("aco_odata",JSON.stringify({...Object.fromEntries(alienes.map(o=>[o.id,odAbans[o.id]]).filter(([,d])=>d)),...odata}));
   writeAlbarans878259(despeses);
   if(treballadors?.length&&!lsJson8779("aco_treballadors_v878339",[]).length)lsSet8779("aco_treballadors_v878339",JSON.stringify(treballadors));
+  // V87.744 · el compte del banc de la constructora d'exemple (Caixa i bancs), si encara no n'hi ha cap
+  if(bancs&&!llegeixBancs878514().comptes.length)desaBancs878514(bancs);
   lsSet8779("aco_demo_v878328",JSON.stringify({perfil,at:createdAt}));
 }
 let demoMirat878328=false;
@@ -29585,6 +29632,9 @@ function treuExemples878605(){
   const cl=lsJson8779("aco_clients",[]);if(Array.isArray(cl))lsSet8779("aco_clients",JSON.stringify(cl.filter(c=>!/^client-demo-/.test(String(c?.id||""))||resta.some(o=>o?.client===c.id))));
   writeAlbarans878259(readAlbarans878259().filter(a=>!/^alb-demo-/.test(String(a?.id||""))));
   const tr=lsJson8779("aco_treballadors_v878339",[]);if(Array.isArray(tr)&&tr.some(x=>/^treb-demo-/.test(String(x?.id||""))))lsSet8779("aco_treballadors_v878339",JSON.stringify(tr.filter(x=>!/^treb-demo-/.test(String(x?.id||"")))));
+  // V87.744 · el compte del banc d'exemple i els seus moviments
+  const bc=llegeixBancs878514(),esB=id=>/^cb-demo-/.test(String(id||""));
+  if(bc.comptes.some(c=>esB(c?.id))){const{lot743,...r}=bc;desaBancs878514({...r,...(lot743&&!/^lot-demo-/.test(String(lot743.id||""))?{lot743}:{}),comptes:bc.comptes.filter(c=>!esB(c?.id)),apunts:bc.apunts.filter(x=>!esB(x?.compte))})}
   lsSet8779("aco_demo_v878328","");
 }
 function ExemplesAjustos878605(){

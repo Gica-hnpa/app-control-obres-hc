@@ -6729,3 +6729,40 @@ Per a tots els perfils alhora (constructora, gestió total i tècnic).
   i la gràfica deixa lloc a «−20.000».
 - Proves: `bancs743unit` (19, nova: tipus, regles, propostes, fets sols, fixos i la previsió), `v743test` (36, nova; captures a
   `D:/aco-tmp/v743-captures`), i `v514test`, `v521test` i `v529test` posades al dia; `bancsunit` i `caixa521unit` igual.
+
+### V87.744 · Comptes de demostració a punt (23/12/2026)
+
+Full de ruta de gener («24–26/12 · Comptes de demostració a punt. Un per perfil… amb obres d'exemple completes i cap dada de clients reals. Repàs
+de totes les pantalles i els PDF»). L'Héctor, 23/12: «continues amb lo següent per mirar-ho demà».
+- **La constructora d'exemple, completa per a les visites** (`src/dadesDemo.js`): a la reforma, les **factures de les dues certificacions**
+  (F{any}-001, d'1.657,92 €, vençuda i pendent de cobrar, i F{any}-002, de 4.824,60 €), un **parte d'ahir per validar** (paviment del menjador,
+  +12 m², dos treballadors 8 h i el material) i **Caixa i bancs** amb un compte del banc de dos mesos (nòmines, Seguretat Social, comissions —una
+  feta sola en importar—, l'albarà A-1021 pagat i, per revisar, el cobrament de la F-001 i la nòmina d'aquest mes). Surt: «Banc 20.997,18 € · 2 per
+  revisar», «Cada mes pagues: Nòmines i Seguretat Social» i la previsió.
+- **Només als comptes de demostració del núvol de debò** (`demoVisita878744`): amb el Supabase de proves (localhost), les dades d'abans (centenars de
+  proves hi compten), llevat de `aco-proves-demo-v878744` = "1" (`v744test`, i `DEMO744=1` a `repas411`). **Mai** a un compte de debò que comença
+  «amb uns exemples» (`inici`): les factures d'exemple li ocuparien la numeració.
+- **Ajustos › «Exemples per començar»**: «Afegir els exemples» d'un compte de demostració també posa el banc, i «Treure els exemples» també treu el
+  compte del banc d'exemple (`cb-demo-*`) i els seus moviments. Així un compte `demo-*` creat a l'octubre té les dades noves: Treure i Afegir.
+- **`demo-finques`**: el compte de prova de l'administrador de finques (`perfilDemo878326`; nom «Administració de Finques Prova», que faltava i deixava
+  «Començar» sense desar). L'Héctor l'ha de crear al panell de Supabase (`GUIES_USUARIS\COMPTES_DE_PROVA.txt`, posat al dia).
+- **Mòbil (360 px, castellà), trobat amb les factures d'exemple** (`src/theme-v878744.css`): a la factura de l'obra, «Pendiente de cobro» trepitjava
+  l'import (ara el número i l'import a dalt, la data i l'estat a sota); a Comptabilitat › Facturació, el menú «⋯» d'una factura feia 71 px i
+  «Abrir en la obra» sortia en tres línies; les rajoles de dalt de Comptabilitat tallaven «Facturación» i «Rendimiento».
+- **«Obrir a l’obra» i els avisos «Cobrament de la factura…» de l’obra, a la constructora**: portaven a «Facturació obra», que la constructora no té
+  (té «Facturació», dins de la gestió de l’obra), i l’obra quedava al Resum. Ara hi ha l’àlies en tots dos sentits (`ALIAS878308`).
+- **Text capgirat als menús oberts** (ordinador): amb «Per a la gestoria» de Facturació obert, el text del botó sortia de cap per avall. Una regla
+  vella de `styles.css` (`.action-menu-v87213[open]>summary span{transform:rotate(180deg)}`, per a una fletxa d’abans) girava qualsevol `<span>` del
+  botó; ara només gira la fletxa (`.fl-v878385`).
+- **Corregir les dades del client d'una factura ja feta** (l'Héctor, 23/12/2026: «he posat el NIE… i a la certificació m'ho canvia però no pas a la
+  factura 28»). La factura desa el nom, el NIF i l'adreça del dia que es fa (no pot canviar sola quan es toca la fitxa) i no es podien corregir. Ara,
+  a la factura de l'obra hi ha «Dades del client» (en taronja, «Posar el NIF del client», si li falta o hi va quedar un farciment «Xxxx…») i també al
+  «⋯» de Comptabilitat › Facturació (també per a les factures directes): s'obre amb el que falta ja posat de la fitxa, i «Posar-hi les de la fitxa del
+  client» si no hi coincideix (`DadesClientFactura744`, `destFitxa744`). El número, la data i els imports no canvien. No hi surt si el client l'ha
+  signada, a les importades ni a les de VeriFactu.
+- **El farciment de la fitxa («Xxxxzxxzzz») ja no passa a cap factura**: «Fer factura» deixa el camp buit i avisa que falta el NIF (l'avís de la V87.741
+  només mirava si era buit o «Pendent»). Prova: `v744niftest` (21; `PART=1|2|3` per passar-ne els trossos alhora).
+- Proves: `v744test` (22, nova; captures a `D:/aco-tmp/v744-captures`); sense la marca, les dades d'exemple de tots els perfils són iguals que a
+  la V87.743. Repàs amb les dades de les visites: ordinador amb els PDF, «Enviar» i «Signar» (demo-constructor 71 pantalles, demo-tecnic 32,
+  demo-finques 25): 0 problemes. Mòbil a 360 px en castellà: demo-finques, 0 problemes; després dels arreglos, demo-constructor 71, demo-tecnic
+  32 i la còpia de les dades de l’Héctor 60: 0 problemes.
