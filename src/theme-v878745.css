@@ -1,0 +1,6 @@
+/* V87.745 · llista d'obres de l'administrador de finques: sense la columna «Promotor» (la comunitat ja surt a «Comunitat»; aquí sempre «—») */
+html body .expedients-page-v8741 table.exp-table-v8742.finques-v878745 tr>th:nth-child(3),html body .expedients-page-v8741 table.exp-table-v8742.finques-v878745 tr>td:nth-child(3){display:none!important}
+/* comparatiu: el nom llarg d'una empresa no surt tallat a la capçalera (al mòbil, «Impermeabilitza» sense el final) */
+html:root:root body .ind-comp-v878671 .taula .fila.cap>span{min-width:0}
+html:root:root body .ind-comp-v878671 .taula .fila.cap>span>b{display:block;max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:760px){html:root:root body .ind-comp-v878671 .taula .fila.cap>span>b{font-size:12.5px;line-height:1.3}}

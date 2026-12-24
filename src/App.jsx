@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.744";
+const APP_VERSION878264="87.745";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -2527,6 +2527,8 @@ function downloadRecoverySnapshot878122(snap){
 }
 function fmtRecoveryDate878122(iso){try{return new Date(iso).toLocaleString("ca-ES")}catch{return iso||"—"}}
 
+// V87.745 · a l'administrador de finques totes les obres són «Gestió integral d'obra»: a l'Inici i a la llista no es diu (com a la capçalera, V87.652)
+const tipusLlista745=o=>esFinques878652()?"":t(moduleLabel8737(o));
 function moduleLabel8737(obra){return canonicalWorkType8740(obra?.tipusTreball||obra?.tipologia)||"Treball tècnic"}
 function stripAccents8739(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function codeClean8739(s){return stripAccents8739(s).toUpperCase().replace(/[^A-Z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
@@ -10478,7 +10480,7 @@ function IniciB878536({name="",todayLabel="",avisos=[],feines=[],properes=[],obr
             {na>0&&<span className="av-b">{na===1?t("1 pendent"):t("{n} pendents",{n:na})}</span>}
             {/* V87.663 · el client i el lloc sencers, el tipus de treball i la data de creació, com a la llista del mòbil (l'Héctor, 25/11/2026:
                 «a les rajoles de les obres surt tot tallat… al mòbil surt el nom del client complet i l'adreça, inclús la tipologia» i «data de creació») */}
-            <span className="tx tx-v878663"><b>{o.nom}</b><small className="qui">{[codiCurt878270(o),quiObra878336(o,clients)].filter(Boolean).join(" · ")}</small>{(()=>{const lloc=(o.poblacio&&o.poblacio!=="Pendent"?pobCP878663(o):"")||[o.adreca].find(x=>x&&x!=="Pendent")||"";const l3=[t(moduleLabel8737(o)),lloc].filter(Boolean).join(" · ");const d=creationStamp878233(o);const x=d?fmtCreationDate878233(d):"";return <>{l3&&<small className="on">{l3}</small>}{x&&/\d/.test(x)&&<small className="data" title={t("Data de creació")}>{t("Creat el {d}",{d:x})}</small>}</>})()}</span>
+            <span className="tx tx-v878663"><b>{o.nom}</b><small className="qui">{[codiCurt878270(o),quiObra878336(o,clients)].filter(Boolean).join(" · ")}</small>{(()=>{const lloc=(o.poblacio&&o.poblacio!=="Pendent"?pobCP878663(o):"")||[o.adreca].find(x=>x&&x!=="Pendent")||"";const l3=[tipusLlista745(o),lloc].filter(Boolean).join(" · ");const d=creationStamp878233(o);const x=d?fmtCreationDate878233(d):"";return <>{l3&&<small className="on">{l3}</small>}{x&&/\d/.test(x)&&<small className="data" title={t("Data de creació")}>{t("Creat el {d}",{d:x})}</small>}</>})()}</span>
             {ob&&paquetOk878314("execucio",o.estat)?<span className="pc"><span className="bar" aria-hidden="true"><i style={{width:`${Math.max(0,Math.min(100,pct||0))}%`}}/></span><small>{pct==null?t("Sense certificacions"):t("{p} % certificat",{p:Math.round(pct)})}</small></span>
               :<span className={"est est-v878299 est-"+estatTone878299(o.estat)}>{i18nT(normalizeExpedientStatus878136(o.estat))}</span>}
           </button>})}</div>:<p className="buit-b">{ob?t("No hi ha obres en execució."):t("No hi ha expedients oberts.")}</p>}
@@ -10500,7 +10502,8 @@ function IniciB878536({name="",todayLabel="",avisos=[],feines=[],properes=[],obr
           {avui.length?<div className="cites-b">{avui.map(cita)}</div>:<p className="buit-b">{t("Avui no hi ha cap cita.")}</p>}
           {despres.length>0&&<><h3>{t("Pròximes cites")}</h3><div className="cites-b propers">{despres.map(e=><React.Fragment key={eventKey878137(e)}>{cita({...e,hora:[fmtEventDate878136(e),e.hora].filter(Boolean).join(" · ")})}</React.Fragment>)}</div></>}
         </section>
-        <TempsObres878538 obres={enCursT.map(x=>x.o)}/>
+        {/* V87.745 · l'administrador de finques, sense el temps (l'Héctor, 20/11/2026: «El temps no els hi cal»; a l'ordinador i l'iPad hi havia quedat) */}
+        {!esFinques878652()&&<TempsObres878538 obres={enCursT.map(x=>x.o)}/>}
       </aside>
     </div>
   </div>;
@@ -11420,7 +11423,7 @@ function Contactes878315({clients=[],setClients,obres=[],setObres,odata={},setOd
     <div className="fe-head pant-cap-v878438"><h1 className="dup-pc-v878664">{t("Contactes")}</h1>{/* V87.657 · al mòbil (l'Héctor, 24/11/2026, revisió de disseny, tanda C): «Nou contacte» i un ⋯ amb Importar, «Des de les despeses» i
         Seleccionar (abans, quatre botons en dues files abans de la llista) */}
       {(()=>{const sec=[<button type="button" key="imp" className="secondary importa-ct-v878553" onClick={()=>setImp553(true)}><Upload size={16} aria-hidden="true"/> {t("Importar")}</button>,
-        !!PERFIL878304&&!esTreballador878326()&&<button type="button" key="desp" className="secondary des-desp-v878566" onClick={()=>setDesp566(true)}><Receipt size={16} aria-hidden="true"/> {t("Des de les despeses")}</button>,
+        !!PERFIL878304&&!esTreballador878326()&&paqDespeses878653()&&<button type="button" key="desp" className="secondary des-desp-v878566" onClick={()=>setDesp566(true)}><Receipt size={16} aria-hidden="true"/> {t("Des de les despeses")}</button>,
         files.length>0&&<button type="button" key="sel" className={"secondary sel-btn-v878618"+(selMode618?" on":"")} onClick={()=>{setSelMode618(v=>!v);setSel618(new Set())}}><CheckCheck size={16} aria-hidden="true"/> {selMode618?t("Cancel·lar"):t("Seleccionar")}</button>].filter(Boolean);
         const nouC=<button key="nou" className="primary" onClick={nou}><Plus size={16} aria-hidden="true"/> {t("Nou contacte")}</button>;
         return <AccionsCap878664><span className={"botons-v878553"+(mob657?" mob-v878657":"")}>{mob657?<>{nouC}<ActionMenu87213 className="ct-mes-v878657" label={t("Opcions")}>{sec}</ActionMenu87213></>:<>{sec}{nouC}</>}</span></AccionsCap878664>})()}</div>
@@ -11982,17 +11985,17 @@ return <div className="expedients-page-v8741 expedients-page-v8742 expedients-pa
         {grupsAny615(any).map(g=><GrupPleg878664 key={g.k} cap={g.cap} obert={obert} className={`exp-sub-v878615 ${g.comp?"comp":"meus"}`} titol={capSub615(g)}>{g.items.map(o=>{const st=normalizeExpedientStatus878136(o.estat);const lloc=(o.poblacio&&o.poblacio!=="Pendent"?pobCP878663(o):"")||[o.adreca].find(x=>x&&x!=="Pendent")||"";return <button type="button" key={o.id} className="exp-card-v878270 exp-card-foto-v878275" onClick={()=>openObra(o.id)}>
           <ObraThumb878275 o={o} nom={clientNom(o)}/><span className="exp-card-body-v878275"><span className="l1"><b>{codiCurt878270(o)}</b>{o.compartida?<small className="exp-prop-v878347">{diuObra878326()?(o.compartida.ownerNom||o.compartida.ownerUsuari||""):expPropietari878347(o)}</small>:null}<span>{clientNom(o)}</span></span>
           <strong>{o.nom}</strong>
-          <span className="l3">{[t(moduleLabel8737(o)),lloc].filter(Boolean).join(" · ")}</span>
+          <span className="l3">{[tipusLlista745(o),lloc].filter(Boolean).join(" · ")}</span>
           <span className="l4"><em className={`st ${statusKeyPress8776(st)} est-v878299 est-${estatTone878299(st)}`}>{t(st)}</em><SharedBadge878259 o={o}/>{(()=>{const d=creationStamp878233(o);const x=d?fmtCreationDate878233(d):"";return x&&/\d/.test(x)?<small className="data-v878533" title={t("Data de creació")}>{x}</small>:null})()}</span></span>
         </button>})}</GrupPleg878664>)}
       </details>})}
     </div>
     <div className="exp-table-wrap-v8741 exp-table-wrap-v87119">
-      <table className={"exp-table-v8741 exp-table-v8742 exp-table-v878289 exp-table-v878664"+(refCol878497?" amb-ref-v878664":" sense-ref-v878664")}>
+      <table className={"exp-table-v8741 exp-table-v8742 exp-table-v878289 exp-table-v878664"+(refCol878497?" amb-ref-v878664":" sense-ref-v878664")+(esFinques878652()?" finques-v878745":"")}>
         <thead><tr><th>{sortHead878192("numero","Número")}</th>{refCol878497&&<th>{t("Núm. client")}</th>}<th>{sortHead878192("client",etClient878652())}</th><th>{sortHead878192("promotor","Promotor")}</th><th>{sortHead878192("nom",diuObra878326()?"Obra":"Nom treball")}</th><th>{sortHead878192("adreca","Adreça")}</th><th>{sortHead878192("estat","Estat")}</th></tr></thead>
-        <tbody>{flat.length===0&&<tr><td colSpan={refCol878497?7:6}><Empty text={t("No hi ha expedients amb aquest filtre.")}/></td></tr>}{anys.map(any=><React.Fragment key={any}>
-          <tr className="year-row-v8742 any-v878561"><td colSpan={refCol878497?7:6}><span className="a">{any}</span>{anys.length>1&&<>{" "}<small>{etNExp878327(flat.filter(o=>String(yearLabel878192(o))===String(any)).length)}</small></>}</td></tr>
-          {grupsAny615(any,true).map(g=><React.Fragment key={g.k}>{g.cap&&<tr className={`sub-row-v878615 ${g.comp?"comp":"meus"}`}><td colSpan={refCol878497?7:6}>{capSub615(g)}</td></tr>}{g.items.map(o=><tr key={o.id} onClick={()=>openObra(o.id)}><td title={expedientCode8739(o)}><b>{codiCurt878270(o)}</b>{o.createdAt?<small>{t("Creat: {data}",{data:fmtCreationDate878233(o.createdAt)})}</small>:null}</td>{refCol878497&&<td>{o.compartida?<><b className="ref-prop-v878360">{codiCurtBase878347(o)}</b><small>{o.compartida.ownerNom||o.compartida.ownerUsuari||""}</small></>:o.refClient?<b className="ref-client-v878314">{o.refClient}</b>:<b>{clientProjectLabel878233(o)}</b>}</td>}<td>{mateixProm878664(o)?<span className="cap-ref-v878497">—</span>:clientNom(o)}</td><td className="exp-prom-v878289">{mateixProm878664(o)?clientNom(o):promotorNom878289(o)||"—"}</td><td>{(()=>{const tip=t(moduleLabel8737(o));const sub=String(o.subtitol||"").trim();const det=[sub,normalizeSearch878191(sub)===normalizeSearch878191(tip)?"":tip].filter(Boolean).join(" · ");return <div className="exp-name-v878259"><ObraThumb878275 o={o} nom={clientNom(o)}/><div><strong>{o.nom}</strong>{det?<small>{det}</small>:null}{o.compartida&&diuObra878326()?<small className="comp-per-v878664">{t("Compartida per {nom}",{nom:o.compartida.ownerNom||o.compartida.ownerUsuari||""})}</small>:<SharedBadge878259 o={o}/>}</div></div>})()}</td><td><span>{o.adreca&&o.adreca!=="Pendent"?o.adreca:"—"}</span>{o.poblacio&&o.poblacio!=="Pendent"?<small>{pobCP878663(o)}</small>:null}</td><td onClick={e=>e.stopPropagation()}><div className="exp-status-cell-v878247"><Badge estat={o.estat}/>{allowAdminActions&&<select className={`est-v878299 est-${estatTone878299(o.estat)}`} aria-label={i18nT("Estat")} value={normalizeExpedientStatus878136(o.estat)} onChange={e=>changeStatus878247(o,e.target.value)}><option value="" disabled>{t("Canviar estat")}</option>{EXPEDIENT_STATUS878136.map(st=><option key={st} value={st}>{t(st)}</option>)}</select>}</div></td></tr>)}</React.Fragment>)}
+        <tbody>{flat.length===0&&<tr><td colSpan={(refCol878497?7:6)-(esFinques878652()?1:0)}><Empty text={t("No hi ha expedients amb aquest filtre.")}/></td></tr>}{anys.map(any=><React.Fragment key={any}>
+          <tr className="year-row-v8742 any-v878561"><td colSpan={(refCol878497?7:6)-(esFinques878652()?1:0)}><span className="a">{any}</span>{anys.length>1&&<>{" "}<small>{etNExp878327(flat.filter(o=>String(yearLabel878192(o))===String(any)).length)}</small></>}</td></tr>
+          {grupsAny615(any,true).map(g=><React.Fragment key={g.k}>{g.cap&&<tr className={`sub-row-v878615 ${g.comp?"comp":"meus"}`}><td colSpan={(refCol878497?7:6)-(esFinques878652()?1:0)}>{capSub615(g)}</td></tr>}{g.items.map(o=><tr key={o.id} onClick={()=>openObra(o.id)}><td title={expedientCode8739(o)}><b>{codiCurt878270(o)}</b>{o.createdAt?<small>{t("Creat: {data}",{data:fmtCreationDate878233(o.createdAt)})}</small>:null}</td>{refCol878497&&<td>{o.compartida?<><b className="ref-prop-v878360">{codiCurtBase878347(o)}</b><small>{o.compartida.ownerNom||o.compartida.ownerUsuari||""}</small></>:o.refClient?<b className="ref-client-v878314">{o.refClient}</b>:<b>{clientProjectLabel878233(o)}</b>}</td>}<td>{mateixProm878664(o)?<span className="cap-ref-v878497">—</span>:clientNom(o)}</td><td className="exp-prom-v878289">{mateixProm878664(o)?clientNom(o):promotorNom878289(o)||"—"}</td><td>{(()=>{const tip=tipusLlista745(o);const sub0=String(o.subtitol||"").trim();const sub=!tip&&normalizeSearch878191(sub0)===normalizeSearch878191(t(moduleLabel8737(o)))?"":sub0;const det=[sub,normalizeSearch878191(sub)===normalizeSearch878191(tip)?"":tip].filter(Boolean).join(" · ");return <div className="exp-name-v878259"><ObraThumb878275 o={o} nom={clientNom(o)}/><div><strong>{o.nom}</strong>{det?<small>{det}</small>:null}{o.compartida&&diuObra878326()?<small className="comp-per-v878664">{t("Compartida per {nom}",{nom:o.compartida.ownerNom||o.compartida.ownerUsuari||""})}</small>:<SharedBadge878259 o={o}/>}</div></div>})()}</td><td><span>{o.adreca&&o.adreca!=="Pendent"?o.adreca:"—"}</span>{o.poblacio&&o.poblacio!=="Pendent"?<small>{pobCP878663(o)}</small>:null}</td><td onClick={e=>e.stopPropagation()}><div className="exp-status-cell-v878247"><Badge estat={o.estat}/>{allowAdminActions&&<select className={`est-v878299 est-${estatTone878299(o.estat)}`} aria-label={i18nT("Estat")} value={normalizeExpedientStatus878136(o.estat)} onChange={e=>changeStatus878247(o,e.target.value)}><option value="" disabled>{t("Canviar estat")}</option>{EXPEDIENT_STATUS878136.map(st=><option key={st} value={st}>{t(st)}</option>)}</select>}</div></td></tr>)}</React.Fragment>)}
         </React.Fragment>)}</tbody>
       </table>
     </div>
@@ -19089,27 +19092,32 @@ function ComparaOfertes878608({grup,partides=[],obraNom="",close,onAdjudica,onEd
   const sumaEntre=ofs.map((o,j)=>entre.reduce((s,f)=>s+(f.of[j]?.imp||0),0)),faltenEntre=ofs.map((o,j)=>entre.filter(f=>!f.of[j]).length);
   // la més baixa, entre les ofertes que inclouen totes les partides del pressupost (si n’hi ha cap)
   const compl=c.totals.filter((x,j)=>!noIncl[j]&&x>0);const millorT=compl.length?Math.min(...compl):c.millor;
+  // V87.745 · un capítol que encara no és al pressupost (una comunitat que demana ofertes): només les ofertes, sense la columna «Pressupost» a 0,00 €,
+  // «Partides que no són al pressupost» ni l'avís que no coincideixen
+  // i «Suma d'aquestes peces» només si no és el mateix que el total (quan totes les partides són a totes les ofertes, sortia dues vegades)
+  const suma745=!sumaEntre.every((x,j)=>Math.abs(x-c.totals[j])<0.005);
+  const sp745=!ambP.length&&!(c.pres>0);const treu745=a=>sp745?[a[0],...a.slice(2)]:a;
   const html=useMemo(()=>{const files=[];
-    files.push([t("Partides del pressupost"),String(ambP.length),...incl.map((n,j)=>n==null?t("Preu tancat"):aparella[j]?t("{x} de {y}",{x:n,y:ambP.length}):t("No coincideixen"))]);
-    if(nFora)files.push([t("Partides que no són al pressupost"),"",...fora.map(n=>n?String(n):"")]);
+    if(!sp745)files.push([t("Partides del pressupost"),String(ambP.length),...incl.map((n,j)=>n==null?t("Preu tancat"):aparella[j]?t("{x} de {y}",{x:n,y:ambP.length}):t("No coincideixen"))]);
+    if(nFora&&!sp745)files.push([t("Partides que no són al pressupost"),"",...fora.map(n=>n?String(n):"")]);
     [["termini",t("Termini d’execució")],["pagament",t("Forma de pagament")],["notes",t("Notes")]].forEach(([k,l])=>{if(ambCond(k))files.push([l,"",...ofs.map(o=>String(o[k]||""))])});
     if(coincideix){files.push({grup:t("Partida per partida")});ambP.forEach(f=>files.push([[f.codi,f.concepte].filter(Boolean).join(" "),money(f.pres.imp),...f.of.map((x,j)=>x?`${money(x.imp)} (${money(x.pu)})`:f.sp?.[j]?t("Sense preu"):aparella[j]?t("No inclosa"):"")]))}
-    if(entre.length){files.push({grup:t("Peça per peça entre les ofertes")});entre.forEach(f=>files.push([[f.codi,f.concepte].filter(Boolean).join(" "),"",...f.of.map(x=>x?`${money(x.imp)} (${money(x.pu)})`:"")]));files.push({subtotal:[t("Suma d’aquestes peces"),"",...sumaEntre.map((x,j)=>money(x)+(faltenEntre[j]?" · "+t("en falten {n}",{n:faltenEntre[j]}):""))]})}
-    ofs.forEach((o,j)=>{if(!propies[j].length)return;files.push({grup:entre.length?t("{n}: partides que només són en aquesta oferta",{n:o.industrial||"—"}):t("{n}: partides que no són al pressupost",{n:o.industrial||"—"})});propies[j].forEach(f=>files.push([[f.codi,f.concepte].filter(Boolean).join(" "),"",...ofs.map((_,k)=>k===j&&f.of[k]?`${money(f.of[k].imp)} (${money(f.of[k].pu)})`:"")]))});
+    if(entre.length){files.push({grup:t("Peça per peça entre les ofertes")});entre.forEach(f=>files.push([[f.codi,f.concepte].filter(Boolean).join(" "),"",...f.of.map(x=>x?`${money(x.imp)} (${money(x.pu)})`:"")]));if(suma745)files.push({subtotal:[t("Suma d’aquestes peces"),"",...sumaEntre.map((x,j)=>money(x)+(faltenEntre[j]?" · "+t("en falten {n}",{n:faltenEntre[j]}):""))]})}
+    ofs.forEach((o,j)=>{if(!propies[j].length)return;files.push({grup:entre.length||sp745?t("{n}: partides que només són en aquesta oferta",{n:o.industrial||"—"}):t("{n}: partides que no són al pressupost",{n:o.industrial||"—"})});propies[j].forEach(f=>files.push([[f.codi,f.concepte].filter(Boolean).join(" "),"",...ofs.map((_,k)=>k===j&&f.of[k]?`${money(f.of[k].imp)} (${money(f.of[k].pu)})`:"")]))});
     return informeHtml878505({titol,sub:[obraNom,ofs.length===1?t("1 oferta"):t("{n} ofertes",{n:ofs.length})].filter(Boolean).join(" · "),horitzontal:ofs.length>2||c.ambLinies,
-      cols:[{l:t("Partida")},{l:t("Pressupost"),n:true},...ofs.map(o=>({l:o.industrial||"—",n:true}))],files,
-      peu:[t("Total"),money(c.pres),...c.totals.map(x=>`${money(x)}${pc(x)?" · "+pc(x):""}`)]})},[c,ofs,titol]);
+      cols:treu745([{l:t("Partida")},{l:t("Pressupost"),n:true},...ofs.map(o=>({l:o.industrial||"—",n:true}))]),files:files.map(f=>Array.isArray(f)?treu745(f):f.subtotal?{...f,subtotal:treu745(f.subtotal)}:f),
+      peu:treu745([t("Total"),money(c.pres),...c.totals.map(x=>`${money(x)}${pc(x)?" · "+pc(x):""}`)])})},[c,ofs,titol]);
   const capOf=<div className="fila cap"><span>{t("Partida")}</span><span>{t("Pressupost")}</span>{ofs.map(o=><span key={o.id}><b>{o.industrial}</b>{o.pressupostNom&&<small className="ref-v878671">{o.pressupostNom}</small>}</span>)}</div>;
   return <Modal title={titol} close={close}><div className="ind-comp-v878608 ind-comp-v878611 ind-comp-v878671">
-    <div className="taula resum-v878671" style={{"--n":ofs.length}}>
-      <div className="fila cap"><span>{t("Resum")}</span><span>{t("Pressupost")}</span>{ofs.map(o=><span key={o.id}><b>{o.industrial}</b>{o.pressupostNom&&<small className="ref-v878671">{o.pressupostNom}</small>}{onEdita&&<button type="button" className="link edita" onClick={()=>onEdita(o)}>{t("Editar")}</button>}{onAdjudica&&o.estat!=="adjudicada"&&<button type="button" className="secondary" onClick={()=>onAdjudica(o)}>{t("Adjudicar")}</button>}{o.estat==="adjudicada"&&<em>{t("Adjudicada")}</em>}</span>)}</div>
-      <div className="fila tot"><span>{t("Total")}</span><span className="n"><b>{money(c.pres)}</b></span>{c.totals.map((x,j)=><span key={j} className={`n${!noIncl[j]&&Math.abs(x-millorT)<0.005?" millor":""}`}><b>{money(x)}</b>{c.pres>0&&<small>{pc(x)}</small>}</span>)}</div>
+    <div className={"taula resum-v878671"+(sp745?" sense-pres-v878671":"")} style={{"--n":ofs.length}}>
+      <div className="fila cap"><span>{t("Resum")}</span>{!sp745&&<span>{t("Pressupost")}</span>}{ofs.map(o=><span key={o.id}><b>{o.industrial}</b>{o.pressupostNom&&<small className="ref-v878671">{o.pressupostNom}</small>}{onEdita&&<button type="button" className="link edita" onClick={()=>onEdita(o)}>{t("Editar")}</button>}{onAdjudica&&o.estat!=="adjudicada"&&<button type="button" className="secondary" onClick={()=>onAdjudica(o)}>{t("Adjudicar")}</button>}{o.estat==="adjudicada"&&<em>{t("Adjudicada")}</em>}</span>)}</div>
+      <div className="fila tot"><span>{t("Total")}</span>{!sp745&&<span className="n"><b>{money(c.pres)}</b></span>}{c.totals.map((x,j)=><span key={j} className={`n${!noIncl[j]&&Math.abs(x-millorT)<0.005?" millor":""}`}><b>{money(x)}</b>{c.pres>0&&<small>{pc(x)}</small>}</span>)}</div>
       {c.ambLinies&&ambP.length>0&&<div className="fila cond"><span>{t("Partides del pressupost")}</span><span className="n">{ambP.length}</span>{incl.map((n,j)=><span key={j} className={`n${aparella[j]&&noIncl[j]?" falta":""}`}>{n==null?t("Preu tancat"):aparella[j]?<><b>{t("{x} de {y}",{x:n,y:ambP.length})}</b>{noIncl[j]>0&&<small>{noIncl[j]===1?t("1 no inclosa"):t("{n} no incloses",{n:noIncl[j]})}</small>}</>:<small>{t("No coincideixen")}</small>}</span>)}</div>}
-      {nFora>0&&<div className="fila cond"><span>{t("Partides que no són al pressupost")}</span><span/>{fora.map((n,j)=><span key={j} className="n">{n||"—"}</span>)}</div>}
-      {entre.length>0&&<div className="fila cond"><span>{t("Peces a més d’una oferta")}</span><span/>{faltenEntre.map((n,j)=><span key={j} className={`n${n?" falta":""}`}><b>{t("{x} de {y}",{x:entre.length-n,y:entre.length})}</b></span>)}</div>}
-      {[["termini",t("Termini d’execució")],["pagament",t("Forma de pagament")],["notes",t("Notes")]].filter(([k])=>ambCond(k)).map(([k,l])=><div key={k} className="fila cond"><span>{l}</span><span/>{ofs.map(o=><span key={o.id} className="tx">{o[k]||"—"}</span>)}</div>)}
+      {nFora>0&&!sp745&&<div className="fila cond"><span>{t("Partides que no són al pressupost")}</span><span/>{fora.map((n,j)=><span key={j} className="n">{n||"—"}</span>)}</div>}
+      {entre.length>0&&<div className="fila cond"><span>{t("Peces a més d’una oferta")}</span>{!sp745&&<span/>}{faltenEntre.map((n,j)=><span key={j} className={`n${n?" falta":""}`}><b>{t("{x} de {y}",{x:entre.length-n,y:entre.length})}</b></span>)}</div>}
+      {[["termini",t("Termini d’execució")],["pagament",t("Forma de pagament")],["notes",t("Notes")]].filter(([k])=>ambCond(k)).map(([k,l])=><div key={k} className="fila cond"><span>{l}</span>{!sp745&&<span/>}{ofs.map(o=><span key={o.id} className="tx">{o[k]||"—"}</span>)}</div>)}
     </div>
-    {c.ambLinies&&!coincideix&&<p className="nota-v878671">{entre.length?t("Les partides de les ofertes no tenen el codi ni el text de les del pressupost: a sota, les peces que tenen la mateixa referència a les ofertes."):t("Les partides de les ofertes no tenen el codi ni el text de les del pressupost: es comparen els totals. Les partides de cada oferta són a sota.")}</p>}
+    {c.ambLinies&&!coincideix&&!sp745&&<p className="nota-v878671">{entre.length?t("Les partides de les ofertes no tenen el codi ni el text de les del pressupost: a sota, les peces que tenen la mateixa referència a les ofertes."):t("Les partides de les ofertes no tenen el codi ni el text de les del pressupost: es comparen els totals. Les partides de cada oferta són a sota.")}</p>}
     {coincideix&&<details className="ind-comp-det-v878671" open={ambP.length<=30||undefined}><summary><span>{t("Partida per partida")}</span><small>{ambP.length===1?t("1 partida del pressupost"):t("{n} partides del pressupost",{n:ambP.length})}</small></summary>
       <div className="taula" style={{"--n":ofs.length}}>
         {capOf}
@@ -19120,10 +19128,10 @@ function ComparaOfertes878608({grup,partides=[],obraNom="",close,onAdjudica,onEd
       <div className="taula sense-pres-v878671" style={{"--n":ofs.length}}>
         <div className="fila cap"><span>{t("Peça")}</span>{ofs.map(o=><span key={o.id}><b>{o.industrial}</b>{o.pressupostNom&&<small className="ref-v878671">{o.pressupostNom}</small>}</span>)}</div>
         {entre.map((f,i)=><div key={i} className="fila"><span className="pt">{f.codi?<small>{f.codi}</small>:null}{f.concepte}</span>{f.of.map((x,j)=><React.Fragment key={j}>{cel(x,f,j)}</React.Fragment>)}</div>)}
-        <div className="fila tot"><span>{t("Suma d’aquestes peces")}</span>{sumaEntre.map((x,j)=><span key={j} className="n"><b>{money(x)}</b>{faltenEntre[j]>0&&<small className="falta-v878671">{t("en falten {n}",{n:faltenEntre[j]})}</small>}</span>)}</div>
+        {suma745&&<div className="fila tot"><span>{t("Suma d’aquestes peces")}</span>{sumaEntre.map((x,j)=><span key={j} className="n"><b>{money(x)}</b>{faltenEntre[j]>0&&<small className="falta-v878671">{t("en falten {n}",{n:faltenEntre[j]})}</small>}</span>)}</div>}
       </div>
     </details>}
-    {ofs.map((o,j)=>propies[j].length>0&&<details key={o.id} className="ind-comp-det-v878671 propies-v878671"><summary><span>{o.industrial||t("Sense nom")}</span><small>{entre.length?(propies[j].length===1?t("1 partida només en aquesta oferta"):t("{n} partides només en aquesta oferta",{n:propies[j].length})):(propies[j].length===1?t("1 partida que no és al pressupost"):t("{n} partides que no són al pressupost",{n:propies[j].length}))} · {money(propies[j].reduce((s,f)=>s+(f.of[j]?.imp||0),0))}</small></summary>
+    {ofs.map((o,j)=>propies[j].length>0&&<details key={o.id} className="ind-comp-det-v878671 propies-v878671"><summary><span>{o.industrial||t("Sense nom")}</span><small>{entre.length?(propies[j].length===1?t("1 partida només en aquesta oferta"):t("{n} partides només en aquesta oferta",{n:propies[j].length})):sp745?(propies[j].length===1?t("1 partida"):t("{n} partides",{n:propies[j].length})):(propies[j].length===1?t("1 partida que no és al pressupost"):t("{n} partides que no són al pressupost",{n:propies[j].length}))} · {money(propies[j].reduce((s,f)=>s+(f.of[j]?.imp||0),0))}</small></summary>
       <div className="llista-v878671">{propies[j].map((f,i)=><div key={i} className="l"><span className="pt">{f.codi?<small>{f.codi}</small>:null}{f.concepte}</span><span className="n"><b>{money(f.of[j].imp)}</b><small>{money(f.of[j].pu)}{f.of[j].q?` · ${qty2(f.of[j].q)}${f.ut?" "+f.ut:""}`:""}</small></span></div>)}</div>
     </details>)}
   </div><BotonsDoc878412 html={html} titol={titol} onImprimir={()=>printHtmlInPlace878112(html,titol)} close={close}/></Modal>;
@@ -26274,7 +26282,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.744",
+    app_version:"87.745",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");

@@ -6,6 +6,11 @@
 const dia = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
 const iso = n => { const d = dia(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const ara = () => new Date().toISOString();
+// V87.745 · les cites, les feines, les notes i les actes d'exemple, mai en cap de setmana ni en festiu (el 24/12, «Inici de la reparació de
+// façana» queia el dia de Nadal i la junta de propietaris l'1 de gener): les que han de venir passen al dia laborable següent, i les passades,
+// a l'anterior; el dia d'avui no es toca
+const FESTES745 = ["01-01", "01-06", "05-01", "06-24", "08-15", "09-11", "10-12", "11-01", "12-06", "12-08", "12-25", "12-26"];
+const feiner = n => { let k = n; while (n && ([0, 6].includes(dia(k).getDay()) || FESTES745.includes(iso(k).slice(5)))) k += n < 0 ? -1 : 1; return k; };
 
 const CLIENTS = {
   marta: { id: "client-demo-marta", nom: "Marta Puig Serra", rao: "", tipus: "Particular", contacte: "Marta Puig", telefon: "600 000 001", email: "marta.puig@exemple.test", adreca: "C/ Nou, 5, 3r 1a", codiPostal: "17230", poblacio: "Palamós", nif: "00000001R", color: "blue", logo: "" },
@@ -91,15 +96,15 @@ function planning(llista, inici, dies, qui = []) {
   caps.forEach((c, i) => { capPlans[c] = { start: iso(d), durationDays: dies[i] || 5, ...(i ? { dep: caps[i - 1], lag: i === 2 ? "-2" : "0" } : {}), ...(qui[i]?.length ? { qui: qui[i] } : {}) }; d += Math.round((dies[i] || 5) * 7 / 5); });
   return { plannedStart: iso(inici), capPlans, updatedAt: ara() };
 }
-const nota = (n, d, text) => ({ id: `nota-demo-${n}-${Math.random().toString(36).slice(2, 7)}`, numero: n, data: iso(d), text, fotos: [], docs: [], createdAt: ara(), updatedAt: ara() });
-const tasca = (k, d, text, prioritat = "Normal", estat = "Pendent") => ({ id: `tsk-demo-${k}`, data: iso(d), hora: "09:00", text, estat, prioritat, createdAt: ara() });
+const nota = (n, d, text) => ({ id: `nota-demo-${n}-${Math.random().toString(36).slice(2, 7)}`, numero: n, data: iso(feiner(d)), text, fotos: [], docs: [], createdAt: ara(), updatedAt: ara() });
+const tasca = (k, d, text, prioritat = "Normal", estat = "Pendent") => ({ id: `tsk-demo-${k}`, data: iso(feiner(d)), hora: "09:00", text, estat, prioritat, createdAt: ara() });
 function cita(k, d, hora, title, tipus, obra, client) {
-  const x = dia(d);
-  return { id: `ev-demo-${k}`, day: x.getDate(), month: x.getMonth(), year: x.getFullYear(), hora, horaFi: "", title, tipus, type: tipus, obra: obra.nom, obraId: obra.id, client: client?.nom || "", adreca: [obra.adreca, obra.poblacio].filter(Boolean).join(", "), iso: iso(d), color: "blue", note: "", detail: "" };
+  const n = feiner(d), x = dia(n);
+  return { id: `ev-demo-${k}`, day: x.getDate(), month: x.getMonth(), year: x.getFullYear(), hora, horaFi: "", title, tipus, type: tipus, obra: obra.nom, obraId: obra.id, client: client?.nom || "", adreca: [obra.adreca, obra.poblacio].filter(Boolean).join(", "), iso: iso(n), color: "blue", note: "", detail: "" };
 }
 // V87.605 · agents de l'obra, actes de les visites i les certificacions i factures de la casa unifamiliar
 const agent = (k, nom, rol, empresa) => ({ id: `ag-demo-${k}`, nom, rol, empresa, email: `${k.replace(/[^a-z0-9]/g, "")}@exemple.test`, telefon: "", nif: "", adreca: "", createdAt: ara(), updatedAt: ara() });
-const acta = (k, n, d, titol, text, estat, agentIds, rols = {}) => ({ id: `acta-demo-${k}`, createdAt: dia(d).toISOString(), updatedAt: dia(d).toISOString(), numero: String(n).padStart(2, "0"), titol, data: iso(d), text, fotoIds: [], agentIds, docs: [], croquis: [], estat, ...rols });
+const acta = (k, n, d, titol, text, estat, agentIds, rols = {}) => ({ id: `acta-demo-${k}`, createdAt: dia(feiner(d)).toISOString(), updatedAt: dia(feiner(d)).toISOString(), numero: String(n).padStart(2, "0"), titol, data: iso(feiner(d)), text, fotoIds: [], agentIds, docs: [], croquis: [], estat, ...rols });
 function certsCasa() {
   const rows = partides(CASA);
   return [-110, -80, -50, -20].map((d, i) => ({ id: `cert-demo-casa-${i + 1}`, numero: String(i + 1), data: iso(d), estat: i < 2 ? "Cobrada" : "Pendent", budgetId: "principal", import: Math.round(rows.reduce((s, r) => s + (r.certsByNum[String(i + 1)] || 0) * r.pu, 0) * 100) / 100, createdAt: ara(), updatedAt: ara() }));
@@ -252,12 +257,13 @@ function obres(perfil, inici = false, visita = false) {
   const finques = [
     o("facana", "Façana Comunitat C/ Major 12", "Gestió integral d’obra", CLIENTS.comunitat, "En curs / Actiu", "C/ Major, 12", "Sant Feliu de Guíxols", "17220", { constructor: "Construccions Prova SL", dades: {
       partides: partides(FACANA), certificacions: certificacions(FACANA, [-6]), ganttConfig87217: planning(FACANA, -12, [5, 15, 10]),
-      agents: [agent("fac-constr", "Xavier Prova", "Constructora / contractista", "Construccions Prova SL"), agent("fac-pres", "Anna Ferrer", "Promotor", "Comunitat de Propietaris C/ Major 12")],
+      agents: [agent("fac-constr", "Xavier Prova", "Constructora / contractista", "Construccions Prova SL"), agent("fac-pres", "Núria Prova", "Presidenta", "")],
       actes: [acta("fac1", 1, -10, "Visita d’obra: bastida i sanejat", "Bastida muntada a les dues façanes, amb la xarxa i la senyalització de la vorera.\nS’han començat a sanejar les fissures de la façana principal.\nEs recorda als veïns que no s’han d’obrir les finestres que donen a la bastida mentre s’hi treballa.", "Signada", ["ag-demo-fac-constr", "ag-demo-fac-pres"], { promotor: "Comunitat de Propietaris C/ Major 12", constructor: "Construccions Prova SL" })],
       notes: [nota(1, -3, "Un veí del 3r 2a avisa d’una taca d’humitat a l’habitació que dona a la façana. La constructora la mirarà en sanejar aquell tram.")],
       tasques: [tasca("fac1", 1, "Revisar els ancoratges de la bastida", "Alta"), tasca("fac2", 5, "Enviar la certificació 1 als propietaris")],
       citaK: [["fac", 1, "07:30", "Inici de la reparació de façana", "Obra"], ["facj", 8, "19:00", "Junta de propietaris: seguiment de l’obra", "Visita"]] } }),
     o("coberta-com", "Coberta Comunitat Av. del Mar 23", "Gestió integral d’obra", CLIENTS.comunitat2, "Pendent de resposta", "Av. del Mar, 23", "Sant Feliu de Guíxols", "17220", { dades: {
+      indCaps878669: ["01 COBERTA"], // V87.745 · el capítol de les ofertes (des de la V87.669, sense, les dues sortien a «Sense capítol»)
       industrials878608: [
         { id: "of-demo-imp1", industrial: "Impermeabilitzacions Prova", capitol: "01 COBERTA", import: "", data: iso(-6), estat: "rebuda", notes: "Termini: 3 setmanes. Garantia de 10 anys.", fitxer: { nom: "Oferta impermeabilització.pdf" }, linies: [{ codi: "01.01", cap: "01 COBERTA", ut: "m2", concepte: "Retirada de la impermeabilització vella i neteja", q: 180, pu: 9.5 }, { codi: "01.02", cap: "01 COBERTA", ut: "m2", concepte: "Impermeabilització amb làmina de PVC", q: 180, pu: 31 }, { codi: "01.03", cap: "01 COBERTA", ut: "ut", concepte: "Bunyols i baixants nous", q: 4, pu: 140 }], createdAt: ara(), updatedAt: ara() },
         { id: "of-demo-imp2", industrial: "Cobertes Costa Prova", capitol: "01 COBERTA", import: "", data: iso(-2), estat: "rebuda", notes: "Termini: 5 setmanes. Garantia de 15 anys.", fitxer: { nom: "Pressupost coberta.pdf" }, linies: [{ codi: "01.01", cap: "01 COBERTA", ut: "m2", concepte: "Retirada de la impermeabilització vella i neteja", q: 180, pu: 8 }, { codi: "01.02", cap: "01 COBERTA", ut: "m2", concepte: "Impermeabilització amb làmina de PVC", q: 180, pu: 34.5 }, { codi: "01.03", cap: "01 COBERTA", ut: "ut", concepte: "Bunyols i baixants nous", q: 4, pu: 120 }], createdAt: ara(), updatedAt: ara() },

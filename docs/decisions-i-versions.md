@@ -6766,3 +6766,24 @@ de totes les pantalles i els PDF»). L'Héctor, 23/12: «continues amb lo següe
   la V87.743. Repàs amb les dades de les visites: ordinador amb els PDF, «Enviar» i «Signar» (demo-constructor 71 pantalles, demo-tecnic 32,
   demo-finques 25): 0 problemes. Mòbil a 360 px en castellà: demo-finques, 0 problemes; després dels arreglos, demo-constructor 71, demo-tecnic
   32 i la còpia de les dades de l’Héctor 60: 0 problemes.
+
+### V87.745 · L'administrador de finques a punt per a les visites (24/12/2026)
+
+L'Héctor crea `demo-finques` i n'envia la captura de l'Inici; després, «ves avançant aquest matí i vas penjant versions». Mirades les 27 pantalles del
+compte, a l'ordinador i al mòbil (`tools/proves/volta745.mjs`: captures de totes les pantalles d'un compte de demostració, `U=`, `MIDA=pc|mobil|ipad`).
+- **Sense «El temps a les obres»** a l'Inici de l'ordinador i de l'iPad: l'havia fet treure el 20/11 (V87.652, «El temps no els hi cal») i només s'havia
+  tret de les rajoles del mòbil.
+- **Dates d'exemple** (`feiner` a `src/dadesDemo.js`, tots els perfils): les cites, les feines, les notes i les actes d'exemple mai cauen en cap de
+  setmana ni en festiu (el 24/12 sortia «Inici de la reparació de façana» el dia de Nadal i una junta de propietaris l'1 de gener): les que han de
+  venir passen al dia laborable següent i les passades, a l'anterior.
+- **Les dues ofertes de la coberta, al seu capítol «01 COBERTA»**: des de la V87.669 sortien a «Sense capítol», amb la icona d'avís i sense «Adjudicar»
+  ni «Comparatiu» (faltava `indCaps878669` a l'exemple). L'assistent de la comunitat a l'acta és la presidenta (abans, un tercer contacte a «Comunitats»).
+- **Comparatiu d'un capítol que encara no és al pressupost** (tots els perfils; `sp745` a `ComparaOfertes878608`, finestra i PDF): sense la columna
+  «Pressupost» a 0,00 €, sense «Partides que no són al pressupost» ni l'avís groc que no coincideixen: només les ofertes. I «Suma d'aquestes peces»
+  només surt si no és el mateix que el total. Al mòbil, el nom llarg d'una empresa ja no surt tallat a la capçalera.
+- **Contactes**: «Des de les despeses» només si el compte té despeses (finques no en té, ni qui no té el paquet).
+- **Llista d'obres i Inici de finques**: sense la columna «Promotor» (sempre «—») ni «Gestió integral d'obra» a cada obra (totes ho són), com ja feia la
+  capçalera de l'obra. La resta de perfils, igual que abans.
+- Un compte `demo-*` creat abans: Ajustos › «Exemples per començar» › Treure i després Afegir, per tenir les dates i el capítol nous.
+- Proves: `v745test` (21, nova; `PART=1|2|3`), `v652test` 23, `v701test` 12, `v671test` 16, `v744test` (ara amb `PART=12|34`), `v611test` posada al dia (al mòbil la
+  partida s'obre primer per llegir) i repàs 360 px en castellà de demo-finques: 0 problemes.
