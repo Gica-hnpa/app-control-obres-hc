@@ -352,14 +352,38 @@ function treballadors(perfil, inici = false) {
   const w = (k, nom, ofici, costHora, colla) => ({ id: `treb-demo-${k}`, nom, ofici, costHora, dni: "", mobil: "", alta: iso(-400), actiu: true, docs: [], colla });
   return [w("pere", "Pere Prova", "Oficial 1a", "25", "Colla 1"), w("joan", "Joan Prova", "Peó", "18", "Colla 1"), w("marc", "Marc Prova", "Encarregat", "28", "")];
 }
+// V87.748 · Empresa › Documentació, Treballadors i Industrials de la constructora de demostració: documents només amb la data (sense arxiu). Un de caducat,
+// tres que caduquen aviat i un que falta, perquè es vegin els avisos (a Empresa i a l'Inici) davant del client
+const REA = "REA (Registre d’Empreses Acreditades)", RC = "Assegurança de responsabilitat civil", HIS = "Certificat d’estar al corrent amb Hisenda", SS = "Certificat d’estar al corrent amb la Seguretat Social";
+const docsDe = (k, l) => l.map(([tipus, d], i) => ({ id: `doc-demo-${k}-${i}`, tipus, fet: true, venciment: d === null ? "" : iso(d), updatedAt: ara() }));
+const industrial748 = (k, nom, contacte, telefon, poblacio, codiPostal) => ({ id: `client-demo-ind-${k}`, nom, rao: `${nom} SL`, tipus: "Industrial", contacte, telefon, email: `${k}@exemple.test`, adreca: "Pol. Ind. Prova", codiPostal, poblacio, nif: "B00000000" });
+const INDUSTRIALS748 = [
+  industrial748("desamiantats", "Desamiantats Prova", "Núria Prova", "600 000 021", "Girona", "17003"),
+  industrial748("cobertes", "Cobertes Costa Prova", "Albert Prova", "600 000 022", "Palamós", "17230"),
+  industrial748("lampisteria", "Lampisteria Prova", "Sergi Prova", "600 000 023", "Calonge", "17251"),
+];
+function docsDemo() {
+  const TC = "Treballadors (TC2 / RNT)", FP = "Formació en prevenció dels treballadors";
+  return {
+    empresa: docsDe("emp", [[REA, 520], [RC, 18], [HIS, 95], [SS, -3], ["Pla de prevenció i avaluació de riscos", null], ["Contracte amb el servei de prevenció", 210], ["Mútua d’accidents de treball", null]]),
+    industrials: [
+      ["Desamiantats Prova", docsDe("ind1", [[REA, 400], [RC, 160], [SS, 40], [HIS, 75], [TC, 38], [FP, null]])],
+      ["Cobertes Costa Prova", docsDe("ind2", [[REA, 330], [RC, 25], [SS, 60], [HIS, 60], [TC, 45], [FP, null]])],
+      ["Lampisteria Prova", docsDe("ind3", [[REA, 610], [RC, 240], [SS, 52], [HIS, 110], [FP, null]])],
+    ],
+  };
+}
+const docsTreballador = (k, medica) => docsDe(`tr-${k}`, [["Formació en prevenció (PRL)", null], ["Revisió mèdica (apte)", medica], ["Lliurament dels EPI", null], ["Alta a la Seguretat Social", null]]);
 // V87.744 · visita: els comptes de demostració de les visites (núvol de debò) porten també factures, un parte i el banc a la constructora; els
 // de les proves (Supabase de proves) no, perquè moltes proves compten amb les dades d'abans
 export function dadesDemo(perfil, { inici = false, visita = false } = {}) {
   const llista = obres(perfil, inici, visita);
   const usats = new Set(llista.flatMap(x => [x.obra.client.id, x.obra.promotor?.id].filter(Boolean)));
-  const treb = treballadors(perfil, inici), ho = visita && perfil === "constructor" && !inici ? horesDemo(treb) : null;
+  const nomesVisita = visita && perfil === "constructor" && !inici, treb0 = treballadors(perfil, inici), ho = nomesVisita ? horesDemo(treb0) : null;
+  const MEDICA = { "treb-demo-pere": 200, "treb-demo-joan": 12, "treb-demo-marc": 290 }, treb = nomesVisita ? treb0.map(w => ({ ...w, docs: docsTreballador(w.id.slice(10), MEDICA[w.id]) })) : treb0;
   return {
-    clients: Object.values(CLIENTS).filter(c => usats.has(c.id)),
+    clients: [...Object.values(CLIENTS).filter(c => usats.has(c.id)), ...(nomesVisita ? INDUSTRIALS748 : [])],
+    docs748: nomesVisita ? docsDemo() : null,
     obres: llista,
     despeses: [...despeses(perfil, inici, visita), ...(ho ? ho.files : [])],
     treballadors: treb,

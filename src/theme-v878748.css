@@ -1,0 +1,20 @@
+/* V87.748 · Empresa › Documentació (i els documents de cada treballador i de cada industrial): les targetes ja no toquen la vora, «El tinc» sense el
+   botó gris del navegador, i «Adjuntar» amb la icona al costat del text, tots de la mateixa alçada que la data */
+html body .docs-emp-v878339>.docs-v878339{padding:12px}
+html body .docs-v878339 .doc-v878339 .camps{gap:8px 10px}
+html body .docs-v878339 .doc-v878339 .camps label.puja-v878339{flex-direction:row;align-items:center;justify-content:center;gap:6px;margin:0}
+html body .docs-v878339 .doc-v878339 .camps :is(label.puja-v878339,button.secondary,button.link){box-sizing:border-box;height:38px;min-height:38px;padding:0 12px;border-radius:6px}
+html body .docs-v878339 .doc-v878339 .camps button.link{border:1px solid var(--co-line-strong);background:var(--co-surface);color:var(--co-ink);cursor:pointer;font-family:var(--co-display,var(--app-font));font-weight:600;font-size:15px}
+html body .docs-v878339 .doc-v878339 .camps button.link:hover{background:var(--co-surface-2)}
+html body .docs-v878339 .doc-v878339 .camps button.link.danger-text-v87229{border-color:#F0C4BF;color:#B42318}
+html body .docs-v878339 .doc-v878339 .camps button.link:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}
+html body .docs-v878339 .doc-v878339 .camps input[type=date]{height:38px;box-sizing:border-box}
+@media (max-width:760px){
+  html body .docs-emp-v878339>.docs-v878339{padding:8px}
+  html body .docs-v878339 .doc-v878339 .camps :is(label.puja-v878339,button.secondary,button.link,input[type=date]){height:40px;min-height:40px}
+}
+/* Finestra del treballador: «Eliminar» a l'esquerra i sense el botó gris */
+html body .treb-ed-v878339 .modal-actions>.danger-text-v87229{margin-right:auto;border:0;background:transparent;color:#B42318;min-height:40px;padding:0 4px;font-family:var(--co-display,var(--app-font));font-weight:600;font-size:16px;cursor:pointer}
+html body .treb-ed-v878339 .modal-actions>.danger-text-v87229:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px;border-radius:6px}
+/* Per si un enllaç nou no té estil propi: mai el botó gris del navegador (:where, sense pes: qualsevol estil que ja hi hagi guanya) */
+:where(main button.link,.modal button.link){border:0;background:transparent;color:#1D4ED8;cursor:pointer}

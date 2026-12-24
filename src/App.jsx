@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.747";
+const APP_VERSION878264="87.748";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -10720,7 +10720,7 @@ function avisosDocs878360(odata={},clients=[]){
   mira(t("Empresa"),lsJson8779(DOCEMP_KEY878339,[]),"docs");
   llegeixTreballadors878339().filter(w=>w.actiu!==false).forEach(w=>mira(w.nom,w.docs,"treb"));
   const ind=lsJson8779(DOCIND_KEY878339,{})||{};
-  if(Object.keys(ind).length){const lib=agentsLibrary878301(odata,clients);Object.entries(ind).forEach(([k,v])=>mira(lib.find(a=>a._persona878301===k)?.nom||k,v?.docs,"ind"))}
+  if(Object.keys(ind).length){const lib=agentsLibrary878301(odata,clients);/* V87.748 · un industrial de Contactes que encara no és a cap obra sortia amb la clau interna («nom:cobertes…») */const nomI=k=>lib.find(a=>a._persona878301===k)?.nom||(clients||[]).map(c=>clientAsAgent878192(c)).find(a=>a&&agentPersona878301(a)===k)?.nom||String(k).replace(/^(nom|nif):/,"");Object.entries(ind).forEach(([k,v])=>mira(nomI(k),v?.docs,"ind"))}
   return out;
 }
 function ordenaAvisos878360(l){return [...l].sort((a,b)=>(TONS878360[a.tone]??3)-(TONS878360[b.tone]??3))}
@@ -26282,7 +26282,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.747",
+    app_version:"87.748",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -29576,9 +29576,14 @@ function facturesDemoF878614(c=[],d={}){
 // «aco-proves-demo-v878744» = "1" (v744test): moltes proves compten amb les dades d'exemple d'abans.
 function demoVisita878744(){try{return !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(CLOUD_URL878744)||localStorage.getItem("aco-proves-demo-v878744")==="1"}catch{return false}}
 function omplenaDemo878328(perfil,{inici=false,afegir=false}={}){
-  const {clients,obres,despeses,treballadors,ajudes,bancs,fitxatge}=dadesDemo(perfil,{inici,visita:demoVisita878744()});
+  const {clients,obres,despeses,treballadors,ajudes,bancs,fitxatge,docs748}=dadesDemo(perfil,{inici,visita:demoVisita878744()});
   // V87.746 · el fitxatge dels treballadors d'exemple (els marcatges d'altres persones no es toquen)
   Object.entries(fitxatge||{}).forEach(([ym,l])=>{const ja746=llegeixFitx878357(ym);if(!ja746.some(r=>/^treb-demo-/.test(String(r.wid||""))))desaFitx878357(ym,[...ja746,...l])});
+  // V87.748 · la documentació de l'empresa i dels industrials d'exemple (només si encara no n'hi ha)
+  if(docs748){
+    const de=lsJson8779(DOCEMP_KEY878339,[]);if(!Array.isArray(de)||!de.length)lsSet8779(DOCEMP_KEY878339,JSON.stringify(docs748.empresa));
+    const di={...(lsJson8779(DOCIND_KEY878339,{})||{})};docs748.industrials.forEach(([nom,docs])=>{const k=agentPersona878301({nom});if(!di[k]?.docs?.length)di[k]={docs,updatedAt:new Date().toISOString()}});lsSet8779(DOCIND_KEY878339,JSON.stringify(di));
+  }
   const any=new Date().getFullYear(),createdAt=new Date().toISOString();
   const llista=[],odata={};
   const suma=inici||afegir;
@@ -29661,6 +29666,11 @@ function treuExemples878605(){
   const tr=lsJson8779("aco_treballadors_v878339",[]);if(Array.isArray(tr)&&tr.some(x=>/^treb-demo-/.test(String(x?.id||""))))lsSet8779("aco_treballadors_v878339",JSON.stringify(tr.filter(x=>!/^treb-demo-/.test(String(x?.id||"")))));
   // V87.746 · el fitxatge dels treballadors d'exemple (aquest any i l'anterior)
   const y746=new Date().getFullYear();for(const y of [y746-1,y746])for(let m=1;m<=12;m++){const ym=y+"-"+String(m).padStart(2,"0"),l=llegeixFitx878357(ym);if(l.some(r=>/^treb-demo-/.test(String(r.wid||""))))desaFitx878357(ym,l.filter(r=>!/^treb-demo-/.test(String(r.wid||""))))}
+  // V87.748 · els documents d'exemple de l'empresa i dels industrials
+  const esD=d=>/^doc-demo-/.test(String(d?.id||"")),de748=lsJson8779(DOCEMP_KEY878339,[]);
+  if(Array.isArray(de748)&&de748.some(esD))lsSet8779(DOCEMP_KEY878339,JSON.stringify(de748.filter(d=>!esD(d))));
+  const di748=lsJson8779(DOCIND_KEY878339,{})||{};
+  if(Object.values(di748).some(x=>(x?.docs||[]).some(esD)))lsSet8779(DOCIND_KEY878339,JSON.stringify(Object.fromEntries(Object.entries(di748).map(([k,x])=>[k,{...x,docs:(x?.docs||[]).filter(d=>!esD(d))}]).filter(([,x])=>x.docs.length))));
   // V87.744 · el compte del banc d'exemple i els seus moviments
   const bc=llegeixBancs878514(),esB=id=>/^cb-demo-/.test(String(id||""));
   if(bc.comptes.some(c=>esB(c?.id))){const{lot743,...r}=bc;desaBancs878514({...r,...(lot743&&!/^lot-demo-/.test(String(lot743.id||""))?{lot743}:{}),comptes:bc.comptes.filter(c=>!esB(c?.id)),apunts:bc.apunts.filter(x=>!esB(x?.compte))})}

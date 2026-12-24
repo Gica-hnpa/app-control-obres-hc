@@ -6821,4 +6821,18 @@ alineades a la dreta sota una capçalera a l'esquerra, i els textos tallats.
 - **Quadre de la certificació** (tots els perfils): el títol del segon bloc deia «FINS A LA CERTIFICACIÓ 3» i els imports eren només els de la 3 (a la casa
   d'exemple, 43.825,00 € + 36.455,00 € no feien els 109.164,00 € a origen). Ara diu «CERTIFICACIÓ 3 (ANTERIOR)», com el PDF i el peu del mateix quadre;
   cap import canvia. Pendent de l'Héctor: si prefereix que la columna sumi totes les d'abans.
-- Proves: `v747test` (6, nova).
+- Proves: `v747test` (15, nova); `fact373test` al dia (22: vençudes pel venciment, targeta «Pendent de facturar»).
+
+### V87.748 · Documentació de l'empresa ben rematada i amb exemples per a les visites (24/12/2026)
+
+- **Empresa › Documentació** (i els documents de cada treballador i de cada industrial): les targetes ja no toquen la vora, «El tinc» sortia amb el botó
+  gris del navegador, «Adjuntar» amb la icona al costat, i tot de la mateixa alçada que la data. «Eliminar» de la fitxa del treballador, també gris: a
+  l'esquerra i en vermell. Xarxa de seguretat a `theme-v878748.css`: `:where(main button.link,.modal button.link)` (sense pes), perquè cap enllaç
+  nou no torni a sortir gris.
+- **Avisos de l'Inici** (`avisosDocs878360`, tothom): el document d'un industrial que és a Contactes però encara no és a cap obra sortia amb la clau
+  interna («nom:cobertes costa prova»). Ara, amb el seu nom.
+- **`demo-constructor`** (`docsDemo`, `INDUSTRIALS748`, només amb `visita`): els 7 documents de l'empresa (el certificat de la Seguretat Social, caducat fa 3
+  dies; l'assegurança de responsabilitat civil caduca d'aquí a 18), els dels tres treballadors (la revisió mèdica d'en Joan, d'aquí a 12 dies) i tres
+  industrials a Contactes amb els seus (l'assegurança de Cobertes Costa Prova, d'aquí a 25 dies; a la Lampisteria li falta el TC2). Tots sense
+  arxiu, amb `id` `doc-demo-…`: «Treure els exemples» els treu i deixa els que s'hagin afegit o marcat a mà.
+- Proves: `v748test` (15, nova).

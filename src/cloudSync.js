@@ -22,7 +22,7 @@ function ambPeticions878737(v, remoteDades) {
   } catch { return v; }
 }
 
-const VERSION = "V87.747";
+const VERSION = "V87.748";
 const APP_KEY = /^aco_/;
 // Claus que són pròpies de cada aparell i no s'han de compartir.
 const EXCLUDE = /(auto_timer|agenda_view|_sync_tick|aco_supabase)/;
