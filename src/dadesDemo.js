@@ -9,8 +9,15 @@ const ara = () => new Date().toISOString();
 // V87.745 · les cites, les feines, les notes i les actes d'exemple, mai en cap de setmana ni en festiu (el 24/12, «Inici de la reparació de
 // façana» queia el dia de Nadal i la junta de propietaris l'1 de gener): les que han de venir passen al dia laborable següent, i les passades,
 // a l'anterior; el dia d'avui no es toca
-const FESTES745 = ["01-01", "01-06", "05-01", "06-24", "08-15", "09-11", "10-12", "11-01", "12-06", "12-08", "12-25", "12-26"];
-const feiner = n => { let k = n; while (n && ([0, 6].includes(dia(k).getDay()) || FESTES745.includes(iso(k).slice(5)))) k += n < 0 ? -1 : 1; return k; };
+const FESTES745 = ["01-01", "01-06", "05-01", "06-24", "08-15", "09-11", "10-12", "11-01", "12-06", "12-08", "12-25", "12-26", "2026-04-03", "2026-04-06", "2027-03-26", "2027-03-29"];
+const lliure = k => [0, 6].includes(dia(k).getDay()) || FESTES745.includes(iso(k)) || FESTES745.includes(iso(k).slice(5));
+// V87.746 · les que han de venir compten dies laborables (el 24/12, «demà», «demà passat» i «d'aquí a 3 dies» queien totes el dilluns 28)
+const feiner = n => {
+  if (n <= 0) { let k = n; while (n && lliure(k)) k--; return k; }
+  let k = 0, q = n; while (q > 0) { k++; if (!lliure(k)) q--; } return k;
+};
+// els n dies laborables d'abans d'un dia, del més proper al més llunyà
+const feinersAbans = (n, desDe) => { const out = []; let k = desDe; while (out.length < n) { k--; if (!lliure(k)) out.push(k); } return out; };
 
 const CLIENTS = {
   marta: { id: "client-demo-marta", nom: "Marta Puig Serra", rao: "", tipus: "Particular", contacte: "Marta Puig", telefon: "600 000 001", email: "marta.puig@exemple.test", adreca: "C/ Nou, 5, 3r 1a", codiPostal: "17230", poblacio: "Palamós", nif: "00000001R", color: "blue", logo: "" },
@@ -122,6 +129,43 @@ function facturesCasa(certs, client, constr) {
       ...(i < 2 ? { cobrada: true, dataCobrament: iso(df + 20) } : {}), createdAt: ara() };
   });
 }
+// V87.746 · la coberta de la constructora: les ofertes dels industrials per comparar i adjudicar (el fibrociment, dues empreses; la coberta nova,
+// dues més), amb les partides del pressupost
+function ofertesCoberta() {
+  const of = (k, industrial, cap, d, notes, termini, pagament, preus) => ({ id: `of-demo-cob${k}`, industrial, capitol: cap, import: "", data: iso(feiner(d)), estat: "rebuda", termini, pagament, notes,
+    linies: COBERTA.filter(x => x[0] === cap).map((x, i) => ({ codi: x[1], cap, ut: x[2], concepte: x[3], q: x[4], pu: preus[i] })) });
+  const A = "01 RETIRADA DE FIBROCIMENT", B = "02 COBERTA NOVA";
+  return [
+    of(1, "Desamiantats Prova", A, -7, "Pla de treball i gestió del residu inclosos.", "1 setmana", "30 dies", [17.5]),
+    of(2, "Retirades Costa Prova", A, -4, "Pla de treball inclòs. El transport a l’abocador, a part.", "2 setmanes", "50 % a l’inici", [16.2]),
+    of(3, "Cobertes Costa Prova", B, -6, "Remats i segellats inclosos.", "2 setmanes", "30 dies", [30.5, 21]),
+    of(4, "Panells Prova", B, -3, "Grua inclosa.", "3 setmanes", "60 dies", [31.8, 18.5]),
+  ];
+}
+// V87.746 · les hores de la constructora de demostració: els 10 dies laborables d'abans del parte per validar (la reforma, la façana i el magatzem),
+// com a despeses de mà d'obra (com les posa Control horari › Personal), i el fitxatge d'aquells mateixos dies. Avui, sense fitxar: es fa davant del client.
+function horesDemo(treb) {
+  const D = feinersAbans(10, feiner(-1)), at = ara(), w = k => treb.find(x => x.id === `treb-demo-${k}`), REF = "obra-demo-reforma", FAC = "obra-demo-facana", MAG = "__magatzem__";
+  const PAL = ["Paviment de l’habitació", "Paviment de l’habitació", "Arrebossats del bany", "Arrebossats del bany", "Envà de la cuina"];
+  const FACN = ["Sanejat de fissures", "Sanejat de fissures", "Proteccions i senyalització", "Muntatge de la bastida", "Muntatge de la bastida"];
+  const fila = (tr, i, obraId, nota) => { const c = +tr.costHora, b = String(Math.round(8 * c * 100) / 100); return { id: `alb-demo-mo-${tr.id.slice(10)}-${i}`, tipus: "MaObra", deHores878355: true, obraId, data: iso(D[i]), treballador: tr.nom, treballadorId: tr.id, categoria: tr.ofici, hores: "8", preuHora: String(c), proveidor: tr.nom, base: b, iva: "0", total: b, linies: [], facturatClient: false, notes: `${nota} · Hores del personal`, nota, ...(obraId === MAG ? {} : { budgetId: "principal" }), dataEntrada: iso(D[i]), createdAt: at, updatedAt: at }; };
+  const files = [];
+  D.forEach((_, i) => {
+    ["pere", "joan"].forEach(k => files.push(i < 5 ? fila(w(k), i, REF, PAL[i]) : fila(w(k), i, FAC, FACN[i - 5])));
+    files.push(i < 8 ? fila(w("marc"), i, FAC, FACN[Math.min(i, 4)]) : fila(w("marc"), i, MAG, "Preparar material i eines"));
+  });
+  // el fitxatge: entrada, pausa per dinar, tornada i sortida, amb els minuts de cada dia i on s'ha fitxat
+  const ON = { [REF]: { lat: 41.8486, lng: 3.1293 }, [FAC]: { lat: 41.7806, lng: 3.0283 }, [MAG]: { lat: 41.7842, lng: 3.0201 } }, MIN = [2, -3, 0, 4, -1, 1, -4, 3, 0, -2, 5], fitx = {};
+  const marca = (tr, d, i, tipus, h, m, on) => { const x = dia(d); x.setHours(h, m, 0, 0); const q = iso(d), hora = `${String(x.getHours()).padStart(2, "0")}:${String(x.getMinutes()).padStart(2, "0")}`;
+    (fitx[q.slice(0, 7)] = fitx[q.slice(0, 7)] || []).push({ id: `fx-demo-${tr.id.slice(10)}-${q}-${tipus}`, wid: tr.id, nom: tr.nom, tipus, dia: q, hora, at: x.toISOString(), via: "pin", creat: x.toISOString(), geo: { ...ON[on], prec: 12, at: x.toISOString() } }); };
+  [feiner(-1), ...D].forEach((d, i) => treb.forEach((tr, j) => {
+    const f = files.find(z => z.treballadorId === tr.id && z.data === iso(d)), on = f ? f.obraId : tr.id === "treb-demo-marc" ? FAC : REF, m = MIN[(i + j) % MIN.length];
+    marca(tr, d, i, "entrada", m < 0 ? 7 : 8, (m + 60) % 60, on); marca(tr, d, i, "pausa", 13, Math.max(0, m), on); marca(tr, d, i, "represa", 14, Math.max(0, m), on); marca(tr, d, i, "sortida", 17, Math.max(0, m + 1), on);
+  }));
+  return { files, fitx };
+}
+// V87.746 · les dades inventades de l'empresa de demostració, perquè les factures, les certificacions i el calendari surtin complets
+export const EMPRESA_DEMO746 = { nif: "B00000000", carrer: "C/ de l’Exemple, 1", codiPostal: "17220", poblacio: "Sant Feliu de Guíxols", provincia: "Girona", telefon: "600 000 000", email: "info@exemple.test", banc: "Banc Prova", iban: "ES00 0000 0000 0000 0000 0000" };
 // V87.744 · les factures de les certificacions de la reforma (constructora), amb la sèrie de l'empresa i l'IVA del 10 % (habitatge). Cap no és
 // cobrada: la 1a ha entrat al banc i surt a «Per revisar» amb la proposta (Caixa i bancs); la 2a, encara per cobrar.
 function facturesReforma(certs, client) {
@@ -139,7 +183,7 @@ function facturesReforma(certs, client) {
 // «Per revisar» amb la proposta. Com que les nòmines i la SS es repeteixen, surt «Cada mes pagues…».
 function bancsDemo(factures) {
   const at = ara(), lot = "lot-demo-744", c = "cb-demo-1";
-  const ap = (k, d, concepte, imp, extra = {}) => ({ id: `ap-demo-${k}`, compte: c, data: iso(d), concepte, import: imp, ...extra });
+  const ap = (k, d, concepte, imp, extra = {}) => ({ id: `ap-demo-${k}`, compte: c, data: iso(feiner(d)), concepte, import: imp, ...extra });
   const mov = (m, sol) => ({ aparellat: { tipus: "mov", mov: m, at, ...(sol ? { sol: lot } : {}) } });
   const f1 = factures[0];
   return {
@@ -234,7 +278,7 @@ function obres(perfil, inici = false, visita = false) {
   // factures li ocuparien la numeració): les factures de les certificacions i un parte d'ahir per revisar
   // (paviment del menjador, +12 m²; dos treballadors i el material)
   const certsRef = certificacions(REFORMA, [-40, -10]), factRef = facturesReforma(certsRef, CLIENTS.marta);
-  const parteRef = [{ id: "parte-demo-1", data: iso(-1), qui: "Marc Prova", nota: "Paviment del menjador col·locat. Demà es comença el passadís.", estat: "revisar",
+  const parteRef = [{ id: "parte-demo-1", data: iso(feiner(-1)), qui: "Marc Prova", nota: "Paviment del menjador col·locat. Demà es comença el passadís.", estat: "revisar",
       linies: [{ pid: "codi:principal|02.03", mode: "avui", val: 12, feta: 38 }], noves: [],
       hores: [{ id: "h-treb-demo-pere", treballadorId: "treb-demo-pere", nom: "Pere Prova", hores: "8" }, { id: "h-treb-demo-joan", treballadorId: "treb-demo-joan", nom: "Joan Prova", hores: "8" }],
       material: [{ id: "m-demo-1", concepte: "Morter cola", q: "10", ut: "sac", proveidor: "Materials Costa Prova", import: "86" }], createdAt: ara(), updatedAt: ara() }];
@@ -250,7 +294,7 @@ function obres(perfil, inici = false, visita = false) {
       tasques: [tasca("fac1", 1, "Revisar els ancoratges de la bastida", "Alta")],
       citaK: [["fac", 1, "07:30", "Inici de la reparació de façana", "Obra"]],
       horesK: [["f1", -2, 8, "Oficial", { treballador: true, observacions: "Sanejat de fissures" }]] } }),
-    o("coberta", "Coberta magatzem Mas Roca", "Gestió integral d’obra", CLIENTS.jordi, "Pressupostat", "Mas Roca, s/n", "Calonge", "17251", { dades: { partides: partides(COBERTA), tasques: [tasca("cob1", 4, "Demanar pressupost de retirada a l’empresa RERA")] } }),
+    o("coberta", "Coberta magatzem Mas Roca", "Gestió integral d’obra", CLIENTS.jordi, "Pressupostat", "Mas Roca, s/n", "Calonge", "17251", { dades: { partides: partides(COBERTA), ...(visita && !inici ? { industrials878608: ofertesCoberta() } : {}), tasques: [tasca("cob1", 4, "Demanar pressupost de retirada a l’empresa RERA")] } }),
   ];
   // V87.701 · l'administrador de finques: dues obres de comunitats. La façana, en curs (pressupost de la constructora, una certificació,
   // planning, una acta i la junta); la coberta, per adjudicar (dues ofertes d'impermeabilització per comparar). Sense hores ni despeses.
@@ -288,7 +332,7 @@ function despeses(perfil, inici = false, visita = false) {
   const obra = perfil === "tecnic" || perfil === "complet" || perfil === "finques" ? "" : "obra-demo-reforma";
   const out = [];
   if (obra && perfil !== "treballador") {
-    out.push({ id: "alb-demo-1", ...(visita && perfil === "constructor" && !inici ? { pagada878514: { data: iso(-30), apunt: "ap-demo-a1" } } : {}), data: iso(-35), obraId: obra, tipus: "Albarà", proveidor: "Materials Costa Prova", numero: "A-1021", base: "186.40", iva: "21", total: "225.54", linies: [{ concepte: "Ciment gris (sacs de 25 kg)", quantitat: "12", unitat: "ut", preu: "8.20", import: 98.4 }, { concepte: "Sorra rentada (big bag)", quantitat: "2", unitat: "ut", preu: "44", import: 88 }], notes: "", facturatClient: false, capitol: "02 PALETERIA", createdAt: ara(), updatedAt: ara() });
+    out.push({ id: "alb-demo-1", ...(visita && perfil === "constructor" && !inici ? { pagada878514: { data: iso(feiner(-30)), apunt: "ap-demo-a1" } } : {}), data: iso(-35), obraId: obra, tipus: "Albarà", proveidor: "Materials Costa Prova", numero: "A-1021", base: "186.40", iva: "21", total: "225.54", linies: [{ concepte: "Ciment gris (sacs de 25 kg)", quantitat: "12", unitat: "ut", preu: "8.20", import: 98.4 }, { concepte: "Sorra rentada (big bag)", quantitat: "2", unitat: "ut", preu: "44", import: 88 }], notes: "", facturatClient: false, capitol: "02 PALETERIA", createdAt: ara(), updatedAt: ara() });
     out.push({ id: "alb-demo-2", data: iso(-20), obraId: obra, tipus: "Albarà", proveidor: "Materials Costa Prova", numero: "A-1034", base: "412.75", iva: "21", total: "499.43", linies: [], notes: "Morter cola i gres", facturatClient: false, capitol: "02 PALETERIA", createdAt: ara(), updatedAt: ara() });
     out.push({ id: "alb-demo-3", data: iso(-15), obraId: obra, tipus: "Material", proveidor: "Materials Costa Prova", numero: "F-2208", base: "599.15", iva: "21", total: "724.97", linies: [], notes: "Factura del mes: inclou els dos albarans", facturatClient: false, capitol: "02 PALETERIA", cobreix: ["alb-demo-1", "alb-demo-2"], createdAt: ara(), updatedAt: ara() });
     out.push({ id: "alb-demo-4", data: iso(-8), obraId: obra, tipus: "Subcontracta", proveidor: "Electricitat Prova", numero: "77", base: "1800", iva: "0", total: "1800", isp: true, linies: [], notes: "50 % de la instal·lació elèctrica", facturatClient: false, capitol: "03 INSTAL·LACIONS", createdAt: ara(), updatedAt: ara() });
@@ -313,11 +357,13 @@ function treballadors(perfil, inici = false) {
 export function dadesDemo(perfil, { inici = false, visita = false } = {}) {
   const llista = obres(perfil, inici, visita);
   const usats = new Set(llista.flatMap(x => [x.obra.client.id, x.obra.promotor?.id].filter(Boolean)));
+  const treb = treballadors(perfil, inici), ho = visita && perfil === "constructor" && !inici ? horesDemo(treb) : null;
   return {
     clients: Object.values(CLIENTS).filter(c => usats.has(c.id)),
     obres: llista,
-    despeses: despeses(perfil, inici, visita),
-    treballadors: treballadors(perfil, inici),
+    despeses: [...despeses(perfil, inici, visita), ...(ho ? ho.files : [])],
+    treballadors: treb,
+    fitxatge: ho ? ho.fitx : null, // V87.746 · {AAAA-MM: [marcatges]}
     bancs: visita && perfil === "constructor" && !inici ? bancsDemo((llista.find(x => x.obra.id === "obra-demo-reforma")?.dades?.facturesObra878297) || []) : null,
     ajudes: { iso, cita, hora },
   };

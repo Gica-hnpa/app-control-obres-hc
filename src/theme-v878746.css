@@ -1,0 +1,9 @@
+/* V87.746 · Comptabilitat: Caixa i bancs, de l'ample de les altres pestanyes; el «Llistat» del Rendiment, a la dreta com a Facturació i a Despeses */
+html body .bancs-v878514{max-width:none}
+html body .rend-emp-v878343 .fe-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* Fitxatge › Registre: el nom i l'estat del treballador, sencers (a l'ordinador sortien «Pe…», «Sen…») */
+html body .fitx-rajoles-v878516{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+html body .fitx-rw-v878516 .tt b,html body .fitx-rw-v878516 .tt small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* «Sí» i «No» de «Cada mes pagues…» i «Adjudicar» del comparatiu, amb el text al mig */
+html body .sug-fix-v878743 .bt button{justify-content:center;text-align:center}
+html body .modal .fila.cap button.secondary{justify-content:center;text-align:center}

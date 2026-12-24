@@ -6787,3 +6787,21 @@ compte, a l'ordinador i al mòbil (`tools/proves/volta745.mjs`: captures de tote
 - Un compte `demo-*` creat abans: Ajustos › «Exemples per començar» › Treure i després Afegir, per tenir les dates i el capítol nous.
 - Proves: `v745test` (21, nova; `PART=1|2|3`), `v652test` 23, `v701test` 12, `v671test` 16, `v744test` (ara amb `PART=12|34`), `v611test` posada al dia (al mòbil la
   partida s'obre primer per llegir) i repàs 360 px en castellà de demo-finques: 0 problemes.
+
+### V87.746 · La constructora de demostració, completa per a les visites (24/12/2026)
+
+Mirades totes les pantalles de `demo-constructor` (`volta745.mjs`): el Control horari sortia buit (0 h, cap fitxatge, calendari sense festius) i, com que no hi
+havia mà d'obra, el Rendiment donava un 77,73 % de marge; el comparatiu de la constructora no tenia cap oferta i l'empresa no tenia NIF ni IBAN.
+- **Hores i fitxatge** (`horesDemo` a `src/dadesDemo.js`): els 10 dies laborables d'abans del parte per validar, tres treballadors, 8 h cada dia a la reforma,
+  la façana i el magatzem (despeses `MaObra` `alb-demo-mo-…`, com les posa Control horari › Personal), i el fitxatge d'aquells dies amb entrada, pausa,
+  tornada, sortida i ubicació. El dia d'avui queda sense fitxar, per fer-ho davant del client. **Rendiment: 29,17 %** (10.773,20 € − 7.631,15 €).
+- **Calendari laboral** (`empresaDemo746`): festius oficials de l'any i del següent, dues festes locals, horari, jornada, vacances d'agost, una baixa i un permís.
+  Només si el calendari encara és buit; «Treure els exemples» treu les absències dels treballadors d'exemple i «Afegir» les torna a posar.
+- **Dades de l'empresa** inventades (NIF `B00000000`, adreça, telèfon, correu, IBAN de zeros), només als camps buits, a tots els comptes de demostració.
+- **Coberta del magatzem**: dues ofertes del fibrociment i dues de la coberta nova, amb les partides del pressupost, per ensenyar «Comparatiu» i «Adjudicar».
+- **Dates**: les cites i feines que han de venir compten dies laborables (el 24/12, tres queien el mateix dilluns 28); el parte i el banc, mai en festiu.
+- Tot això només amb `demo-*` al núvol de debò (`demoVisita878744`); els comptes d'empresa que comencen «amb uns exemples» no canvien.
+- **Per a tothom**: Control horari › Fitxatge › Registre, a l'ordinador, amb el nom del treballador sencer (sortia «Pe…», «Sen…»); Caixa i bancs, de
+  l'ample de les altres pestanyes de Comptabilitat; «Llistat» del Rendiment a la dreta, com a Facturació i Despeses; «Sí», «No» i «Adjudicar» centrats.
+- Un compte `demo-constructor` creat abans: Ajustos › «Exemples per començar» › Treure i després Afegir.
+- Proves: `v746test` (15, nova; `PART=1|2`).

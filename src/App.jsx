@@ -35,7 +35,7 @@ import {perFamilies as perFamilies878456,perCategories as perCategories878456} f
 import {resumPressupost as resumPres878672} from "./resumPressupost.js";
 import {ENCARRECS,encarrecsDe,nomEncarrec,ambPassos,marcaPunt,marcaDoc,afegeixEncarrec,treuEncarrec,resumDe,autoPunts,carpetaDoc,teTramit,FITXA_VISITA,promptFitxa,llegirFitxa,SIMPLES,RECORDA,totsSimples,llistaSimple,estatSimple,marcaSimple,marcaRecorda} from "./encarrecsTecnics.js";
 import {pcWindows as pcWindows878442,llegeix as llegeixProgs878442,desa as desaProgs878442,enllac as enllacProg878442,ambClau as ambClau878442,rutaOk as rutaOk878442,blobReg as blobReg878442} from "./programesPc.js";
-import {dadesDemo} from "./dadesDemo.js";
+import {dadesDemo, EMPRESA_DEMO746} from "./dadesDemo.js";
 import * as IND878608 from "./industrials.js";
 import {htmlAPdf,htmlAPdfPerSignar,nomPdf} from "./pdfDoc.js";
 import {prepara as fullsA4878425,aPunt as aPuntA4878425} from "./fullsA4.js";
@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.745";
+const APP_VERSION878264="87.746";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -26282,7 +26282,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.745",
+    app_version:"87.746",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -29576,7 +29576,9 @@ function facturesDemoF878614(c=[],d={}){
 // «aco-proves-demo-v878744» = "1" (v744test): moltes proves compten amb les dades d'exemple d'abans.
 function demoVisita878744(){try{return !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(CLOUD_URL878744)||localStorage.getItem("aco-proves-demo-v878744")==="1"}catch{return false}}
 function omplenaDemo878328(perfil,{inici=false,afegir=false}={}){
-  const {clients,obres,despeses,treballadors,ajudes,bancs}=dadesDemo(perfil,{inici,visita:demoVisita878744()});
+  const {clients,obres,despeses,treballadors,ajudes,bancs,fitxatge}=dadesDemo(perfil,{inici,visita:demoVisita878744()});
+  // V87.746 · el fitxatge dels treballadors d'exemple (els marcatges d'altres persones no es toquen)
+  Object.entries(fitxatge||{}).forEach(([ym,l])=>{const ja746=llegeixFitx878357(ym);if(!ja746.some(r=>/^treb-demo-/.test(String(r.wid||""))))desaFitx878357(ym,[...ja746,...l])});
   const any=new Date().getFullYear(),createdAt=new Date().toISOString();
   const llista=[],odata={};
   const suma=inici||afegir;
@@ -29620,14 +29622,31 @@ function omplenaDemo878328(perfil,{inici=false,afegir=false}={}){
   if(bancs&&!llegeixBancs878514().comptes.length)desaBancs878514(bancs);
   lsSet8779("aco_demo_v878328",JSON.stringify({perfil,at:createdAt}));
 }
+// V87.746 · les dades inventades de l'empresa de demostració (només els camps buits) i, a la constructora, el calendari laboral de l'any (festius
+// oficials, dues festes locals, l'horari, la jornada i les vacances d'agost), si encara no n'hi ha
+function empresaDemo746(e,perfil){
+  if(!demoVisita878744())return e;
+  const r={...e};Object.entries(EMPRESA_DEMO746).forEach(([k,v])=>{if(!netV878304(r[k]))r[k]=v});
+  if(perfil!=="constructor")return r;
+  if(!netV878304(r.fiscal))r.fiscal=(netV878304(r.nom)||NOMS_DEMO878328.constructor)+" SL";
+  const c=r.calendari878393||{},te746=Object.values(c.anys||{}).some(a=>(a?.festius||[]).length||a?.jornada);
+  const any=new Date().getFullYear(),LOC={2026:["05-25","07-16"],2027:["05-17","07-16"]},anys={};
+  [any,any+1].forEach(y=>{const of=FESTIUS_CAT878515[y];if(!of)return;anys[y]={festius:[...of.map(([md,nom])=>({md,tipus:"oficial",motiu:nom})),...(LOC[y]||[]).map(md=>({md,tipus:"local",motiu:"Festa local"}))].sort((a,b)=>a.md<b.md?-1:1).map((f,i)=>({id:"f-demo-"+y+"-"+i,data:y+"-"+f.md,tipus:f.tipus,motiu:f.motiu})),jornada:"1736",vacDies:"21"}});
+  const d1=new Date(any,7,1);while(d1.getDay()!==1)d1.setDate(d1.getDate()+1);const mes=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return isoDay878255(x)};
+  const abs=(k,wid,nom,tipus,des,fins,nota="")=>({id:"abs-demo-"+k,wid:"treb-demo-"+wid,nom,tipus,des,fins,nota,at:new Date().toISOString()});
+  return {...r,calendari878393:{horari:te746||(c.horari||[]).length?c.horari||[]:[{id:"h1",dies:"Dilluns a divendres",hores:"8:00-13:00 i 14:00-17:00"}],anys:te746?c.anys:anys,
+    absencies:[...(c.absencies||[]).filter(a=>!/^treb-demo-/.test(String(a?.wid||""))),abs(1,"pere","Pere Prova","vacances",mes(d1,0),mes(d1,18)),abs(2,"joan","Joan Prova","vacances",mes(d1,0),mes(d1,18)),abs(3,"marc","Marc Prova","vacances",mes(d1,7),mes(d1,25)),abs(4,"joan","Joan Prova","baixa",any+"-03-09",any+"-03-13"),abs(5,"marc","Marc Prova","permis",any+"-04-22",any+"-04-23","Trasllat de domicili")]}};
+}
 let demoMirat878328=false;
 function omplenaDemoSiCal878328(){
   if(demoMirat878328||typeof window==="undefined"||!window.__acoEmpresa)return;demoMirat878328=true;
   const demo=/^(demo|prova)[-_]/i.test(String(window.__acoEmpresa?.username||""));
   try{const e=empresaInfo878259();
-    if(e?.exempleTreure605){treuExemples878605();const{exempleTreure605,...resta}=e;lsSet8779("aco_empresa_v878259",JSON.stringify(resta))}
-    else if(e?.exempleAfegir605){omplenaDemo878328(e.perfil,{inici:!demo,afegir:true});const{exempleAfegir605,...resta}=e;lsSet8779("aco_empresa_v878259",JSON.stringify(resta))}
-    else if(e?.exemplePendent&&!lsGet8779("aco_demo_v878328")){omplenaDemo878328(e.perfil,{inici:!demo});const{exemplePendent,...resta}=e;lsSet8779("aco_empresa_v878259",JSON.stringify(resta))}}catch(err){console.error("Dades d'exemple",err)}
+    if(e?.exempleTreure605){treuExemples878605();const{exempleTreure605,...resta}=e;const cal=resta.calendari878393;
+      // V87.746 · també les absències dels treballadors d'exemple
+      if(Array.isArray(cal?.absencies))resta.calendari878393={...cal,absencies:cal.absencies.filter(a=>!/^treb-demo-/.test(String(a?.wid||"")))};lsSet8779("aco_empresa_v878259",JSON.stringify(resta))}
+    else if(e?.exempleAfegir605){omplenaDemo878328(e.perfil,{inici:!demo,afegir:true});const{exempleAfegir605,...resta}=e;lsSet8779("aco_empresa_v878259",JSON.stringify(demo?empresaDemo746(resta,e.perfil):resta))}
+    else if(e?.exemplePendent&&!lsGet8779("aco_demo_v878328")){omplenaDemo878328(e.perfil,{inici:!demo});const{exemplePendent,...resta}=e;lsSet8779("aco_empresa_v878259",JSON.stringify(demo?empresaDemo746(resta,e.perfil):resta))}}catch(err){console.error("Dades d'exemple",err)}
 }
 // V87.605 · treure els exemples (obres marcades `demo878328`, i els seus clients, despeses, hores i treballadors inventats). El núvol sap que
 // s'han esborrat expressament (el fre de seguretat no s'atura)
@@ -29640,6 +29659,8 @@ function treuExemples878605(){
   const cl=lsJson8779("aco_clients",[]);if(Array.isArray(cl))lsSet8779("aco_clients",JSON.stringify(cl.filter(c=>!/^client-demo-/.test(String(c?.id||""))||resta.some(o=>o?.client===c.id))));
   writeAlbarans878259(readAlbarans878259().filter(a=>!/^alb-demo-/.test(String(a?.id||""))));
   const tr=lsJson8779("aco_treballadors_v878339",[]);if(Array.isArray(tr)&&tr.some(x=>/^treb-demo-/.test(String(x?.id||""))))lsSet8779("aco_treballadors_v878339",JSON.stringify(tr.filter(x=>!/^treb-demo-/.test(String(x?.id||"")))));
+  // V87.746 · el fitxatge dels treballadors d'exemple (aquest any i l'anterior)
+  const y746=new Date().getFullYear();for(const y of [y746-1,y746])for(let m=1;m<=12;m++){const ym=y+"-"+String(m).padStart(2,"0"),l=llegeixFitx878357(ym);if(l.some(r=>/^treb-demo-/.test(String(r.wid||""))))desaFitx878357(ym,l.filter(r=>!/^treb-demo-/.test(String(r.wid||""))))}
   // V87.744 · el compte del banc d'exemple i els seus moviments
   const bc=llegeixBancs878514(),esB=id=>/^cb-demo-/.test(String(id||""));
   if(bc.comptes.some(c=>esB(c?.id))){const{lot743,...r}=bc;desaBancs878514({...r,...(lot743&&!/^lot-demo-/.test(String(lot743.id||""))?{lot743}:{}),comptes:bc.comptes.filter(c=>!esB(c?.id)),apunts:bc.apunts.filter(x=>!esB(x?.compte))})}
