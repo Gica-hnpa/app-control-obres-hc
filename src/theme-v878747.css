@@ -1,0 +1,39 @@
+/* V87.747 · Pressupostos (honoraris): l'expedient, el client, el concepte i l'estat, a l'esquerra com les seves capçaleres (sortien a la dreta) */
+html body table.pres-table-v878316 tbody td:not(.n){text-align:left!important}
+/* Resum de l'expedient › passos de l'encàrrec: «Afegir encàrrec» i «Treure» sortien amb el botó gris del navegador */
+html body .llista-enc-v878688 .acc{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 14px 10px}
+html body .llista-enc-v878688 .acc button.link{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 2px;color:#1D4ED8;font:600 14px var(--app-font,inherit)}
+html body .llista-enc-v878688 .acc button.link.treu{color:#B42318}
+html body .llista-enc-v878688 .acc button.link:hover{text-decoration:underline;text-underline-offset:3px}
+html body .llista-enc-v878688 .acc button.link:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px;border-radius:6px}
+/* Hores › filtres, a l'ordinador: els dos desplegables sortien enganxats */
+@media (min-width:1101px){html body .temps-filters-v878255 .mes-v878525>.cos{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}}
+/* Pressupostos, a l'ordinador i l'iPad: les rajoles, els anys, el total i «Més filtres» ja no toquen la vora de la targeta */
+@media (min-width:761px){
+  html body .pressupostos-v878316 .pres-llista-v878316 .pres-estats-v878317{margin:12px 12px 10px}
+  html body .pressupostos-v878316 .pres-llista-v878316 .pres-anys-v878317{margin:0 12px 10px}
+  html body .pressupostos-v878316 .pres-llista-v878316 .filtres-v878316{margin:12px}
+}
+/* Ajustos › Preferències: «Tornar als de sèrie» sortia amb el botó gris del navegador */
+html body .accessos-v878366>button.link{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 2px;color:#1D4ED8;font:600 14px var(--app-font,inherit)}
+html body .accessos-v878366>button.link:hover{text-decoration:underline;text-underline-offset:3px}
+html body .accessos-v878366>button.link:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px;border-radius:6px}
+/* Hores: les targetes amb la mateixa separació que a les altres pantalles (n'hi havia el doble) */
+html body .temps-v878255>details.card{margin-top:0!important;margin-bottom:0!important}
+/* Pressupostos al mòbil i a l'iPad: el mateix marge, i l'estat de cada pressupost amb el seu color (sortien tots en gris) */
+html body .pressupostos-v878316 .pres-llista-v878316 .pres-cards-v878316{margin:0 12px}
+@media (max-width:760px){
+  html body .pressupostos-v878316 .pres-llista-v878316 .pres-estats-v878317{margin:8px}
+  html body .pressupostos-v878316 .pres-llista-v878316 .pres-anys-v878317{margin:0 8px 8px}
+  html body .pressupostos-v878316 .pres-llista-v878316 .pres-cards-v878316{margin:0 8px}
+  html body .pressupostos-v878316 .pres-llista-v878316 .filtres-v878316{margin:8px}
+}
+html body .pressupostos-v878316 .pres-card-v878316 .l4 em.xip-v878317{color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+/* Hores al mòbil: el text de «Oberts · Tots» i «Tot · Avui · Setmana…» centrat a cada botó, i les dues files alineades */
+@media (max-width:760px){
+  html body .temps-v878255 .temps-filters-v878255 .seg>button{text-align:center;padding-left:4px;padding-right:4px}
+  html body .temps-v878255 .temps-filters-v878255 .seg+.seg,html body .temps-v878255 .temps-filters-v878255 .mes-v878525~.seg{margin-left:0}
+}
+/* Facturació i Despeses: «Per a la gestoria», de la mateixa alçada que els botons del costat */
+html:root:root:root body :is(.gestoria-v878390,.gestoria-v878391,.gestoria-v878711).action-menu-v87213>summary{box-sizing:border-box;height:38px!important;min-height:0!important;padding:0 14px!important}
+@media (max-width:1100px){html:root:root:root body :is(.gestoria-v878390,.gestoria-v878391,.gestoria-v878711).action-menu-v87213>summary{height:40px!important}}

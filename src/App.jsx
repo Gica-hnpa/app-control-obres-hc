@@ -57,7 +57,7 @@ const copiaPdf878644=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):Arra
 
 const APP_ACCOUNTS_KEY878233="aco_user_accounts_v878233";
 // V87.264 · número de versió visible al menú lateral i a Configuració (al mòbil ja no surt a la cantonada).
-const APP_VERSION878264="87.746";
+const APP_VERSION878264="87.747";
 const CLIENT_TAB_OPTIONS878233=["Resum","Documents","Actes","Fotografies","Pressupost ràpid","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments","Tasques"];
 const CLIENT_MODULE_TABS878235=["Resum","Documents","Actes","Fotografies","Pressupost obra","Certificacions obra","Facturació obra","Agenda / Avisos","Rendiments"];
 const CLIENT_MODULE_LABEL878235="Mòdul 2 · Portal de client";
@@ -4356,7 +4356,7 @@ function Visites878309({obra,client,data,setData,readOnly=false,openEmail,openDo
       <b className="tipus">{x.tipus==="acta"?t("Acta {n}",{n:x.num||"—"}):t("Nota {n}",{n:x.num||"—"})}</b>
       <span className="dia">{fmtDate8761(x.data)}</span>
       <span className="txt">{x.text?(x.text.length>140?x.text.slice(0,140)+"…":x.text):<em>{t("Sense text")}</em>}</span>
-      <span className="meta">{x.agents>0&&<span>{t("{n} assistents",{n:x.agents})}</span>}{x.fotos>0&&<span><Camera size={14}/> {x.fotos}</span>}{x.docs>0&&<span><Paperclip size={14}/> {x.docs}</span>}</span>
+      <span className="meta">{x.agents>0&&<span>{x.agents===1?t("1 assistent"):t("{n} assistents",{n:x.agents})}</span>}{x.fotos>0&&<span><Camera size={14}/> {x.fotos}</span>}{x.docs>0&&<span><Paperclip size={14}/> {x.docs}</span>}</span>
     </button>)}</div>}
   </Card>;
 }
@@ -10490,7 +10490,7 @@ function IniciB878536({name="",todayLabel="",avisos=[],feines=[],properes=[],obr
         {(avisos.length>0||feines.length>0||encPendents878658(obres,odata)>0)&&<div className="pend-b">
           {avisos.length>0&&<CardOPlega878369 bloc426 className="avisos-c-b" title={t("Avisos")} icona={Bell} xifra={avisos.length}>
             <AvisosLlista878360 nu avisos={avisos} onObre={obreA}/></CardOPlega878369>}
-          {feines.length>0&&<CardOPlega878369 bloc426 className="feines-c-b" title={t("Feines pendents")} icona={ListChecks} xifra={venc.length?t("{n} · {v} vençudes",{n:feines.length,v:venc.length}):feines.length}>
+          {feines.length>0&&<CardOPlega878369 bloc426 className="feines-c-b" title={t("Feines pendents")} icona={ListChecks} xifra={venc.length?`${feines.length} · ${venc.length===1?t("1 vençuda"):t("{n} vençudes",{n:venc.length})}`:feines.length}>
             <div className="feines-b">{feinesLl}</div></CardOPlega878369>}
           {encPendents878658(obres,odata)>0&&<EncarrecsInici878305 obres={obres} odata={odata} openObra={id=>openObraTab?.(id,"Resum")} nomesPendents/>}
         </div>}
@@ -13493,7 +13493,7 @@ function RendimentTecnic878376({obres=[],odata={},openObraTab,clients=[],openCli
   const R=resum(deAny(any));
   // el mateix període de l'any passat (fins al mateix dia)
   const ant=any===anyAra?resum(x=>x.d.getFullYear()===any-1&&(x.d.getMonth()<avui.getMonth()||(x.d.getMonth()===avui.getMonth()&&x.d.getDate()<=avui.getDate()))):null;
-  const fH=h=>`${(+h||0).toLocaleString(loc878272(),{maximumFractionDigits:1})} h`;
+  const fH=h=>`${(+h||0).toLocaleString(loc878272(),{maximumFractionDigits:2})} h`;
   const perHora=r=>r.h>0.01?`${money(r.r/r.h)}/h`:"—";
   const pc=(a,b)=>Math.abs(b)>0.005?pct(a/b*100):"—";
   const dif=(a,b)=>Math.abs(b)>0.005?`${a>=b?"+":"−"}${pct(Math.abs((a-b)/b*100))}`:"";
@@ -22763,7 +22763,7 @@ return <div className={`stack ${readOnly?"client-readonly-cert-v878234":""}`}>{f
     <div className="cert-cols-v878582" ref={colsRef878582}>
     <div className="cert-grid-v69 group">
       <div className="g pressupost">{i18nT("PRESSUPOST")}</div>
-      <div className="g anterior">{prevNum?i18nT("FINS A LA CERTIFICACIÓ {n}",{n:prevNum}):i18nT("SENSE CERTIFICACIONS ANTERIORS")}</div>
+      <div className="g anterior">{prevNum?i18nT("CERTIFICACIÓ {n} (ANTERIOR)",{n:prevNum})/* V87.747 · deia «Fins a la certificació N» i els imports són només els de l'anterior, com al PDF */:i18nT("SENSE CERTIFICACIONS ANTERIORS")}</div>
       <div className="g actual">{i18nT("AQUESTA CERTIFICACIÓ · C-")}{certNum}</div>
       <div className="g origen">{i18nT("TOTAL FET (A ORIGEN)")}</div>
     </div>
@@ -26282,7 +26282,7 @@ async function pushStateToSupabase878121(state,user=currentAppUser8779()){
     clients:stripHeavy878185(state.clients||[]),
     obres:stripHeavy878185(state.obres||[]),
     odata:stripHeavy878104(mergeOdataWithSyncMeta878146(state.odata||{},state.partidaLibrary)),
-    app_version:"87.746",
+    app_version:"87.747",
     updated_at:new Date().toISOString()
   };
   const base=cfg.url.replace(/\/$/,"");
@@ -27169,7 +27169,7 @@ function FacturesGeneral8738({obres,clientList=[],odata,setOdata,openObra,openOb
   const vigent873=f=>!/anul/i.test(String(f.estat||""));
    const[llistat501,setLlistat501]=useState(false);
   const cobrada873=f=>statusKeyFactura8776(f.estat)==="cobrades"||(!!f.dataCobrament&&vigent873(f));// V87.741 · com Caixa: també amb la data de cobrament
-  const vencuda873=f=>vigent873(f)&&!cobrada873(f)&&daysBetween8776(f.data,new Date())>7;
+  const vencuda873=f=>{if(!vigent873(f)||cobrada873(f))return false;const v=f.avisCobr878496?.data||sumaDies878496(toInputDate8743(f.data)||"",diesCobrar878521());return !!v&&v<todayISO8743()};// V87.747 · pel venciment, com Caixa i bancs (abans, 7 dies després de fer-la)
   const mesos390=anyF873==="tots"?[]:[...new Set(all.filter(f=>anyDe873(f)===anyF873).map(mesDe390).filter(Boolean))].sort();
   const trims390=[...new Set(mesos390.map(trimDe878390))];
   const mesOk390=anyF873!=="tots"&&(mesos390.includes(mesF390)||trims390.includes(mesF390))?mesF390:"";

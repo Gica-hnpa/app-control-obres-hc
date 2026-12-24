@@ -6805,3 +6805,20 @@ havia mà d'obra, el Rendiment donava un 77,73 % de marge; el comparatiu de la c
   l'ample de les altres pestanyes de Comptabilitat; «Llistat» del Rendiment a la dreta, com a Facturació i Despeses; «Sí», «No» i «Adjudicar» centrats.
 - Un compte `demo-constructor` creat abans: Ajustos › «Exemples per començar» › Treure i després Afegir.
 - Proves: `v746test` (15, nova; `PART=1|2`).
+
+### V87.747 · El tècnic: les mateixes vençudes a tot arreu i pantalles mal rematades (24/12/2026)
+
+Mirades les pantalles de `demo-tecnic` per a les visites. `volta745.mjs` ara també diu els botons amb l'estil del navegador, les columnes de text
+alineades a la dreta sota una capçalera a l'esquerra, i els textos tallats.
+- **Factures vençudes** (`vencuda873`, Facturació del tècnic, també la de l'Héctor): sortia vençuda qualsevol factura no cobrada als **7 dies de fer-la**, i
+  Caixa i bancs i els avisos ho deien pel venciment. Amb les mateixes dues factures: «Vençudes 1.775,50 € · 2» a Facturació i «1 vençuda · 1.272,00 €» a Caixa.
+  Ara, el venciment de la factura (`avisCobr878496`) o, si no en té, la data més els dies de cobrament d'Ajustos › Comptabilitat.
+- **Hores del Rendiment** amb els mateixos decimals que a Hores (5,25 h; sortia 5,3 h).
+- **Pressupostos** (honoraris): l'expedient, el client, el concepte i l'estat, a l'esquerra com la capçalera.
+- **Resum de l'expedient**: «Afegir encàrrec» i «Treure» sortien amb el botó gris del navegador. **Hores**: els dos desplegables dels filtres, separats.
+- **Inici**: «7 · 1 vençuda» (sortia «1 vençudes»). **Ajustos**: «Tornar als de sèrie», també gris. **Pressupostos**: rajoles, anys i total sense tocar la vora (també al mòbil, on
+  l'estat de cada pressupost torna a tenir color). **Hores** al mòbil: els botons dels filtres centrats. «Per a la gestoria», de la mateixa alçada que els altres. **Actes**: «1 assistent» (sortia «1 assistents»).
+- **Quadre de la certificació** (tots els perfils): el títol del segon bloc deia «FINS A LA CERTIFICACIÓ 3» i els imports eren només els de la 3 (a la casa
+  d'exemple, 43.825,00 € + 36.455,00 € no feien els 109.164,00 € a origen). Ara diu «CERTIFICACIÓ 3 (ANTERIOR)», com el PDF i el peu del mateix quadre;
+  cap import canvia. Pendent de l'Héctor: si prefereix que la columna sumi totes les d'abans.
+- Proves: `v747test` (6, nova).
