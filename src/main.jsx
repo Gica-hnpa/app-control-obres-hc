@@ -374,6 +374,7 @@ import "./theme-v878745.css";
 import "./theme-v878746.css";
 import "./theme-v878747.css";
 import "./theme-v878748.css";
+import "./theme-v878749.css";
 import { startLocalDiskSync } from "./localDiskSync.js";
 import { startCloudSync } from "./cloudSync.js";
 import { startBigStore } from "./bigStore.js";

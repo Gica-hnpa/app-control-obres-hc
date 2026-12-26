@@ -110,7 +110,67 @@ const tokens = s => net(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""
   .map(w => w.replace(/s$/, "").replace(/[aeio]$/, "").slice(0, 7)); // «rases» i «rasa», «pous» i «pou»: el mateix mot
 const codiNet = c => String(c || "").toUpperCase().replace(/[\s.\-_]/g, "");
 
+// ───────────── V87.749 · Dues partides, són la mateixa feina? ─────────────
+// L'Héctor, 25/12/2026: «no pot ser que surtin els avisos… el pressupost que surt un i ja està» i «ha de treballar com si fos un despatx tècnic».
+// Mesurat amb 916 partides seves: amb les paraules soles, del 8 al 20 % dels preus «semblants» eren tres vegades més alts o més baixos (una
+// provisió de fons d'una altra obra, una paret amb el preu d'enderrocar-la, una balconera de 520 cm amb el d'una de 158). Un preu sense avís ha de
+// ser de la mateixa feina: mateixa acció (treure, reparar, només col·locar, només subministrar), mides que no es contradiguin i prou paraules.
+const nrmF = x => net(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, " ");
+const TREURE = /\b(enderroc|demoli|arrenc|desmunt|desmont|retirad|retirar|extracc|repicat|picat de|tret de|treure|derrib|levantad|arranque|quitar|picado)/;
+const REPARAR = /\b(repar|restaur|rehabilit|substitu|sustitu|repas|neteja|limpieza)/;
+const NOMES_COL = /\b(nomes (la )?col.?locacio|sense (el )?(material|subministrament)|solo colocacion|sin material|ma d obra)\b/;
+const NOMES_SUB = /\b(nomes (el )?subministrament|sense col.?locacio|solo suministro|sin colocacion)\b/;
+const accio = c => { const x = nrmF(c), ini = x.split(" ").slice(0, 6).join(" "); return (TREURE.test(ini) ? "treure" : REPARAR.test(ini) ? "reparar" : "fer") + (NOMES_COL.test(x) ? "-col" : "") + (NOMES_SUB.test(x) ? "-sub" : ""); };
+// les mides en cm: «520 x 218 cm», «1,20x2,00 m», «de 14 cm», «15+48+15», «DN 50», «de 80 l»
+const aNum = t => Number(String(t).replace(",", "."));
+function midesDe(c) {
+  const x = nrmF(c), dues = [], una = {};
+  for (const m of x.matchAll(/(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(mm|cms?|m)?\b/g)) {
+    const u = (m[4] || m[2] || "").replace("cms", "cm"); let a = aNum(m[1]), b = aNum(m[3]);
+    const f = u === "mm" ? 0.1 : u === "cm" ? 1 : u === "m" ? 100 : Math.max(a, b) < 12 ? 100 : Math.min(a, b) > 1000 ? 0.1 : 1;
+    dues.push([a * f, b * f].sort((p, q) => p - q));
+  }
+  const y = x.replace(/(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?\s*[x×]\s*(\d+(?:[.,]\d+)?)(\s*[x×]\s*\d+(?:[.,]\d+)?)*\s*(mm|cms?|m)?\b/g, " ");
+  for (const m of y.matchAll(/(\d+(?:[.,]\d+)?)\s*(mm|cms?|m|l|litres|kw|w|kg|mpa|n\/mm2)\b(?!\s*2|\s*3|²|³)/g)) { const u = m[2].replace("cms", "cm").replace("litres", "l"); const k = u === "mm" || u === "cm" || u === "m" ? "cm" : u; const v = aNum(m[1]) * (u === "mm" ? 0.1 : u === "m" ? 100 : 1); (una[k] ??= []).push(v); }
+  for (const m of y.matchAll(/(\d+(?:[.,]\d+)?)\s*m(?:3|³)(?!\d)/g)) (una.m3 ??= []).push(aNum(m[1]));   // «contenidor de 6 m³»
+  for (const m of y.matchAll(/\b(?:dn|diametre|ø|d)\s*=?\s*(\d{2,3})\b/g)) (una.dn ??= []).push(aNum(m[1]));
+  return { dues, una };
+}
+const aprop = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(a, b);
+function midesQuadren(A, B) {
+  if (A.dues.length && B.dues.length && !A.dues.some(p => B.dues.some(q => aprop(p[0], q[0], 0.15) && aprop(p[1], q[1], 0.15)))) return false;
+  for (const k of Object.keys(A.una)) if (B.una[k] && !A.una[k].some(v => B.una[k].some(w => aprop(v, w, 0.2)))) return false;
+  return true;
+}
+// una partida alçada (o una provisió) és un preu fet per a aquella obra: no val per a una altra
+const globalObra = p => normUt(p.ut) === "pa" || /\b(provisi|fons|imprevist|a justificar)/.test(nrmF(p.concepte));
+const FEINA = Symbol("feina");
+const feinaDe = p => {
+  if (p[FEINA]) return p[FEINA];
+  const x = { global: globalObra(p), acc: accio(p.concepte), t: new Set(tokens(p.concepte)), m: midesDe(`${p.concepte} ${String(p.desc || "").slice(0, 160)}`) };
+  try { Object.defineProperty(p, FEINA, { value: x, enumerable: false }); } catch {}
+  return x;
+};
+export function mateixaFeina(p = {}, it = {}) {
+  const A = feinaDe(p), B = feinaDe(it);
+  if (A.global || B.global || A.acc !== B.acc) return false;
+  const a = A.t, b = B.t;
+  let comu = 0; for (const w of a) if (b.has(w)) comu++;
+  const mn = Math.min(a.size, b.size), mx = Math.max(a.size, b.size);
+  if (mn < 3 && !(comu === mn && mx - mn <= 1)) return false;   // «Safates», «Premarcs»: una paraula sola no diu quina feina és
+  if (comu < Math.min(2, mn)) return false;
+  return midesQuadren(A.m, B.m);
+}
+
 // items: [{codi, ut, concepte, desc, pu, descomp?, descompostTable?, font}] (font: «llibreria» o «banc»)
+// el mateix nom amb alguna paraula de més: «Arrebossat de morter de ciment» i «… a la caixa d'escala» són la mateixa feina en un altre lloc.
+// Mesurat amb les obres de l'Héctor: 17 preus més, tots a menys de la meitat o el doble del bo.
+export function mateixNom(p = {}, it = {}) {
+  const a = new Set(tokens(p.concepte)), b = new Set(tokens(it.concepte)), mn = Math.min(a.size, b.size), mx = Math.max(a.size, b.size);
+  let comu = 0; for (const w of a) if (b.has(w)) comu++;
+  return mn >= 3 && comu === mn && mx - mn <= 3;
+}
+
 export function fesIndex(items = []) {
   const perCodi = new Map(), perMot = new Map(), llista = [];
   for (const it of items) {
@@ -123,14 +183,16 @@ export function fesIndex(items = []) {
   return { perCodi, perMot, llista };
 }
 
-// torna {item, com:"codi"|"semblant", nota} o null. «semblant» vol dir que s'ha de revisar.
-export function buscaPreu(p = {}, index, { minim = 0.5 } = {}) {
+// torna {item, com:"codi"|"semblant", nota} o null. «semblant» vol dir que s'ha de revisar. estricte (V87.749, el pressupost simple): només la mateixa feina
+export function buscaPreu(p = {}, index, { minim = 0.5, estricte = false } = {}) {
   if (!index || !index.llista.length) return null;
   const ut = normUt(p.ut);
   const c = codiNet(p.codi);
   if (c && c.length >= 3 && index.perCodi.has(c)) {
     const it = index.llista[index.perCodi.get(c)];
-    if (!ut || !it._ut || it._ut === ut) return { item: it, com: "codi", nota: "Mateix codi" };
+    // V87.749 · «01.01» és el número d'ordre d'un pressupost, no el codi d'una base: només val si, a més, és la mateixa feina
+    const deBase = !estricte || !/^\d{1,6}$/.test(c) || (mateixaFeina(p, it) && [...feinaDe(p).t].filter(w => feinaDe(it).t.has(w)).length * 2 >= 0.6 * (feinaDe(p).t.size + feinaDe(it).t.size));
+    if (deBase && (!ut || !it._ut || it._ut === ut)) return { item: it, com: "codi", nota: "Mateix codi" };
   }
   const tp = new Set(tokens(`${p.concepte} ${String(p.desc || "").slice(0, 160)}`)), tc = new Set(tokens(p.concepte));
   if (!tp.size) return null;
@@ -144,17 +206,33 @@ export function buscaPreu(p = {}, index, { minim = 0.5 } = {}) {
     const dice = 2 * v / (tp.size + it._t.size);
     const diceC = tc.size && it._tc.size ? 2 * comuC / (tc.size + it._tc.size) : 0;
     const s = Math.max(dice, diceC * 0.95);
-    if (s > nota) { nota = s; millor = it; }
+    if (s > nota && s >= minim && (!estricte || mateixaFeina(p, it))) { nota = s; millor = it; }
   }
   if (!millor || nota < minim) return null;
   return { item: millor, com: "semblant", nota: `Semblant (${Math.round(nota * 100)} %)`, puntuacio: nota };
+}
+
+// V87.749 · les partides de la base que s'hi assemblen més (mateixa unitat i mateixa acció), perquè la IA digui si n'hi ha cap que sigui la mateixa
+// feina: el preu i el descompost els posa la base, no la IA
+export function candidats(p = {}, index, { n = 5, minim = 0.22 } = {}) {
+  if (!index || !index.llista.length || globalObra(p)) return [];
+  const ut = normUt(p.ut), acc = feinaDe(p).acc, tc = new Set(tokens(p.concepte)), td = tokens(String(p.desc || "").slice(0, 160)).filter(w => !tc.has(w));
+  const N = index.llista.length, vots = new Map(); let max = 0;
+  // una paraula rara («mampara») diu més que una de corrent («paret»); les del concepte, més que les de la descripció
+  const suma = (w, f) => { const l = index.perMot.get(w) || [], pes = f * Math.log(1 + N / (1 + l.length)); if (l.length) max += pes; for (const k of l) vots.set(k, (vots.get(k) || 0) + pes * (index.llista[k]._tc.has(w) ? 1 : 0.6)); };
+  tc.forEach(w => suma(w, 1)); new Set(td).forEach(w => suma(w, 0.25));
+  if (!max) return [];
+  const ord = [...vots].map(([k, v]) => ({ it: index.llista[k], v: v / max - 0.008 * index.llista[k]._tc.size })).filter(x => x.v >= minim && (!ut || !x.it._ut || x.it._ut === ut)).sort((a, b) => b.v - a.v);
+  const out = [];
+  for (const x of ord) { if (out.length >= n || (out.length && x.v < ord[0].v * 0.5)) break; const F = feinaDe(x.it); if (F.acc === acc && !F.global) out.push(x.it); }
+  return out;
 }
 
 // V87.372 · Preus de les obres anteriors (l'Héctor: «que la app llegeixi els preus dels diferents pressupostos, desats o no a la
 // llibreria, i si una partida semblant en dues obres tenia un preu un pèl diferent, que en calculi la mitjana i posi un preu»).
 // index = fesIndex(partides de les altres obres, cada una amb obraId i obraNom). Torna {pu (mitjana), min, max, n (obres), millor, items}
 // o null. Per obra, només la partida que s'hi assembla més; s'agafen les que són a prop de la millor (fins a 0,15 menys).
-export function preuObres(p = {}, index, { minim = 0.6 } = {}) {
+export function preuObres(p = {}, index, { minim = 0.6, minimNom = minim, estricte = false } = {}) {
   if (!index || !index.llista.length) return null;
   const ut = normUt(p.ut);
   const tp = new Set(tokens(`${p.concepte} ${String(p.desc || "").slice(0, 160)}`)), tc = new Set(tokens(p.concepte));
@@ -168,7 +246,7 @@ export function preuObres(p = {}, index, { minim = 0.6 } = {}) {
     // compta més que hi siguin totes les paraules buscades que no pas que la partida en tingui de més: «pintura plàstica en
     // parets i sostres» s'assembla més a «… en parets i sostres, dues mans» que a «… en sostres»
     const sc = 0.65 * (v / tp.size) + 0.35 * (v / it._t.size);
-    if (sc >= minim) cands.push({ it, sc });
+    if ((sc >= minim || (estricte && sc >= minimNom && mateixNom(p, it))) && (!estricte || mateixaFeina(p, it))) cands.push({ it, sc });
   }
   if (!cands.length) return null;
   const top = Math.max(...cands.map(c => c.sc));
@@ -213,10 +291,12 @@ export function partidesLogistica(cond = {}, partides = []) {
 // el % de més a la mà d'obra quan l'accés és difícil (es fa servir a les instruccions de la IA i a l'avís del resum)
 export const pctAcces = cond => { const k = { ...COND_DEFECTE, ...cond }; let p = 0; if (k.acces === "limitat") p += 3; if (k.acces === "dificil") p += 8; if (k.carrer === "vianants") p += 3; if ((Number(k.planta) || 0) >= 2 && !k.ascensor) p += 4; return p; };
 
-export function resumCondicions(cond = {}, obra = {}) {
+// nomesDit: si ningú ha dit com és l’accés, la planta…, no es diu res (abans la IA rebia «Planta baixa» encara que fos un quart pis)
+export function resumCondicions(cond = {}, obra = {}, nomesDit = false) {
   const k = { ...COND_DEFECTE, ...cond }, L = [];
-  const adr = net([obra.adreca, obra.poblacio].filter(Boolean).join(", "));
+  const adr = net([obra.adreca, obra.poblacio].filter(x => x && !(nomesDit && /^(pendent|pendiente|xx+|-+)\.?$/i.test(String(x).trim()))).join(", "));
   if (adr) L.push(`Adreça de l’obra: ${adr}`);
+  if (nomesDit && !Object.keys(cond || {}).length) return L;
   L.push(`Accés de camions: ${{ facil: "fàcil, el camió arriba a peu d’obra", limitat: "limitat (camió petit o descàrrega a distància)", dificil: "difícil, el camió no hi arriba" }[k.acces] || k.acces}`);
   L.push(`Carrer: ${{ normal: "normal", estret: "estret o casc antic", vianants: "zona de vianants" }[k.carrer] || k.carrer}`);
   L.push(`Runes: ${{ obra: "contenidor dins de l’obra", via: "contenidor a la via pública (cal permís)", sacs: "sacs (no hi cap contenidor)" }[k.contenidor] || k.contenidor}`);
@@ -235,12 +315,14 @@ export function resumCondicions(cond = {}, obra = {}) {
 // ───────────── IA: instruccions i resposta ─────────────
 // La IA respon en BC3 (FIEBDC-3) perquè l'app ja el sap llegir i el descompost queda igual que el d'un banc de preus.
 const num = v => { const n = Number(String(v ?? "").replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return Number.isFinite(n) && n > 0 ? n : 0; };
-export function promptPreusIa({ obra = {}, cond = {}, partides = [], provincia = "Girona", any = new Date().getFullYear(), ambPlanols = false, mo = {} } = {}) {
+export function promptPreusIa({ obra = {}, cond = {}, partides = [], provincia = "Girona", any = new Date().getFullYear(), ambPlanols = false, mo = {}, unPreu = false, llista = [], acabats = "" } = {}) {
   const of = num(mo.of), aj = num(mo.aj);
-  const ctx = resumCondicions(cond, obra), pct = pctAcces(cond);
-  const linies = partides.map(p => `${p.codi} | ${p.ut || "?"} | ${net(p.concepte)}${p.desc ? " — " + net(p.desc).slice(0, 400) : ""} | quantitat ${fmt(p.q, 2)}`);
+  const ctx = resumCondicions(cond, obra, unPreu), pct = pctAcces(cond);
+  const linies = partides.flatMap(p => [`${p.codi} | ${p.ut || "?"} | ${net(p.concepte)}${p.desc ? " — " + net(p.desc).slice(0, 400) : ""} | quantitat ${fmt(p.q, 2)}`,
+    ...(p.cands || []).map(c => `    · BASE ${c.codi} · ${c.ut || "?"} · ${net(c.concepte).slice(0, 110)} · ${fmt(c.pu, 2)} €`)]);
+  const ambBase = partides.some(p => p.cands?.length);
   return [
-    `Ets un tècnic de pressupostos d’obra de la província de ${provincia}. Fes el preu unitari de cada partida de la llista amb el seu descompost, amb preus de mercat de ${any} per a ${provincia} (com el BEDEC de l’ITeC o el generador de preus de CYPE de la zona).`,
+    `Ets un tècnic de pressupostos d’obra de la província de ${provincia}${unPreu ? " i treballes com un despatx tècnic" : ""}. Fes el preu unitari de cada partida de la llista amb el seu descompost, amb preus de mercat de ${any} per a ${provincia} (com el BEDEC de l’ITeC o el generador de preus de CYPE de la zona).`,
     ``,
     `OBRA: ${net(obra.nom || "")}${obra.tipus ? " · " + obra.tipus : ""}`,
     ...ctx.map(x => "- " + x),
@@ -248,6 +330,16 @@ export function promptPreusIa({ obra = {}, cond = {}, partides = [], provincia =
     (of || aj) ? `- Mà d’obra: fes servir el cost real de l’empresa (per hora, amb el sou i la Seguretat Social inclosos, sense despeses generals ni benefici)${of ? `: oficial 1a ${fmt(of, 2)} €/h` : ""}${aj ? `${of ? "," : ":"} ajudant o peó ${fmt(aj, 2)} €/h` : ""}. Els oficis especialitzats (lampista, electricista…), si no són de l’empresa, a preu de mercat.` : "",
     ambPlanols ? `- Et passo els plànols de l’obra: fes-los servir per entendre com és i per revisar les quantitats.` : "",
     ``,
+    ...(!unPreu ? [] : [`COM HO HAS DE FER:`,
+    `- Abans de posar cap preu, llegeix tota la llista i entén l’obra en l’ordre en què es fa: enderrocs i runes, estructura i paleteria, instal·lacions, revestiments i paviments, fusteria, pintura i neteja.`,
+    `- Cada preu porta tot el que cal per deixar aquella feina acabada. El que ja és en una altra partida de la llista (la runa, la bastida, l’arrebossat…) no el comptis dues vegades.`,
+    `- El preu és el cost de fer la feina (materials, mà d’obra, maquinària i mitjans auxiliars), sense despeses generals, benefici industrial ni IVA: el marge l’hi posa l’empresa.`,
+    `- Mira la quantitat: una feina petita surt més cara per unitat que una de gran.`,
+    llista.length > partides.length ? `- Aquesta és la llista sencera de l’obra, només per entendre-la (els preus, únicament de les PARTIDES de sota): ${llista.map(x => net(x).slice(0, 70)).join(" · ").slice(0, 9000)}` : "",
+    ambBase ? `- Sota d’algunes partides hi ha feines de la base de preus de l’empresa («BASE codi · unitat · descripció · preu»). Si una és la mateixa feina, amb les mateixes mides i materials, no en facis el preu ni el descompost: respon només \`~C|<codi de la partida>|<unitat>||0||0|\` i \`~T|<codi de la partida>|BASE <codi de la base>|\`. Si és la mateixa feina però canvien les mides o el material, parteix d’aquells preus i ajusta’ls. Si cap no ho és, no en facis cas.` : "",
+    acabats ? `- Acabats de qualitat ${acabats}.` : "",
+    unPreu ? `- Un sol preu per partida, sense forquilles ni dubtes. Si falta una dada (la qualitat, la mida…), suposa el més habitual en una obra com aquesta i digues-ho en poques paraules al ~T. Cap partida no pot quedar sense preu, llevat que no s’entengui què és.` : ""]),
+    unPreu ? `` : "",
     `PARTIDES (codi | unitat | descripció | quantitat):`,
     ...linies,
     ``,
@@ -259,7 +351,7 @@ export function promptPreusIa({ obra = {}, cond = {}, partides = [], provincia =
     `Normes:`,
     `- Fes servir exactament els codis de partida de la llista. Els recursos poden tenir codis propis (p. ex. MO.OF1, MAT.CIM…).`,
     `- Números amb punt decimal i sense símbol de moneda. El preu de la partida ha de ser la suma de rendiment × preu dels recursos (pots afegir un recurs «%MA» de tipus 0 amb el % de mitjans auxiliars).`,
-    `- El preu de cada partida ha d’incloure tot el que diu la seva descripció (materials, armadures, mà d’obra, mitjans i runa).`,
+    unPreu ? `- El preu de cada partida ha d’incloure tot el que diu la seva descripció (materials, armadures, mà d’obra i mitjans) i la runa, si no és en una altra partida de la llista.` : `- El preu de cada partida ha d’incloure tot el que diu la seva descripció (materials, armadures, mà d’obra, mitjans i runa).`,
     `- No t’inventis una partida que no entenguis: posa-hi preu 0 i, al ~T, «A CONFIRMAR» i el motiu.`,
     `- Si la llista és llarga, pots dividir la resposta en parts; acaba cada part amb la línia «CONTINUARÀ» i espera que et digui «continua».`,
   ].filter(x => x !== "").join("\n");
@@ -276,8 +368,11 @@ export function respostaIa(text = "", codis = []) {
   const textos = new Map(); for (const l of linies) if (l.startsWith("~T|")) { const f = l.split("|"); textos.set(codiNet(f[1]), net(f[2])); }
   const preus = {}, falten = [];
   for (const c of codis) {
-    const p = perCodi.get(codiNet(c)); if (!p) { falten.push(c); continue; }
-    const nota = textos.get(codiNet(c)) || "";
+    const p = perCodi.get(codiNet(c)), nota = textos.get(codiNet(c)) || "";
+    // V87.749 · la IA diu que és una partida de la base: el preu i el descompost els posa la base
+    const mb = nota.match(/^\s*BASE\s+([^\s·|,;]+)/i);
+    if (mb) { preus[c] = { pu: p?.pu || 0, descomp: p?.descomp || null, nota: nota.slice(0, 160), confirmar: false, base: mb[1] }; continue; }
+    if (!p) { falten.push(c); continue; }
     preus[c] = { pu: p.pu, descomp: p.descomp, nota, confirmar: !(p.pu > 0) || /a confirmar/i.test(nota) };
   }
   const avisos = falten.length ? [`La IA no ha tornat el preu de: ${falten.join(", ")}`] : [];

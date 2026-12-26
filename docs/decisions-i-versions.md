@@ -6836,3 +6836,21 @@ alineades a la dreta sota una capçalera a l'esquerra, i els textos tallats.
   industrials a Contactes amb els seus (l'assegurança de Cobertes Costa Prova, d'aquí a 25 dies; a la Lampisteria li falta el TC2). Tots sense
   arxiu, amb `id` `doc-demo-…`: «Treure els exemples» els treu i deixa els que s'hagin afegit o marcat a mà.
 - Proves: `v748test` (15, nova).
+
+### V87.749 · Pressupost simple, de moment només al compte de l'Héctor (26/12/2026)
+
+- L'Héctor, 25/12: «no pot ser que surtin els avisos de si hi ha 2 preus diferents… El pressupost que surt un i ja està… que cada empresa posi el seu marge».
+  26/12: en preguntar-li si es publicava per als clients, **«No, només a la meva, de Héctor»**. `simple749()` = compte `hector`; les empreses, el tècnic i
+  l'administrador de finques, com a la V87.748 (comparat amb el mateix recorregut a les dues versions: text, imports i dades desades idèntics).
+- **Pressupost buit:** «Importar un pressupost» (BC3, Excel o PDF), «Des de les ofertes» i «A mà». Una sola finestra (`FerPressupost749`): «Amb preus» / «Els
+  preus de l'arxiu» / «+ el teu marge» / «Sense preus», un sol marge i el total abans de fer-lo. Fora «Semblant», «Revisar» i la línia groga; si queda
+  alguna partida sense preu ho diu un sol cop, en fer el PDF o enviar-lo («Posar els preus»).
+- **D'on surt el preu:** el client, la llibreria i les altres obres, la base BC3 i, per a les que falten, la IA. Només si és la **mateixa feina**
+  (`estricte` i `mateixaFeina` a `preusAuto.js`: acció, mides, paraules): amb les partides reals, els preus tres vegades més alts o més baixos passen del
+  8–20 % al 0–5 %. `mateixNom`: el mateix nom amb alguna paraula de més («… a la caixa d'escala») també val.
+- Els preus de la IA ja compten la quantitat: no s'hi suma el mínim de 4 h de mà d'obra.
+- **«Des d'un plànol»**: fet però amagat (`planol749()`); l'Héctor, 26/12: «ho farem més endavant, en noves actualitzacions». El paquet «Pressupostos amb IA» i
+  el seu SQL no van en aquesta versió (guardats a D:/aco-tmp/planol749 i D:/aco-tmp/wt749).
+- **Pantalla d'entrar** (tothom): el text «Entrar» sortia a l'esquerra del botó; ara, centrat. És l'únic que canvia per als clients.
+- **Següent (l'Héctor, 26/12):** que cada preu porti sempre el descompost i d'on surt, i que es pugui veure o canviar el preu directament.
+- Proves: `pressupost749test` (arxius inventats a `dades749`), `v653test` i `v652test`. `alhoratest`: espera fins a 2 minuts la pantalla d'entrar.

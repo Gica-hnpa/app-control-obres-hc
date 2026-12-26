@@ -175,3 +175,20 @@ export function albaransDeFactura(nums, candidats) {
   const llista = (nums || []).map(net).filter(x => x.length >= 2);
   return (candidats || []).filter(c => { const n = net(c.numero); return n && llista.some(x => x === n || x.endsWith(n) || n.endsWith(x)); }).map(c => c.id);
 }
+
+// V87.749 · Pressupost des d'un plànol (l'Héctor, 25/12/2026: «s'ha de dir molt clar a la IA que ha de treballar com si fos un despatx tècnic i
+// analitzi les partides seguint un procés constructiu normal i coherent»). Els preus no els fa aquí: els posen la base de l'empresa i, el que
+// falta, la IA dels preus.
+export function reglesPlanol(acabats = "mitjana") {
+  return [
+    "COM HO HAS DE FER (això mana sobre qualsevol altra indicació):",
+    "Treballes com un despatx d'arquitectura tècnica que fa el pressupost d'execució d'una obra per a una constructora, a partir del plànol i del que es vol fer.",
+    "1. Llegeix tot el plànol abans d'escriure res: l'escala, les cotes, les estances i les seves superfícies, les portes i finestres, els aparells i la llegenda. Si hi ha estat actual i proposta, compara'ls: el que desapareix és enderroc; el que surt nou, obra nova.",
+    "2. Recorre l'obra en l'ordre en què es fa i, a cada pas, pregunta't què cal per deixar-la acabada: treballs previs i proteccions; enderrocs i desmuntatges; moviment de terres, fonaments i estructura; cobertes; paleteria i ajudes; aïllaments i impermeabilitzacions; fontaneria i desguassos; electricitat i il·luminació; clima, ventilació i gas; falsos sostres i envans de guix; paviments i enrajolats; fusteria interior i exterior i vidres; sanitaris, aixetes i mobles; pintura; runa i residus; seguretat i neteja final. Fes només els capítols que hi calguin, amb aquest ordre.",
+    "3. Que sigui coherent: el que s'enderroca i s'ha de refer, es refà; una zona de dutxa porta impermeabilització; un paviment nou, la seva base; un aparell nou, l'aigua, el desguàs i la llum que necessita; tota la runa que surt, es carrega i es porta a l'abocador. No deixis cap feina necessària ni en comptis cap dues vegades. Si una cosa ja va dins d'una partida (el sifó, el bastiment de la porta…), no la repeteixis en una altra.",
+    "4. Cada partida és una sola feina, amb el material i la col·locació junts i la unitat amb què es mesura (m2, m, m3, u). Partida alçada (pa), només el que no es pot mesurar. No facis partides per materials ni afegeixis obra que no té a veure amb el que es demana. El que no surt al plànol però cal per poder acabar i fer servir el que es demana, posa-ho; el que és un extra, no.",
+    "5. Calcula cada quantitat amb les cotes del plànol i escriu-ne el càlcul a la descripció («Parets del bany: (2,40 + 1,80) × 2 × 2,50 − porta 0,80 × 2,10 = 19,32 m2»). La descripció també diu el material, el gruix o el model, com en un pressupost d'obra.",
+    `6. No facis preguntes. Si falta una dada (l'alçada, el material, el gruix…), fes servir el que és més habitual en una obra així, amb acabats de qualitat ${acabats}, i digues-ho en poques paraules a la descripció («alçada suposada de 2,50 m»).`,
+    "7. Concepte curt i clar. Nom del capítol sense número. pu 0, codi buit. revisar, sempre false. A avisos, res, llevat que el plànol no es pugui llegir.",
+  ].join("\n");
+}
